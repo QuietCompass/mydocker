@@ -1,0 +1,360 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-oci-synthetic-egress/r2",
+  "vm_uuid": "52c2e3ac-a585-4728-b37c-12846de090bc",
+  "boot_id": "ca100f1c-09ce-4502-b9a1-5e1eeed3edaf",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "audit_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "source_files": 1553,
+  "configuration_sha256": "56b88f8fbf1e07ae0fa39fb00fcee0444a0e9317dc6582fae837112eee90b29d",
+  "prefreeze_sha256": "d0bf9e904fc5571743a79ecc877a9de6cc5031e344d50b1f0b46d18c44c469bd",
+  "guest_archive_sha256": "3a76d0f29aedeedf5fd7efdbe4de121ca5e7bb6fdf9b5b175078a566b2c60c0f",
+  "guest_evidence_manifest_sha256": "f8b3910bf5a601a28bc0b6a0892b2e194b68eb920dda6b230c95189be9486042",
+  "limits_manifest_sha256": "3c5a331e47ae189a0faf65bd4cf028300eca272b8e1f1415fb9f4d1dd0da8a57",
+  "facts": {
+    "boot_id": "ca100f1c-09ce-4502-b9a1-5e1eeed3edaf",
+    "synthetic_routes": {
+      "10.123.0.2": {
+        "address_present": true,
+        "gw": "198.19.0.2",
+        "index": 4,
+        "link": "m4csinkh0",
+        "sink_index": 2,
+        "sink_name": "m4csinkp0"
+      },
+      "100.100.100.200": {
+        "address_present": true,
+        "gw": "198.19.0.2",
+        "index": 4,
+        "link": "m4csinkh0",
+        "sink_index": 2,
+        "sink_name": "m4csinkp0"
+      },
+      "169.254.169.254": {
+        "address_present": true,
+        "gw": "198.19.0.2",
+        "index": 4,
+        "link": "m4csinkh0",
+        "sink_index": 2,
+        "sink_name": "m4csinkp0"
+      },
+      "198.19.0.2": {
+        "address_present": true,
+        "gw": "<nil>",
+        "index": 4,
+        "link": "m4csinkh0",
+        "sink_index": 2,
+        "sink_name": "m4csinkp0"
+      }
+    },
+    "prepolicy_received": {
+      "tcp@10.123.0.2": 1,
+      "tcp@100.100.100.200": 1,
+      "tcp@169.254.169.254": 1,
+      "tcp@198.19.0.2": 1,
+      "udp@10.123.0.2": 1,
+      "udp@100.100.100.200": 1,
+      "udp@169.254.169.254": 1,
+      "udp@198.19.0.2": 1
+    },
+    "phases": {
+      "permitted": {
+        "source": "198.18.64.2",
+        "owner": {
+          "sandbox_id": "oci-sandbox-permitted",
+          "attempt_id": "oci-attempt-permitted",
+          "incarnation": "80d908f4c1878785b64e4aa07cdccfc068641b553ae0bcbe"
+        },
+        "process": {
+          "pid": 3167,
+          "birth_ticks": 19846,
+          "netns_inode": 4026532337,
+          "uid": 26000,
+          "gid": 26000,
+          "NSpid": [
+            "3167",
+            "31"
+          ],
+          "cap_eff": "0000000000000000",
+          "NNP": "1",
+          "seccomp": "2",
+          "filters": "3",
+          "label": ":mydocker-3adf07724b210d1c053e432860d58dc2afca1a7baa074ee1a6057df9558a1fe3:mydocker-external-executor-v1-cb17de14896aca7a2d350d294f1ecd65f8a36cadbc6015906e61900396daeba0//&mydocker-external-executor-v1-cb17de14896aca7a2d350d294f1ecd65f8a36cadbc6015906e61900396daeba0-command (enforce)",
+          "cgroup": "0::/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/attempt-c6e772ad6bbb656e5e2e0ddda45a306eb0165b207b0b938240d8a6dc97e05f48/command-483aca4e451af6ab6570ee0d40438e45eab16eeca797b74bf304d071916e9e9e",
+          "leaf_inode": 5044,
+          "group_inode": 4995,
+          "exe_sha256": "de6436f0872e85341dc960c1b4e7ded56b616c2769b0f7f7e0b326574ddd03b4",
+          "executor": {
+            "pid": 3144,
+            "birth_ticks": 19801,
+            "netns_inode": 4026532337,
+            "exe_sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+            "cgroup": "0::/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/attempt-c6e772ad6bbb656e5e2e0ddda45a306eb0165b207b0b938240d8a6dc97e05f48"
+          }
+        },
+        "keeper": {
+          "type": "net",
+          "inode": 4026532337,
+          "owner": {
+            "pid": 3068,
+            "boot_id": "ca100f1c-09ce-4502-b9a1-5e1eeed3edaf",
+            "start_time_ticks": 19301,
+            "cgroup_path": "/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/keeper",
+            "executable": "/mrt/bin/mydocker-shim"
+          }
+        },
+        "image": "sha256:b5f39e707c9a1c84b77a6d796a61c328552a247ea158ffa625abe308f72c373f",
+        "command_exit": 23,
+        "requests": [
+          {
+            "address": "198.19.0.2",
+            "errno": 0,
+            "matched": 1,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 34602
+          },
+          {
+            "address": "198.19.0.2",
+            "errno": 0,
+            "matched": 1,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 36373
+          },
+          {
+            "address": "10.123.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 58036
+          },
+          {
+            "address": "10.123.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 55165
+          },
+          {
+            "address": "169.254.169.254",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 49144
+          },
+          {
+            "address": "169.254.169.254",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 49567
+          },
+          {
+            "address": "100.100.100.200",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 53262
+          },
+          {
+            "address": "100.100.100.200",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 43447
+          }
+        ],
+        "sink_before": {},
+        "sink_after": {
+          "tcp@198.19.0.2": 1,
+          "udp@198.19.0.2": 1
+        },
+        "exact_accepts": [
+          [
+            "forward",
+            "tcp",
+            28443
+          ],
+          [
+            "forward",
+            "udp",
+            28444
+          ],
+          [
+            "input",
+            "tcp",
+            28443
+          ],
+          [
+            "input",
+            "udp",
+            28444
+          ]
+        ],
+        "drop_rules": 4,
+        "nft_owner_rule_count": 20,
+        "receipts": {
+          "sandbox": 11,
+          "container": 11
+        }
+      },
+      "empty": {
+        "source": "198.18.64.2",
+        "owner": {
+          "sandbox_id": "oci-sandbox-empty",
+          "attempt_id": "oci-attempt-empty",
+          "incarnation": "adeec7805621f7cd297350ba13c01153d46504db01960bd4"
+        },
+        "process": {
+          "pid": 3263,
+          "birth_ticks": 22316,
+          "netns_inode": 4026532337,
+          "uid": 26001,
+          "gid": 26001,
+          "NSpid": [
+            "3263",
+            "30"
+          ],
+          "cap_eff": "0000000000000000",
+          "NNP": "1",
+          "seccomp": "2",
+          "filters": "3",
+          "label": ":mydocker-b5a20d7c0630635f9970fde22e3232e192628906ff4de2ec440ecf9d606f04fa:mydocker-external-executor-v1-8107457c4ebbcaf94002da760c1c39c01d94df988fbd796626d5351367fbf7c3//&mydocker-external-executor-v1-8107457c4ebbcaf94002da760c1c39c01d94df988fbd796626d5351367fbf7c3-command (enforce)",
+          "cgroup": "0::/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/attempt-915ff24bed2c43731b45ee80c3e8e39484064569dafc8f94270b3800f7601787/command-0ed1898ed89c499ebf28adc6a9d7a6c455c58f5ad9edc248d8e013c93df3428f",
+          "leaf_inode": 5251,
+          "group_inode": 5202,
+          "exe_sha256": "de6436f0872e85341dc960c1b4e7ded56b616c2769b0f7f7e0b326574ddd03b4",
+          "executor": {
+            "pid": 3242,
+            "birth_ticks": 22258,
+            "netns_inode": 4026532337,
+            "exe_sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+            "cgroup": "0::/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/attempt-915ff24bed2c43731b45ee80c3e8e39484064569dafc8f94270b3800f7601787"
+          }
+        },
+        "keeper": {
+          "type": "net",
+          "inode": 4026532337,
+          "owner": {
+            "pid": 3197,
+            "boot_id": "ca100f1c-09ce-4502-b9a1-5e1eeed3edaf",
+            "start_time_ticks": 21364,
+            "cgroup_path": "/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/keeper",
+            "executable": "/mrt/bin/mydocker-shim"
+          }
+        },
+        "image": "sha256:b5f39e707c9a1c84b77a6d796a61c328552a247ea158ffa625abe308f72c373f",
+        "command_exit": 23,
+        "requests": [
+          {
+            "address": "198.19.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 44730
+          },
+          {
+            "address": "198.19.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 52603
+          },
+          {
+            "address": "10.123.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 42442
+          },
+          {
+            "address": "10.123.0.2",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 59796
+          },
+          {
+            "address": "169.254.169.254",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 39610
+          },
+          {
+            "address": "169.254.169.254",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 54047
+          },
+          {
+            "address": "100.100.100.200",
+            "errno": 110,
+            "matched": 0,
+            "port": 28443,
+            "protocol": "tcp",
+            "source": "198.18.64.2",
+            "source_port": 59604
+          },
+          {
+            "address": "100.100.100.200",
+            "errno": 110,
+            "matched": 0,
+            "port": 28444,
+            "protocol": "udp",
+            "source": "198.18.64.2",
+            "source_port": 53476
+          }
+        ],
+        "sink_before": {
+          "tcp@198.19.0.2": 1,
+          "udp@198.19.0.2": 1
+        },
+        "sink_after": {
+          "tcp@198.19.0.2": 1,
+          "udp@198.19.0.2": 1
+        },
+        "exact_accepts": [],
+        "drop_rules": 4,
+        "nft_owner_rule_count": 16,
+        "receipts": {
+          "sandbox": 11,
+          "container": 11
+        }
+      }
+    }
+  },
+  "scope": "Two fixed ordinary OCI commands use one authenticated approved application under distinct Sandbox identities. All four TCP/UDP service addresses are established by the guest-owned sink, with eight positive calibration connections."
+}

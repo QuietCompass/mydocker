@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-lifecycle-v1",
+  "candidate": "88562fa875590fe30559b384ce5b44ad8eec6736",
+  "vm_uuid": "d12200c3-c770-4f00-ae44-f15671d676a8",
+  "guest_boot_id": "d02b15ff-fad6-43e3-8653-833adc067f62",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archives": {
+    "public-executor/r12": {
+      "manifest_sha256": "5d7aad228fd657717aad41aaa1becd8a62bf1fb6460fccb29ced5885f7079f62",
+      "entries": 11,
+      "evidence_tar_gz_sha256": "b811e7383fa937627edfdc656825ca70469ecd61759e44c598c600febf6c9833",
+      "independent_audit_sha256": "f4003bdafffa147000e4d4172f0eb5847c1f8846bf90eede278f0f9bc65cb698"
+    },
+    "public-executor-inputs/r12": {
+      "manifest_sha256": "0a6e8e46eccbb34305aa0a4cc57a7b2767235cba8a64571e6227928a79f2c172"
+    },
+    "public-executor-semantic-audit/r12": {
+      "manifest_sha256": "06730a794da636624920aa6034bc712b8ec2a336c983664b9c3d986aa0ce29af",
+      "files": {
+        "read-public-lifecycle.py": "29e359ce74d0dd30f8af647d127a3f98d9cb0b5d1e12dde5be071388652b734e",
+        "public-r12-lifecycle-evidence.json": "d351d6fd46e2d515862e36a2238823a4d731150f4e083f27993e9448276c4ad9"
+      }
+    }
+  },
+  "native": {
+    "test": "TestNativePublicExecutorLifecycle",
+    "exit_code": 1,
+    "passed": false,
+    "last_stage": "container-start",
+    "failure_lines": [
+      "public_executor_native_linux_amd64_test.go:190: public Start mydocker API internal: the durable operation failed internally",
+      "--- FAIL: TestNativePublicExecutorLifecycle (11.28s)"
+    ],
+    "operations": [
+      {
+        "id": "op-smoke-import",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-sandbox",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-create",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-start",
+        "stage": "complete",
+        "result": "failed",
+        "state": "failed",
+        "reason": "internal"
+      }
+    ]
+  },
+  "created": {
+    "file": "m5e/evidence/created.json",
+    "sha256": "37ef681a34516371fdb0b9e6a3b30fc58a608d64d04c73cf9b4fb4f452f518de",
+    "phase": "created",
+    "container_id": "smoke-container",
+    "attempt_id": "smoke-attempt",
+    "sandbox_id": "smoke-sandbox",
+    "operation_id": "op-smoke-create",
+    "request_fingerprint": {
+      "version": 1,
+      "sha256": "fc14ebf1d10adf8d6a5ff5715fa7627405c21b7e9cc9b0082c02e0894274ac14"
+    }
+  },
+  "created_state": {
+    "file": "m5e/evidence/created-state.json",
+    "sha256": "c3a6a8b5cb65aea8da4d6e58342f4f5cd8b6349e6f0a04f057bb779631d20a94",
+    "schema_version": 19,
+    "payload_sha256": "656c58354c2ebc444c96662c3099389b978df1fa63cb9ee5e45a790e7b2cd301",
+    "external_executable_sha256": "e9c5f7e65912ebc645f3a400b6d8abe7d3805f6cf6a55d461815cce701967ed8",
+    "adopted_receipt_count": 11
+  },
+  "present": {
+    "file": "m5e/evidence/present.json",
+    "sha256": "c8090c589f1d60c19d54e309b09ef9eb2c0a2d7cfa1ed0e2fc0b962c28a82fdd",
+    "same_create_owner": true,
+    "all_observed_digests_match_created_receipts": true,
+    "resources": {
+      "attempt_cgroup": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7"
+      },
+      "bundle": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "4923347086d579aa4aa885398913bb1fadcf5445bab70a22fb7332a7f785b3c8"
+      },
+      "init_process": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "1d2e6328cc83ec942aa783a0f79044ba2508257085f344a7f050ea1655edce6a"
+      },
+      "mount_namespace": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "904fc473ecc018be66e8a35ef9fcd79058fa55caa96f65331457868e68a41730"
+      },
+      "mount_namespace_pin": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "b90c3f087f33488891de75f4d263744760297bf669c2944115b78017b697280a"
+      },
+      "overlay_mount": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "54cecd196ee438fc1c2fd5c2db530fe430e6c165144524ad41b4fa7134294a85"
+      },
+      "pid_namespace": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "f14e2408f51b86d095ade67ab553071541659c708af745234db35f93dd35a7a0"
+      },
+      "rootfs_mount": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "8726bc1a5107eb398cccc9dabcd42e5ce96f22ae29a3d3063d36f7b51f56e18a"
+      },
+      "snapshot": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "eeb57a45942795abf6c88be729116081b1795d386e7f3af175122c1179fb0e4c"
+      },
+      "start_gate": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd"
+      },
+      "streams": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b"
+      }
+    }
+  },
+  "unobserved_archive_members": [
+    "m5e/evidence/started.json",
+    "m5e/evidence/application-ready.json",
+    "m5e/evidence/stop.json",
+    "m5e/evidence/public-wait.json",
+    "m5e/evidence/terminal.json",
+    "m5e/evidence/deleted.json",
+    "m5e/evidence/absent.json"
+  ],
+  "host_driver": {
+    "exit_code": 1,
+    "native_passed": false,
+    "normal_shutdown": true,
+    "original_sha256": {
+      "terminal.json": "60bb1db60b78db2a80d007a8008dcf656881b857276b8639ed6da73bde19dee3",
+      "events.jsonl": "19ba847f19a905b9b6652ca43804b3d9f11ed819f8f1c24eea869eca5389ee77"
+    }
+  },
+  "host_independent": {
+    "qemu_and_all_helpers_exited_zero": true,
+    "helper_count": 10,
+    "vm_limits_read_back": true,
+    "helper_limits_read_back": true,
+    "four_image_descriptors": true,
+    "two_final_qcow2_checks": true,
+    "unchanged_backing_assets": true,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0
+  },
+  "m5_complete": false,
+  "after_shutdown_readonly": {
+    "source_directory": "public-executor-r12-host-review",
+    "manifest_sha256": "2c7d1935b126ed2c51fd5474859a9b8ba3dc18bdb27a09431f3d3b7087326b52",
+    "disk_sha256": "1abc3965f87a13e3292499a548b4ffc25444f039238c983187f65d6ab3ea3c22",
+    "statements": {
+      "start_events": [
+        {
+          "sequence": 31,
+          "stage": "persist_intent",
+          "result": "pending",
+          "reason": "none",
+          "occurred_at": "2026-12-02T15:26:22.212591359Z"
+        },
+        {
+          "sequence": 32,
+          "stage": "attach_cgroup",
+          "result": "pending",
+          "reason": "none",
+          "occurred_at": "2026-12-02T15:26:22.32233368Z"
+        },
+        {
+          "sequence": 33,
+          "stage": "release_start_gate",
+          "result": "pending",
+          "reason": "none",
+          "occurred_at": "2026-12-02T15:26:22.809454747Z"
+        },
+        {
+          "sequence": 34,
+          "stage": "observe_process",
+          "result": "pending",
+          "reason": "none",
+          "occurred_at": "2026-12-02T15:26:22.93968236Z"
+        },
+        {
+          "sequence": 35,
+          "stage": "observe_process",
+          "result": "pending",
+          "reason": "none",
+          "occurred_at": "2026-12-02T15:26:22.964894704Z"
+        },
+        {
+          "sequence": 36,
+          "stage": "complete",
+          "result": "failed",
+          "reason": "internal",
+          "occurred_at": "2026-12-02T15:26:22.973203263Z"
+        }
+      ],
+      "original_terminal_sha256": "b9d4833d07b876c2916acd0f9c6829b56e66a51c6f157c8de0548714406d6e76",
+      "terminal_reason": "start_failed",
+      "outcome": {
+        "presence": "not_applicable",
+        "oom": "unknown"
+      },
+      "wrapper_evidence_sha256": "1c2d7c2ee0cde44ca1981d51037644adbf308b515e48385d530d6d1ca998b09c",
+      "diagnostic": "open /sys/fs/cgroup/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee: no such file or directory"
+    },
+    "reads": 50,
+    "read_bytes": 3145840,
+    "reader_bps_limit": 5242880,
+    "reader_iops_limit": 128
+  }
+}

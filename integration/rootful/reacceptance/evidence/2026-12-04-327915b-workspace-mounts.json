@@ -1,0 +1,401 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "vm_uuid": "cad488fe-386d-44ac-993f-f496f54d6497",
+  "boot_id": "35e88f70-19f4-4655-9cb4-75f1b56a91db",
+  "role": "public-workspace-io/r8",
+  "archive_sha256": "daeba8a7e2f2c6648f43c0e116c0771a413bc6bb6b95a8a1459220ddeb5aacf9",
+  "host_audit_sha256": "3ddcfde2a38b0df1eb704031cc75118c4a5a8707cbff5054e8a88374f1fb8b98",
+  "records": [
+    {
+      "phase": "created",
+      "complete_mount_rows": 36,
+      "protected_management_subtree_rows": 28,
+      "namespace": {
+        "device": 4,
+        "inode": 4026532353
+      },
+      "manager_namespace": {
+        "device": 4,
+        "inode": 4026531841
+      },
+      "selected_root": {
+        "Device": 48,
+        "Inode": 2,
+        "MountID": 382
+      },
+      "intended_mountinfo_sha256": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+      "workload_mounts": {
+        "/run/mydocker-executor/bin/executor": {
+          "mount_id": 171,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/run/mydocker-executor/spool": {
+          "mount_id": 172,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/proc": {
+          "mount_id": 376,
+          "parent_id": 382,
+          "device": "0:46",
+          "filesystem": "proc",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/": {
+          "mount_id": 382,
+          "parent_id": 173,
+          "device": "0:48",
+          "filesystem": "overlay",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/dev": {
+          "mount_id": 384,
+          "parent_id": 382,
+          "device": "0:51",
+          "filesystem": "tmpfs",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/dev/pts": {
+          "mount_id": 385,
+          "parent_id": 384,
+          "device": "0:52",
+          "filesystem": "devpts",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/etc/resolv.conf": {
+          "mount_id": 386,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "running",
+      "complete_mount_rows": 36,
+      "protected_management_subtree_rows": 28,
+      "namespace": {
+        "device": 4,
+        "inode": 4026532353
+      },
+      "manager_namespace": {
+        "device": 4,
+        "inode": 4026531841
+      },
+      "selected_root": {
+        "Device": 48,
+        "Inode": 2,
+        "MountID": 382
+      },
+      "intended_mountinfo_sha256": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+      "workload_mounts": {
+        "/run/mydocker-executor/bin/executor": {
+          "mount_id": 171,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/run/mydocker-executor/spool": {
+          "mount_id": 172,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/proc": {
+          "mount_id": 376,
+          "parent_id": 382,
+          "device": "0:46",
+          "filesystem": "proc",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/": {
+          "mount_id": 382,
+          "parent_id": 173,
+          "device": "0:48",
+          "filesystem": "overlay",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/dev": {
+          "mount_id": 384,
+          "parent_id": 382,
+          "device": "0:51",
+          "filesystem": "tmpfs",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/dev/pts": {
+          "mount_id": 385,
+          "parent_id": 384,
+          "device": "0:52",
+          "filesystem": "devpts",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/etc/resolv.conf": {
+          "mount_id": 386,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "running-reopened",
+      "complete_mount_rows": 36,
+      "protected_management_subtree_rows": 28,
+      "namespace": {
+        "device": 4,
+        "inode": 4026532353
+      },
+      "manager_namespace": {
+        "device": 4,
+        "inode": 4026531841
+      },
+      "selected_root": {
+        "Device": 48,
+        "Inode": 2,
+        "MountID": 382
+      },
+      "intended_mountinfo_sha256": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+      "workload_mounts": {
+        "/run/mydocker-executor/bin/executor": {
+          "mount_id": 171,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/run/mydocker-executor/spool": {
+          "mount_id": 172,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/proc": {
+          "mount_id": 376,
+          "parent_id": 382,
+          "device": "0:46",
+          "filesystem": "proc",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/": {
+          "mount_id": 382,
+          "parent_id": 173,
+          "device": "0:48",
+          "filesystem": "overlay",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        },
+        "/dev": {
+          "mount_id": 384,
+          "parent_id": 382,
+          "device": "0:51",
+          "filesystem": "tmpfs",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/dev/pts": {
+          "mount_id": 385,
+          "parent_id": 384,
+          "device": "0:52",
+          "filesystem": "devpts",
+          "flags": [
+            "rw",
+            "nosuid",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/etc/resolv.conf": {
+          "mount_id": 386,
+          "parent_id": 382,
+          "device": "253:17",
+          "filesystem": "ext4",
+          "flags": [
+            "ro",
+            "nosuid",
+            "nodev",
+            "noexec",
+            "relatime"
+          ]
+        },
+        "/workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      }
+    }
+  ],
+  "guest_member_sha256": {
+    "result.json": "544f01d05d8e980abd044f804d793f62bb96f60486af16630872f04cb7c65255",
+    "created-io-intent.json": "ca9b391aff085d95b1181186ed26a9cd70bbabc66d0290f860d47dc703bdaea2",
+    "created-workspace-observation.json": "60b1e020e0e96936fc5c18a9eafd20dc4c7ad7b26c3624beaea3b08d3f7c6ff3",
+    "created-workspace-lease.json": "8b5c59e3932555dfb8167e3cf463a648de564fbfbbe9bd76415be288cd89cac8",
+    "created-workspace-admitted-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "created-workspace-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "created-workspace-borrowed-before-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "created-workspace-borrowed-after-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "created-workspace-borrowed-before-identity.json": "04351dd3eecbf2d0925064e96815e039a963d19d91306eee4128da6092648ac0",
+    "created-workspace-borrowed-after-identity.json": "9c0241c09685e14fe9b911800bfd04726ae299ee5d7d322e3b93c607aeb7f118",
+    "running-io-intent.json": "ca9b391aff085d95b1181186ed26a9cd70bbabc66d0290f860d47dc703bdaea2",
+    "running-workspace-observation.json": "5e55b3854a667d9fa835c2014e72f3403ad6c3e70d0f1b9a3f21b8e0f35ea625",
+    "running-workspace-lease.json": "8b5c59e3932555dfb8167e3cf463a648de564fbfbbe9bd76415be288cd89cac8",
+    "running-workspace-admitted-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "running-workspace-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "running-workspace-borrowed-before-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "running-workspace-borrowed-after-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "running-workspace-borrowed-before-identity.json": "eb5c90de476d08a38a930446edbffbd8ff3b842aab45f099436814b0e2e2c981",
+    "running-workspace-borrowed-after-identity.json": "547a97332bfc14505993ed8732a085c23e27c6a56c7a3ddfcfdd73ba602838f1",
+    "running-reopened-io-intent.json": "ca9b391aff085d95b1181186ed26a9cd70bbabc66d0290f860d47dc703bdaea2",
+    "running-reopened-workspace-observation.json": "fbdd2ac378558af397e859bdd56bc2f80fdbc8196da9d3273e3b7f9959958d11",
+    "running-reopened-workspace-lease.json": "8b5c59e3932555dfb8167e3cf463a648de564fbfbbe9bd76415be288cd89cac8",
+    "running-reopened-workspace-admitted-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "running-reopened-workspace-mountinfo": "201d0a2ed6217f91a4a82f9d1f3bdb5e9d62d219c731b1f0ec0489c73355fe03",
+    "running-reopened-workspace-borrowed-before-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "running-reopened-workspace-borrowed-after-mountinfo": "2eb648b3d71b799df3c861b0bc0597f3876eb7bac08995f10c5759c77c260404",
+    "running-reopened-workspace-borrowed-before-identity.json": "63f6387830a77cfcce24f52d549f970a2db24c0435eb78d91e7c58e20b05487f",
+    "running-reopened-workspace-borrowed-after-identity.json": "1fd9196dc0f9062753a5b7a79171683da6d0840c9de20ac783cf56394e180aa9"
+  },
+  "scope": "Complete mount inventory at three checkpoints. The original root remains under the protected manager directory in the measured mount namespace. This inventory alone does not establish pathname permissions, file-descriptor provenance, or arbitrary-workload reachability."
+}

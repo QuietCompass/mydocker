@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "57a5e7af-19ef-4631-bf1b-c6c1e9e7c2c9",
+    "candidate": "7376f794ff697b147ee1f05a9660c830e94db31e",
+    "gate": "public-executor-workspace-io-v1",
+    "last_stage": "created-io",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "550efd9b-2c83-4627-a889-6ae4c0c9a6e7"
+  },
+  "archive_sha256": "d6aec1a48d5ff58a9f60790af9a44918808d0591ccde3b357ea888c19f00df28",
+  "native_exit": 1,
+  "test": "TestNativePublicExecutorWorkspaceIO",
+  "native_elapsed_seconds": 13.49,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "0bdde3371c51ea195bb9374e5d238a25ec7c5754adc3ab518f0bd42415994800",
+    "m5e/evidence/environment.json": "144890ba137d69a58fb3dd72a5b89b461941b432807fa66357aeadf9b1c2b386",
+    "opt/m5-public-executor/evidence/native-invocation.json": "fe581964c8f3b60d3113c48553dbd9d04d11c2d7ebab0068b86e812c2020102f",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/048-public-executor-workspace-io.stdout": "ac79f7ac3dac269851ee672facb96f1030557c4063948f93804fc4e5cdd6961f",
+    "opt/m5-public-executor/evidence/partition-readback.json": "b4fb863aef4a569e1d8d6826537c333ca353519779290ceba419423329cda44f",
+    "m5e/evidence/io-disks.json": "1c289198fef96977253723cb72b90685ceb5d194a8d1f3f69ba2067890453a16",
+    "opt/m5-public-executor/evidence/plain-mount.json": "b7a7a84a64f1b23b7834b969c9fa2ffda375b8bdda304efa51d14c09ce931704",
+    "opt/m5-public-executor/evidence/quota-mount.json": "52fe47cb6ec35b67fe83887f5add933f7670c638465e6d121a60174a5336bfc6",
+    "m5e/evidence/failure-stages.json": "dd8520d87039198fc01061b30c0751d7a937ddd9ca32b21294da6185689fa34a",
+    "m5e/evidence/created-state.json": "a3b4bfaa54a9df2f0cb542896dab3cb0ac995faa10e92c8379d534d5e53ad79c",
+    "m5e/evidence/created.json": "afe912a72a6cec5cc8b075f8b7f993a9a7eef39bbb907df050d4e9c3c4305d8f"
+  },
+  "backing_disks": {
+    "plain": {
+      "serial": "m5wsa-550efd9b2c83",
+      "disk_device": "253:16",
+      "partition_uuid": "288619EA-912A-48CF-8034-9A4840322AFF",
+      "disk_sequence": 10,
+      "fs_uuid": "4aa7a755368e4f0d8b2a1961d7dbe913",
+      "mountinfo": "52 29 253:17 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb1 rw,dax=never",
+      "unique_mount_id": 4294968292
+    },
+    "quota": {
+      "serial": "m5wsb-550efd9b2c83",
+      "disk_device": "253:32",
+      "partition_uuid": "0E9D37E4-872D-4DFF-B63A-10EA4AFABA2C",
+      "disk_sequence": 11,
+      "fs_uuid": "8ee2b479f5d14b30a756af4cec2a54ff",
+      "mountinfo": "93 29 253:33 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc1 rw,prjquota,dax=never",
+      "unique_mount_id": 4294968300
+    }
+  },
+  "m5_complete": false,
+  "actor_phases": [
+    "actor-born",
+    "actor-configuration",
+    "newborn-inputs",
+    "application-spool-before",
+    "application-spool-created",
+    "application-spool-ready",
+    "newborn-prepared",
+    "newborn-cloned",
+    "newborn-observed",
+    "newborn-receipt",
+    "namespace-before",
+    "namespace-receipt",
+    "namespace-before",
+    "namespace-receipt",
+    "pin-before",
+    "pin-controller-before",
+    "pin-controller-attached",
+    "pin-owner",
+    "pin-receipt",
+    "source-reserve-before",
+    "source-reserved",
+    "source-enter",
+    "snapshot-prepared",
+    "overlay-complete",
+    "bundle-before",
+    "bundle-complete",
+    "finalize-before",
+    "rootfs-metadata-before",
+    "rootfs-metadata-ready",
+    "finalize-ready",
+    "io-intent-committed",
+    "io-admission-verified"
+  ],
+  "private_diagnostics": [],
+  "operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    }
+  ],
+  "retained_guest_members": [
+    "actor.log",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "io-disks.json",
+    "result.json",
+    "sandbox.json"
+  ],
+  "created": {
+    "state_payload_sha256": "738475e911612590ab06bea1ed5d39ab8a740f8467877f4103ccf486284e3715",
+    "adopted_resource_sha256": {
+      "attempt_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+      "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+      "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+      "init_process": "b921ec91f230c761c83bdd7283ecf67cdd62fff4e8a2521f18b80efec559042c",
+      "pid_namespace": "c306111897981406c5bd87d9fa354c436f386044e2d6268efd6e6ffaa5b9ff6b",
+      "mount_namespace": "d579e8a03f04e05b4a4d71d4ad2db77554f78163f44ff527d5e8bc7ce271da65",
+      "mount_namespace_pin": "35760d0ab84a6ea5851ff1b1c93fe6f3f84eb7d69bc7b96d17991dd450b42661",
+      "snapshot": "10de18c7031bcf202569e512b1b4ecd30ee111738c0d7b0df2eb23f5ea2bf627",
+      "overlay_mount": "493b00e025aaaaee0cd50d8bd7b4a55a4c59da3fad820df2488163e1b98d52d7",
+      "bundle": "4e5c4ca82f08a8c3ba54e1bf1061f2c5772cc64521727489e711a1a22fc36fa8",
+      "rootfs_mount": "57af97a06fa1e6082b3d57ad869054ce17f31fc2fa3462b3504dae3dde88e3ff",
+      "io_admission": "17dde5158729399dad4ed85253943e65fd9001cad50d4e8b940ced968ea59909"
+    },
+    "io_intent_sha256": "e96a6b127f9b905d4fd9b70878c2ac2059a23c493cec2519e0dd79264871a9a1",
+    "sources": {
+      "executor": {
+        "disk_device": "253:16",
+        "filesystem_uuid": "4aa7a755368e4f0d8b2a1961d7dbe913",
+        "disk_sequence": 10,
+        "inode": 32513,
+        "generation": 3830233062
+      },
+      "lower": {
+        "disk_device": "253:16",
+        "filesystem_uuid": "4aa7a755368e4f0d8b2a1961d7dbe913",
+        "disk_sequence": 10,
+        "inode": 60,
+        "generation": 2031595840
+      },
+      "runtime": {
+        "disk_device": "253:16",
+        "filesystem_uuid": "4aa7a755368e4f0d8b2a1961d7dbe913",
+        "disk_sequence": 10,
+        "inode": 80,
+        "generation": 1882288601
+      },
+      "spool": {
+        "disk_device": "253:16",
+        "filesystem_uuid": "4aa7a755368e4f0d8b2a1961d7dbe913",
+        "disk_sequence": 10,
+        "inode": 87,
+        "generation": 3276922323
+      },
+      "upper": {
+        "disk_device": "253:32",
+        "filesystem_uuid": "8ee2b479f5d14b30a756af4cec2a54ff",
+        "disk_sequence": 11,
+        "inode": 31,
+        "generation": 3025294608
+      },
+      "work": {
+        "disk_device": "253:32",
+        "filesystem_uuid": "8ee2b479f5d14b30a756af4cec2a54ff",
+        "disk_sequence": 11,
+        "inode": 33,
+        "generation": 3429728416
+      },
+      "workspace": {
+        "disk_device": "253:32",
+        "filesystem_uuid": "8ee2b479f5d14b30a756af4cec2a54ff",
+        "disk_sequence": 11,
+        "inode": 23,
+        "generation": 749431388
+      }
+    },
+    "cgroup": {
+      "device": 28,
+      "inode": 5040,
+      "mount_id": 33,
+      "unique_mount_id": 4294967333,
+      "mode": 16877,
+      "uid": 0,
+      "gid": 0
+    },
+    "policy": {
+      "profile": "managed-oci-io-v1",
+      "read_bytes_per_second": {
+        "unlimited": false,
+        "value": 1048576
+      },
+      "write_bytes_per_second": {
+        "unlimited": false,
+        "value": 1048576
+      },
+      "read_iops": {
+        "unlimited": false,
+        "value": 64
+      },
+      "write_iops": {
+        "unlimited": false,
+        "value": 64
+      }
+    },
+    "namespace": {
+      "device": 4,
+      "inode": 4026532353
+    },
+    "host_namespace": {
+      "device": 4,
+      "inode": 4026531841
+    },
+    "workspace_binding_sha256": "c66ca48cbab132caba23bac6eec4412476e949cda1698f4ff7a85ef8a7d3a802",
+    "lease_revision": 5,
+    "lease_state": "attached",
+    "lease_target": "/workspace",
+    "mode": "rw",
+    "workspace_pin_receipt_sha256": "e189ba2ec9125c79b2e03d1cfa97475dbd0bd4e781d5dce811785b3f7d115949",
+    "workspace_mount_receipt_sha256": "ed6729ea57f7924776013f3c5406473d65e1583a4a214bef51396beb0357014c",
+    "lease_receipt_adopted_fields": [
+      false,
+      false
+    ],
+    "mountinfo_sha256": "17abcf349705e0a14fb41484fde9d4ef82f2b223628c5fccdaec66b03819b0a9",
+    "mountinfo_bytes": 4890,
+    "mountinfo_rows": 36,
+    "workspace_mount": {
+      "id": 337,
+      "parent": 332,
+      "device": "253:33",
+      "flags": "rw,nosuid,nodev,relatime",
+      "target": "/workspace",
+      "fs": "ext4"
+    }
+  },
+  "test_error": "live Workspace full mount table differs from I/O admission",
+  "unverified": [
+    "An independent read through the original borrowed namespace pin returned bytes that differed. This second complete table was not retained; the changed row and fields are unknown.",
+    "Independent same-cgroup control readbacks, Start, application marker, reopened daemon, detached lease and final project retirement were not reached."
+  ],
+  "host": {
+    "result_directory": "public-workspace-io/r4",
+    "result_manifest_sha256": "16624ce3461b9ddbed84cecaa836547ac5d788cf7b8ecb2ba4484c60de8d542d",
+    "result_file_count": 12,
+    "independent_audit_sha256": "6914bfe1d352e7b739a880310bb063527553991bdd21ffacbec83df91c4fd9e7",
+    "configuration_manifest_sha256": "db51a830b960f5acb31f2371f70c16c464d5608b424039172f55e15557348e6d",
+    "inputs_manifest_sha256": "f2366a1a71e61e84da98b61925f794b7d17e7b3f3285d6a2d45a187250b4d0e3",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 1,
+    "driver_exit": 1,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 16,
+    "helper_count": 15,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 30,
+    "vm_peak_bytes": 1107021824,
+    "vm_peak_tasks": 35,
+    "limits_directory": "resource-limits/public-workspace-io/r4",
+    "limits_manifest_sha256": "31d9e9ac0f768207f0fee838dd295ede702fa8f6417bfbfe3b5df3341c826618",
+    "readings_sha256": "25a3a3f0d58321a5d797ced968619b02e3ea36e711e8fef08fcaa8dfd793710c"
+  },
+  "closed_disk": {
+    "directory": "public-workspace-io-r4-admission",
+    "manifest_sha256": "65cf4e11a41165f6968e12f7b53ac9e43d9791256011e36bcc02d4fb62da570b",
+    "files": {
+      "workspace-io-r4-admission.py": "ef980459e39226c8aae85188d31850fb2fc0d44797aef162e756965f2802a3a0",
+      "workspace-pin-originals.json": "1cf244a2da9b019d35284fffe9800c13f40d62c459937bad8224166c95cf87ac"
+    },
+    "admitted_state_agrees_with_created": true,
+    "disk_metadata_unchanged": true,
+    "original_state_sha256": "a3b4bfaa54a9df2f0cb542896dab3cb0ac995faa10e92c8379d534d5e53ad79c",
+    "journal_record_count": 33,
+    "final_actor_phases": {
+      "29": "finalize-ready",
+      "30": "io-intent-committed",
+      "31": "io-admission-verified",
+      "32": "actor-unknown"
+    },
+    "application_files_opened": 0
+  }
+}

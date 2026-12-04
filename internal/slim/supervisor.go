@@ -34,6 +34,19 @@ func (provider *IsolationProvider) ObserveAttempt(ctx context.Context, request p
 	if err != nil {
 		return engine.AttemptObservation{}, err
 	}
+	// A correlated socket response does not by itself close the interval after
+	// the first pidfd inspection. Revalidate the original boot/start/exe/cgroup
+	// and wrapper evidence, including handle-close errors, before publishing it.
+	process, err = provider.inspectLauncher(ctx, request.Receipt, reference)
+	if err != nil {
+		return engine.AttemptObservation{}, err
+	}
+	if process.Presence != providerapi.PresencePresent {
+		return engine.AttemptObservation{}, errors.New("Attempt wrapper identity changed during control observation")
+	}
+	if err := ctx.Err(); err != nil {
+		return engine.AttemptObservation{}, err
+	}
 	result := engine.AttemptObservation{Evidence: observation.EvidenceSHA256}
 	switch observation.State {
 	case shim.StatePrepared:
@@ -62,10 +75,10 @@ func (provider *IsolationProvider) ObserveAttempt(ctx context.Context, request p
 }
 
 // terminalReasonFailsStart distinguishes failure to establish a publishable
-// workload from a child that was published and only later exited or lost
-// trustworthy wait evidence.
+// workload, including a quiescent unknown-exec abort, from a child that was
+// published and only later exited or lost trustworthy wait evidence.
 func terminalReasonFailsStart(reason shim.TerminalReason) bool {
-	return reason == shim.TerminalStartFailed || reason == shim.TerminalLaunchAborted
+	return reason == shim.TerminalStartFailed || reason == shim.TerminalLaunchAborted || reason == shim.TerminalStartUnknown
 }
 
 // inspectAttemptShim performs one fresh owner-scoped inspection and validates all wrapper identity fields.
@@ -88,6 +101,15 @@ func (provider *IsolationProvider) inspectAttemptShim(ctx context.Context, refer
 	}
 	if err := provider.validateAttemptObservation(reference, *response.Observation); err != nil {
 		return shim.Observation{}, err
+	}
+	if verifier, ok := provider.launcher.(interface {
+		VerifyAttemptWallTimeObservation(context.Context, ResourceReference, shim.Observation) error
+	}); ok {
+		if err := verifier.VerifyAttemptWallTimeObservation(ctx, reference, *response.Observation); err != nil {
+			return shim.Observation{}, err
+		}
+	} else if response.Observation.WallTime != nil {
+		return shim.Observation{}, errors.New("timed supervision lacks strong launcher readback")
 	}
 	return response.Observation.Clone(), nil
 }

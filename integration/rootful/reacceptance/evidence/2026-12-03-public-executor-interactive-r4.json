@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "98300bcc-61d0-4353-a868-9f3e83e6c95c",
+    "candidate": "e4971b87c63f3fafb2be582d7b99862877d94b83",
+    "gate": "public-executor-interactive-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "27e7cd0b-c60a-4255-b315-31c2b88ae2d5"
+  },
+  "archive_sha256": "e05a49d73556d891b535de9439a1398cb85eeeebab53914ccad02d3758c1ee37",
+  "native_elapsed_seconds": 26.66,
+  "originals": {
+    "commands": {
+      "background_running_before_public_stop": true,
+      "foreground_exit_code": 23,
+      "original_pty_readback": [
+        41,
+        93
+      ]
+    },
+    "gate": "public-executor-interactive-v1",
+    "incarnation": "3d3a8d8d6238532d09fdd92806e938074bae0d1e44a2c6df",
+    "boot_id": "98300bcc-61d0-4353-a868-9f3e83e6c95c",
+    "original_resources_before": 11,
+    "original_resources_after": 11,
+    "original_resources_absent": 11,
+    "application_exit": 0
+  },
+  "guest_core": {
+    "uuid": "27e7cd0b-c60a-4255-b315-31c2b88ae2d5",
+    "boot_id": "98300bcc-61d0-4353-a868-9f3e83e6c95c",
+    "original_core_pattern": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+    "read_back": "core\n",
+    "unchanged_through_native": true,
+    "one_write_bytes": 5,
+    "all_originals_closed": true
+  },
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "916f2feb28cacfa71b4c6da92d379ff1fa15ab43531eb28328511d6f67448a55",
+    "opt/m5-public-executor/evidence/native-invocation.json": "724312ab2542875094de6b51f236cd29d29b5753d500c9bf6d782656710d227d",
+    "m5e/evidence/environment.json": "d9da474b25f1200e7335cb44cb5e2f482934db57d5c42893a11c20a70a1bbc7d",
+    "opt/m5-public-executor/evidence/046-public-executor-interactive.stdout": "39f8186e2930f18add24143bee73f060cb5fd117727a97078ad71afb0654cfc8",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "m5e/evidence/interactive-commands.json": "5ccf93b14ce0bcc4c8ae8a999c9368f1ef58ff245b2c4c94b0b585323597306d",
+    "m5e/evidence/interactive-shutdown.json": "499931f9f074dbcd38c207c174ebf533de5a5993387c676eaf63312d4b4bb3ec",
+    "m5e/evidence/public-wait.json": "354a947c1a1227d9d58b2a28b17d5c5f6221491c781d15408598a6aa725f9549",
+    "m5e/evidence/terminal.json": "354a947c1a1227d9d58b2a28b17d5c5f6221491c781d15408598a6aa725f9549",
+    "m5e/evidence/interactive-summary.json": "0fab10510d91524a465af0b4c5a5d3551b6be3fe2d0140d01e2a807f6596134a",
+    "m5e/evidence/stop.json": "f754eaa5d35bb48e0c491bbf3dc28dd5915183c38101a6f9e2aec7e388a20e2b",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/created-state.json": "fbbd9d9f81309099a3ccf33d9585f3a77a9d36da989314492c8cff548b5fdf39",
+    "m5e/evidence/present.json": "af3bbd55376b0bb9f5c3521859d21437902170ea985f657f0043ec5026df0345",
+    "m5e/evidence/interactive-state.json": "dc9cf4badcf28937852d342f2eefdb07a1b464fe5d53571848e9c7482eb58d73",
+    "m5e/evidence/interactive-present.json": "af3bbd55376b0bb9f5c3521859d21437902170ea985f657f0043ec5026df0345",
+    "m5e/evidence/application-ready.json": "a6d68e5953813c37ed2af6c1bbc7ac04281c4b0b3d042cceac641fa8725d539f"
+  },
+  "m5_complete": false,
+  "commands": {
+    "response_count": 13,
+    "pages": {
+      "back-ready": {
+        "command": "back",
+        "stream": "stdout",
+        "frames": 1,
+        "payload_bytes": 11,
+        "payload_sha256": "c2ee5992717e674ddc96bf055f8d793d2d83695af30aeb9629c9b38665dc32c1"
+      },
+      "back-input": {
+        "command": "back",
+        "stream": "stdout",
+        "frames": 2,
+        "payload_bytes": 20,
+        "payload_sha256": "fc6b844e2230f8718950cd67b9090b06fcd14f1f070119f88cf3014b2f879285"
+      },
+      "front-ready": {
+        "command": "front",
+        "stream": "pty",
+        "frames": 1,
+        "payload_bytes": 6,
+        "payload_sha256": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5"
+      },
+      "front-output": {
+        "command": "front",
+        "stream": "pty",
+        "frames": 2,
+        "payload_bytes": 24,
+        "payload_sha256": "4dbc51c0033b8fa2768597bdac80ecd2c23f98bdedbb1888b25c561563e7930d"
+      }
+    },
+    "initial_pty": [
+      24,
+      80
+    ],
+    "resized_pty": [
+      41,
+      93
+    ],
+    "resize_replay_identical": true,
+    "pty_close_stdin": "unsupported_mode",
+    "foreground": {
+      "command_id": "front",
+      "state": "exited",
+      "exit_code": 23,
+      "stdout": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "stderr": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "pty": {
+        "sequence": 2,
+        "observed_bytes": 24,
+        "retained_bytes": 24,
+        "dropped_bytes": 0,
+        "eof": true
+      },
+      "io_mode": "pty",
+      "background": false,
+      "rows": 41,
+      "columns": 93,
+      "final_cursor": 2,
+      "observed_cursor": 2,
+      "spool_bytes": 594,
+      "truncated": false,
+      "output_complete": true,
+      "raw_sha256": "cbbf3a123f26a82c86c6ea9b9ac2da3cc77d1a2ff31060474f9a20c98ad598af",
+      "input_queued_bytes": 4,
+      "input_written_bytes": 4,
+      "input_lost_bytes": 0,
+      "input_closed": true,
+      "cancel_delivered": false
+    },
+    "background_before_stop": {
+      "command_id": "back",
+      "state": "running",
+      "stdout": {
+        "sequence": 2,
+        "observed_bytes": 20,
+        "retained_bytes": 20,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "stderr": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "pty": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "io_mode": "pipe",
+      "background": true,
+      "final_cursor": 2,
+      "observed_cursor": 2,
+      "spool_bytes": 594,
+      "truncated": false,
+      "output_complete": false,
+      "input_queued_bytes": 1,
+      "input_written_bytes": 1,
+      "input_lost_bytes": 0,
+      "input_closed": false,
+      "cancel_delivered": false
+    }
+  },
+  "public_lifecycle": {
+    "stop_operation": "op-smoke-stop",
+    "wait_outcome": {
+      "presence": "captured",
+      "exit_code": 0,
+      "oom": "false",
+      "started_at": "2026-12-03T00:23:46.655931751Z",
+      "finished_at": "2026-12-03T00:23:51.799364988Z",
+      "running_duration_ns": 5143433326
+    },
+    "delete_operation": "op-smoke-delete",
+    "wrapper_sha256": "9959f6be533ef5a77d6dbd147e9d7385e745fc12828c90fecde81165a1c04bcb"
+  },
+  "host": {
+    "result_directory": "public-executor-interactive/r4",
+    "result_manifest_sha256": "7229da5493528db3f76db71ce2b465931dd41383bb3bcefd5f69e788ec2d78dc",
+    "result_file_count": 20,
+    "independent_audit_sha256": "6ec9f5ca75c33ad008a1ec1fc3a53ed796baaa41193ab4b1d2a32e537c886186",
+    "configuration_manifest_sha256": "90d89fcc1645d9de3250f9463f2a71a395345603c397aa146bb77a1a3a3a7c8f",
+    "inputs_manifest_sha256": "a83470d3910bd901b4a23a76adf12217622bb7df9eb027db29fb1f01916ccfe8",
+    "inputs_after_elf_sha256": "ed65036be95a335a45731c4cefcf94e1590c5288ef0fe3b64674c73fe9332e41",
+    "native_exit": 0,
+    "driver_exit": 0,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1114714112,
+    "vm_peak_tasks": 36,
+    "limits_directory": "resource-limits/public-executor-interactive/r4",
+    "limits_manifest_sha256": "3e08c49bb8de7e3e9ef163347ed554c8984cd3f51a2c46a3d40668a4bdf66136",
+    "readings_sha256": "62553d0a35447d6402ddef314d2af4a8e9a5bc6f49c57b94d8ed9c05016e1221"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "78adc063-c415-4739-a8ee-3092ccde575d",
+    "candidate": "b8f37ebc84b344f5d37579e276f9650e6da7f69c",
+    "gate": "public-executor-workspace-io-v1",
+    "last_stage": "container-create",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "cebbd017-493a-4ce8-af9f-8838262f1157"
+  },
+  "archive_sha256": "005b1e235247450e2b77695d736055016cf04bf9a0904ab3b3625440d9fabd7a",
+  "native_exit": 1,
+  "test": "TestNativePublicExecutorWorkspaceIO",
+  "native_elapsed_seconds": 12.11,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "e1af046b14fe28074281796837cccc2481bcf295699e9fc9f268e3b78dda20d7",
+    "m5e/evidence/environment.json": "cef85519fd1c2354ebc83669e33c44589948860af0c028b43abbf589c01d88b9",
+    "opt/m5-public-executor/evidence/native-invocation.json": "e75761b2363637a02e29cec44d4b063df95e31545338a2b82cc8ddb1311ed835",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/048-public-executor-workspace-io.stdout": "4ae079c42f8514e4951c98625b7d41fab2387922bf33a3b5d4d665251ecf2cce",
+    "opt/m5-public-executor/evidence/partition-readback.json": "603ce9db95c616eae15f3e88820cadf2d2ff9921bd3cfe8442f67c0b2645ce35",
+    "m5e/evidence/io-disks.json": "22b169b76ebe2f0f76fe75cebf6b80bfea906b2eed967953d0560a28b12b7dda",
+    "opt/m5-public-executor/evidence/plain-mount.json": "b7a7a84a64f1b23b7834b969c9fa2ffda375b8bdda304efa51d14c09ce931704",
+    "opt/m5-public-executor/evidence/quota-mount.json": "52fe47cb6ec35b67fe83887f5add933f7670c638465e6d121a60174a5336bfc6",
+    "m5e/evidence/failure-stages.json": "f7e4981d9ef1f9c3719b223ea68ff171e52f16abc435f756da0558ca3bf88c14"
+  },
+  "backing_disks": {
+    "plain": {
+      "serial": "m5wsa-cebbd017493a",
+      "disk_device": "253:16",
+      "partition_uuid": "CC9429C1-4263-4B98-9F36-A1314C4A81BC",
+      "disk_sequence": 10,
+      "fs_uuid": "2641d3ae520e4380ac6a3f00abe862e9",
+      "mountinfo": "52 29 253:17 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb1 rw,dax=never",
+      "unique_mount_id": 4294968292
+    },
+    "quota": {
+      "serial": "m5wsb-cebbd017493a",
+      "disk_device": "253:32",
+      "partition_uuid": "BA181CB4-3E71-4F8D-B824-817997227A11",
+      "disk_sequence": 11,
+      "fs_uuid": "b8f35b8fa96c4a63a8b7f6ad77327494",
+      "mountinfo": "93 29 253:33 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc1 rw,prjquota,dax=never",
+      "unique_mount_id": 4294968300
+    }
+  },
+  "m5_complete": false,
+  "actor_phases": [
+    "actor-born",
+    "actor-configuration",
+    "newborn-inputs",
+    "application-spool-before",
+    "application-spool-created",
+    "application-spool-ready",
+    "newborn-prepared",
+    "newborn-cloned",
+    "newborn-observed",
+    "newborn-receipt",
+    "namespace-before",
+    "namespace-receipt",
+    "namespace-before",
+    "namespace-receipt",
+    "pin-before",
+    "pin-controller-before",
+    "pin-controller-attached",
+    "pin-owner",
+    "pin-receipt",
+    "source-reserve-before",
+    "source-reserved",
+    "source-enter",
+    "snapshot-prepared",
+    "overlay-complete",
+    "bundle-before",
+    "bundle-complete",
+    "finalize-before",
+    "rootfs-metadata-before",
+    "rootfs-metadata-ready",
+    "pid1-exchange-unknown",
+    "finalize-unknown"
+  ],
+  "private_diagnostics": [
+    "storage actor PID1 finalize prepare-rootfs: rootfs_failed: PID1 rootfs preparation failed: rootfs view mountinfo root is not a clean absolute path or authorized kernel label\n"
+  ],
+  "operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "bundle_prepare",
+      "result": "pending",
+      "state": "running",
+      "reason": "none"
+    }
+  ],
+  "retained_guest_members": [
+    "actor.log",
+    "environment.json",
+    "failure-stages.json",
+    "io-disks.json",
+    "result.json",
+    "sandbox.json"
+  ],
+  "host": {
+    "result_directory": "public-workspace-io/r3",
+    "result_manifest_sha256": "78e8016d03c919887270278847076adefe6c32e31ad715eed7794180f4da8895",
+    "result_file_count": 12,
+    "independent_audit_sha256": "f5ac4e1b6806335a6811e584adacccb59154016153b4996b6b352b25a7b7a687",
+    "configuration_manifest_sha256": "8238ad28695ce6bf6ea38dba945d37ee899d5021c77e89aa04054c12214359e0",
+    "inputs_manifest_sha256": "f45387c9335182a5a1686c48be064c8b4c356964a5eb89050a73be5f66d7a251",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 1,
+    "driver_exit": 1,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 16,
+    "helper_count": 15,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 30,
+    "vm_peak_bytes": 1111994368,
+    "vm_peak_tasks": 42,
+    "limits_directory": "resource-limits/public-workspace-io/r3",
+    "limits_manifest_sha256": "e1a9346776b17391a16fc3891e73fc6ffaed4eeac6564929cb5f0dafc635ede1",
+    "readings_sha256": "360f4dcbd33fe426233aa11efdc442753e174fbda03306ffd3368fd93f3e4d56"
+  },
+  "closed_disk": {
+    "directory": "public-workspace-io-r3-rootfs",
+    "manifest_sha256": "0019f666c8f9229b3bd1a650b2baa98f645c2c616a83a3232839e4dd068f603f",
+    "files": {
+      "workspace-io-r3-rootfs.py": "31a37daa6e19f42c3008cf184940ff8dd77461c1e92c2a5cf09b94d66184b714",
+      "workspace-pin-originals.json": "8611b4de3809f00bf6402afeb621faa10e6673b670a17cd2ab210946c740167e"
+    },
+    "original_state_sha256": "62d7e2ab546fa9ccf11e8a22e53505ca86b4dccb198d76cd2556fe034f6d6890",
+    "state_payload_sha256": "dad7b3274bcc3e902333266a80356615b5f23a5d2ed6a135f19c678f3b66bdce",
+    "journal_record_count": 32,
+    "receipt_kinds": [
+      "mount_namespace",
+      "mount_namespace_pin",
+      "bundle"
+    ],
+    "create_adopted": false,
+    "lease_revision": 3,
+    "lease_state": "reserved",
+    "mode": "rw",
+    "workspace_target": "/workspace",
+    "original_lease_pin_sha256": "3cf96f5657ad94b7981a970f9ff081fb326872c33c86be14e8ae130d7da9b16e",
+    "lease_pin_adopted": false,
+    "mount_receipt_present": false,
+    "original_target_namespace": {
+      "device": 4,
+      "inode": 4026532353
+    },
+    "original_quota_data": {
+      "inode": 23,
+      "generation": 3451598566
+    },
+    "record_28_pre_pivot_overlay": {
+      "complete_value_sha256": "e762f00105cc52f1ebb55a7a2142d4aaa3637220e1a1ee171431c5099bbec36a",
+      "decoded_sha256": "e762f00105cc52f1ebb55a7a2142d4aaa3637220e1a1ee171431c5099bbec36a",
+      "encoding": "text",
+      "bytes": 185,
+      "rows": [
+        {
+          "id": 334,
+          "parent": 329,
+          "device": "0:48",
+          "root": "/",
+          "target": "/tmp/mydocker-executor/rootfs",
+          "fs_type": "overlay",
+          "raw_sha256": "e762f00105cc52f1ebb55a7a2142d4aaa3637220e1a1ee171431c5099bbec36a"
+        }
+      ]
+    },
+    "read_requests": 42,
+    "application_files_opened": 0,
+    "disk_metadata_unchanged": true
+  },
+  "known_limits": [
+    "The persisted metadata-ready inventory covers one pre-pivot overlay row. The PID1 final Workspace mount table and its rejected field were not archived.",
+    "The gate stopped before mount ACK, seven-source I/O, Start, marker readback, application Wait, lease release and project retirement."
+  ]
+}

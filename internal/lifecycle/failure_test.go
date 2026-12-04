@@ -50,7 +50,7 @@ func TestFailContainerCreateAfterCompletedRollbackRetainsHistory(t *testing.T) {
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	request := ContainerCreateRequest{
 		OperationID: "op-fail-container", SandboxID: sandbox.ID, ContainerID: "container-fail", AttemptID: "attempt-fail",
-		Process: testProcessSpec(),
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-failure",
 	}
 	begin, err := coordinator.BeginContainerCreate(context.Background(), request)
 	if err != nil {
@@ -95,9 +95,51 @@ func TestFailContainerCreateAfterCompletedRollbackRetainsHistory(t *testing.T) {
 	if len(conditions) != 1 || conditions[0].Type != domain.ConditionFailure || conditions[0].Reason != string(operation.ReasonInternal) {
 		t.Fatalf("failure conditions = %#v", conditions)
 	}
+	assertCurrentPair := func(stage string) {
+		current, currentErr := coordinator.GetSandbox(context.Background(), request.SandboxID)
+		if currentErr != nil || current.Status.CurrentContainerID == nil || *current.Status.CurrentContainerID != request.ContainerID ||
+			current.Status.CurrentAttemptID == nil || *current.Status.CurrentAttemptID != request.AttemptID {
+			t.Fatalf("Sandbox current pair %s = (%#v, %v)", stage, current.Status, currentErr)
+		}
+	}
+	assertCurrentPair("after failed create")
+	if viewErr := store.View(context.Background(), func(reader state.Reader) error {
+		record, getErr := reader.GetContainerAttempt(request.ContainerID)
+		if getErr != nil {
+			return getErr
+		}
+		if record.CreateBinding == nil || record.FailedCreateRollbackProof == nil ||
+			record.CreateBinding.ContainerID != request.ContainerID || record.CreateBinding.AttemptID != request.AttemptID ||
+			record.CreateBinding.CreateOperationID != request.OperationID || !record.CreateBinding.RequestFingerprint.Equal(begin.Fingerprint) ||
+			record.FailedCreateRollbackProof.CreateOperationID != request.OperationID ||
+			record.FailedCreateRollbackProof.AttemptID != request.AttemptID {
+			t.Fatalf("persisted failed-create binding/proof = %#v/%#v", record.CreateBinding, record.FailedCreateRollbackProof)
+		}
+		_, getErr = reader.GetCompleteContainerCreateRollback(request.ContainerID)
+		return getErr
+	}); viewErr != nil {
+		t.Fatalf("read exact failed-create rollback proof: %v", viewErr)
+	}
 	replayed, err := coordinator.FailContainerCreateAfterRollback(context.Background(), failureRequest)
 	if err == nil || replayed.Resolution != operation.ResolutionReplay || !reflect.DeepEqual(replayed.ContainerAttempt, failed.ContainerAttempt) {
 		t.Fatalf("FailContainerCreateAfterRollback(retry) = (%#v, %v)", replayed, err)
+	}
+	assertCurrentPair("after exact failure replay")
+	deleteRequest := ContainerActionRequest{OperationID: "op-delete-failed-container", ContainerID: request.ContainerID}
+	deleting, err := coordinator.BeginContainerDelete(context.Background(), deleteRequest)
+	if err != nil {
+		t.Fatalf("BeginContainerDelete(failed history) error = %v", err)
+	}
+	deleted, err := coordinator.ConfirmContainerDelete(context.Background(), ContainerConfirmRequest{
+		OperationID: deleteRequest.OperationID, ContainerID: deleteRequest.ContainerID,
+		Fingerprint: deleting.Fingerprint, Verification: testVerification(VerificationAttemptAbsent, nil),
+	})
+	if err != nil || !deleted.Removed {
+		t.Fatalf("ConfirmContainerDelete(failed history) = (%#v, %v)", deleted, err)
+	}
+	current, err := coordinator.GetSandbox(context.Background(), request.SandboxID)
+	if err != nil || current.Status.CurrentContainerID != nil || current.Status.CurrentAttemptID != nil {
+		t.Fatalf("Sandbox current pair after failed-history delete = (%#v, %v)", current.Status, err)
 	}
 }
 
@@ -108,7 +150,7 @@ func TestFailContainerCreateRejectsPendingRollback(t *testing.T) {
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	request := ContainerCreateRequest{
 		OperationID: "op-pending-rollback", SandboxID: sandbox.ID, ContainerID: "container-pending", AttemptID: "attempt-pending",
-		Process: testProcessSpec(),
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-pending",
 	}
 	begin, err := coordinator.BeginContainerCreate(context.Background(), request)
 	if err != nil {
@@ -151,5 +193,77 @@ func TestFailContainerCreateRejectsPendingRollback(t *testing.T) {
 	progress, getErr := coordinator.GetOperationProgress(context.Background(), request.OperationID)
 	if getErr != nil || progress.Operation.State != operation.StateRunning || !progress.Rollback[0].Started || progress.Rollback[0].Succeeded {
 		t.Fatalf("GetOperationProgress(after rejected failure) = (%#v, %v)", progress, getErr)
+	}
+}
+
+// missingCreateBindingStore simulates an alternate Store returning a corrupt
+// Creating projection to the lifecycle transaction while its durable backing
+// data remains valid under the state package's stricter commit invariant.
+type missingCreateBindingStore struct {
+	state.Store
+	containerID domain.ContainerID
+}
+
+// Update masks the original-create binding only inside the supplied callback,
+// allowing the lifecycle fail-closed guard to be tested without committing an
+// invalid v7 ownership graph to MemoryStore.
+func (store missingCreateBindingStore) Update(ctx context.Context, fn func(state.Tx) error) error {
+	return store.Store.Update(ctx, func(tx state.Tx) error {
+		return fn(missingCreateBindingTx{Tx: tx, containerID: store.containerID})
+	})
+}
+
+// missingCreateBindingTx removes the binding from the selected pair returned
+// to the caller and delegates every other read and mutation unchanged.
+type missingCreateBindingTx struct {
+	state.Tx
+	containerID domain.ContainerID
+}
+
+// GetContainerAttempt returns a cloned corrupt projection for the selected
+// pair so rejection cannot mutate or weaken the valid underlying fixture.
+func (tx missingCreateBindingTx) GetContainerAttempt(containerID domain.ContainerID) (state.ContainerAttemptRecord, error) {
+	record, err := tx.Tx.GetContainerAttempt(containerID)
+	if err == nil && containerID == tx.containerID {
+		record.CreateBinding = nil
+	}
+	return record, err
+}
+
+// TestFailContainerCreateRejectsMissingOriginalBinding verifies a corrupt
+// Store projection cannot be terminalized without proving which exact create
+// published the Creating pair.
+func TestFailContainerCreateRejectsMissingOriginalBinding(t *testing.T) {
+	abstractCoordinator, store := testCoordinator(t)
+	sandbox := createReadySandbox(t, abstractCoordinator, "sandbox-missing-create-binding")
+	seedCoordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
+	request := ContainerCreateRequest{
+		OperationID: "op-missing-create-binding", SandboxID: sandbox.ID,
+		ContainerID: "container-missing-create-binding", AttemptID: "attempt-missing-create-binding",
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-missing-create-binding",
+	}
+	begin, err := seedCoordinator.BeginContainerCreate(context.Background(), request)
+	if err != nil {
+		t.Fatalf("BeginContainerCreate() setup error = %v", err)
+	}
+	coordinator := testCoordinatorForStoreProfile(t, missingCreateBindingStore{
+		Store: store, containerID: request.ContainerID,
+	}, state.HostProfileLinuxM2)
+
+	_, err = coordinator.FailContainerCreateAfterRollback(context.Background(), ContainerCreateFailureRequest{
+		OperationID: request.OperationID, ContainerID: request.ContainerID, Fingerprint: begin.Fingerprint,
+		Failure:      Failure{Reason: operation.ReasonInternal, Message: "fixture failure before host effects"},
+		Verification: testVerification(VerificationAttemptAbsent, nil),
+	})
+	if !domain.IsCode(err, domain.CodeFailedPrecondition) {
+		t.Fatalf("FailContainerCreateAfterRollback(missing binding) error = %v, want failed precondition", err)
+	}
+	persisted, getErr := coordinator.GetContainer(context.Background(), request.ContainerID)
+	if getErr != nil || persisted.Attempt.Phase != domain.AttemptCreating {
+		t.Fatalf("GetContainer(after missing-binding rejection) = (%#v, %v), want Creating", persisted, getErr)
+	}
+	progress, getErr := coordinator.GetOperationProgress(context.Background(), request.OperationID)
+	if getErr != nil || !progress.Operation.State.Active() || progress.Operation.Stage != operation.StagePersistIntent {
+		t.Fatalf("GetOperationProgress(after missing-binding rejection) = (%#v, %v), want active persist intent", progress, getErr)
 	}
 }

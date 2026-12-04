@@ -20,45 +20,77 @@ import (
 
 // fakeHost is a deterministic in-memory implementation of every M3 provider boundary.
 type fakeHost struct {
-	mu                      sync.Mutex
-	present                 map[ownership.Kind]bool
-	receipts                map[ownership.Kind]ownership.Receipt
-	created                 map[ownership.Kind]int
-	callOrder               []ownership.Kind
-	namespaceRequests       []provider.NamespaceRequest
-	rootfsRequests          []provider.RootfsRequest
-	attempt                 AttemptObservation
-	attemptSequence         []AttemptObservation
-	failBeforeEnsureKind    ownership.Kind
-	failAfterEnsureKind     ownership.Kind
-	rollbackRequiredKind    ownership.Kind
-	failInspectKind         ownership.Kind
-	inspectUnavailableKind  ownership.Kind
-	failCleanupKind         ownership.Kind
-	failedOnce              bool
-	cleanupFailedOnce       bool
-	failAfterRelease        bool
-	releaseFailedOnce       bool
-	releaseCalls            int
-	terminalAfterRelease    bool
-	unknownStartFailure     bool
-	signalResponses         map[string]provider.SignalObservation
-	signalDeliveries        int
-	failAfterSignal         bool
-	signalFailedOnce        bool
-	signalNotRunning        bool
-	signalSteps             chan<- provider.SignalStep
-	observeUnavailable      bool
-	observeErr              error
-	observeEntered          chan<- struct{}
-	observeRelease          <-chan struct{}
-	keepRunningAfterInitial bool
-	cancelNextObservation   func()
-	signalDeliveredAt       time.Time
-	oom                     uint64
-	oomKill                 uint64
-	oomGroupKill            uint64
-	snapshotOOMHook         func()
+	mu                       sync.Mutex
+	present                  map[ownership.Kind]bool
+	receipts                 map[ownership.Kind]ownership.Receipt
+	created                  map[ownership.Kind]int
+	callOrder                []ownership.Kind
+	cleanupOrder             []ownership.Kind
+	namespaceRequests        []provider.NamespaceRequest
+	initRequests             []provider.InitProcessRequest
+	rootfsRequests           []provider.RootfsRequest
+	imageProcessRequests     []provider.ImageProcessRequest
+	snapshotRequests         []provider.SnapshotRequest
+	snapshotCancelRequests   []provider.SnapshotCancelRequest
+	snapshotCancelErr        error
+	snapshotCancelHook       func()
+	bundleRequests           []provider.BundleRequest
+	resolvedBundleRootfsView *domain.AttemptRootfsViewSpec
+	dropBundleRootfsView     bool
+	releaseGateRequests      []provider.ReleaseGateRequest
+	resolvedImageProcess     domain.ProcessSpec
+	resolvedBundleProcess    domain.ProcessSpec
+	bundleProcessOverride    *domain.ProcessSpec
+	resolveProcessErr        error
+	resolveProcessCalls      int
+	filesystemUsageRequests  []provider.FilesystemUsageRequest
+	filesystemUsageResult    *provider.FilesystemUsageObservation
+	filesystemDiscoveryErr   error
+	filesystemDiscoveryCalls int
+	filesystemUsageErr       error
+	failResolveBundle        bool
+	resolveBundleFailedOnce  bool
+	attempt                  AttemptObservation
+	attemptSequence          []AttemptObservation
+	failBeforeEnsureKind     ownership.Kind
+	failAfterEnsureKind      ownership.Kind
+	rollbackRequiredKind     ownership.Kind
+	failInspectKind          ownership.Kind
+	inspectUnavailableKind   ownership.Kind
+	failCleanupKind          ownership.Kind
+	failedOnce               bool
+	cleanupFailedOnce        bool
+	failAfterRelease         bool
+	releaseFailedOnce        bool
+	releaseCalls             int
+	terminalAfterRelease     bool
+	unknownStartFailure      bool
+	signalResponses          map[string]provider.SignalObservation
+	signalDeliveries         int
+	failAfterSignal          bool
+	signalFailedOnce         bool
+	signalNotRunning         bool
+	signalSteps              chan<- provider.SignalStep
+	observeUnavailable       bool
+	observeErr               error
+	observeEntered           chan<- struct{}
+	observeRelease           <-chan struct{}
+	keepRunningAfterInitial  bool
+	cancelNextObservation    func()
+	signalDeliveredAt        time.Time
+	oom                      uint64
+	oomKill                  uint64
+	oomGroupKill             uint64
+	snapshotOOMHook          func()
+	networkStore             state.Store
+	networkResolveCalls      int
+	networkPreflightCalls    int
+	networkVerifyCalls       int
+	networkConfigRevision    string
+	failNetworkResolve       bool
+	failNetworkPreflight     bool
+	networkAllocationError   error
+	networkStatusOverride    *domain.NetworkStatus
 }
 
 // newFakeHost returns a provider whose shim starts prepared and changes state only through gate or signal calls.
@@ -75,8 +107,11 @@ func newFakeHost() *fakeHost {
 // testEngine builds a Linux-profile engine and bounded rollback registry over the fake host.
 func testEngine(t *testing.T, host *fakeHost) (*Engine, *state.MemoryStore) {
 	t.Helper()
-	providers := testProviders(t, host)
 	store := state.NewMemoryStore()
+	host.mu.Lock()
+	host.networkStore = store
+	host.mu.Unlock()
+	providers := testProviders(t, host)
 	engine, err := NewWithClock(store, providers, fixedClock{})
 	if err != nil {
 		t.Fatalf("new engine: %v", err)
@@ -103,11 +138,35 @@ func testProviders(t *testing.T, host *fakeHost) Providers {
 		provider.RollbackRegistration{Provider: ownership.ProviderLinux, Action: ownership.ActionCloseStreams, Handler: func(_ context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
 			return host.remove(provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt}, receipt.Kind)
 		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderFilesystem, Action: ownership.ActionRemoveSnapshot, Handler: func(_ context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.remove(provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt}, receipt.Kind)
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderFilesystem, Action: ownership.ActionUnmountOverlay, Handler: func(_ context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.remove(provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt}, receipt.Kind)
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderFilesystem, Action: ownership.ActionRemoveBundle, Handler: func(_ context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.remove(provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt}, receipt.Kind)
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderNetwork, Action: ownership.ActionReleaseNetworkAllocation, Handler: func(ctx context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.RemoveNetworkResource(ctx, provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt})
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderNetwork, Action: ownership.ActionDeleteNetworkLink, Handler: func(ctx context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.RemoveNetworkResource(ctx, provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt})
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderNetwork, Action: ownership.ActionDetachBridge, Handler: func(ctx context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.RemoveNetworkResource(ctx, provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt})
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderNetwork, Action: ownership.ActionRemoveNetworkConfiguration, Handler: func(ctx context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.RemoveNetworkResource(ctx, provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt})
+		}},
+		provider.RollbackRegistration{Provider: ownership.ProviderNetwork, Action: ownership.ActionRemoveFirewallRules, Handler: func(ctx context.Context, _ ownership.OwnerKey, receipt ownership.Receipt) (provider.CleanupObservation, error) {
+			return host.RemoveNetworkResource(ctx, provider.OwnedReceiptRequest{Owner: receipt.Owner, Receipt: receipt})
+		}},
 	)
 	if err != nil {
 		t.Fatalf("new rollback registry: %v", err)
 	}
-	return Providers{Cgroup: host, Isolation: host, Supervisor: host, Rollback: registry}
+	return Providers{Cgroup: host, Isolation: host, Filesystem: host, Network: host, Supervisor: host, Rollback: registry}
 }
 
 // prepareCreatedContainer drives the canonical fake Sandbox and Container acquisition path so Start tests begin at the durable Created boundary.
@@ -170,6 +229,190 @@ func (clock *manualClock) Set(now time.Time) {
 	clock.mu.Lock()
 	defer clock.mu.Unlock()
 	clock.now = now
+}
+
+// ResolveIntent returns deterministic opaque configuration evidence for the
+// requested fake network without creating any resource.
+func (host *fakeHost) ResolveIntent(_ context.Context, request provider.ResolveNetworkIntentRequest) (provider.ResolvedNetworkIntent, error) {
+	if err := request.Validate(); err != nil {
+		return provider.ResolvedNetworkIntent{}, err
+	}
+	host.mu.Lock()
+	defer host.mu.Unlock()
+	host.networkResolveCalls++
+	if host.failNetworkResolve {
+		return provider.ResolvedNetworkIntent{}, errors.New("injected network resolution failure")
+	}
+	revision := host.networkConfigRevision
+	if revision == "" {
+		revision = "1"
+	}
+	digest, err := ownership.EvidenceDigest(map[string]string{"network_id": request.Intent.Attachments[0], "revision": revision})
+	if err != nil {
+		return provider.ResolvedNetworkIntent{}, err
+	}
+	return provider.ResolvedNetworkIntent{NetworkID: provider.OpaqueID(request.Intent.Attachments[0]), ConfigDigest: digest}, nil
+}
+
+// InspectNetworkCapabilities reports the complete fake M4C feature set unless
+// a test injects a fail-closed preflight result.
+func (host *fakeHost) InspectNetworkCapabilities(_ context.Context, requirements provider.NetworkRequirements) (provider.NetworkCapabilities, error) {
+	if err := requirements.Validate(); err != nil {
+		return provider.NetworkCapabilities{}, err
+	}
+	host.mu.Lock()
+	defer host.mu.Unlock()
+	host.networkPreflightCalls++
+	capabilities := provider.NetworkCapabilities{Rootful: true, IPv4: true, Veth: true, Bridge: true, NFTables: true}
+	if host.failNetworkPreflight {
+		capabilities.NFTables = false
+	}
+	return capabilities, nil
+}
+
+// EnsureAllocation persists one deterministic fake address reservation before
+// returning its owner-bound acquisition receipt.
+func (host *fakeHost) EnsureAllocation(ctx context.Context, request provider.NetworkAllocationRequest) (ownership.Receipt, error) {
+	if err := request.Validate(); err != nil {
+		return ownership.Receipt{}, err
+	}
+	host.mu.Lock()
+	allocationErr := host.networkAllocationError
+	host.mu.Unlock()
+	if allocationErr != nil {
+		return ownership.Receipt{}, provider.MarkNoEffect(allocationErr)
+	}
+	receipt, err := host.ensure(request.Owner, ownership.KindNetworkAllocation)
+	if err != nil {
+		return ownership.Receipt{}, err
+	}
+	host.mu.Lock()
+	store := host.networkStore
+	host.mu.Unlock()
+	if store == nil {
+		return ownership.Receipt{}, errors.New("fake network allocation store is unavailable")
+	}
+	address := request.Intent.RequestedAddress
+	if address == "" {
+		address = "10.42.0.8"
+	}
+	record := state.NetworkAllocationRecord{
+		SchemaVersion: state.SchemaVersionV1, Owner: request.Owner, SandboxID: request.SandboxID,
+		NetworkID: string(request.Network.NetworkID), ConfigurationSHA256: request.Network.ConfigDigest,
+		Address:             address,
+		ControlPortMappings: append([]domain.PortMapping(nil), request.Intent.ControlPortMappings...),
+		PreviewPortMappings: append([]domain.PortMapping(nil), request.Intent.PreviewPortMappings...),
+		EgressAllowlist:     append([]domain.EgressEndpoint(nil), request.Intent.EgressAllowlist...),
+		NetworkNamespace:    request.Namespace.Clone(),
+	}
+	if err := store.Update(ctx, func(tx state.Tx) error {
+		_, putErr := tx.PutNetworkAllocation(record, 0)
+		return putErr
+	}); err != nil {
+		return ownership.Receipt{}, err
+	}
+	return receipt, nil
+}
+
+// EnsureLink creates or rediscovers the fake link after validating its exact allocation dependency.
+func (host *fakeHost) EnsureLink(_ context.Context, request provider.NetworkLinkRequest) (ownership.Receipt, error) {
+	if err := request.Validate(); err != nil {
+		return ownership.Receipt{}, err
+	}
+	return host.ensure(request.Owner, ownership.KindNetworkLink)
+}
+
+// EnsureBridgeAttachment creates or rediscovers the fake managed-bridge membership.
+func (host *fakeHost) EnsureBridgeAttachment(_ context.Context, request provider.BridgeAttachmentRequest) (ownership.Receipt, error) {
+	if err := request.Validate(); err != nil {
+		return ownership.Receipt{}, err
+	}
+	return host.ensure(request.Owner, ownership.KindBridgeAttachment)
+}
+
+// EnsureNetworkConfiguration creates or rediscovers the fake namespace-side address and route state.
+func (host *fakeHost) EnsureNetworkConfiguration(_ context.Context, request provider.NetworkConfigurationRequest) (ownership.Receipt, error) {
+	if err := request.Validate(); err != nil {
+		return ownership.Receipt{}, err
+	}
+	return host.ensure(request.Owner, ownership.KindNetworkConfiguration)
+}
+
+// EnsureFirewall creates or rediscovers the fake owner-scoped forwarding rules.
+func (host *fakeHost) EnsureFirewall(_ context.Context, request provider.FirewallRequest) (ownership.Receipt, error) {
+	if err := request.Validate(); err != nil {
+		return ownership.Receipt{}, err
+	}
+	return host.ensure(request.Owner, ownership.KindFirewallRules)
+}
+
+// VerifyNetwork returns one public ready projection only after every fake network effect remains present.
+func (host *fakeHost) VerifyNetwork(_ context.Context, request provider.NetworkVerificationRequest) (domain.NetworkStatus, error) {
+	if err := request.Validate(); err != nil {
+		return domain.NetworkStatus{}, err
+	}
+	host.mu.Lock()
+	defer host.mu.Unlock()
+	host.networkVerifyCalls++
+	for _, kind := range []ownership.Kind{
+		ownership.KindNetworkAllocation, ownership.KindNetworkLink, ownership.KindBridgeAttachment,
+		ownership.KindNetworkConfiguration, ownership.KindFirewallRules,
+	} {
+		if !host.present[kind] {
+			return domain.NetworkStatus{}, fmt.Errorf("fake network verification found %s absent", kind)
+		}
+	}
+	if host.networkStatusOverride != nil {
+		return host.networkStatusOverride.Clone(), nil
+	}
+	address := request.Intent.RequestedAddress
+	if address == "" {
+		address = "10.42.0.8"
+	}
+	return domain.NetworkStatus{
+		Mode: domain.NetworkModeBridge, Ready: true,
+		Attachments: []domain.NetworkAttachmentStatus{{
+			NetworkID: string(request.Network.NetworkID), Address: address, Gateway: "10.42.0.1",
+			ControlPortMappings: append([]domain.PortMapping(nil), request.Intent.ControlPortMappings...),
+			PreviewPortMappings: append([]domain.PortMapping(nil), request.Intent.PreviewPortMappings...),
+			EgressAllowlist:     append([]domain.EgressEndpoint(nil), request.Intent.EgressAllowlist...), Ready: true,
+		}},
+	}, nil
+}
+
+// InspectNetworkResource returns owner-verified fake presence for one M4C receipt.
+func (host *fakeHost) InspectNetworkResource(_ context.Context, request provider.OwnedReceiptRequest) (provider.ResourceObservation, error) {
+	return host.inspect(request, request.Receipt.Kind)
+}
+
+// RemoveNetworkResource proves one fake M4C effect absent and atomically drops
+// its allocation record when the dependency-reverse sequence reaches IPAM.
+func (host *fakeHost) RemoveNetworkResource(ctx context.Context, request provider.OwnedReceiptRequest) (provider.CleanupObservation, error) {
+	observation, err := host.remove(request, request.Receipt.Kind)
+	if err != nil || request.Receipt.Kind != ownership.KindNetworkAllocation {
+		return observation, err
+	}
+	host.mu.Lock()
+	store := host.networkStore
+	host.mu.Unlock()
+	if store == nil {
+		return provider.CleanupObservation{}, errors.New("fake network allocation store is unavailable")
+	}
+	if err := store.Update(ctx, func(tx state.Tx) error {
+		records, listErr := tx.ListNetworkAllocations()
+		if listErr != nil {
+			return listErr
+		}
+		for _, record := range records {
+			if record.Owner == request.Owner {
+				return tx.DeleteNetworkAllocation(record.NetworkID, record.SandboxID, record.Revision)
+			}
+		}
+		return nil
+	}); err != nil {
+		return provider.CleanupObservation{}, err
+	}
+	return observation, nil
 }
 
 // TestEngineRunsFullLifecycleThroughCheckpointedProviders verifies the public engine path and reverse cleanup order.
@@ -793,6 +1036,10 @@ func (host *fakeHost) EnsureInitProcess(_ context.Context, request provider.Init
 	if err := request.Validate(); err != nil {
 		return ownership.Receipt{}, err
 	}
+	request = request.Clone()
+	host.mu.Lock()
+	host.initRequests = append(host.initRequests, request)
+	host.mu.Unlock()
 	return host.ensure(request.Owner, ownership.KindInitProcess)
 }
 
@@ -817,10 +1064,7 @@ func (host *fakeHost) EnsureRootfs(_ context.Context, request provider.RootfsReq
 	if err := request.Validate(); err != nil {
 		return ownership.Receipt{}, err
 	}
-	request.Process = request.Process.Clone()
-	request.PID = request.PID.Clone()
-	request.Mount = request.Mount.Clone()
-	request.DNS = append([]string(nil), request.DNS...)
+	request = request.Clone()
 	host.mu.Lock()
 	host.rootfsRequests = append(host.rootfsRequests, request)
 	host.mu.Unlock()
@@ -865,6 +1109,11 @@ func (host *fakeHost) ensure(owner ownership.OwnerKey, kind ownership.Kind) (own
 	providerName := ownership.ProviderLinux
 	if kind == ownership.KindSandboxCgroup || kind == ownership.KindKeeperCgroup || kind == ownership.KindAttemptCgroup {
 		providerName = ownership.ProviderCgroupV2
+	} else if kind == ownership.KindSnapshot || kind == ownership.KindOverlayMount || kind == ownership.KindBundle {
+		providerName = ownership.ProviderFilesystem
+	} else if kind == ownership.KindNetworkAllocation || kind == ownership.KindNetworkLink ||
+		kind == ownership.KindBridgeAttachment || kind == ownership.KindNetworkConfiguration || kind == ownership.KindFirewallRules {
+		providerName = ownership.ProviderNetwork
 	}
 	evidence, err := ownership.EvidenceDigest(struct {
 		Owner ownership.OwnerKey `json:"owner"`
@@ -998,6 +1247,7 @@ func (host *fakeHost) remove(request provider.OwnedReceiptRequest, kind ownershi
 	}
 	host.mu.Lock()
 	defer host.mu.Unlock()
+	host.cleanupOrder = append(host.cleanupOrder, kind)
 	if host.failCleanupKind == kind && !host.cleanupFailedOnce {
 		host.cleanupFailedOnce = true
 		return provider.CleanupObservation{}, errors.New("injected rollback cleanup failure")
@@ -1044,8 +1294,13 @@ func (host *fakeHost) ReleaseStartGate(_ context.Context, request provider.Relea
 	if err := request.Validate(); err != nil {
 		return provider.ResourceObservation{}, err
 	}
+	request.Gate = request.Gate.Clone()
+	request.Process = request.Process.Clone()
+	request.Cgroup = request.Cgroup.Clone()
+	request.Rootfs = request.Rootfs.Clone()
 	host.mu.Lock()
 	defer host.mu.Unlock()
+	host.releaseGateRequests = append(host.releaseGateRequests, request)
 	host.releaseCalls++
 	if host.unknownStartFailure {
 		host.attempt = AttemptObservation{

@@ -139,6 +139,11 @@ func (adapter *CgroupProvider) EnsureAttemptCgroup(ctx context.Context, request 
 	if err := request.Validate(); err != nil {
 		return ownership.Receipt{}, err
 	}
+	if request.Limits.IO != nil {
+		if err := adapter.manager.PrepareIOControllers(ctx, request.SandboxID); err != nil {
+			return ownership.Receipt{}, err
+		}
+	}
 	_, effective, err := adapter.manager.CreateAttempt(ctx, request.SandboxID, request.AttemptID, request.Limits)
 	if err != nil {
 		return ownership.Receipt{}, err

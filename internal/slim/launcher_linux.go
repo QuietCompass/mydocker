@@ -15,6 +15,7 @@ import (
 	"mydocker/internal/cgroupv2"
 	"mydocker/internal/domain"
 	"mydocker/internal/isolation"
+	"mydocker/internal/outputquota"
 	"mydocker/internal/ownership"
 	"mydocker/internal/provider"
 	"mydocker/internal/shim"
@@ -586,7 +587,9 @@ func minimalShimEnvironment() []string {
 }
 
 // EnsureInit durably launches or rediscovers the Attempt PID1 bootstrap after
-// validating its cgroup, closed gate, streams, and three exact keeper namespaces.
+// validating cgroup, gate, streams, keeper namespaces and immutable execution
+// policy/view/output quota/wall-time. Retries verify original config evidence and never
+// open or reset the child-owned spool; nil policies preserve legacy evidence.
 func (launcher *LinuxShimLauncher) EnsureInit(ctx context.Context, request InitLaunch) (LaunchedProcess, error) {
 	if launcher == nil {
 		return LaunchedProcess{}, errors.New("Linux shim launcher is not configured")
@@ -605,11 +608,9 @@ func (launcher *LinuxShimLauncher) EnsureInit(ctx context.Context, request InitL
 	if err != nil {
 		return LaunchedProcess{}, err
 	}
-	config := shim.RuntimeConfig{
-		SchemaVersion: shim.SchemaVersion, Mode: shim.ModeInit, Owner: request.Owner,
-		SandboxID: request.SandboxID, ContainerID: domain.ContainerID(request.Owner.Target.ID), AttemptID: request.AttemptID,
-		BootstrapEvidence: bootstrapEvidence, ControlSocket: request.Paths.ControlSocket,
-		TerminalPath: request.Paths.Terminal, LogPath: request.Paths.Log, Process: request.Process.Clone(),
+	config, err := prepareInitRuntimeConfig(request, bootstrapEvidence)
+	if err != nil {
+		return LaunchedProcess{}, err
 	}
 	prepared, journal, err := store.EnsureIntent(config)
 	if err != nil {
@@ -630,9 +631,20 @@ func (launcher *LinuxShimLauncher) EnsureInit(ctx context.Context, request InitL
 	return launcher.launchInit(ctx, request, prepared, store, journal)
 }
 
-// validateInitLaunch binds every caller-independent prerequisite and confirms
-// the gate remains closed and streams ready before any init journal or fork effect.
+// validateInitLaunch binds every caller-independent prerequisite, including
+// image-backed restricted view admission, before any init journal or fork effect.
 func (launcher *LinuxShimLauncher) validateInitLaunch(ctx context.Context, request InitLaunch) (string, error) {
+	if err := provider.ValidateIOWorkload(request.IO, request.ImageDigest, request.Process, request.RootfsView); err != nil {
+		return "", err
+	}
+	if err := domain.ValidateWallTimeProcess(request.WallTimeLimitMilliseconds, request.Process); err != nil {
+		return "", err
+	}
+	if request.OutputSpoolLimitBytes != nil {
+		if _, err := outputquota.Resolve(*request.OutputSpoolLimitBytes); err != nil {
+			return "", err
+		}
+	}
 	if ctx == nil {
 		return "", errors.New("init launch context must not be nil")
 	}
@@ -659,6 +671,17 @@ func (launcher *LinuxShimLauncher) validateInitLaunch(ctx context.Context, reque
 	}
 	if err := request.Process.Validate(); err != nil {
 		return "", err
+	}
+	if request.Workspace != nil {
+		if err := request.Workspace.ValidateFor(request.Owner, request.SandboxID, request.AttemptID, request.ImageDigest, request.Process); err != nil {
+			return "", err
+		}
+	}
+	if err := request.RootfsView.ValidateFor(request.ImageDigest, "", request.Process); err != nil {
+		return "", err
+	}
+	if request.RootfsView == nil && request.Workspace == nil && request.ImageDigest != "" {
+		return "", errors.New("legacy init launch must not carry view image evidence")
 	}
 	if err := request.Paths.ValidateFor(launcher.runtimeRoot, request.Owner); err != nil {
 		return "", err
@@ -713,14 +736,21 @@ func validateInitArtifact(store *artifactStore, owner ownership.OwnerKey, receip
 }
 
 // initBootstrapEvidence hashes exact dependency receipts and namespace
-// references into the immutable config used by bootstrap and restart adoption.
+// references plus explicit image/view intent into the immutable bootstrap
+// config; omitting new fields keeps historical dependency digests unchanged.
 func initBootstrapEvidence(request InitLaunch) (string, error) {
 	return ownership.EvidenceDigest(struct {
-		CgroupEvidence string                     `json:"cgroup_evidence_sha256"`
-		GateEvidence   string                     `json:"gate_evidence_sha256"`
-		StreamEvidence string                     `json:"stream_evidence_sha256"`
-		Namespaces     SandboxNamespaceReferences `json:"sandbox_namespaces"`
-	}{request.Cgroup.EvidenceSHA256, request.Gate.EvidenceSHA256, request.Streams.EvidenceSHA256, request.SandboxNamespaces})
+		IO                        *domain.IOPolicy                      `json:"io,omitempty"`
+		WallTimeLimitMilliseconds *int64                                `json:"wall_time_limit_ms,omitempty"`
+		OutputSpoolLimitBytes     *int64                                `json:"output_spool_limit_bytes,omitempty"`
+		CgroupEvidence            string                                `json:"cgroup_evidence_sha256"`
+		GateEvidence              string                                `json:"gate_evidence_sha256"`
+		StreamEvidence            string                                `json:"stream_evidence_sha256"`
+		Namespaces                SandboxNamespaceReferences            `json:"sandbox_namespaces"`
+		RootfsView                *domain.AttemptRootfsViewSpec         `json:"rootfs_view,omitempty"`
+		ImageDigest               string                                `json:"image_digest,omitempty"`
+		Workspace                 *ownership.WorkspaceAttachmentBinding `json:"workspace,omitempty"`
+	}{request.IO.Clone(), request.WallTimeLimitMilliseconds, request.OutputSpoolLimitBytes, request.Cgroup.EvidenceSHA256, request.Gate.EvidenceSHA256, request.Streams.EvidenceSHA256, request.SandboxNamespaces, request.RootfsView.Clone(), request.ImageDigest, request.Workspace.Clone()})
 }
 
 // initNamespaceInput owns one retained nsfs handle and its child duplicate until ProcessFactory accepts the spec.
@@ -1063,6 +1093,9 @@ func (launcher *LinuxShimLauncher) waitInitReady(ctx context.Context, request In
 				if err := process.Verify(readyContext); err != nil {
 					return err
 				}
+				if err := verifyLiveWallTimeObservation(readyContext, config, *response.Observation, process, func() (shim.RuntimeConfig, error) { return shim.LoadRuntimeConfig(request.Paths.Config) }, systemWallTimeObservationOps()); err != nil {
+					return err
+				}
 				return launcher.cgroups.AttachProcess(readyContext, request.SandboxID, request.AttemptID, process)
 			}
 		} else if !shim.IsCode(exchangeErr, shim.CodeUnavailable) {
@@ -1077,6 +1110,9 @@ func (launcher *LinuxShimLauncher) waitInitReady(ctx context.Context, request In
 // validateInitObservation rejects any ready response not bound to the exact
 // Container, Attempt, Sandbox, config, closed gate, and deferred-rootfs state.
 func validateInitObservation(request InitLaunch, config shim.RuntimeConfig, observation shim.Observation) error {
+	if err := shim.ValidateRuntimeWallTimeObservation(config, observation); err != nil {
+		return err
+	}
 	if err := observation.Validate(); err != nil {
 		return err
 	}
@@ -1091,6 +1127,12 @@ func validateInitObservation(request InitLaunch, config shim.RuntimeConfig, obse
 // EnsureNamespace captures and configures one verified keeper or init namespace.
 func (launcher *LinuxShimLauncher) EnsureNamespace(ctx context.Context, request NamespaceLaunch) (string, error) {
 	return launcher.ensureNamespaceAction(ctx, request)
+}
+
+// WithNetworkNamespace supplies a one-callback duplicate of the exact retained
+// Sandbox network namespace while holding its keeper identity and owner lock.
+func (launcher *LinuxShimLauncher) WithNetworkNamespace(ctx context.Context, reference ResourceReference, action func(context.Context, int, string) error) error {
+	return launcher.withNetworkNamespaceAction(ctx, reference, action)
 }
 
 // PrepareRootfs sends one authenticated semantic rootfs command to verified init PID1.

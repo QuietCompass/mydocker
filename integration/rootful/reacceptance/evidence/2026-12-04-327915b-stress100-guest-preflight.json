@@ -1,0 +1,83 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "vm_uuid": "70b9ff3d-2e52-48e5-85bd-34a8bfc761ce",
+  "run_id": "m5-stress100-70b9ff3d2e5248e5",
+  "driver_exit": 1,
+  "guest_exit_statuses": {
+    "archive.status": 0
+  },
+  "scope": "lifecycle-stress-100",
+  "attempt_evidence_count": 0,
+  "per_attempt_exact_replay_and_cleanup": 0,
+  "final_terminal_operations": 0,
+  "no_owned_processes_at_final_scan": false,
+  "checkpoints": [],
+  "final_active_owned_resources_absent": null,
+  "long_duration_stress_verified": false,
+  "performance_claim": false,
+  "m5_complete": false,
+  "archive_sha256": "69042e66fff811b037505011e2e982144cbfd37633df903551df00e92bcdf03d",
+  "original_runner_and_helpers": [
+    [
+      "665068b15ff8a6dc40bd319138ab3d462c4cf185a7aaadf7b90e18388d4fb84e",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5"
+    ],
+    [
+      "637144fe008e31cd07042137e9e9039605c12d6018bef375ddadfbd34864ff29",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5-img-10173847e67d"
+    ],
+    [
+      "9d47882ae458c06c3273ae5854cfbf48484eb434bd4231cbcea5f86785d64a31",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5-img-57c0cff80753"
+    ],
+    [
+      "eccf7431b7f30216eee7b0eaa5f8107a44507dbee71ea216034c5fb5c9eacde1",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5-img-6ef3097074cd"
+    ],
+    [
+      "bf2083bca6d54c16cc2d3266243577b1370dedeffb98a63ee10dcfdbfeaa829e",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5-img-a9149ea470ea"
+    ],
+    [
+      "d33b27ee0af857e927ee18a5feb5916dbf8be2af7d0c49b545eff3a4fefa7bc9",
+      "mydocker-m5-stress100-70b9ff3d2e5248e5-img-d3f8bd3363aa"
+    ]
+  ],
+  "helper_count": 5,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 4,
+  "max_observed_memory_peak": 1125498880,
+  "max_observed_pids_peak": 38,
+  "backing_and_qcow_checked": true,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "lock_inode": 1337054,
+  "active_acceptance_runners": 0,
+  "checked_at": "2026-12-04T08:27:04.310641+00:00",
+  "native_executed": false,
+  "test_exit": null,
+  "configuration_failed_before_native": true,
+  "readback_diagnostic_sha256": "eae5ab27b9339c4411d39687399dc40f340159b5327926ffce6d2a1dc67a352d",
+  "raw_kernel_records_sha256": {
+    "resource-start.json": "6f65087b911e0b6c1468a8826f461b6c398cfd8e8891c46bfbf2683937edf0f3",
+    "resource-prepare-before-1796372170161103529.json": "722b4f6a3dcbb4808a3d47804e56ccdffc6fe9889d21ecfeb446ef2a947014b0",
+    "resource-stage-before-1796372158684576838.json": "5633118d3e978e339da9bd7278711d64316ce9b4290e6f01047487d32c233e8e",
+    "resource-prepare-after-1796372434190444971.json": "d2d2fe5ded28e815ec9068725a3689b38d597e590237d4d440ca2879fe3027c2",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-d3f8bd3363aa-before.json": "66228cbe152494565f0ab551574601d657c9912575f8995896a2726011266dc3",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-57c0cff80753-before.json": "c00c835130a8df3b63fceedca33dc104db0745839d31482c36e07cc124efc194",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-a9149ea470ea-before.json": "c7c28a25bfb17f4d50424c352a754e2607bc9a8b72aadee91fed123f212fb17f",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-6ef3097074cd-before.json": "43811cdc4a02245775284fbf37400b0f8b951cf164527a3478d57d64c265b47e",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-10173847e67d-before.json": "2139ae3add97dd438d3b0b8f81d92cbbeb38b72fbcc0a98fe8f380ad00fbf57f",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-6ef3097074cd-after.json": "f47b219986e72174e3629e7cf51f0ae8e2396c11d24733db415ea888b1588f5c",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-a9149ea470ea-after.json": "37d5b5b409803fb60dae31addef401af27401d8ee5680619156ada4612a13103",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-d3f8bd3363aa-after.json": "ee163270dc362a33ea9618dff452d9c8da77733e990306129e464536bb86618c",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-57c0cff80753-after.json": "86d639f4a58aa09d9cb21b5c9fd55b86fec825a9d6a9de9c66c31230ef966dbd",
+    "mydocker-m5-stress100-70b9ff3d2e5248e5-img-10173847e67d-after.json": "69cd575d9f84a213494dcc3bc9daab23c3a6b20a7f97a47a51d749588718096f"
+  }
+}

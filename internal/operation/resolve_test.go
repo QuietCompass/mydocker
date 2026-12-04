@@ -214,3 +214,30 @@ func TestOperationValidateIdentityVerbAndStage(t *testing.T) {
 		})
 	}
 }
+
+// TestImageOperationVocabulary verifies import is exclusive to Image targets,
+// while delete supports Image without broadening create or process lifecycle verbs.
+func TestImageOperationVocabulary(t *testing.T) {
+	validImport := validOperation(t, StatePending)
+	validImport.Type = TypeImport
+	validImport.Target = Target{Kind: TargetImage, ID: "sha256:" + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+	if err := validImport.Validate(); err != nil {
+		t.Fatalf("Operation.Validate(image import) error = %v", err)
+	}
+	validDelete := validImport.Clone()
+	validDelete.Type = TypeDelete
+	if err := validDelete.Validate(); err != nil {
+		t.Fatalf("Operation.Validate(image delete) error = %v", err)
+	}
+
+	invalidImport := validImport.Clone()
+	invalidImport.Target = Target{Kind: TargetSandbox, ID: "sandbox-1"}
+	if err := invalidImport.Validate(); err == nil {
+		t.Fatal("Operation.Validate(import Sandbox) error = nil, want invalid type/target")
+	}
+	invalidCreate := validImport.Clone()
+	invalidCreate.Type = TypeCreate
+	if err := invalidCreate.Validate(); err == nil {
+		t.Fatal("Operation.Validate(create Image) error = nil, want invalid type/target")
+	}
+}

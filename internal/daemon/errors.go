@@ -6,7 +6,9 @@ import (
 
 	v1 "mydocker/api/runtime/v1"
 	"mydocker/internal/cgroupv2"
+	"mydocker/internal/content"
 	"mydocker/internal/domain"
+	imageapi "mydocker/internal/image"
 	"mydocker/internal/isolation"
 	"mydocker/internal/lifecycle"
 	"mydocker/internal/logstore"
@@ -15,6 +17,7 @@ import (
 	"mydocker/internal/rollback"
 	"mydocker/internal/shim"
 	"mydocker/internal/state"
+	"mydocker/internal/unpack"
 )
 
 // MapError classifies internal error chains into the bounded v1 vocabulary and
@@ -32,6 +35,13 @@ func MapError(err error) error {
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return v1.WrapError(v1.CodeDeadlineExceeded, "", "request deadline was exceeded; query or retry with the same operation ID", true, err)
+	}
+	var imageFailure *imageapi.OperationFailure
+	if workspaceError := mapWorkspaceError(err); workspaceError != nil {
+		return workspaceError
+	}
+	if errors.As(err, &imageFailure) {
+		return mapImageOperationFailure(imageFailure)
 	}
 	var domainError *domain.Error
 	if errors.As(err, &domainError) {
@@ -59,11 +69,33 @@ func MapError(err error) error {
 	if errors.Is(err, state.ErrRetentionCapacity) {
 		return v1.WrapError(v1.CodeResourceExhausted, "operation_id", "the bounded operation identity capacity is exhausted and requires operator state rotation", false, err)
 	}
+	if errors.Is(err, imageapi.ErrImageUnavailable) || errors.Is(err, content.ErrNotFound) || errors.Is(err, unpack.ErrNotFound) {
+		return v1.WrapError(v1.CodeImageUnavailable, "image", "required local image content is unavailable", false, err)
+	}
 	if errors.Is(err, state.ErrNotFound) || errors.Is(err, ErrLogNotFound) || errors.Is(err, logstore.ErrNotFound) {
 		return v1.WrapError(v1.CodeNotFound, "", "requested resource was not found", false, err)
 	}
+	if errors.Is(err, imageapi.ErrReferenceConflict) {
+		return v1.WrapError(v1.CodeConflict, "reference", "image reference is bound to another digest", false, err)
+	}
+	if errors.Is(err, imageapi.ErrInvalidLayout) || errors.Is(err, imageapi.ErrUnsupportedMediaType) ||
+		errors.Is(err, imageapi.ErrUnsafeLayoutPath) || errors.Is(err, content.ErrInvalidDescriptor) ||
+		errors.Is(err, content.ErrUnsafeRoot) || errors.Is(err, content.ErrInvalidBlob) ||
+		errors.Is(err, content.ErrContentMismatch) || errors.Is(err, unpack.ErrCorrupt) || errors.Is(err, unpack.ErrInvalidLayer) ||
+		errors.Is(err, unpack.ErrConflict) {
+		return v1.WrapError(v1.CodeContentInvalid, "image", "OCI image content failed validation", false, err)
+	}
+	if errors.Is(err, content.ErrClosed) || errors.Is(err, content.ErrDurability) || errors.Is(err, unpack.ErrDurability) {
+		return v1.WrapError(v1.CodeUnavailable, "image", "image storage is temporarily unavailable", true, err)
+	}
 	if errors.Is(err, state.ErrRevisionConflict) {
 		return v1.WrapError(v1.CodeConflict, "", "authoritative state changed concurrently", true, err)
+	}
+	if errors.Is(err, state.ErrNetworkAllocationConflict) {
+		return v1.WrapError(v1.CodeConflict, "spec.network", "requested address or host binding is already reserved", false, err)
+	}
+	if errors.Is(err, state.ErrNetworkConfigurationConflict) {
+		return v1.WrapError(v1.CodeFailedPrecondition, "spec.network", "configured network identity conflicts with retained allocations", false, err)
 	}
 	var shimError *shim.Error
 	if errors.As(err, &shimError) {
@@ -124,6 +156,29 @@ func MapError(err error) error {
 	return v1.WrapError(v1.CodeInternal, "", "internal server error", false, err)
 }
 
+// mapImageOperationFailure makes the persisted image failure kind authoritative
+// across first execution and exact replay while exposing only bounded messages.
+func mapImageOperationFailure(err *imageapi.OperationFailure) error {
+	if err == nil {
+		return v1.NewError(v1.CodeInternal, "", "internal server error")
+	}
+	switch err.Kind {
+	case imageapi.FailureKindContentInvalid:
+		return v1.WrapError(v1.CodeContentInvalid, "image", "OCI image content failed validation", false, err)
+	case imageapi.FailureKindImageUnavailable:
+		return v1.WrapError(v1.CodeImageUnavailable, "image", "required local image content is unavailable", false, err)
+	case imageapi.FailureKindConflict:
+		if err.Reason == operation.ReasonPrecondition {
+			return v1.WrapError(v1.CodeFailedPrecondition, "image", "image is still referenced or in use", false, err)
+		}
+		return v1.WrapError(v1.CodeConflict, "image", "image mutation conflicts with retained state", false, err)
+	case imageapi.FailureKindInternal:
+		return v1.WrapError(v1.CodeInternal, "image", "image operation failed internally", false, err)
+	default:
+		return v1.WrapError(v1.CodeInternal, "", "internal server error", false, err)
+	}
+}
+
 // mapOperationFailure makes the persisted reason class authoritative for API
 // error replay before and after daemon restart; terminal same-ID failures are
 // never advertised as retryable because exact replay cannot change them.
@@ -139,7 +194,7 @@ func mapOperationFailure(err *lifecycle.OperationFailureError) error {
 	case operation.ReasonPrecondition:
 		return v1.WrapError(v1.CodeFailedPrecondition, "", "the durable operation precondition was not satisfied", false, err)
 	case operation.ReasonConflict:
-		return v1.WrapError(v1.CodeConflict, "operation_id", "the durable operation conflicted with another active intent", false, err)
+		return v1.WrapError(v1.CodeConflict, "", "the durable operation encountered a resource or intent conflict", false, err)
 	case operation.ReasonCleanup:
 		return v1.WrapError(v1.CodeUnavailable, "", "the durable operation could not verify complete runtime cleanup", false, err)
 	case operation.ReasonInternal:

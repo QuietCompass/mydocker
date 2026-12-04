@@ -1,0 +1,194 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "ordinary_archive_sha256": "83072bb71fa7cb704104ad817bf7c53851d606ed8e856231fdc2a1f44272d8bb",
+  "files": {
+    "integration/testdata/trusted-executor/http_test.go": "04f63f578e233598a80039bb6cf49fdcedd433485cbcbb8e85ef655c6d784ebd",
+    "integration/testdata/trusted-executor/http_stream_linux_test.go": "be3053be3db47dc6a8bc616e54318ff5e36ffd96d58d801bb66306c1a254c8b8",
+    "integration/testdata/trusted-executor/service_linux_test.go": "738558525d8a48f32a20ee448052d780b41d4d18054a5f1719d7b259eb133d92",
+    "integration/testdata/trusted-executor/runtime_config_linux_test.go": "89ab0f057b6e0b473c811b702323dcf550a7d5fcc35d82fdb5b237c24b11eccc",
+    "integration/testdata/trusted-executor/runtime_linux_test.go": "4f8128ecaf2d0aa96620c24f1b712ec08e58e8b256d9a27ab9ce75c3ee63db63",
+    "integration/testdata/trusted-executor/deadline_linux_test.go": "9800c1d60e990e6cb24168eb2b7678d1f3f3b47ad2e3a31829cd81c2ea8907d5",
+    "integration/testdata/trusted-executor/pty_lifecycle_linux_test.go": "08cb9905e3a38dcfd0408315426acd409d1f5bec137f2dff25d06e46875bda9c"
+  },
+  "tests": {
+    "ordinary": {
+      "raw_stdout_sha256": "a095c31518699ae3b711fa302eafded134e4185e48ad97214913648884b829ba",
+      "cases": {
+        "TestAggregateSpoolLimitSurvivesSequentialCommands": [
+          "TestAggregateSpoolLimitSurvivesSequentialCommands"
+        ],
+        "TestConcurrentStartRetriesExecuteOnce": [
+          "TestConcurrentStartRetriesExecuteOnce"
+        ],
+        "TestDrainTimeoutRetainsUnknownSlot": [
+          "TestDrainTimeoutRetainsUnknownSlot"
+        ],
+        "TestEnvironmentIsExplicit": [
+          "TestEnvironmentIsExplicit"
+        ],
+        "TestHTTPDiscoveryAndStrictAdmission": [
+          "TestHTTPDiscoveryAndStrictAdmission"
+        ],
+        "TestHTTPPausedConsumerReattachesAfterBoundedFlood": [
+          "TestHTTPPausedConsumerReattachesAfterBoundedFlood"
+        ],
+        "TestHTTPResponseLossKeepsOriginalCommand": [
+          "TestHTTPResponseLossKeepsOriginalCommand"
+        ],
+        "TestPTYCloseInterruptsReadyPollWaiters": [
+          "TestPTYCloseInterruptsReadyPollWaiters",
+          "TestPTYCloseInterruptsReadyPollWaiters/false",
+          "TestPTYCloseInterruptsReadyPollWaiters/true"
+        ],
+        "TestPTYDescriptorsRemainPollable": [
+          "TestPTYDescriptorsRemainPollable"
+        ],
+        "TestPTYHeldDescendantDrainIsUnknown": [
+          "TestPTYHeldDescendantDrainIsUnknown"
+        ],
+        "TestRequestContractsRejectUnsupportedFeatures": [
+          "TestRequestContractsRejectUnsupportedFeatures",
+          "TestRequestContractsRejectUnsupportedFeatures/duplicate_environment",
+          "TestRequestContractsRejectUnsupportedFeatures/no_sequence",
+          "TestRequestContractsRejectUnsupportedFeatures/nul_argv",
+          "TestRequestContractsRejectUnsupportedFeatures/old_version",
+          "TestRequestContractsRejectUnsupportedFeatures/oversized_quota",
+          "TestRequestContractsRejectUnsupportedFeatures/pipe_window",
+          "TestRequestContractsRejectUnsupportedFeatures/pty_missing_window",
+          "TestRequestContractsRejectUnsupportedFeatures/relative_argv",
+          "TestRequestContractsRejectUnsupportedFeatures/relative_cwd",
+          "TestRequestContractsRejectUnsupportedFeatures/set_unset_conflict",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_cursor",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_data",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_resize",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_signal",
+          "TestRequestContractsRejectUnsupportedFeatures/unknown_io_mode",
+          "TestRequestContractsRejectUnsupportedFeatures/unsupported_action"
+        ],
+        "TestRuntimeCommandDeadlineEarlierBoundary": [
+          "TestRuntimeCommandDeadlineEarlierBoundary",
+          "TestRuntimeCommandDeadlineEarlierBoundary/command_cancel",
+          "TestRuntimeCommandDeadlineEarlierBoundary/session_close",
+          "TestRuntimeCommandDeadlineEarlierBoundary/terminal_observed"
+        ],
+        "TestRuntimeCommandDeadlineOriginalOutcome": [
+          "TestRuntimeCommandDeadlineOriginalOutcome",
+          "TestRuntimeCommandDeadlineOriginalOutcome/lost-ack",
+          "TestRuntimeCommandDeadlineOriginalOutcome/natural-after-request",
+          "TestRuntimeCommandDeadlineOriginalOutcome/natural-race",
+          "TestRuntimeCommandDeadlineOriginalOutcome/signalled"
+        ],
+        "TestRuntimeReferenceConfigurationMetadata": [
+          "TestRuntimeReferenceConfigurationMetadata"
+        ],
+        "TestRuntimeReferenceDoesNotInventTerminalOrEOF": [
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/ACK-lost",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/data-after-EOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/missing-EOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/missing-terminal",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/terminal-regression"
+        ],
+        "TestRuntimeReferenceReadyEchoesActualLimits": [
+          "TestRuntimeReferenceReadyEchoesActualLimits"
+        ],
+        "TestRuntimeReferenceResizeAndNaturalCancelKeepActualObservations": [
+          "TestRuntimeReferenceResizeAndNaturalCancelKeepActualObservations"
+        ],
+        "TestStorageFailureIsNotQuotaCompletion": [
+          "TestStorageFailureIsNotQuotaCompletion"
+        ]
+      }
+    },
+    "race": {
+      "raw_stdout_sha256": "430c0adac9597d3b5e854e37ad8684562488d895eb74742de09aa68bfaafd50a",
+      "cases": {
+        "TestAggregateSpoolLimitSurvivesSequentialCommands": [
+          "TestAggregateSpoolLimitSurvivesSequentialCommands"
+        ],
+        "TestConcurrentStartRetriesExecuteOnce": [
+          "TestConcurrentStartRetriesExecuteOnce"
+        ],
+        "TestDrainTimeoutRetainsUnknownSlot": [
+          "TestDrainTimeoutRetainsUnknownSlot"
+        ],
+        "TestEnvironmentIsExplicit": [
+          "TestEnvironmentIsExplicit"
+        ],
+        "TestHTTPDiscoveryAndStrictAdmission": [
+          "TestHTTPDiscoveryAndStrictAdmission"
+        ],
+        "TestHTTPPausedConsumerReattachesAfterBoundedFlood": [
+          "TestHTTPPausedConsumerReattachesAfterBoundedFlood"
+        ],
+        "TestHTTPResponseLossKeepsOriginalCommand": [
+          "TestHTTPResponseLossKeepsOriginalCommand"
+        ],
+        "TestPTYCloseInterruptsReadyPollWaiters": [
+          "TestPTYCloseInterruptsReadyPollWaiters",
+          "TestPTYCloseInterruptsReadyPollWaiters/false",
+          "TestPTYCloseInterruptsReadyPollWaiters/true"
+        ],
+        "TestPTYDescriptorsRemainPollable": [
+          "TestPTYDescriptorsRemainPollable"
+        ],
+        "TestPTYHeldDescendantDrainIsUnknown": [
+          "TestPTYHeldDescendantDrainIsUnknown"
+        ],
+        "TestRequestContractsRejectUnsupportedFeatures": [
+          "TestRequestContractsRejectUnsupportedFeatures",
+          "TestRequestContractsRejectUnsupportedFeatures/duplicate_environment",
+          "TestRequestContractsRejectUnsupportedFeatures/no_sequence",
+          "TestRequestContractsRejectUnsupportedFeatures/nul_argv",
+          "TestRequestContractsRejectUnsupportedFeatures/old_version",
+          "TestRequestContractsRejectUnsupportedFeatures/oversized_quota",
+          "TestRequestContractsRejectUnsupportedFeatures/pipe_window",
+          "TestRequestContractsRejectUnsupportedFeatures/pty_missing_window",
+          "TestRequestContractsRejectUnsupportedFeatures/relative_argv",
+          "TestRequestContractsRejectUnsupportedFeatures/relative_cwd",
+          "TestRequestContractsRejectUnsupportedFeatures/set_unset_conflict",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_cursor",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_data",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_resize",
+          "TestRequestContractsRejectUnsupportedFeatures/unexpected_signal",
+          "TestRequestContractsRejectUnsupportedFeatures/unknown_io_mode",
+          "TestRequestContractsRejectUnsupportedFeatures/unsupported_action"
+        ],
+        "TestRuntimeCommandDeadlineEarlierBoundary": [
+          "TestRuntimeCommandDeadlineEarlierBoundary",
+          "TestRuntimeCommandDeadlineEarlierBoundary/command_cancel",
+          "TestRuntimeCommandDeadlineEarlierBoundary/session_close",
+          "TestRuntimeCommandDeadlineEarlierBoundary/terminal_observed"
+        ],
+        "TestRuntimeCommandDeadlineOriginalOutcome": [
+          "TestRuntimeCommandDeadlineOriginalOutcome",
+          "TestRuntimeCommandDeadlineOriginalOutcome/lost-ack",
+          "TestRuntimeCommandDeadlineOriginalOutcome/natural-after-request",
+          "TestRuntimeCommandDeadlineOriginalOutcome/natural-race",
+          "TestRuntimeCommandDeadlineOriginalOutcome/signalled"
+        ],
+        "TestRuntimeReferenceConfigurationMetadata": [
+          "TestRuntimeReferenceConfigurationMetadata"
+        ],
+        "TestRuntimeReferenceDoesNotInventTerminalOrEOF": [
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/ACK-lost",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/data-after-EOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/missing-EOF",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/missing-terminal",
+          "TestRuntimeReferenceDoesNotInventTerminalOrEOF/terminal-regression"
+        ],
+        "TestRuntimeReferenceReadyEchoesActualLimits": [
+          "TestRuntimeReferenceReadyEchoesActualLimits"
+        ],
+        "TestRuntimeReferenceResizeAndNaturalCancelKeepActualObservations": [
+          "TestRuntimeReferenceResizeAndNaturalCancelKeepActualObservations"
+        ],
+        "TestStorageFailureIsNotQuotaCompletion": [
+          "TestStorageFailureIsNotQuotaCompletion"
+        ]
+      }
+    }
+  },
+  "scope": "Trusted Executor HTTP, environment construction, bounded streams, PTY, cancellation, command deadline and terminal contracts. Ordinary and race runs."
+}

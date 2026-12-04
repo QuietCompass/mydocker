@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "fe80be63-f724-451f-af12-84cc32d5c8a6",
+    "candidate": "0d230f932bfa45f046566353947e27251b07ab29",
+    "gate": "public-executor-stream-v1",
+    "last_stage": "command-stream",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "a1fbd8e4-dbdc-4d53-8e3a-f8ee9aa5a183"
+  },
+  "native_exit": 1,
+  "native_elapsed_seconds": 16.92,
+  "results_directory": "public-executor-stream/r4",
+  "archive_sha256": "2a33045ae30e186479cb8e76fe53c50a4fe8013a59ad7dfb8c75ea2c16269694",
+  "configuration_manifest_sha256": "8c64c75451c4a4d88c82297f9cda816730968a9138d5285cb457a313cf6ce87a",
+  "guest_json_evidence": [
+    "application-ready.json",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "present.json",
+    "result.json",
+    "sandbox.json",
+    "started.json",
+    "stream-present.json",
+    "stream-state.json"
+  ],
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "53223e3557de8afaea11b1babadec77a1bfaa83651fa8af9b2e32f2904430fcd",
+    "m5e/evidence/environment.json": "bf8d24a3180f399b80c79929ac91248520e67ed86124bfe6901f11286bcbb0b0",
+    "m5e/evidence/created-state.json": "73850f805223627facb385a3157f903d4ca0a6cff91568bc86cbf358deb627bd",
+    "m5e/evidence/stream-state.json": "20a219c68c749864f2546349788225cef2ab87b8b4cef08b3d45daf4ced57502",
+    "m5e/evidence/present.json": "e00b8bab2297f3c4d1a740139742500dfc1704ad55219deaca0ae74cd011006e",
+    "m5e/evidence/stream-present.json": "e00b8bab2297f3c4d1a740139742500dfc1704ad55219deaca0ae74cd011006e",
+    "m5e/evidence/created.json": "52ef6335c6eae1da01f462f852fa2b9387c4c71daf44a35bb26bd6cd65c790dd",
+    "m5e/evidence/started.json": "a6c21684ef788f2d427df044d11fc8c3be640602a773399fa79a6d47bbb0ba78",
+    "m5e/evidence/application-ready.json": "762b7b97ba97f4726e7397a6cfaaddc860307d362f210d077d6a233a12d3cb35",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stdout": "bb14e648f2235ce070ef1d05d2b54069ca4ccf2243137abc687c324640b1adbb",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stderr": "4f59c3db361409ddc93ef66edd11d60b0a70fc5da7fda01dbf8a151bc1ecdd79",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/native-invocation.json": "5d72253bd2cb93b5ebdf94ed5df4b2358a59bf6b00b51276e2671d4bd54350b2",
+    "m5e/evidence/command-failure-response.body": "590b81256e1142416a8af9549629bc580ad9f479b448d6b408ce0340204086da",
+    "m5e/evidence/failure-stages.json": "e769ca003d91c43506cfe600ef8ae730e6bbb5ddacd6b0d142d47a10f1754078",
+    "opt/m5-public-executor/evidence/core-preparation-intent.json": "54cf5eaeb1630c09449a87d73bc98774d8e5bbce159a98ee6747c152c395f8fa",
+    "opt/m5-public-executor/evidence/core-preparation-result.json": "63347b90c1f1c93f5b0dbca4b64eb75b36bba3bcfc4a2a932cede7cae17d1325",
+    "opt/m5-public-executor/evidence/core-pattern-before-native.json": "3e1fe357961501e2a5089346afa168ab27d7eb80a56e53c172db961b8d83ca5a",
+    "opt/m5-public-executor/evidence/core-pattern-after-native.json": "3e1fe357961501e2a5089346afa168ab27d7eb80a56e53c172db961b8d83ca5a"
+  },
+  "guest_core_pattern": {
+    "uuid": "a1fbd8e4-dbdc-4d53-8e3a-f8ee9aa5a183",
+    "boot_id": "fe80be63-f724-451f-af12-84cc32d5c8a6",
+    "original_core_pattern": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+    "read_back": "core\n",
+    "unchanged_through_native": true,
+    "one_write_bytes": 5,
+    "all_originals_closed": true
+  },
+  "complete_command_reply": {
+    "schema_version": 2,
+    "owner": {
+      "sandbox_id": "smoke-sandbox",
+      "attempt_id": "smoke-attempt",
+      "incarnation": "9c7effb1dca407d4ab769f20a02a8673e909c1817c702ea9"
+    },
+    "sequence": 3,
+    "code": "cancel_pending",
+    "message": "runtime cancellation outcome unknown",
+    "command": {
+      "command_id": "paused-reader",
+      "state": "running",
+      "stdout": {
+        "sequence": 125,
+        "observed_bytes": 1048582,
+        "retained_bytes": 11850,
+        "dropped_bytes": 1036732,
+        "eof": false
+      },
+      "stderr": {
+        "sequence": 124,
+        "observed_bytes": 1048576,
+        "retained_bytes": 0,
+        "dropped_bytes": 1048576,
+        "eof": false
+      },
+      "pty": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "io_mode": "pipe",
+      "background": true,
+      "final_cursor": 2,
+      "observed_cursor": 249,
+      "spool_bytes": 16384,
+      "truncated": true,
+      "output_complete": false,
+      "input_queued_bytes": 1,
+      "input_written_bytes": 1,
+      "input_lost_bytes": 0,
+      "input_closed": false,
+      "cancel_sequence": 3,
+      "cancel_delivered": false,
+      "cancel_error": "AppArmor label, namespace, component order or enforce mode differs"
+    },
+    "has_more": false,
+    "satisfied": false
+  },
+  "body_bytes": 992,
+  "original_body_utf8": "{\"schema_version\":2,\"owner\":{\"sandbox_id\":\"smoke-sandbox\",\"attempt_id\":\"smoke-attempt\",\"incarnation\":\"9c7effb1dca407d4ab769f20a02a8673e909c1817c702ea9\"},\"sequence\":3,\"code\":\"cancel_pending\",\"message\":\"runtime cancellation outcome unknown\",\"command\":{\"command_id\":\"paused-reader\",\"state\":\"running\",\"stdout\":{\"sequence\":125,\"observed_bytes\":1048582,\"retained_bytes\":11850,\"dropped_bytes\":1036732,\"eof\":false},\"stderr\":{\"sequence\":124,\"observed_bytes\":1048576,\"retained_bytes\":0,\"dropped_bytes\":1048576,\"eof\":false},\"pty\":{\"sequence\":0,\"observed_bytes\":0,\"retained_bytes\":0,\"dropped_bytes\":0,\"eof\":false},\"io_mode\":\"pipe\",\"background\":true,\"final_cursor\":2,\"observed_cursor\":249,\"spool_bytes\":16384,\"truncated\":true,\"output_complete\":false,\"input_queued_bytes\":1,\"input_written_bytes\":1,\"input_lost_bytes\":0,\"input_closed\":false,\"cancel_sequence\":3,\"cancel_delivered\":false,\"cancel_error\":\"AppArmor label, namespace, component order or enforce mode differs\"},\"has_more\":false,\"satisfied\":false}\n",
+  "verified_original_receipts": 11,
+  "public_operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-start",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    }
+  ],
+  "last_actor_record": {
+    "index": 29,
+    "phase": "finalize-ready",
+    "checksum": "e698d3bbc22d88e414b299f44e8370f84f11550a27ec7656e50b029651addb61"
+  },
+  "verified_request": {
+    "action": "cancel",
+    "sequence": 3,
+    "expected_code": "ok",
+    "original_transport_error": null,
+    "decode_error": null
+  },
+  "known_limits": {
+    "specific_process_role": null,
+    "expected_or_observed_raw_label": null,
+    "specific_failed_comparison": null,
+    "termination_after_cancellation_verified": false,
+    "cancel_replay_verified": false,
+    "verified_terminal_spool": false,
+    "public_wait_delete_verified": false
+  },
+  "stream": null,
+  "m5_complete": false,
+  "separate_original_body": "public-executor-stream/r4/command-failure-response.body",
+  "driver_exit": 1,
+  "result_manifest_sha256": "d1298ac2009be67e517c7a1ca2a63b0704effd7b2b13fdd453e37cfdade62c0e",
+  "result_file_count": 13,
+  "audit_sha256": "ed72119ebaae0a48b9c6c44719cf6750bff2835ba6e35e06b7a89660f0688f89",
+  "inputs_directory": "public-executor-stream-inputs/r4",
+  "inputs_manifest_sha256": "97497dc8b55f0268c0a1b74836052a3133c4f8f0a15b3a0cbb055a7f60d767d9",
+  "inputs_after_elf_sha256": "fc1beae98d0814ea9b4cdb2348d8e28d867f9c21387ad2f6f6f3dad269aa283a",
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "exclusive_lock_released": true,
+    "active_acceptance_runners": 0,
+    "samples": 7,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "swap_max": 0,
+    "pids_max": 128,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_pids_max": 32,
+    "storage_device": "259:4",
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1108320256,
+    "tasks_peak": 37,
+    "oom": 0,
+    "cgroup_record": "resource-limits/public-executor-stream/r4/readings.json",
+    "cgroup_record_sha256": "e5813d6a9b15e1bedcc2e970cbb75e74c8fae6c7b5ede257b20bc3b5efea81da",
+    "cgroup_manifest_sha256": "998fb2687b21218d215e9f3c9034d7cde76e706eb995f6efd0d1849efe16eb1f"
+  },
+  "closed_disk": {
+    "evidence_directory": "public-executor-stream-r4-diagnostic",
+    "manifest_sha256": "00cdb589a1ac945e3e2d715af9b8427d10e1fb409c1489623726b68188a7b253",
+    "files_sha256": {
+      "guest-os-diagnostics.json": "5031c91ea7f722f09943bb9eb7bc0cada0e46ad0ae65c259131a7ff0380a6a92",
+      "kern-denials.raw": "e19b44e55ecc265025440b1be313ba63151afe948d604f90e7eff16a5f007220",
+      "paused-reader-output.jsonl": "c41607a4721e402ef09a56493f420323b9c30818323ce7025769baa001d47676",
+      "stream-r4-cancel-disk.py": "c964151ec0f42b10707694082baab0d48a6ef42e79bfaf7a6870efd0b9bd1685"
+    },
+    "root_filesystem_uuid": "9d238549-a2c4-41a5-97de-f89c4c45ec32",
+    "command_file": {
+      "inode": 133,
+      "bytes": 16384,
+      "sha256": "c41607a4721e402ef09a56493f420323b9c30818323ce7025769baa001d47676",
+      "frames": [
+        {
+          "cursor": 1,
+          "sequence": 1,
+          "stream": "stdout",
+          "data_sha256": "ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b",
+          "bytes": 6
+        },
+        {
+          "cursor": 2,
+          "sequence": 2,
+          "stream": "stdout",
+          "data_sha256": "91b8a2cbb751530a6b5c71ce3c3516ca8c0ac77d0fb983546ad7861c5b0463e5",
+          "bytes": 11844
+        }
+      ]
+    },
+    "command_spool_only_file": "application/paused-reader/output.jsonl",
+    "workload_log_bytes": 1454,
+    "workload_log_sha256": "ca48f9b2399c0c1d393f6d7e6259b0be8bf11f24b8d873c3b6747d42fa6363bd",
+    "matching_cancel_diagnostic": true,
+    "stored_label_fields": {
+      "owner/shim.json": {
+        "sha256": "ea89d28679aa87d18503503e13b92ae24355e221160d7621999179be5050d016",
+        "matching": {}
+      },
+      "owner/slim-start-gate.json": {
+        "sha256": "cd3dd84806e07d2981eea6c397c56bd4c6eeb4ca4d7033d63895043b48ce7d59",
+        "matching": {}
+      },
+      "owner/slim-streams.json": {
+        "sha256": "574b69970d4bc24f1ebddb8d4f2a1d9e3013e2813bd103eb24253bcbcea0b133",
+        "matching": {}
+      },
+      "controller/journal/record-0002.json": {
+        "sha256": "4907ead979272921c0e19d4d661e137b62e3d8f94ea45b586e3cd3988996cf2f",
+        "matching": {
+          "apparmor_namespace": "mydocker-8e20a1e139f82b60d4b35d2968761d89cdffba5abe8f6925510ca03c24f3ee7b"
+        }
+      }
+    },
+    "per_member_attr_current_at_cancel_available": false,
+    "owner_terminal_present": false,
+    "controller_journal_tail": [
+      {
+        "index": 29,
+        "phase": "finalize-ready",
+        "sha256": "8dfade5d5bd6ff35bb402ec8c7052b1396c684bb2066bce1602192ad43bd9fcc"
+      },
+      {
+        "index": 30,
+        "phase": "actor-unknown",
+        "sha256": "6137b36c41ba4258c4afdc2e04acae8be3cfc72047ead4faeb59d46f880380c9",
+        "reason": "actor service ended with original Attempt owners"
+      }
+    ],
+    "kernel_denial_rows": [
+      {
+        "event": 123,
+        "pid": 3022,
+        "operation": "open",
+        "denied_mask": "r"
+      },
+      {
+        "event": 124,
+        "pid": 3022,
+        "operation": "ptrace",
+        "denied_mask": "read"
+      },
+      {
+        "event": 125,
+        "pid": 3022,
+        "operation": "ptrace",
+        "denied_mask": "readby"
+      },
+      {
+        "event": 126,
+        "pid": 3022,
+        "operation": "ptrace",
+        "denied_mask": "read"
+      },
+      {
+        "event": 127,
+        "pid": 3022,
+        "operation": "ptrace",
+        "denied_mask": "readby"
+      }
+    ],
+    "denial_correlated_to_failed_label_comparison": false,
+    "specific_failed_cancel_operation_identified": false
+  }
+}

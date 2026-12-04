@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "4bb4fb31-e8ae-41e1-8301-148f3438ef97",
+    "candidate": "873ede729368d55840658ffc033874cc2b6fab43",
+    "gate": "public-executor-running-reconnect-v1",
+    "last_stage": "container-stop",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "e5af7c82-5829-4d86-a501-6fb5790a7a2a"
+  },
+  "native_exit": 1,
+  "driver_exit": 1,
+  "results_directory": "public-executor-reconnect/r2",
+  "result_manifest_sha256": "98c2a1ec2a70f3c01b773e8c65f1287151b5ca67882f1a1e41cc117a58779011",
+  "result_file_count": 14,
+  "archive_sha256": "b702d029a24fd962376cb551adf31b558dcc4e55c122484e682ac0359b694c14",
+  "audit_sha256": "84c8cf6e91a6b72daafd344c0d1741a353abe70a0b8c1addce3292518e595d53",
+  "guest_json_evidence": [
+    "application-ready.json",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "present.json",
+    "reconnect-after-present.json",
+    "reconnect-after-state.json",
+    "reconnect-after-summary.json",
+    "reconnect-before-present.json",
+    "reconnect-before-state.json",
+    "reconnect-before-summary.json",
+    "result.json",
+    "sandbox.json",
+    "started.json"
+  ],
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "exclusive_lock_released": true,
+    "samples": 7,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "swap_max": 0,
+    "pids_max": 128,
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1113063424,
+    "tasks_peak": 41,
+    "oom": 0
+  },
+  "m5_complete": false,
+  "reconnect": null,
+  "verified_reconnect_subset": {
+    "phase": "running",
+    "application_discovery_unchanged": true,
+    "network_namespace_unchanged": true,
+    "original_wrapper_and_child_unchanged": true,
+    "public_container_and_streams_unchanged": true,
+    "same_adopted_receipts_present": 11
+  },
+  "offline_results": {
+    "public-executor-reconnect-r2-stop": "40eacf4cc6f8abe5ad1e2b433aed7ea30bc7e2cbda825ae8dc1dfc36971905a2",
+    "public-executor-reconnect-r2-stop-reason": "cca0808d1c2e56c4d1724652a198a09efeabb75768475aa3a55205f610a33c8e"
+  },
+  "verified_stop_subset": {
+    "stop_operation": {
+      "id": "op-smoke-stop",
+      "type": "kill",
+      "stage": "signal_process",
+      "state": "running",
+      "result": "pending",
+      "reason": "none"
+    },
+    "stop_events": [
+      {
+        "operation_id": "op-smoke-stop",
+        "sequence": 37,
+        "stage": "persist_intent",
+        "result": "pending",
+        "reason": "none"
+      },
+      {
+        "operation_id": "op-smoke-stop",
+        "sequence": 38,
+        "stage": "signal_process",
+        "result": "pending",
+        "reason": "none"
+      }
+    ],
+    "stop_kill_escalation_deadline": "2026-12-02T19:14:57.280621958Z",
+    "owner_terminal": null,
+    "literal_durable_wrapper_error_codes": [],
+    "archived_stop_stdout_sha256": "0c347a188a953dfff7df254a5ad4bc4cff791e513293aea61088445c49021a31",
+    "archived_daemon_stderr_sha256": "aa7d3f0e07cf38f72d2b7c47b5d59645d12248bb54240985a358238d0ec47df3",
+    "container_status": {
+      "phase": "running",
+      "outcome": {
+        "presence": "pending",
+        "oom": "unknown"
+      }
+    },
+    "attempt_status": {
+      "phase": "running",
+      "outcome": {
+        "presence": "pending",
+        "oom": "unknown"
+      }
+    }
+  }
+}

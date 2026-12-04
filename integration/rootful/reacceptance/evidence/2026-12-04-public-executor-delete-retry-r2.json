@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "cc10c447-5a08-495f-b254-504c7356df1c",
+    "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+    "gate": "public-executor-delete-retry-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "420929e6-d920-41c0-8310-8eb88207db1a"
+  },
+  "archive_sha256": "19703f6f7a2f348defa4e637956c19d48efe8acb0ea069042eadf9741e8c98eb",
+  "native_exit": 0,
+  "native_elapsed_seconds": 16.65,
+  "test": "TestNativePublicExecutorDeleteRetry",
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "8d2888562f8c784b1aaaccf38df9b004335ea0d30634d9929dd4371fc9f42973",
+    "opt/m5-public-executor/evidence/native-invocation.json": "067e2a320aac16ad00dcf6de55d91acb7939b7dcc6785360d9170663e3fbbd35",
+    "m5e/evidence/environment.json": "70e0c2e7c10c06b96d8453215f92e5b9115ba5773698ae1be98b0b2c8ed2c4d9",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "opt/m5-public-executor/evidence/046-public-executor-delete-retry.stdout": "b6cdb767c2881772280f4adf21c17f2e5f8cc319d6276b301c3cba33673c217c",
+    "m5e/evidence/created-state.json": "45c47ba0ffacc0b012fecd142c1fb8804afaaacbb6181288fde738146110743e",
+    "m5e/evidence/delete-prefix-state.json": "1c1c769a20f7df41a5661f7bc4b919cfbdf49ff5c7c6573684f109ca47002b86",
+    "m5e/evidence/delete-complete-state.json": "5683210435922fb34f6c52cfc783426351e1851b02dd65e8983652faea9521be",
+    "m5e/evidence/delete-replay-state.json": "5683210435922fb34f6c52cfc783426351e1851b02dd65e8983652faea9521be",
+    "m5e/evidence/delete-final-state.json": "cd48b7d57ed43934a49f952edd899e00590fccfe51f561059e345772b79cc35b",
+    "m5e/evidence/delete-dispatch.json": "d28342f68d17a2449ebf8d47f3b023111678f3acdbe9553d1666a9fa8e7f0f36",
+    "m5e/evidence/public-wait.json": "2fa938061617a65b9b40afe12434d7b6b0c5d694cdceec221933a94812deb3bb",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/terminal.json": "2fa938061617a65b9b40afe12434d7b6b0c5d694cdceec221933a94812deb3bb",
+    "m5e/evidence/delete-first-error.json": "cdd975c5219a891a224103efd5f57651db198859b8dadde286ff846468b4c0a3",
+    "m5e/evidence/delete-gap-presence.json": "d655d9f472b48461ac570a0fd7a2278e93c236c6359365ed3162ac228b8cba34",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+  },
+  "m5_complete": false,
+  "verified": {
+    "first_releases": 10,
+    "original_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+    "retried_releases": 11,
+    "original_actor": "b61734f423be45e8000624df4605e6bb55afb14d8e4e51da0de0d16c55fd1b31",
+    "operation_fingerprint": {
+      "version": 1,
+      "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+    },
+    "cgroup_forwarded": 1,
+    "calls": 12,
+    "replayed_operation_unchanged": true,
+    "final_originals_absent": 11,
+    "sandbox_deleted": true
+  },
+  "original_calls": [
+    {
+      "index": 1,
+      "kind": "init_process",
+      "receipt_sha256": "92d6e40c094236eb6a7d2dbfb263d0c0769b302351c5343e978b994b93c5d8fa",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 2,
+      "kind": "rootfs_mount",
+      "receipt_sha256": "b9dbbcc98a436dd0422170554372e46fec772c66bb94e81373775df52910e4b2",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 3,
+      "kind": "bundle",
+      "receipt_sha256": "28ba8edff338e71202d3e52e3ec14ad955cab3134debe2665d498ddc2c9ade7f",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 4,
+      "kind": "overlay_mount",
+      "receipt_sha256": "ea12ddedd4bccd6c07df1d5bfb871defb8ce599c99691990ce6dd28b5b689e82",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 5,
+      "kind": "mount_namespace_pin",
+      "receipt_sha256": "857572d1f732d1719ef4027449348103dc396e41b00bcb6497c184b0b665764c",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 6,
+      "kind": "mount_namespace",
+      "receipt_sha256": "9a44b15631b843be383cc0df83fc4054b001ade0040128dc1747dfb40ef09fc3",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 7,
+      "kind": "pid_namespace",
+      "receipt_sha256": "269d11e02d50bba46029d974858f8f31670040150b0e2c61df2c3f1929833d5b",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 8,
+      "kind": "snapshot",
+      "receipt_sha256": "8d00b48508635b14eaa63d520ee77eed359d7206cb1e6211937f32a3ab3bd1e7",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 9,
+      "kind": "streams",
+      "receipt_sha256": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 10,
+      "kind": "start_gate",
+      "receipt_sha256": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    },
+    {
+      "index": 11,
+      "kind": "attempt_cgroup",
+      "receipt_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+      "forwarded": false,
+      "disposition": "",
+      "verified": false
+    },
+    {
+      "index": 12,
+      "kind": "attempt_cgroup",
+      "receipt_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+      "forwarded": true,
+      "disposition": "removed",
+      "verified": true
+    }
+  ],
+  "public_wait": {
+    "presence": "captured",
+    "exit_code": 0,
+    "oom": "false",
+    "started_at": "2026-12-03T18:04:33.724720907Z",
+    "finished_at": "2026-12-03T18:04:34.166428756Z",
+    "running_duration_ns": 441707879
+  },
+  "public_delete": {
+    "id": "op-smoke-delete",
+    "type": "delete",
+    "target": {
+      "kind": "container",
+      "id": "smoke-container"
+    },
+    "fingerprint": {
+      "version": 1,
+      "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+    },
+    "state": "succeeded",
+    "stage": "complete",
+    "result": "succeeded"
+  },
+  "injection": "The test wrapper returned its predeclared error before forwarding the first final Attempt cgroup removal. Every forwarded call used the original production actor.",
+  "host": {
+    "result_directory": "public-executor-delete-retry/r2",
+    "result_manifest_sha256": "7ba6694a68d27541ac22a0a927f5846641358d502954883133738d8f247c9036",
+    "result_file_count": 30,
+    "independent_audit_sha256": "4c0ab24caade4333fc5b251c46f064beae046f172903a8397c1b3f24b25213b1",
+    "configuration_manifest_sha256": "af5d3f229893382256dcc18347d6c6de0d2b648acce7da5988a7f73b1a0704fd",
+    "inputs_directory": "public-executor-delete-retry-inputs/r2",
+    "inputs_manifest_sha256": "946832d22f744f7ea76080c2771ff51ed4ded4bfb4c1e1336d5959ef87a88584",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 0,
+    "driver_exit": 0,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1112793088,
+    "vm_peak_tasks": 42,
+    "limits_directory": "resource-limits/public-executor-delete-retry/r2",
+    "limits_manifest_sha256": "c8b80c837d339d2cd40e2df323e6e158986fd26f6b17135b5c37d6fcf621f77c",
+    "readings_sha256": "543b807e621a11ed8d21b7d5006597d9d577919d1186bdec0796da1ed636f2aa"
+  },
+  "first_public_error": "internal",
+  "gap_original_readbacks": {
+    "attempt_cgroup": "present",
+    "bundle": "absent",
+    "init_process": "absent",
+    "mount_namespace": "absent",
+    "mount_namespace_pin": "absent",
+    "overlay_mount": "absent",
+    "pid_namespace": "absent",
+    "rootfs_mount": "absent",
+    "snapshot": "absent",
+    "start_gate": "absent",
+    "streams": "absent"
+  },
+  "guest_wait_member_sha256": "2fa938061617a65b9b40afe12434d7b6b0c5d694cdceec221933a94812deb3bb",
+  "host_terminal_sha256": "7a55058fbfb8f72508e04e3f36b8b59f2ff412c4cdba4027cd93c817bdbae1d4"
+}

@@ -1,8 +1,14 @@
 package engine_test
 
 import (
+	"bufio"
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,8 +18,10 @@ import (
 
 	v1 "mydocker/api/runtime/v1"
 	"mydocker/internal/daemon"
+	"mydocker/internal/domain"
 	"mydocker/internal/engine"
 	"mydocker/internal/operation"
+	"mydocker/internal/ownership"
 	"mydocker/internal/server"
 	"mydocker/internal/state"
 	"mydocker/pkg/client"
@@ -143,6 +151,404 @@ func TestV1UDSLifecycleSurvivesFileStoreRestart(t *testing.T) {
 	}
 }
 
+// TestV1UDSLostCreateResponseReplaysAfterFileStoreReopen observes the actual
+// successful HTTP response at a private UDS relay, then disconnects the public
+// client before any response byte reaches it. A new daemon replays the exact
+// request against the reopened FileStore and the same counted provider.
+func TestV1UDSLostCreateResponseReplaysAfterFileStoreReopen(t *testing.T) {
+	paths := newV1LifecyclePaths(t)
+	host := engine.NewIntegrationFakeHost()
+	const opID = "op-lost-create"
+	request := v1.CreateSandboxRequest{
+		SandboxID: "sandbox-lost-create",
+		Spec:      v1.SandboxSpec{Hostname: "sandbox-lost-create", Network: v1.NetworkIntent{Mode: "none"}},
+	}
+	first := startV1LifecycleStack(t, paths, host)
+	lost := relayV1SandboxCreate(t, paths.socketPath, opID, request, true)
+	original := lost.reply
+	if original.Operation == nil || original.Operation.ID != opID || original.Operation.State != string(operation.StateSucceeded) ||
+		original.Operation.Result != string(operation.ResultSucceeded) || original.Operation.Fingerprint.SHA256 == "" ||
+		original.Sandbox.ID != request.SandboxID || original.Sandbox.Status.Phase != "ready" {
+		t.Fatalf("original daemon success = %#v", original)
+	}
+	events := readAllLifecycleEvents(t, first.api)
+	complete := 0
+	for _, event := range events {
+		if event.OperationID != opID {
+			t.Fatalf("unexpected operation %s in original event journal", event.OperationID)
+		}
+		if event.Stage == string(operation.StageComplete) {
+			complete++
+		}
+	}
+	if complete != 1 {
+		t.Fatalf("complete events for %s = %d, want one", opID, complete)
+	}
+	effects := engine.IntegrationHostSnapshot{Created: 6, Present: 6}
+	if got := engine.SnapshotIntegrationHost(host); got != effects {
+		t.Fatalf("provider after lost reply = %#v, want %#v", got, effects)
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(paths.statePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	second := startV1LifecycleStack(t, paths, host)
+	ctx := context.Background()
+	history, err := second.api.GetOperation(ctx, opID)
+	if err != nil || !reflect.DeepEqual(history.Operation, *original.Operation) {
+		t.Fatalf("reopened operation = %#v, error %v", history, err)
+	}
+	current, err := second.api.GetSandbox(ctx, request.SandboxID)
+	if err != nil || !reflect.DeepEqual(current.Sandbox, original.Sandbox) {
+		t.Fatalf("reopened Sandbox = %#v, error %v", current, err)
+	}
+	replayed := relayV1SandboxCreate(t, paths.socketPath, opID, request, false)
+	if replayed.requestID == lost.requestID || !bytes.Equal(replayed.body, lost.body) || !reflect.DeepEqual(replayed.reply, original) {
+		t.Fatal("transport replay changed the request body or original result, or reused its request ID")
+	}
+	if got := readAllLifecycleEvents(t, second.api); !reflect.DeepEqual(got, events) {
+		t.Fatal("reopen or replay changed the operation event journal")
+	}
+	if got := engine.SnapshotIntegrationHost(host); got != effects {
+		t.Fatalf("provider after replay = %#v, want %#v", got, effects)
+	}
+	if err := second.Close(); err != nil {
+		t.Fatal(err)
+	}
+	after, err := os.ReadFile(paths.statePath)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("persisted state differs after restart and replay: %v", err)
+	}
+}
+
+// v1CreateExchange retains the wire request and the decoded reply observed at
+// the relay before the test decides whether the client receives it.
+type v1CreateExchange struct {
+	requestID string
+	body      []byte
+	reply     v1.SandboxResponse
+}
+
+// relayV1SandboxCreate forwards one real client request to the production UDS.
+// It reads the complete correlated daemon response before dropping it or
+// relaying it to that client. Both peers and the one-shot listener are bounded.
+func relayV1SandboxCreate(t *testing.T, backend, opID string, input v1.CreateSandboxRequest, drop bool) v1CreateExchange {
+	t.Helper()
+	relay := filepath.Join(filepath.Dir(backend), "relay.sock")
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{Net: "unix", Name: relay})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), integrationRequestTimeout)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	if err := listener.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	api, err := client.New(client.Config{SocketPath: relay, Timeout: integrationRequestTimeout, TransportRetries: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer api.CloseIdleConnections()
+	type delivery struct {
+		reply v1.SandboxResponse
+		err   error
+	}
+	done := make(chan delivery, 1)
+	go func() {
+		reply, err := api.CreateSandbox(ctx, opID, input)
+		done <- delivery{reply, err}
+	}()
+
+	downstream, err := listener.AcceptUnix()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer downstream.Close()
+	if err := downstream.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	request, err := http.ReadRequest(bufio.NewReader(downstream))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(request.Body)
+	if err = errors.Join(err, request.Body.Close()); err != nil {
+		t.Fatal(err)
+	}
+	requestID := request.Header.Get(v1.HeaderRequestID)
+	if request.Method != http.MethodPost || request.URL.RequestURI() != v1.BasePath+"/sandboxes" || request.Header.Get(v1.HeaderOperationID) != opID || requestID == "" || len(body) == 0 {
+		t.Fatal("unexpected mutation route, IDs or body")
+	}
+	request.Body = io.NopCloser(bytes.NewReader(body))
+	upstream, err := (&net.Dialer{}).DialContext(ctx, "unix", backend)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upstream.Close()
+	if err := upstream.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	if err := request.Write(upstream); err != nil {
+		t.Fatal(err)
+	}
+	response, err := http.ReadResponse(bufio.NewReader(upstream), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := io.ReadAll(response.Body)
+	if err = errors.Join(err, response.Body.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if response.StatusCode != http.StatusCreated || response.Header.Get(v1.HeaderOperationID) != opID || response.Header.Get(v1.HeaderRequestID) != requestID {
+		t.Fatalf("expected correlated HTTP 201, got %s (%s)", response.Status, raw)
+	}
+	exchange := v1CreateExchange{requestID: requestID, body: body}
+	if err := json.Unmarshal(raw, &exchange.reply); err != nil {
+		t.Fatal(err)
+	}
+	if !drop {
+		response.Body = io.NopCloser(bytes.NewReader(raw))
+		if err := response.Write(downstream); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := downstream.CloseWrite(); err != nil {
+		t.Fatal(err)
+	}
+	got := <-done
+	if drop {
+		var transportErr *client.TransportError
+		if !errors.As(got.err, &transportErr) || !errors.Is(got.err, io.EOF) || !reflect.DeepEqual(got.reply, v1.SandboxResponse{}) {
+			t.Fatalf("client after lost response = %#v, error %v", got.reply, got.err)
+		}
+	} else if got.err != nil || !reflect.DeepEqual(got.reply, exchange.reply) {
+		t.Fatalf("client replay = %#v, error %v", got.reply, got.err)
+	}
+	return exchange
+}
+
+// TestV1ExecutorPrebirthCreateRollsBackOriginalPrefix fails Streams before the
+// double acquires anything for that stage. The public Create response, its
+// replay and the reopened FileStore must agree on the original failed operation.
+func TestV1ExecutorPrebirthCreateRollsBackOriginalPrefix(t *testing.T) {
+	ctx := context.Background()
+	paths := newV1LifecyclePaths(t)
+	stack := openV1LifecycleStore(t, paths)
+	runtime, image, checkProvider := engine.NewIntegrationExecutorStreamsFailure(t, stack.store)
+	logs, err := daemon.NewRuntimeLogRegistry(paths.runtimeRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service, err := daemon.NewServiceWithImages(runtime, logs, publishedIntegrationImage(t, stack.store, image))
+	if err != nil {
+		t.Fatal(err)
+	}
+	serveV1Lifecycle(t, stack, paths, service)
+	const sandboxID, containerID, opID = "rollback-sandbox", "rollback-container", "op-rollback-create"
+	limits := v1.ResourceLimits{Storage: &v1.StorageLimits{AllocatedBytes: 16 << 20, Inodes: 128}}
+	sandbox := v1.CreateSandboxRequest{SandboxID: sandboxID, Spec: v1.SandboxSpec{Hostname: sandboxID, Network: v1.NetworkIntent{Mode: "none"}, Resources: v1.Resources{Limits: limits}}}
+	if _, err := stack.api.CreateSandbox(ctx, "op-rollback-sandbox", sandbox); err != nil {
+		t.Fatal(err)
+	}
+	request := v1.CreateContainerRequest{
+		ContainerID: containerID, AttemptID: "rollback-attempt", ImageDigest: image.Digest(),
+		Process: v1.ProcessSpec{Argv: []string{"/opt/executor"}, WorkingDirectory: "/", Environment: []v1.EnvVar{{Name: "A", Value: "1"}, {Name: "B", Value: "2"}},
+			Security: &v1.ExecutionSecuritySpec{Profile: "restricted-v1", UID: 20000, GID: 21000}, Executor: &v1.ExecutorSpec{ArtifactID: "reference"}},
+		RootfsView: &v1.AttemptRootfsViewSpec{Profile: "private-devpts-v1"},
+	}
+	create := func() v1.Operation {
+		t.Helper()
+		_, err := stack.api.CreateContainer(ctx, opID, sandboxID, request)
+		var remote *client.RemoteError
+		if !errors.As(err, &remote) || remote.StatusCode != http.StatusInternalServerError || remote.Code() != v1.CodeInternal || remote.Envelope.OperationID != opID || remote.Envelope.Error.Retryable {
+			t.Fatalf("public Create failure: %v", err)
+		}
+		record, err := stack.api.GetOperation(ctx, opID)
+		if err != nil || record.Operation.State != string(operation.StateFailed) || record.Operation.Result != string(operation.ResultFailed) || record.Operation.Stage != string(operation.StageComplete) {
+			t.Fatalf("public failed Create: %#v, %v", record, err)
+		}
+		return record.Operation
+	}
+	original := create()
+	verify := func(store *state.FileStore) {
+		t.Helper()
+		err := store.View(ctx, func(reader state.Reader) error {
+			r, err := reader.GetOperation(opID)
+			if err != nil {
+				return err
+			}
+			p, err := reader.GetContainerAttempt(containerID)
+			if err != nil {
+				return err
+			}
+			fp := r.Operation.Fingerprint
+			if fp.Version != original.Fingerprint.Version || fp.SHA256 != original.Fingerprint.SHA256 || r.ExecutorBinding == nil || !reflect.DeepEqual(r.ExecutorBinding, p.ExecutorBinding) || r.ExecutorBinding.ApplicationSpool == nil {
+				return errors.New("public fingerprint or Executor admission differs")
+			}
+			proof := p.FailedCreateRollbackProof
+			if p.ContainerAttempt.Attempt.Phase != domain.AttemptStopped || len(p.HostResources) != 0 || proof == nil ||
+				proof.ActionableInverseCount != 2 || proof.RequestFingerprint != fp || proof.CreateOperationID != opID || string(proof.AttemptID) != request.AttemptID {
+				return errors.New("failed Attempt lacks its original two-inverse proof")
+			}
+			if r.RollbackCause == nil || r.RollbackCause.Reason != operation.ReasonInternal || len(r.Rollback) != 2 || len(r.Receipts) != 2 {
+				return errors.New("unexpected failed creation journal")
+			}
+			for i, inverse := range r.Rollback {
+				receipt, _, err := ownership.ReceiptFromDescriptor(inverse.Descriptor)
+				if err != nil || !inverse.Started || !inverse.Succeeded || inverse.Attempts != 0 || inverse.LastError != "" || !reflect.DeepEqual(receipt, r.Receipts[i]) {
+					return errors.New("rollback descriptor is not a successful inverse for the original receipt")
+				}
+			}
+			checkProvider(r.Receipts)
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	verify(stack.store)
+	events := readAllLifecycleEvents(t, stack.api)
+	if replay := create(); !reflect.DeepEqual(replay, original) {
+		t.Fatal("replay changed the original failed operation")
+	}
+	changed := request
+	changed.Process.Argv = []string{"/opt/executor", "other"}
+	if _, err := stack.api.CreateContainer(ctx, opID, sandboxID, changed); client.CodeOf(err) != v1.CodeConflict {
+		t.Fatalf("same operation with a different fingerprint: %v", err)
+	}
+	if !reflect.DeepEqual(events, readAllLifecycleEvents(t, stack.api)) {
+		t.Fatal("exact replay or changed request appended events")
+	}
+	if err := stack.Close(); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := state.NewFileStore(paths.statePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := reopened.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	verify(reopened)
+}
+
+// TestV1ExecutorDeleteRetriesOnlyTheOriginalCgroup keeps one daemon and owner
+// alive across public Delete retries. The ten acknowledged releases must be
+// durable before the cgroup call, and unknown observations cannot finish it.
+func TestV1ExecutorDeleteRetriesOnlyTheOriginalCgroup(t *testing.T) {
+	for _, name := range []string{"before-effect", "unknown-observation"} {
+		t.Run(name, func(t *testing.T) {
+			ctx := context.Background()
+			paths := newV1LifecyclePaths(t)
+			stack := openV1LifecycleStore(t, paths)
+			uncertain := name == "unknown-observation"
+			runtime, actor := engine.NewIntegrationExecutorDelete(t, stack.store, uncertain)
+			logs, err := daemon.NewRuntimeLogRegistry(paths.runtimeRoot)
+			if err != nil {
+				t.Fatal(err)
+			}
+			service, err := daemon.NewService(runtime, logs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			serveV1Lifecycle(t, stack, paths, service)
+			const id, opID = "container-executor", "op-retry-delete"
+			order := []ownership.Kind{ownership.KindInitProcess, ownership.KindRootfsMount, ownership.KindBundle, ownership.KindOverlayMount, ownership.KindMountNamespacePin, ownership.KindMountNamespace, ownership.KindPIDNamespace, ownership.KindSnapshot, ownership.KindStreams, ownership.KindStartGate, ownership.KindAttemptCgroup}
+			originals := map[ownership.Kind]ownership.Receipt{}
+			if err := stack.store.View(ctx, func(view state.Reader) error {
+				pair, err := view.GetContainerAttempt(id)
+				if err != nil {
+					return err
+				}
+				if pair.ContainerAttempt.Attempt.Phase != domain.AttemptStopped || len(pair.HostResources) != len(order) {
+					return errors.New("fixture did not retain a stopped eleven-resource Attempt")
+				}
+				for _, original := range pair.HostResources {
+					originals[original.Kind] = original
+				}
+				_, err = view.GetOperation(opID)
+				if !errors.Is(err, state.ErrNotFound) {
+					return errors.New("delete operation already exists")
+				}
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			read := func(completed bool) state.OperationRecord {
+				t.Helper()
+				var record state.OperationRecord
+				if err := stack.store.View(ctx, func(view state.Reader) error {
+					var err error
+					record, err = view.GetOperation(opID)
+					if err != nil {
+						return err
+					}
+					pair, err := view.GetContainerAttempt(id)
+					if completed {
+						if !errors.Is(err, state.ErrNotFound) || record.Operation.State != operation.StateSucceeded || record.Operation.Stage != operation.StageComplete || len(record.Releases) != 11 {
+							return errors.New("completed deletion lost its original releases")
+						}
+					} else if err != nil || pair.ContainerAttempt.Attempt.Phase != domain.AttemptStopped || !record.Operation.State.Active() || record.Operation.Stage != operation.StageTeardown || len(record.Releases) != 10 {
+						return errors.New("interrupted deletion did not retain the stopped pair and ten releases")
+					}
+					for i, release := range record.Releases {
+						if release.Validate() != nil || release.CleanupOperationID != opID || !reflect.DeepEqual(release.Resource, originals[order[i]]) {
+							return errors.New("release changed its original receipt or order")
+						}
+					}
+					return nil
+				}); err != nil {
+					t.Fatal(err)
+				}
+				return record
+			}
+			if _, err := stack.api.DeleteContainer(ctx, opID, id); err == nil {
+				t.Fatal("first cgroup failure returned public success")
+			}
+			first := read(false)
+			calls, held := actor.DeleteReadback()
+			if !reflect.DeepEqual(calls, order) || len(held) != 1 {
+				t.Fatal("first call left unexpected resources or attempted extra cleanup", calls, held)
+			}
+			cgroup, err := held[0].Adopt()
+			if err != nil || !reflect.DeepEqual(cgroup, originals[ownership.KindAttemptCgroup]) {
+				t.Fatal("provider lost the original cgroup", err)
+			}
+			retried, err := stack.api.DeleteContainer(ctx, opID, id)
+			calls, held = actor.DeleteReadback()
+			if !reflect.DeepEqual(calls, append(append([]ownership.Kind(nil), order...), ownership.KindAttemptCgroup)) {
+				t.Fatal("retry dispatched an already released resource", calls)
+			}
+			if uncertain {
+				if err == nil || len(held) != 1 || !reflect.DeepEqual(read(false), first) {
+					t.Fatal("uncertain observation advanced the operation", err)
+				}
+				return
+			}
+			if err != nil || len(held) != 0 || retried.Operation.ID != opID {
+				t.Fatal("last original cgroup not released", err, held)
+			}
+			last := read(true)
+			if last.Operation.Fingerprint != first.Operation.Fingerprint || !reflect.DeepEqual(last.Releases[:10], first.Releases) {
+				t.Fatal("retry replaced the original fingerprint or release prefix")
+			}
+			replay, err := stack.api.DeleteContainer(ctx, opID, id)
+			after, held := actor.DeleteReadback()
+			if err != nil || !reflect.DeepEqual(replay, retried) || !reflect.DeepEqual(after, calls) || len(held) != 0 || !reflect.DeepEqual(read(true), last) {
+				t.Fatal("completed response replay repeated an effect or changed the persisted result", err)
+			}
+		})
+	}
+}
+
 // v1LifecyclePaths are private non-privileged filesystem locations for one test stack.
 type v1LifecyclePaths struct {
 	statePath   string
@@ -150,8 +556,9 @@ type v1LifecyclePaths struct {
 	socketPath  string
 }
 
-// newV1LifecyclePaths creates owner-only paths below the repository so strict
-// FileStore ancestor validation never relies on a world-writable temporary root.
+// newV1LifecyclePaths keeps durable state below trusted repository ancestors
+// while using a separate short private socket directory. Checkout depth must not
+// invalidate the lifecycle fixture through Linux's pathname socket limit.
 func newV1LifecyclePaths(t *testing.T) v1LifecyclePaths {
 	t.Helper()
 	directory, err := os.MkdirTemp(".", ".v1-")
@@ -163,7 +570,7 @@ func newV1LifecyclePaths(t *testing.T) v1LifecyclePaths {
 		_ = os.RemoveAll(directory)
 		t.Fatalf("Abs() error = %v", err)
 	}
-	for _, child := range []string{"t", "r", "s"} {
+	for _, child := range []string{"t", "r"} {
 		if err := os.Mkdir(filepath.Join(absolute, child), 0o700); err != nil {
 			_ = os.RemoveAll(absolute)
 			t.Fatalf("Mkdir(%s) error = %v", child, err)
@@ -174,26 +581,28 @@ func newV1LifecyclePaths(t *testing.T) v1LifecyclePaths {
 			t.Errorf("RemoveAll(test paths) error = %v", err)
 		}
 	})
+	socketDirectory, err := os.MkdirTemp("", "md-v1-")
+	if err != nil {
+		t.Fatalf("MkdirTemp(socket directory) error = %v", err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(socketDirectory); err != nil {
+			t.Errorf("RemoveAll(socket directory) error = %v", err)
+		}
+	})
 	return v1LifecyclePaths{
 		statePath:   filepath.Join(absolute, "t", "state.json"),
 		runtimeRoot: filepath.Join(absolute, "r"),
-		socketPath:  filepath.Join(absolute, "s", "d.sock"),
+		socketPath:  filepath.Join(socketDirectory, "d.sock"),
 	}
 }
 
-// startV1LifecycleStack opens production persistence and transport around the injected fake host.
+// startV1LifecycleStack opens production persistence and serves the reconciled
+// engine over a private UDS with the original injected provider.
 func startV1LifecycleStack(t *testing.T, paths v1LifecyclePaths, host *engine.IntegrationFakeHost) *v1LifecycleStack {
 	t.Helper()
-	store, err := state.NewFileStore(paths.statePath)
-	if err != nil {
-		t.Fatalf("NewFileStore() error = %v", err)
-	}
-	stack := &v1LifecycleStack{store: store}
-	t.Cleanup(func() {
-		if err := stack.Close(); err != nil {
-			t.Errorf("close lifecycle stack: %v", err)
-		}
-	})
+	stack := openV1LifecycleStore(t, paths)
+	store := stack.store
 	runtime, err := engine.New(store, engine.IntegrationProviders(t, host))
 	if err != nil {
 		t.Fatalf("engine.New() error = %v", err)
@@ -209,6 +618,31 @@ func startV1LifecycleStack(t *testing.T, paths v1LifecyclePaths, host *engine.In
 	if err != nil {
 		t.Fatalf("daemon.NewService() error = %v", err)
 	}
+	return serveV1Lifecycle(t, stack, paths, service)
+}
+
+// openV1LifecycleStore owns the exclusive FileStore lease until the test closes
+// its UDS stack, including when service construction fails partway.
+func openV1LifecycleStore(t *testing.T, paths v1LifecyclePaths) *v1LifecycleStack {
+	t.Helper()
+	store, err := state.NewFileStore(paths.statePath)
+	if err != nil {
+		t.Fatalf("NewFileStore() error = %v", err)
+	}
+	stack := &v1LifecycleStack{store: store}
+	t.Cleanup(func() {
+		if err := stack.Close(); err != nil {
+			t.Errorf("close lifecycle stack: %v", err)
+		}
+	})
+	return stack
+}
+
+// serveV1Lifecycle exposes the supplied real daemon adapter on a private socket
+// and installs the public client in the stack that owns its shutdown.
+func serveV1Lifecycle(t *testing.T, stack *v1LifecycleStack, paths v1LifecyclePaths, service *daemon.Service) *v1LifecycleStack {
+	t.Helper()
+	var err error
 	stack.server, err = server.New(server.Config{
 		SocketPath: paths.socketPath, HandlerTimeout: integrationRequestTimeout,
 	}, service)

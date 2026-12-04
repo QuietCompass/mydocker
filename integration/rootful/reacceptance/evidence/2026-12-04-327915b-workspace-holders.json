@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "production_candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-executor-workspace-retry/r3",
+  "archive_sha256": "1fa205de6f2a3e703153e2bae28f46697c51bcbfce9fa5e81f43bcf35bc6a6e8",
+  "manifest_sha256": "4b112dde0ab37b2609ab961e2fc6034355c29c05ab546e9e94c24bdbb2fa79be",
+  "boot_id": "725682ec-dd00-46ea-9faf-5d41873f9aa7",
+  "vm_uuid": "938c5640-b9a7-4c77-ac16-fc83f0693d96",
+  "gate_native_exit": 0,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "e86e45e1f2151d022f71816327c91e1010636cb8f6e39923f497aafab0039a83",
+    "opt/m5-public-executor/evidence/source-before.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205",
+    "opt/m5-public-executor/evidence/source-after.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205",
+    "m5e/evidence/workspace-ready.json": "d3fb2a339c4dd1b2630eaba1dbce9c5a61fc56ce5f64284051cffedaca233234",
+    "m5e/evidence/source-holder-release.json": "c7e8d44256aba651e4d1f3034835b3ee1b61fe1fce01f004eba75e69e709004a",
+    "m5e/evidence/workspace-retired.json": "14de0b202471da9e84b1ffdbceac5ba0d13bfc9cf469c006d9bced8ea82ab55e",
+    "m5e/evidence/writer-created-state.json": "815c1166b80ed901a32e6488f880d2b160b0a4da1d99d1296a6145760d720c56",
+    "m5e/evidence/writer-detached-state.json": "c41ab523372a7648958a4c28d822aa28bb68e592feacd399c084f6ab1591ae00",
+    "m5e/evidence/reader-created-state.json": "ad4328943c8dcc0a7c6b1957839868afbd161d9d019b60922edac3eb0eb758e8",
+    "m5e/evidence/reader-detached-state.json": "3a7528dc2ae0b968433ebfce47cec4a08423138e46761f9e5c3482bd2eea62c2",
+    "m5e/evidence/final-state.json": "86978f1e731a54e5d1b742a8a79eb99f51236347273bb05abcd23f915261c767"
+  },
+  "verified_source_sha256": {
+    "internal/workspace/quota_holder_linux_amd64.go": "079616a23a4dc27d232fad6b1e6c28dbdf77fff64e71c566e6501e38a52a9629",
+    "internal/workspace/quota_source_inspect_linux_amd64.go": "4a13da6eb5185d00ce608070e594647c81b3bcb225732f3ac31e7288e6afc310",
+    "internal/workspace/quota_source_retire_linux_amd64.go": "543b42ca8f00235387a4f6261145013be3701035eaf6b710bdf72a72cc1cb2a4",
+    "internal/workspace/quota_service_linux.go": "75681562fe65e64dcd4a458ecc2fa95e3761e7c2af7b540cf5b2fa5bb07b93fe",
+    "internal/workspace/attachment_store_linux.go": "bdb5b05f9f1f46ff5280cb71267a98c8fe3a8ab70d78c4bff6b1688f128cc312",
+    "internal/workspace/attachment_mount_linux.go": "a2ab1a2d109ea13119e14fe483b8e90d9a803f89f478f75eb710d7db5cbe8cec",
+    "internal/workspace/attachment_cleanup_linux.go": "4177464293edf5e39daeab6d4e0f6d3bff762d5119b4f6606f5c2443baa40a89",
+    "internal/slim/storage_actor_workspace_pin_linux_amd64.go": "67d6003bbb020339ee1a605ea0b33f4607ac61281c11faaa55400f11bbd86685",
+    "internal/slim/storage_actor_workspace_release_linux_amd64.go": "2d9b9efec030cc096a2fb3ddeebd29e1fd6b1f9cf2bf1a1f252ba516bc2aa7dd",
+    "internal/slim/storage_actor_bundle_linux_amd64.go": "5a5082298c0f4b96444bffbe42b9af5f3d222dca68efb1a361a0dc6ff8eefd7f",
+    "internal/state/workspace.go": "15c27594678b2fbdf52322a8578275b4af4aa760fdeff76b726404cb49cc9ff6",
+    "internal/ownership/model.go": "91a71831f4319cb4c34f8cf5dcdcb7fb6c5b6602bf5581654f32909464fe670f"
+  },
+  "original_workspace_source_sha256": "b58ad14839c16f37dceae539c100702bdec4142863a7756af95e6402c0f4c02e",
+  "quota_project_id": 50010,
+  "source_filesystem_uuid": "d31117ece8134764b4ca0da1858ced15",
+  "uid_gid_lease_id": "executor-identity-f8675e0fc22d0e5b82e5e1474b59a54926e9dbc618ae65a5c6d925f799b5409a",
+  "lease_stages": [
+    {
+      "stage": "writer-created",
+      "attached": [
+        "retry-write-attempt"
+      ],
+      "released": []
+    },
+    {
+      "stage": "writer-detached",
+      "attached": [],
+      "released": [
+        "retry-write-attempt"
+      ]
+    },
+    {
+      "stage": "reader-created",
+      "attached": [
+        "retry-read-attempt"
+      ],
+      "released": [
+        "retry-write-attempt"
+      ]
+    },
+    {
+      "stage": "reader-detached",
+      "attached": [],
+      "released": [
+        "retry-read-attempt",
+        "retry-write-attempt"
+      ]
+    },
+    {
+      "stage": "final",
+      "attached": [],
+      "released": [
+        "retry-read-attempt",
+        "retry-write-attempt"
+      ]
+    }
+  ],
+  "matched_closed_holders": [
+    {
+      "attempt": "retry-read-attempt",
+      "mode": "ro",
+      "final_revision": 9,
+      "binding_sha256": "e0fafe8a3ed412ea2c82f6cfb093476d5097ba58dcfdfc61fadf00d921d43007",
+      "cleanup_intent_sha256": "add088db133746034a5743913737a0f16b0c6027da94d4034fd78764bc31a61f",
+      "mount_absence_sha256": "0f5c1cc24426f872e519129f2c82c6ed5cf9f94524ea8d4918280d7c878a2198",
+      "pin_absence_sha256": "dd395b01a06291a6b685647708eb95b6710828a5a0052e7eb3c8e9f4e308b3cb",
+      "namespace_mount_absent": true,
+      "host_pin_absent": true,
+      "recorded_holder_closed": true
+    },
+    {
+      "attempt": "retry-write-attempt",
+      "mode": "rw",
+      "final_revision": 9,
+      "binding_sha256": "d53641399c44ce92edfc91cd914f2fb7d4f0b4297d41ebb6d88c0bfe4e21e515",
+      "cleanup_intent_sha256": "8dfc0a731173c6a7dab02883d300bc7337f4f661a9c1a59f5e5aa66c8fcf231d",
+      "mount_absence_sha256": "f1f71d8e8adce2a276edb74ef7d4a664e7be4e8426704a569691db943543f024",
+      "pin_absence_sha256": "f23f2d1b621230707b3eccc3185c8424d5fe0cec197c26e572f43e7220a2e305",
+      "namespace_mount_absent": true,
+      "host_pin_absent": true,
+      "recorded_holder_closed": true
+    }
+  ],
+  "retirement_references_released_sha256": "65eed3b65374279520da44758b1f4881e1d4e654c4213ba43eaa426fe283ea40",
+  "scope": {
+    "all_effectful_daemon_leases_join_original_actor_holders": true,
+    "two_original_actor_holders_accounted_for": true,
+    "other_host_processes_or_kernel_holders_enumerated": false,
+    "dedicated_uid_gid_pool_enforced_outside_daemon": null,
+    "closed_reference_domain": false
+  }
+}

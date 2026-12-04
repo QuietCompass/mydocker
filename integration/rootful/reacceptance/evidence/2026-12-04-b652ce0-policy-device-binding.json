@@ -1,0 +1,81 @@
+{
+  "archive_sha256": "af7b9f0271fd27f51afb103fd12ee512a54fa115616b534d25f70bfdf682c388",
+  "assurance": {
+    "all_descendants_fd_provenance_established": false,
+    "closed_reference_domain": false,
+    "hostile_workload_ready": false,
+    "kernel_profile_binary_recovered_from_archive": false,
+    "seccomp_instruction_bytes_recovered_from_kernel": false
+  },
+  "boot_id": "112c3663-00f5-460f-9276-6774b0df29a0",
+  "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "devices": {
+    "dev_mount_id": 329,
+    "devpts_mount": {
+      "device_major": 0,
+      "device_minor": 52,
+      "filesystem": "devpts",
+      "mount_id": 330,
+      "mount_options": [
+        "noexec",
+        "nosuid",
+        "relatime",
+        "rw"
+      ],
+      "parent_mount_id": 329,
+      "root": "/",
+      "source": "devpts",
+      "super_options": [
+        "max=32",
+        "mode=600",
+        "ptmxmode=666",
+        "rw"
+      ],
+      "target": "/dev/pts"
+    },
+    "mount_namespace_inode": 4026532334,
+    "plan_sha256": "238a72b2fc844efbecec76b108a05bb199d40f18514ba29cf64537e9000e6cbc",
+    "ptmx_link_target": "pts/ptmx"
+  },
+  "matching_internal_and_module_files": 1189,
+  "members_sha256": {
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/command-security-readback.json": "ceb1e0c3a837c093c1f7f5b29372c548343e9cae80065cca806fedd66c3c2975",
+    "m5e/evidence/created-state.json": "cf2ce6f8a56b0bceebfbe1f6755f16a95105390891fe165dcef23627b44e6d7d",
+    "m5e/evidence/present.json": "d4e84d5d3e1ab4d9b618d0149f6a6e85bcced967f8dbcc5438a8f4862b30e1df",
+    "m5e/evidence/result.json": "22097044b10d06790658b12c8c496fe4db9195005eb996fae59f95f1ebc1141c",
+    "m5e/evidence/security-readback.json": "b13f02739c51cfdf1bda7aa229ab8ec2fc4df1830e9b01d90d9a25ffe3bccc29",
+    "m5e/evidence/stream-stress-live-summary.json": "7adfd30e95477d919c58c5ec40cb1c0b977d619575ee153a0cab0237ec68095c",
+    "opt/m5-public-executor/evidence/source-after.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4",
+    "opt/m5-public-executor/evidence/source-before.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4"
+  },
+  "policy": {
+    "command_explicit_denials_checked": [
+      "deny /proc/[0-9]*/** rwklmx,",
+      "deny /run/mydocker-executor/control{,/**} rwklmx,",
+      "deny /run/mydocker-executor{,/**} rwklmx,",
+      "deny ptrace (read,trace),",
+      "deny signal (send) peer=\"mydocker-external-executor-v1-f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df\","
+    ],
+    "command_unix_rules": [
+      "unix (create,bind,listen,shutdown,getattr,setattr,getopt,setopt),"
+    ],
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+      "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+    ],
+    "namespace": "mydocker-75d6566cdbab4dfc58b550383a05fd9ad3aa391aa670659792b445d6616360f2",
+    "originals_with_two_enforcing_readbacks": [
+      "executor",
+      "command"
+    ],
+    "policy_feature_abi": "apparmor-4.0",
+    "policy_feature_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+    "scope": "f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df",
+    "source_sha256": "962dfec16320d35e9fdcf2aa27c8b9c871ee989682a1cce55cb1e09c7a74ead5"
+  },
+  "role": "public-executor-stream-soak/r3",
+  "rootfs_receipt_sha256": "57e721a082866d818dc49aa46835f613c4a8878304818599c62740c224e0af1b",
+  "vm_uuid": "4e270c94-878a-4367-a2dd-f7f190879940"
+}

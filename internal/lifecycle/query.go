@@ -100,3 +100,15 @@ func (c *Coordinator) ListEvents(ctx context.Context, after state.EventSequence,
 	})
 	return events, err
 }
+
+// GetSandboxIncarnation reads the current Sandbox and original Create in one view; no store lock survives the read.
+func (c *Coordinator) GetSandboxIncarnation(ctx context.Context, id domain.SandboxID) (domain.Sandbox, operation.OperationID, error) {
+	var record state.SandboxRecord
+	var create operation.OperationID
+	err := c.store.View(ctx, func(reader state.Reader) error {
+		var err error
+		record, create, err = reader.GetSandboxIncarnation(id)
+		return err
+	})
+	return record.Sandbox, create, err
+}

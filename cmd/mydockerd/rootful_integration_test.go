@@ -498,15 +498,18 @@ func (operations rootfulOperationSet) required(includeKill bool) []string {
 // rootfulDaemonHarness starts and reopens runDaemon with production factories
 // while exposing only the public client to lifecycle scenario code.
 type rootfulDaemonHarness struct {
-	config daemonConfig
-	args   []string
-	cancel context.CancelFunc
-	done   chan error
-	client *clientapi.Client
+	config         daemonConfig
+	args           []string
+	open           runtimeFactory
+	requestTimeout time.Duration // Zero preserves the M3 two-second request bound.
+	cancel         context.CancelFunc
+	done           chan error
+	client         *clientapi.Client
 }
 
 // newRootfulDaemonHarness creates private state/runtime/socket paths only after
-// the top-level privileged gate and read-only host preflight have succeeded.
+// the top-level privileged gate and read-only host preflight have succeeded;
+// fixed short M5 names also keep owner-token sockets within sockaddr_un.
 func newRootfulDaemonHarness(t *testing.T, environment rootfulTestEnvironment, runRoot, name string) *rootfulDaemonHarness {
 	t.Helper()
 	scenarioRoot := filepath.Join(runRoot, name)
@@ -520,7 +523,8 @@ func newRootfulDaemonHarness(t *testing.T, environment rootfulTestEnvironment, r
 			t.Fatalf("create private %s root: %v", description, err)
 		}
 	}
-	runtimeComponent := map[string]string{"none": "rn", "loopback": "rl", "oom": "ro"}[name]
+	runtimeComponent := map[string]string{"none": "rn", "loopback": "rl", "oom": "ro",
+		"m5-boot-a": "r5a", "m5-boot-b": "r5b", "m5-policy": "r5p", "m5-fast": "r5f", "m5-signal": "r5s", "m5-unknown": "r5u", "m5-legacy": "r5l"}[name]
 	if runtimeComponent == "" {
 		t.Fatalf("unsupported rootful scenario name %q", name)
 	}
@@ -528,9 +532,14 @@ func newRootfulDaemonHarness(t *testing.T, environment rootfulTestEnvironment, r
 	if err := os.Mkdir(runtimeRoot, 0o700); err != nil {
 		t.Fatalf("create scenario runtime root: %v", err)
 	}
+	return rootfulHarnessForDirectories(environment, scenarioRoot, runtimeRoot)
+}
+
+// rootfulHarnessForDirectories opens the production daemon against caller-verified persistent directories.
+func rootfulHarnessForDirectories(environment rootfulTestEnvironment, scenarioRoot, runtimeRoot string) *rootfulDaemonHarness {
 	config := daemonConfig{
-		statePath: filepath.Join(stateRoot, "state.json"), runtimeRoot: runtimeRoot,
-		socketPath: filepath.Join(socketRoot, "api.sock"), cgroupRoot: environment.CgroupRoot,
+		statePath: filepath.Join(scenarioRoot, "state", "state.json"), runtimeRoot: runtimeRoot,
+		socketPath: filepath.Join(scenarioRoot, "socket", "api.sock"), cgroupRoot: environment.CgroupRoot,
 		shimPath: environment.Shim,
 		preparedRootFS: map[provider.OpaqueID]isolation.RootfsConfig{
 			rootfulSourceID: {AllowedRoot: filepath.Dir(environment.Rootfs), Rootfs: environment.Rootfs},
@@ -547,7 +556,8 @@ func newRootfulDaemonHarness(t *testing.T, environment rootfulTestEnvironment, r
 }
 
 // Start launches one production daemon session, then proves the UDS is serving
-// by completing a public read-only client request before returning.
+// through independent 500ms read-only probes. A scenario's request budget is
+// a bounded correctness wait and does not change that readiness probe bound.
 func (harness *rootfulDaemonHarness) Start(ctx context.Context) error {
 	if harness == nil || harness.cancel != nil || harness.done != nil || harness.client != nil {
 		return errors.New("rootful daemon harness is already running or invalid")
@@ -559,11 +569,19 @@ func (harness *rootfulDaemonHarness) Start(ctx context.Context) error {
 	done := make(chan error, 1)
 	harness.cancel = cancel
 	harness.done = done
+	openRuntime := harness.open
+	if openRuntime == nil {
+		openRuntime = openProductionRuntime
+	}
 	go func() {
-		done <- runDaemon(daemonContext, append([]string(nil), harness.args...), os.Stderr, openProductionRuntime, newProductionServer)
+		done <- runDaemon(daemonContext, append([]string(nil), harness.args...), os.Stderr, openRuntime, newProductionServer)
 	}()
+	requestTimeout := harness.requestTimeout
+	if requestTimeout == 0 {
+		requestTimeout = 2 * time.Second
+	}
 	client, err := clientapi.New(clientapi.Config{
-		SocketPath: harness.config.socketPath, Timeout: 2 * time.Second, DialTimeout: 250 * time.Millisecond,
+		SocketPath: harness.config.socketPath, Timeout: requestTimeout, DialTimeout: 250 * time.Millisecond,
 		TransportRetries: 0, MaxResponseBytes: 32 << 20,
 	})
 	if err != nil {

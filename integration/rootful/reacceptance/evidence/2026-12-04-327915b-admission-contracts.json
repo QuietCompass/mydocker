@@ -1,0 +1,166 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "ordinary_archive_sha256": "83072bb71fa7cb704104ad817bf7c53851d606ed8e856231fdc2a1f44272d8bb",
+  "files": {
+    "api/runtime/v1/network_contract_test.go": "1cbc02b92b997e072a7f3bb1febd8fda1023ada0246c2cee4ff26b5eb9cb5e67",
+    "api/runtime/v1/executor_test.go": "5e676cce1ce17eae737244b1065368d683134333db81fb42dfa8a587840d7abc",
+    "api/runtime/v1/workspace_contract_test.go": "019e07a4f9d7df388169ab3bba6a6e13c60e4acda447edad0df9238c1c14c8a8",
+    "internal/network/linux_firewall_test.go": "4cf5071b5e5603d27a10a2d28d59a9742f552deef5cacb9e726b49c81e455253",
+    "internal/network/linux_firewall_readback_test.go": "6cd8bc799023d2b5b82090c1ebbc13f4c31e658b12ceee819d9bbce17d96bc12"
+  },
+  "tests": {
+    "ordinary": {
+      "raw_stdout_sha256": "a095c31518699ae3b711fa302eafded134e4185e48ad97214913648884b829ba",
+      "cases": {
+        "TestCreateSandboxNetworkContract": [
+          "TestCreateSandboxNetworkContract"
+        ],
+        "TestCreateSandboxRejectsCrossRolePortConflicts": [
+          "TestCreateSandboxRejectsCrossRolePortConflicts"
+        ],
+        "TestExecutorAPIValidation": [
+          "TestExecutorAPIValidation",
+          "TestExecutorAPIValidation/bad_image",
+          "TestExecutorAPIValidation/both_roots",
+          "TestExecutorAPIValidation/control",
+          "TestExecutorAPIValidation/embedded_whitespace",
+          "TestExecutorAPIValidation/empty_argv",
+          "TestExecutorAPIValidation/missing_argv",
+          "TestExecutorAPIValidation/missing_artifact",
+          "TestExecutorAPIValidation/missing_cwd",
+          "TestExecutorAPIValidation/missing_image",
+          "TestExecutorAPIValidation/missing_security",
+          "TestExecutorAPIValidation/other_profile",
+          "TestExecutorAPIValidation/oversize",
+          "TestExecutorAPIValidation/prepared_root",
+          "TestExecutorAPIValidation/relative_cwd",
+          "TestExecutorAPIValidation/relative_executable",
+          "TestExecutorAPIValidation/root_uid",
+          "TestExecutorAPIValidation/sentinel_gid",
+          "TestExecutorAPIValidation/surrounding_whitespace",
+          "TestExecutorAPIValidation/unclean_executable"
+        ],
+        "TestExecutorAPIWireRejectsAuthority": [
+          "TestExecutorAPIWireRejectsAuthority",
+          "TestExecutorAPIWireRejectsAuthority/abi",
+          "TestExecutorAPIWireRejectsAuthority/alias",
+          "TestExecutorAPIWireRejectsAuthority/binding",
+          "TestExecutorAPIWireRejectsAuthority/duplicate",
+          "TestExecutorAPIWireRejectsAuthority/empty",
+          "TestExecutorAPIWireRejectsAuthority/hash",
+          "TestExecutorAPIWireRejectsAuthority/lease",
+          "TestExecutorAPIWireRejectsAuthority/null",
+          "TestExecutorAPIWireRejectsAuthority/null_artifact",
+          "TestExecutorAPIWireRejectsAuthority/number",
+          "TestExecutorAPIWireRejectsAuthority/uid"
+        ],
+        "TestNetworkStatusJSONExposesOnlyPublicPolicy": [
+          "TestNetworkStatusJSONExposesOnlyPublicPolicy"
+        ],
+        "TestWorkspaceAttachmentStrictPolicyAndLegacyNil": [
+          "TestWorkspaceAttachmentStrictPolicyAndLegacyNil"
+        ],
+        "TestWorkspaceCreateStrictWireContract": [
+          "TestWorkspaceCreateStrictWireContract"
+        ],
+        "TestWorkspacePublicResponsesRejectPrivateAndAmbiguousData": [
+          "TestWorkspacePublicResponsesRejectPrivateAndAmbiguousData"
+        ],
+        "TestFirewallCompilerDefaultsDenyAndBindsOwnership": [
+          "TestFirewallCompilerDefaultsDenyAndBindsOwnership"
+        ],
+        "TestNFTReadbackRequiresAtomicExactPair": [
+          "TestNFTReadbackRequiresAtomicExactPair",
+          "TestNFTReadbackRequiresAtomicExactPair/bridge-only",
+          "TestNFTReadbackRequiresAtomicExactPair/dormant",
+          "TestNFTReadbackRequiresAtomicExactPair/foreign-family",
+          "TestNFTReadbackRequiresAtomicExactPair/legacy-inet-only",
+          "TestNFTReadbackRequiresAtomicExactPair/missing-guard",
+          "TestNFTReadbackRequiresAtomicExactPair/reordered-guard",
+          "TestNFTReadbackRequiresAtomicExactPair/wrong-expression",
+          "TestNFTReadbackRequiresAtomicExactPair/wrong-marker"
+        ],
+        "TestProductionConfigRejectsUnsafeSharedTopology": [
+          "TestProductionConfigRejectsUnsafeSharedTopology"
+        ]
+      }
+    },
+    "race": {
+      "raw_stdout_sha256": "430c0adac9597d3b5e854e37ad8684562488d895eb74742de09aa68bfaafd50a",
+      "cases": {
+        "TestCreateSandboxNetworkContract": [
+          "TestCreateSandboxNetworkContract"
+        ],
+        "TestCreateSandboxRejectsCrossRolePortConflicts": [
+          "TestCreateSandboxRejectsCrossRolePortConflicts"
+        ],
+        "TestExecutorAPIValidation": [
+          "TestExecutorAPIValidation",
+          "TestExecutorAPIValidation/bad_image",
+          "TestExecutorAPIValidation/both_roots",
+          "TestExecutorAPIValidation/control",
+          "TestExecutorAPIValidation/embedded_whitespace",
+          "TestExecutorAPIValidation/empty_argv",
+          "TestExecutorAPIValidation/missing_argv",
+          "TestExecutorAPIValidation/missing_artifact",
+          "TestExecutorAPIValidation/missing_cwd",
+          "TestExecutorAPIValidation/missing_image",
+          "TestExecutorAPIValidation/missing_security",
+          "TestExecutorAPIValidation/other_profile",
+          "TestExecutorAPIValidation/oversize",
+          "TestExecutorAPIValidation/prepared_root",
+          "TestExecutorAPIValidation/relative_cwd",
+          "TestExecutorAPIValidation/relative_executable",
+          "TestExecutorAPIValidation/root_uid",
+          "TestExecutorAPIValidation/sentinel_gid",
+          "TestExecutorAPIValidation/surrounding_whitespace",
+          "TestExecutorAPIValidation/unclean_executable"
+        ],
+        "TestExecutorAPIWireRejectsAuthority": [
+          "TestExecutorAPIWireRejectsAuthority",
+          "TestExecutorAPIWireRejectsAuthority/abi",
+          "TestExecutorAPIWireRejectsAuthority/alias",
+          "TestExecutorAPIWireRejectsAuthority/binding",
+          "TestExecutorAPIWireRejectsAuthority/duplicate",
+          "TestExecutorAPIWireRejectsAuthority/empty",
+          "TestExecutorAPIWireRejectsAuthority/hash",
+          "TestExecutorAPIWireRejectsAuthority/lease",
+          "TestExecutorAPIWireRejectsAuthority/null",
+          "TestExecutorAPIWireRejectsAuthority/null_artifact",
+          "TestExecutorAPIWireRejectsAuthority/number",
+          "TestExecutorAPIWireRejectsAuthority/uid"
+        ],
+        "TestNetworkStatusJSONExposesOnlyPublicPolicy": [
+          "TestNetworkStatusJSONExposesOnlyPublicPolicy"
+        ],
+        "TestWorkspaceAttachmentStrictPolicyAndLegacyNil": [
+          "TestWorkspaceAttachmentStrictPolicyAndLegacyNil"
+        ],
+        "TestWorkspaceCreateStrictWireContract": [
+          "TestWorkspaceCreateStrictWireContract"
+        ],
+        "TestWorkspacePublicResponsesRejectPrivateAndAmbiguousData": [
+          "TestWorkspacePublicResponsesRejectPrivateAndAmbiguousData"
+        ],
+        "TestFirewallCompilerDefaultsDenyAndBindsOwnership": [
+          "TestFirewallCompilerDefaultsDenyAndBindsOwnership"
+        ],
+        "TestNFTReadbackRequiresAtomicExactPair": [
+          "TestNFTReadbackRequiresAtomicExactPair",
+          "TestNFTReadbackRequiresAtomicExactPair/bridge-only",
+          "TestNFTReadbackRequiresAtomicExactPair/dormant",
+          "TestNFTReadbackRequiresAtomicExactPair/foreign-family",
+          "TestNFTReadbackRequiresAtomicExactPair/legacy-inet-only",
+          "TestNFTReadbackRequiresAtomicExactPair/missing-guard",
+          "TestNFTReadbackRequiresAtomicExactPair/reordered-guard",
+          "TestNFTReadbackRequiresAtomicExactPair/wrong-expression",
+          "TestNFTReadbackRequiresAtomicExactPair/wrong-marker"
+        ],
+        "TestProductionConfigRejectsUnsafeSharedTopology": [
+          "TestProductionConfigRejectsUnsafeSharedTopology"
+        ]
+      }
+    }
+  },
+  "scope": "Public schema and policy validation, compiler and canonical readback checks, without native network operations."
+}

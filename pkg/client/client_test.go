@@ -300,18 +300,141 @@ func TestStrictResponseRejectsUnknownFields(t *testing.T) {
 	}
 }
 
-// TestInfoUsesReadOnlyV1EndpointAndValidatesIdentity verifies the typed call sends no operation identity and rejects semantic drift.
-func TestInfoUsesReadOnlyV1EndpointAndValidatesIdentity(t *testing.T) {
+// TestGetContainerFilesystemUsageUsesReadOnlyEndpoint verifies the exact
+// Container path, query-only Attempt binding, empty body, and read correlation contract.
+func TestGetContainerFilesystemUsageUsesReadOnlyEndpoint(t *testing.T) {
+	const (
+		containerID = "container-one"
+		attemptID   = "attempt+one?x=y&z"
+	)
+	fixture := validClientFilesystemUsageResponse(containerID, attemptID)
+	calls := 0
+	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		calls++
+		if request.Method != http.MethodGet || request.URL.EscapedPath() != v1.BasePath+"/containers/"+containerID+"/filesystem-usage" {
+			t.Fatalf("filesystem usage request = %s %s", request.Method, request.URL.EscapedPath())
+		}
+		query := request.URL.Query()
+		if len(query) != 1 || len(query["attempt_id"]) != 1 || query.Get("attempt_id") != attemptID {
+			t.Fatalf("filesystem usage query = %#v, want one exact Attempt identity", query)
+		}
+		if request.URL.RawQuery == "attempt_id="+attemptID {
+			t.Fatalf("filesystem usage query was not escaped: %q", request.URL.RawQuery)
+		}
+		if request.Header.Get(v1.HeaderOperationID) != "" || request.Header.Get("Content-Type") != "" {
+			t.Fatalf("read-only headers operation=%q content-type=%q", request.Header.Get(v1.HeaderOperationID), request.Header.Get("Content-Type"))
+		}
+		if request.Body != nil || request.ContentLength != 0 || len(request.TransferEncoding) != 0 {
+			t.Fatalf("read-only body = %#v length=%d transfer=%v", request.Body, request.ContentLength, request.TransferEncoding)
+		}
+		return successfulResponse(t, request, http.StatusOK, fixture), nil
+	})
+	apiClient := newWithTransport(
+		Config{Timeout: time.Second, MaxResponseBytes: 4096}, transport,
+		func() (string, error) { return "request-filesystem-usage", nil },
+	)
+	response, err := apiClient.GetContainerFilesystemUsage(context.Background(), containerID, attemptID)
+	if err != nil {
+		t.Fatalf("GetContainerFilesystemUsage() error = %v", err)
+	}
+	if calls != 1 || response.ContainerID != containerID || response.AttemptID != attemptID ||
+		response.FilesystemInstanceID != fixture.FilesystemInstanceID || response.Usage != fixture.Usage {
+		t.Fatalf("GetContainerFilesystemUsage() calls/response = %d/%#v", calls, response)
+	}
+}
+
+// TestGetContainerFilesystemUsageRejectsIdentityAliases verifies a semantically
+// valid response cannot substitute either member of the requested Container/Attempt pair.
+func TestGetContainerFilesystemUsageRejectsIdentityAliases(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		mutate func(*v1.ContainerFilesystemUsageResponse)
+	}{
+		{name: "different Container", mutate: func(response *v1.ContainerFilesystemUsageResponse) { response.ContainerID = "container-other" }},
+		{name: "different Attempt", mutate: func(response *v1.ContainerFilesystemUsageResponse) { response.AttemptID = "attempt-other" }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fixture := validClientFilesystemUsageResponse("container-one", "attempt-one")
+			test.mutate(&fixture)
+			calls := 0
+			transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+				calls++
+				return successfulResponse(t, request, http.StatusOK, fixture), nil
+			})
+			apiClient := newWithTransport(
+				Config{Timeout: time.Second, TransportRetries: 1, MaxResponseBytes: 4096}, transport,
+				func() (string, error) { return fmt.Sprintf("request-filesystem-alias-%d", calls+1), nil },
+			)
+			if _, err := apiClient.GetContainerFilesystemUsage(context.Background(), "container-one", "attempt-one"); err == nil || !strings.Contains(err.Error(), "different Container Attempt") {
+				t.Fatalf("GetContainerFilesystemUsage() error = %v, want identity-alias rejection", err)
+			}
+			if calls != 1 {
+				t.Fatalf("semantic identity failure attempts = %d, want no retry", calls)
+			}
+		})
+	}
+}
+
+// TestGetContainerFilesystemUsageRejectsUnsafeWireEvidence verifies strict
+// decoding and semantic validation reject hidden schema and host-path material without retry.
+func TestGetContainerFilesystemUsageRejectsUnsafeWireEvidence(t *testing.T) {
+	valid := marshalTestJSON(t, validClientFilesystemUsageResponse("container-one", "attempt-one"))
+	tests := []struct {
+		name    string
+		payload string
+		want    string
+	}{
+		{
+			name:    "unknown path field",
+			payload: strings.Replace(valid, `{"container_id"`, `{"upperdir":"/host/secret","container_id"`, 1),
+			want:    "unknown field",
+		},
+		{
+			name:    "case-aliased field",
+			payload: strings.Replace(valid, `"container_id"`, `"Container_ID"`, 1),
+			want:    "canonical field name",
+		},
+		{
+			name:    "path-bearing option name",
+			payload: strings.Replace(valid, `"lowerdir","upperdir","workdir"`, `"lowerdir=/host/lower","upperdir","workdir"`, 1),
+			want:    "option names",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			calls := 0
+			transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+				calls++
+				return rawResponse(request, http.StatusOK, test.payload), nil
+			})
+			apiClient := newWithTransport(
+				Config{Timeout: time.Second, TransportRetries: 1, MaxResponseBytes: 4096}, transport,
+				func() (string, error) { return fmt.Sprintf("request-filesystem-wire-%d", calls+1), nil },
+			)
+			if _, err := apiClient.GetContainerFilesystemUsage(context.Background(), "container-one", "attempt-one"); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("GetContainerFilesystemUsage() error = %v, want %q", err, test.want)
+			}
+			if calls != 1 {
+				t.Fatalf("unsafe response attempts = %d, want no retry", calls)
+			}
+		})
+	}
+}
+
+// TestInfoUsesOriginalReadOnlyV1Schema verifies the new client accepts the legacy response and emits no storage field.
+func TestInfoUsesOriginalReadOnlyV1Schema(t *testing.T) {
 	modified := false
-	valid := v1.InfoResponse{DaemonBuild: v1.DaemonBuildIdentity{
-		Source: v1.DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified,
-	}}
-	t.Run("valid response", func(t *testing.T) {
+	valid := v1.InfoResponse{
+		DaemonBuild: v1.DaemonBuildIdentity{
+			Source: v1.DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified,
+		},
+	}
+	t.Run("legacy response", func(t *testing.T) {
 		transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
 			if request.Method != http.MethodGet || request.URL.EscapedPath() != v1.BasePath+"/info" || request.Header.Get(v1.HeaderOperationID) != "" {
 				t.Fatalf("Info request = %s %s operation=%q", request.Method, request.URL.EscapedPath(), request.Header.Get(v1.HeaderOperationID))
 			}
-			return successfulResponse(t, request, http.StatusOK, valid), nil
+			return rawResponse(request, http.StatusOK, `{"daemon_build":{"source":"daemon_binary_go_build_info","unavailable":false,"vcs_revision":"revision-one","vcs_modified":false}}`), nil
 		})
 		apiClient := newWithTransport(
 			Config{Timeout: time.Second, MaxResponseBytes: 4096}, transport,
@@ -325,6 +448,13 @@ func TestInfoUsesReadOnlyV1EndpointAndValidatesIdentity(t *testing.T) {
 			t.Fatalf("Info() = %#v", response)
 		}
 	})
+	encoded, err := json.Marshal(valid)
+	if err != nil {
+		t.Fatalf("json.Marshal(InfoResponse) error = %v", err)
+	}
+	if strings.Contains(string(encoded), "managed_storage") {
+		t.Fatalf("InfoResponse changed the legacy strict schema: %s", encoded)
+	}
 	t.Run("invalid response", func(t *testing.T) {
 		transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
 			return rawResponse(request, http.StatusOK, `{"daemon_build":{"source":"daemon_binary_go_build_info","unavailable":false,"vcs_revision":"unknown","vcs_modified":false}}`), nil
@@ -337,6 +467,82 @@ func TestInfoUsesReadOnlyV1EndpointAndValidatesIdentity(t *testing.T) {
 			t.Fatalf("Info() error = %v, want semantic identity rejection", err)
 		}
 	})
+	t.Run("storage extension rejected", func(t *testing.T) {
+		transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+			return rawResponse(request, http.StatusOK, `{"daemon_build":{"source":"daemon_binary_go_build_info","unavailable":false,"vcs_revision":"revision-one","vcs_modified":false},"managed_storage":{}}`), nil
+		})
+		apiClient := newWithTransport(
+			Config{Timeout: time.Second, MaxResponseBytes: 4096}, transport,
+			func() (string, error) { return "request-info-closed-schema", nil },
+		)
+		if _, err := apiClient.Info(context.Background()); err == nil || !strings.Contains(err.Error(), "unknown field") {
+			t.Fatalf("Info() error = %v, want closed legacy schema rejection", err)
+		}
+	})
+}
+
+// TestStorageInfoUsesIndependentReadOnlyEndpointAndClonesEvidence verifies strict path-free provenance has its own v1 schema and ownership boundary.
+func TestStorageInfoUsesIndependentReadOnlyEndpointAndClonesEvidence(t *testing.T) {
+	location := v1.ManagedStorageLocationIdentity{
+		Filesystem: "ext4", MountOptions: []string{"relatime", "rw"}, SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+		Device: v1.ManagedStorageDeviceIdentity{Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: v1.ManagedStorageModelSourceSysfs},
+	}
+	valid := v1.StorageInfoResponse{ManagedStorage: v1.ManagedStorageIdentity{
+		Source: v1.ManagedStorageIdentitySource, ImageRoot: &location,
+		OCILayouts: []v1.OCIManagedStorageIdentity{{LayoutID: "layout-one", Storage: location}},
+	}}
+	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		if request.Method != http.MethodGet || request.URL.EscapedPath() != v1.BasePath+"/storage-info" || request.Header.Get(v1.HeaderOperationID) != "" {
+			t.Fatalf("StorageInfo request = %s %s operation=%q", request.Method, request.URL.EscapedPath(), request.Header.Get(v1.HeaderOperationID))
+		}
+		return successfulResponse(t, request, http.StatusOK, valid), nil
+	})
+	apiClient := newWithTransport(
+		Config{Timeout: time.Second, MaxResponseBytes: 4096}, transport,
+		func() (string, error) { return "request-storage-info", nil },
+	)
+	response, err := apiClient.StorageInfo(context.Background())
+	if err != nil {
+		t.Fatalf("StorageInfo() error = %v", err)
+	}
+	response.ManagedStorage.ImageRoot.MountOptions[0] = "ro"
+	response.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] = "ro"
+	if valid.ManagedStorage.ImageRoot.MountOptions[0] != "relatime" || valid.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] != "relatime" {
+		t.Fatalf("StorageInfo() response aliased caller fixture: response=%#v fixture=%#v", response, valid)
+	}
+}
+
+// TestStorageInfoRejectsUnsafeWireEvidence verifies its independent strict schema cannot hide host paths or untrusted provenance.
+func TestStorageInfoRejectsUnsafeWireEvidence(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		payload string
+		want    string
+	}{
+		{
+			name:    "unknown host path",
+			payload: `{"managed_storage":{"source":"daemon_config_mountinfo_stat_sysfs","unavailable":true,"unavailable_reason":"storage_inspection_failed","host_path":"/secret"}}`,
+			want:    "unknown field",
+		},
+		{
+			name:    "untrusted source",
+			payload: `{"managed_storage":{"source":"operator_claim","unavailable":true,"unavailable_reason":"storage_inspection_failed"}}`,
+			want:    "identity source",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+				return rawResponse(request, http.StatusOK, test.payload), nil
+			})
+			apiClient := newWithTransport(
+				Config{Timeout: time.Second, TransportRetries: 1, MaxResponseBytes: 4096}, transport,
+				func() (string, error) { return "request-storage-info-invalid", nil },
+			)
+			if _, err := apiClient.StorageInfo(context.Background()); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("StorageInfo() error = %v, want %q", err, test.want)
+			}
+		})
+	}
 }
 
 // TestPaginationRejectsSkippedEventAndLogPositions verifies a response cannot
@@ -418,6 +624,26 @@ func validSandboxMutationResponse(operationID, sandboxID string) v1.SandboxRespo
 			},
 		},
 		Operation: &operation,
+	}
+}
+
+// validClientFilesystemUsageResponse constructs one complete path-free
+// writable-upper observation bound to the supplied Container/Attempt pair.
+func validClientFilesystemUsageResponse(containerID, attemptID string) v1.ContainerFilesystemUsageResponse {
+	return v1.ContainerFilesystemUsageResponse{
+		ContainerID:          containerID,
+		AttemptID:            attemptID,
+		ImageDigest:          "sha256:" + strings.Repeat("a", 64),
+		FilesystemInstanceID: "sha256:" + strings.Repeat("b", 64),
+		ContainerPhase:       "created",
+		Usage: v1.ContainerFilesystemUsage{
+			Method: v1.FilesystemUsageMethodUniqueInodeLstatV1, Scope: v1.FilesystemUsageScopeOverlayWritableUpper,
+			ApparentBytes: 21, AllocatedBytes: 4096, Inodes: 2,
+		},
+		MountProfile: v1.ContainerFilesystemMountProfile{
+			Filesystem: v1.FilesystemMountProfileOverlay, ReadbackVerified: true, LowerdirCount: 1,
+			OptionNames: []string{"lowerdir", "upperdir", "workdir"},
+		},
 	}
 }
 

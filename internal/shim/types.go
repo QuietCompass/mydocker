@@ -14,10 +14,13 @@ import (
 
 	"mydocker/internal/domain"
 	"mydocker/internal/ownership"
+	"mydocker/internal/storagepolicy"
+	"mydocker/internal/walltime"
 )
 
 const (
-	// SchemaVersion is the only wrapper, control, and terminal schema understood by M3.
+	// SchemaVersion preserves the v1 wrapper/control and legacy artifact
+	// contracts; newer config and terminal versions use separate constants.
 	SchemaVersion uint32 = 1
 	// MaxControlBytes bounds one control request or response before JSON decoding.
 	MaxControlBytes = 64 << 10
@@ -171,6 +174,7 @@ func (identity ChildIdentity) Validate() error {
 
 // ChildExitEvidence preserves exact child wait facts even when independent OOM evidence is unavailable.
 type ChildExitEvidence struct {
+	ExternalOOM     *ExternalOOMEvidence `json:"external_oom,omitempty"`
 	Identity        ChildIdentity        `json:"identity"`
 	ExitCode        *int32               `json:"exit_code,omitempty"`
 	Signal          string               `json:"signal,omitempty"`
@@ -181,12 +185,16 @@ type ChildExitEvidence struct {
 	WaitError       string               `json:"wait_error,omitempty"`
 }
 
-// Clone returns exit evidence whose optional exit code cannot alias mutable caller memory.
+// Clone returns exit evidence whose exit code and optional original OOM observation cannot alias caller memory.
 func (evidence ChildExitEvidence) Clone() ChildExitEvidence {
 	clone := evidence
 	if evidence.ExitCode != nil {
 		value := *evidence.ExitCode
 		clone.ExitCode = &value
+	}
+	if evidence.ExternalOOM != nil {
+		facts := *evidence.ExternalOOM
+		clone.ExternalOOM = &facts
 	}
 	return clone
 }
@@ -195,6 +203,11 @@ func (evidence ChildExitEvidence) Clone() ChildExitEvidence {
 func (evidence ChildExitEvidence) Validate() error {
 	if err := evidence.Identity.Validate(); err != nil {
 		return err
+	}
+	if evidence.ExternalOOM != nil {
+		if err := evidence.ExternalOOM.validate(evidence); err != nil {
+			return err
+		}
 	}
 	if !evidence.OOM.Valid() {
 		return errors.New("child exit OOM evidence must be explicit")
@@ -305,9 +318,9 @@ type Child interface {
 // ChildRunner forks and execs one child without replacing the long-lived init wrapper process.
 type ChildRunner interface {
 	// Start receives structured process data and injected output writers, and returns only after strong identity capture.
-	// A failure must explicitly return either PreExecChildStartError (no workload
-	// ran) or ExecutedChildStartError (exec succeeded); unclassified failures are
-	// treated as unknown side effects and can never become not-applicable terminal state.
+	// Failures distinguish proven pre-exec, proven exec and uncertain exec.
+	// Only proven pre-exec is eligible for not-applicable; post-fork failures
+	// require explicit whole-tree quiescence before any terminal publication.
 	Start(domain.ProcessSpec, io.Writer, io.Writer) (Child, error)
 }
 
@@ -381,6 +394,44 @@ func (failure *ExecutedChildStartError) ProcessTreeQuiescent() bool {
 	return failure != nil && failure.processTreeQuiescent
 }
 
+// UncertainChildStartError preserves loss of final-exec evidence independently
+// from cleanup: a dead helper or a closed error pipe does not prove exec.
+type UncertainChildStartError struct {
+	cause                error
+	processTreeQuiescent bool
+}
+
+// NewUncertainChildStartError records ambiguous exec and separately verified
+// process-tree quiescence; no caller may turn it into a not-applicable outcome.
+func NewUncertainChildStartError(cause error, processTreeQuiescent bool) *UncertainChildStartError {
+	if cause == nil {
+		cause = errors.New("workload final exec could not be proven")
+	}
+	return &UncertainChildStartError{cause: cause, processTreeQuiescent: processTreeQuiescent}
+}
+
+// Error exposes the local diagnostic without inventing execution evidence.
+func (failure *UncertainChildStartError) Error() string {
+	if failure == nil || failure.cause == nil {
+		return ""
+	}
+	return failure.cause.Error()
+}
+
+// Unwrap preserves the underlying handshake, tracing or cleanup error.
+func (failure *UncertainChildStartError) Unwrap() error {
+	if failure == nil {
+		return nil
+	}
+	return failure.cause
+}
+
+// ProcessTreeQuiescent reports only a separately verified absence of direct
+// and adopted children after abort, independent of whether exec succeeded.
+func (failure *UncertainChildStartError) ProcessTreeQuiescent() bool {
+	return failure != nil && failure.processTreeQuiescent
+}
+
 // TerminalStore is the durable boundary for the one immutable terminal record of an Attempt.
 type TerminalStore interface {
 	// Load returns the previously committed terminal record, or found=false when the gate may still be prepared.
@@ -391,16 +442,39 @@ type TerminalStore interface {
 
 // InitSpec binds one wrapper instance to immutable owner, Container, Attempt, process, and executable evidence.
 type InitSpec struct {
-	Owner           ownership.OwnerKey `json:"owner"`
-	SandboxID       domain.SandboxID   `json:"sandbox_id"`
-	ContainerID     domain.ContainerID `json:"container_id"`
-	AttemptID       domain.AttemptID   `json:"attempt_id"`
-	WrapperEvidence string             `json:"wrapper_evidence_sha256"`
-	Process         domain.ProcessSpec `json:"process"`
+	Storage               *storagepolicy.Policy   `json:"storage,omitempty"`
+	StoragePolicySHA256   string                  `json:"storage_policy_sha256,omitempty"`
+	Executor              *domain.ExecutorBinding `json:"executor,omitempty"`
+	ExecutorBindingSHA256 string                  `json:"executor_binding_sha256,omitempty"`
+	IO                    *domain.IOPolicy        `json:"io,omitempty"`
+	IOPolicySHA256        string                  `json:"io_policy_sha256,omitempty"`
+	Owner                 ownership.OwnerKey      `json:"owner"`
+	SandboxID             domain.SandboxID        `json:"sandbox_id"`
+	ContainerID           domain.ContainerID      `json:"container_id"`
+	AttemptID             domain.AttemptID        `json:"attempt_id"`
+	WrapperEvidence       string                  `json:"wrapper_evidence_sha256"`
+	Process               domain.ProcessSpec      `json:"process"`
+	WallTime              *walltime.Policy        `json:"wall_time,omitempty"`
 }
 
 // Validate rejects an init wrapper not bound to the exact Container owner and structured process spec.
 func (spec InitSpec) Validate() error {
+	if err := spec.validateExecutor(); err != nil {
+		return err
+	}
+	if spec.IO == nil {
+		if spec.IOPolicySHA256 != "" {
+			return errors.New("init I/O digest lacks policy")
+		}
+	} else {
+		digest, err := spec.IO.EvidenceDigest()
+		if err != nil {
+			return err
+		}
+		if digest != spec.IOPolicySHA256 || spec.Process.Security == nil || spec.Process.Security.Profile != "restricted-v1" {
+			return errors.New("init I/O requires bound policy and restricted process")
+		}
+	}
 	if err := spec.Owner.Validate(); err != nil {
 		return fmt.Errorf("init owner: %w", err)
 	}
@@ -418,6 +492,14 @@ func (spec InitSpec) Validate() error {
 	}
 	if !validDigest(spec.WrapperEvidence) {
 		return errors.New("wrapper evidence must be a lowercase SHA-256 digest")
+	}
+	if spec.WallTime != nil {
+		if err := spec.WallTime.Validate(); err != nil {
+			return err
+		}
+		if spec.Process.Security == nil {
+			return errors.New("timed init requires restricted process")
+		}
 	}
 	return spec.Process.Validate()
 }
@@ -448,23 +530,35 @@ func (spec KeeperSpec) Validate() error {
 
 // Observation is an owner-scoped prepared, running, or terminal wrapper fact for daemon reconciliation.
 type Observation struct {
-	SchemaVersion   uint32             `json:"schema_version"`
-	Mode            Mode               `json:"mode"`
-	Owner           ownership.OwnerKey `json:"owner"`
-	SandboxID       domain.SandboxID   `json:"sandbox_id"`
-	ContainerID     domain.ContainerID `json:"container_id,omitempty"`
-	AttemptID       domain.AttemptID   `json:"attempt_id,omitempty"`
-	State           State              `json:"state"`
-	WrapperEvidence string             `json:"wrapper_evidence_sha256"`
-	Child           *ChildIdentity     `json:"child,omitempty"`
-	Terminal        *TerminalRecord    `json:"terminal,omitempty"`
-	Rootfs          *RootfsPreparation `json:"rootfs,omitempty"`
-	EvidenceSHA256  string             `json:"evidence_sha256"`
+	IOPolicySHA256  string               `json:"io_policy_sha256,omitempty"`
+	IOSeal          *IOSeal              `json:"io_seal,omitempty"`
+	SchemaVersion   uint32               `json:"schema_version"`
+	Mode            Mode                 `json:"mode"`
+	Owner           ownership.OwnerKey   `json:"owner"`
+	SandboxID       domain.SandboxID     `json:"sandbox_id"`
+	ContainerID     domain.ContainerID   `json:"container_id,omitempty"`
+	AttemptID       domain.AttemptID     `json:"attempt_id,omitempty"`
+	State           State                `json:"state"`
+	WrapperEvidence string               `json:"wrapper_evidence_sha256"`
+	Child           *ChildIdentity       `json:"child,omitempty"`
+	Terminal        *TerminalRecord      `json:"terminal,omitempty"`
+	Rootfs          *RootfsPreparation   `json:"rootfs,omitempty"`
+	WallTime        *WallTimeObservation `json:"wall_time,omitempty"`
+	EvidenceSHA256  string               `json:"evidence_sha256"`
 }
 
-// Clone returns an observation whose optional child and terminal values cannot alias wrapper state.
+// Clone returns an observation whose child, terminal and actual rootfs-view
+// inventory cannot alias retained wrapper state.
 func (observation Observation) Clone() Observation {
 	clone := observation
+	if observation.IOSeal != nil {
+		value := observation.IOSeal.Clone()
+		clone.IOSeal = &value
+	}
+	if observation.WallTime != nil {
+		value := observation.WallTime.Clone()
+		clone.WallTime = &value
+	}
 	if observation.Child != nil {
 		child := *observation.Child
 		clone.Child = &child
@@ -474,7 +568,7 @@ func (observation Observation) Clone() Observation {
 		clone.Terminal = &terminal
 	}
 	if observation.Rootfs != nil {
-		rootfs := *observation.Rootfs
+		rootfs := observation.Rootfs.Clone()
 		clone.Rootfs = &rootfs
 	}
 	return clone
@@ -482,7 +576,17 @@ func (observation Observation) Clone() Observation {
 
 // Validate checks identity, state-specific facts, terminal checksum, and the observation digest.
 func (observation Observation) Validate() error {
-	if observation.SchemaVersion != SchemaVersion || !observation.Mode.Valid() || !observation.State.Valid() {
+	expectedVersion := SchemaVersion
+	if observation.WallTime != nil {
+		expectedVersion = WallTimeObservationVersion
+	}
+	if observation.IOPolicySHA256 != "" {
+		expectedVersion = IOObservationSchemaVersion
+	}
+	if err := validateIOObservationScope(observation); err != nil {
+		return err
+	}
+	if observation.SchemaVersion != expectedVersion || !observation.Mode.Valid() || !observation.State.Valid() {
 		return errors.New("unsupported wrapper observation schema, mode, or state")
 	}
 	if err := observation.Owner.Validate(); err != nil {
@@ -501,6 +605,9 @@ func (observation Observation) Validate() error {
 		if err := observation.Rootfs.Validate(); err != nil {
 			return err
 		}
+	}
+	if err := validateWallTimeObservationScope(observation); err != nil {
+		return err
 	}
 	if observation.Mode == ModeKeeper {
 		if observation.Owner.Target.Kind != "sandbox" || observation.Owner.Target.ID != string(observation.SandboxID) ||

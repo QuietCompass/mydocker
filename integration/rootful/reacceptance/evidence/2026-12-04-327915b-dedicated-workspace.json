@@ -1,0 +1,768 @@
+{
+  "role": "dedicated-node-327915/workspace-r2",
+  "closure_sha256": "cedc599dc851fdbb3b9a083c2dfb7859b65731ec916f3f34f53e859f50c5d654",
+  "host_and_archive_sha256": {
+    "node-evidence.json": "e1b1eba1a36fee411dd283a75a23fa59a77d1a5c7fc1b858e8f2bd5b5ee76ba5",
+    "workspace-descriptor-audit.json": "bb23b03d7fc0e55bed2b5cc2d90ad91305551c99544839205f773005a25ed111",
+    "compared-runtime.json": "c79905e6ae699fd4375e0705b7c69693366505ff0787bc9a4fc8bc87187a4302",
+    "syscall-callers.json": "31a77f5524c7c11054bc67179f10078ed811dc8b45faf165098458d1f21b4e93",
+    "closed.json": "9536567cf00b990933d99b88ff41aa05c351e3da4fcd3d56bfe82abe8778a7fb",
+    "resource-start.json": "87db2b89c872f5afaac5d419b37a7a916089dfa09900c5bc56e105a48c28b0ec",
+    "resource-await-before.json": "123753daa2e3073bd21cf8dccdc4a4b2f2f8bcf6aaa0ceb253d31c4baf04a8c9",
+    "resource-await-after.json": "6e455f905cc6d043a8a67ddfe90f59ce0ab92871030bf7489bf4a665d6afed02",
+    "io-charged.json": "db3b3c7f28928eb57b0163bb6866d662c23c56705a20448142fb1036b0fa88ec",
+    "prepared.json": "d839501a71418f6493f1a1baa60a9ad2afc9cfb071fcfdf7fa26629757cf665c",
+    "console.log": "5312a0e161c65a06e2cbc6b7af1a1e339c0274b8668a3a8dc48e12a46a23bc4c",
+    "control-build/terminal.json": "925d5612b64fa1bb5052a2de043d4bc6579a5fa2033f1cd89a5e5b3018241c8d",
+    "control-collect/terminal.json": "667002a0305ef5f454e2538b8ab4887edcaebc8cda38a026329c429bf26edb4a"
+  },
+  "lock_released": true,
+  "active_runners": 0,
+  "node": {
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "vm_uuid": "7427e20d-0440-401d-b4c5-10aac7d41028",
+    "boot_id": "c1423a95-134b-41dc-b49b-574176c3f2e0",
+    "actual_guest_events": [
+      {
+        "phase": "await-before",
+        "value": "7427e20d-0440-401d-b4c5-10aac7d41028"
+      },
+      {
+        "phase": "admitted",
+        "value": {
+          "accounts": "root:x:0:0:root:/root:/nonexistent",
+          "available_network": "lo",
+          "boot_id": "c1423a95-134b-41dc-b49b-574176c3f2e0",
+          "core_pattern": "core",
+          "groups": "root:x:0:",
+          "init_fdinfo": {
+            "0": "pos:\t0\nflags:\t0100000\nmnt_id:\t25\nino:\t5\n",
+            "1": "pos:\t0\nflags:\t0100001\nmnt_id:\t25\nino:\t90\n",
+            "2": "pos:\t0\nflags:\t0100001\nmnt_id:\t25\nino:\t90\n",
+            "4": "pos:\t0\nflags:\t02000002\nmnt_id:\t16\nino:\t168\ntfd:        5 events:       19 data:           6605a0  pos:0 ino:380 sdev:e\n",
+            "5": "pos:\t0\nflags:\t02004000\nmnt_id:\t15\nino:\t896\n",
+            "6": "pos:\t0\nflags:\t02004001\nmnt_id:\t15\nino:\t896\n"
+          },
+          "init_fds": {
+            "0": "/dev/null",
+            "1": "/dev/ttyS0",
+            "2": "/dev/ttyS0",
+            "4": "anon_inode:[eventpoll]",
+            "5": "pipe:[896]",
+            "6": "pipe:[896]"
+          },
+          "kexec_load_disabled": "1",
+          "modprobe": "",
+          "modules_disabled": "1",
+          "operator_cgroup": "0::/m5-dedicated-operator",
+          "plain_mount": "34 24 253:16 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb rw",
+          "prepared_rootfs_mount": "33 24 253:0 /mrt/rootfs /mrt/rootfs ro,nosuid,nodev,noexec,relatime - ext4 /dev/root ro,norecovery",
+          "quota_mount": "35 24 253:32 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,prjquota,dax=never",
+          "root_mount": "24 1 253:0 / / ro,relatime - ext4 /dev/root ro,norecovery",
+          "user_tasks": {
+            "1": "/init"
+          }
+        }
+      },
+      {
+        "phase": "workload-exit",
+        "value": 0
+      },
+      {
+        "phase": "returned",
+        "value": {
+          "accounts": "root:x:0:0:root:/root:/nonexistent",
+          "available_network": "lo",
+          "boot_id": "c1423a95-134b-41dc-b49b-574176c3f2e0",
+          "core_pattern": "core",
+          "groups": "root:x:0:",
+          "init_fdinfo": {
+            "0": "pos:\t0\nflags:\t0100000\nmnt_id:\t25\nino:\t5\n",
+            "1": "pos:\t0\nflags:\t0100001\nmnt_id:\t25\nino:\t90\n",
+            "2": "pos:\t0\nflags:\t0100001\nmnt_id:\t25\nino:\t90\n",
+            "4": "pos:\t0\nflags:\t02000002\nmnt_id:\t16\nino:\t168\ntfd:        5 events:       19 data:           6605a0  pos:0 ino:380 sdev:e\n",
+            "5": "pos:\t0\nflags:\t02004000\nmnt_id:\t15\nino:\t896\n",
+            "6": "pos:\t0\nflags:\t02004001\nmnt_id:\t15\nino:\t896\n"
+          },
+          "init_fds": {
+            "0": "/dev/null",
+            "1": "/dev/ttyS0",
+            "2": "/dev/ttyS0",
+            "4": "anon_inode:[eventpoll]",
+            "5": "pipe:[896]",
+            "6": "pipe:[896]"
+          },
+          "kexec_load_disabled": "1",
+          "modprobe": "",
+          "modules_disabled": "1",
+          "operator_cgroup": "0::/m5-dedicated-operator",
+          "plain_mount": "34 24 253:16 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb rw",
+          "prepared_rootfs_mount": "33 24 253:0 /mrt/rootfs /mrt/rootfs ro,nosuid,nodev,noexec,relatime - ext4 /dev/root ro,norecovery",
+          "quota_mount": "35 24 253:32 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,prjquota,dax=never",
+          "root_mount": "24 1 253:0 / / ro,relatime - ext4 /dev/root ro,norecovery",
+          "user_tasks": {
+            "1": "/init"
+          }
+        }
+      },
+      {
+        "phase": "await-after",
+        "value": "7427e20d-0440-401d-b4c5-10aac7d41028"
+      },
+      {
+        "phase": "complete",
+        "value": "7427e20d-0440-401d-b4c5-10aac7d41028"
+      }
+    ],
+    "actual_managed_pool": {
+      "application": {
+        "writer": {
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "retry-write-attempt",
+          "incarnation": "d46866bfd2df997af18f7eca56479cf363ec1dd0ba711fb3"
+        },
+        "reader": {
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "retry-read-attempt",
+          "incarnation": "33aecff3d675beede4de5be932e35c27e9d8fc69cea0f45f"
+        },
+        "payload_sha256": "c540719c1c4b85d24e09974ba5ee4376ca77b500e0ac5a353352d729b5d64283",
+        "writer_unlinked_original_inode": 43,
+        "stable_replacement_inode": 44,
+        "device": 64800,
+        "writer_upper_marker": "present",
+        "reader_upper_marker": "absent"
+      },
+      "pool": {
+        "uid_min": 26000,
+        "uid_max": 26000,
+        "gid_min": 26000,
+        "gid_max": 26000
+      },
+      "retained_original_lease": {
+        "schema_version": 1,
+        "id": "executor-identity-f8675e0fc22d0e5b82e5e1474b59a54926e9dbc618ae65a5c6d925f799b5409a",
+        "sandbox_owner": {
+          "operation_id": "op-retry-sandbox",
+          "target": {
+            "kind": "sandbox",
+            "id": "smoke-sandbox"
+          },
+          "generation": 1,
+          "token": "e244bf194d9fc287d183de790e595e6666f2bcd2226428e4f31f8a4c7dc0289c"
+        },
+        "uid": 26000,
+        "gid": 26000
+      },
+      "stable_project": 50010,
+      "five_lease_stages": [
+        {
+          "stage": "writer-created",
+          "attached": [
+            "retry-write-attempt"
+          ],
+          "released": []
+        },
+        {
+          "stage": "writer-detached",
+          "attached": [],
+          "released": [
+            "retry-write-attempt"
+          ]
+        },
+        {
+          "stage": "reader-created",
+          "attached": [
+            "retry-read-attempt"
+          ],
+          "released": [
+            "retry-write-attempt"
+          ]
+        },
+        {
+          "stage": "reader-detached",
+          "attached": [],
+          "released": [
+            "retry-read-attempt",
+            "retry-write-attempt"
+          ]
+        },
+        {
+          "stage": "final",
+          "attached": [],
+          "released": [
+            "retry-read-attempt",
+            "retry-write-attempt"
+          ]
+        }
+      ],
+      "named_closed_holders": {
+        "container": {
+          "id": "retry-read-container",
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "retry-read-attempt",
+          "spec": {
+            "process": {
+              "argv": [
+                "/bin/trusted-executor",
+                "-runtime-abi",
+                "-config",
+                "/run/mydocker-executor/application.json",
+                "-fixture-workspace-retry"
+              ],
+              "working_directory": "/",
+              "termination": {},
+              "security": {
+                "profile": "restricted-v1",
+                "uid": 26000,
+                "gid": 26000
+              },
+              "executor": {
+                "artifact_id": "smoke-executor"
+              }
+            },
+            "image_digest": "sha256:b9a6da8dc685744f9d135f6802d6d44f3990a4efbef338b4c26006c658dc8479",
+            "rootfs_view": {
+              "profile": "private-devpts-v1"
+            },
+            "workspace": {
+              "workspace_id": "smoke-workspace",
+              "mode": "ro"
+            },
+            "limits": {
+              "storage": {
+                "schema_version": 1,
+                "profile": "ext4-project-v1",
+                "scope": "attempt_upper_work",
+                "allocated_bytes": 33554432,
+                "inodes": 1024,
+                "quota_block_bytes": 1024,
+                "accounting": "ext4_native_allocated_blocks",
+                "soft_limits": false,
+                "overflow_action": "allocation_edquot",
+                "execution_guard": "deny_project_mutation_v1"
+              },
+              "workspace_storage": {
+                "schema_version": 1,
+                "profile": "ext4-project-v1",
+                "scope": "workspace_data",
+                "allocated_bytes": 33554432,
+                "inodes": 1024,
+                "quota_block_bytes": 1024,
+                "accounting": "ext4_native_allocated_blocks",
+                "soft_limits": false,
+                "overflow_action": "allocation_edquot",
+                "execution_guard": "deny_project_mutation_v1"
+              },
+              "output_spool_limit_bytes": 1048576,
+              "cpu_unlimited": true,
+              "cpu_limit_milli": null,
+              "memory_unlimited": true,
+              "memory_limit_bytes": null,
+              "pids_limit": 1024
+            }
+          },
+          "status": {
+            "phase": "stopped",
+            "generation": 1,
+            "observed_generation": 1,
+            "process_identity": {
+              "verified": true,
+              "handle": "v1:process:10ff5ec8dd1e2ea449486427",
+              "evidence": "sha256:cb7da534b346517a65ad494323c280be2435cee598e8f0cf5478b8981b4dfab9"
+            },
+            "streams": {
+              "stdout": "v1:stream:stdout:550bf11f4e535ba369c5fc8a",
+              "stderr": "v1:stream:stderr:53a4cfaffb40c9af0234d772"
+            },
+            "outcome": {
+              "presence": "captured",
+              "exit_code": 0,
+              "oom": "false",
+              "started_at": "2026-12-04T04:21:15.830438052Z",
+              "finished_at": "2026-12-04T04:21:16.673804556Z",
+              "running_duration_ns": 843366552
+            },
+            "last_observation": {
+              "operation_id": "op-retry-reader-stop",
+              "event_sequence": 81,
+              "reason": "none"
+            }
+          }
+        },
+        "satisfied": true
+      },
+      "retirement_references_released_sha256": "67f465205c317f7be101fbd80e79eaa04ab40d5ef83cf4c32a3ae4ccaee3a9f3",
+      "source_filesystem_uuid": "0a6341dc410142298fa51158584444c7",
+      "physical_final_state_sha256": "9a7d397d75ba5604ce291ea5d913114c2e47ce58dd3a58f26ff73f493819b75d"
+    },
+    "process_and_credential_trace": {
+      "scoped_user_execs": [
+        {
+          "file": "/boot-input/mydockerd.test",
+          "pid": 82,
+          "previous_tid": 82
+        },
+        {
+          "file": "/mrt/bin/mydocker-shim",
+          "pid": 88,
+          "previous_tid": 88
+        },
+        {
+          "file": "/mrt/bin/mydocker-shim",
+          "pid": 95,
+          "previous_tid": 95
+        },
+        {
+          "file": "/mrt/bin/mydocker-shim",
+          "pid": 105,
+          "previous_tid": 105
+        },
+        {
+          "file": "/proc/self/fd/9",
+          "pid": 116,
+          "previous_tid": 116
+        },
+        {
+          "file": "/proc/self/fd/9",
+          "pid": 116,
+          "previous_tid": 116
+        },
+        {
+          "file": "/proc/self/fd/4",
+          "pid": 127,
+          "previous_tid": 127
+        },
+        {
+          "file": "/proc/self/fd/3",
+          "pid": 139,
+          "previous_tid": 139
+        },
+        {
+          "file": "/bin/trusted-executor",
+          "pid": 139,
+          "previous_tid": 139
+        },
+        {
+          "file": "/proc/self/fd/9",
+          "pid": 154,
+          "previous_tid": 154
+        },
+        {
+          "file": "/proc/self/fd/9",
+          "pid": 154,
+          "previous_tid": 154
+        },
+        {
+          "file": "/proc/self/fd/4",
+          "pid": 165,
+          "previous_tid": 165
+        },
+        {
+          "file": "/proc/self/fd/3",
+          "pid": 176,
+          "previous_tid": 176
+        },
+        {
+          "file": "/bin/trusted-executor",
+          "pid": 176,
+          "previous_tid": 176
+        }
+      ],
+      "exec_count": 14,
+      "credential_records": 20,
+      "credential_raw_sha256": "5d30757025f122c0cafd38fd1309196d546ef68718214bc821d5e6bf4781762d",
+      "other_syscall_entries": {
+        "bpf": 0,
+        "fanotify_init": 0,
+        "fanotify_mark": 0,
+        "io_uring_register": 0,
+        "io_uring_setup": 0,
+        "perf_event_open": 0,
+        "pidfd_getfd": 0,
+        "process_vm_readv": 0,
+        "process_vm_writev": 0,
+        "ptrace": 28,
+        "recvmmsg": 0,
+        "recvmsg": 0,
+        "sendmmsg": 0,
+        "sendmsg": 0
+      },
+      "managed_forks": 102,
+      "all_exits": 102,
+      "forks_outside_pid1_lineage": 1,
+      "cpu0_buffer_stats": {
+        "entries": "269",
+        "overrun": "0",
+        "commit overrun": "0",
+        "bytes": "12424",
+        "oldest event ts": "0.820079",
+        "now ts": "49.441463",
+        "dropped events": "0",
+        "read events": "0"
+      },
+      "raw_trace_sha256": "d822c72d36027c3e91f3b26a1b2ef8daaf52f97a970744e1fe8999bde501ae6e",
+      "event_sources": [
+        "sched:sched_process_exec",
+        "sched:sched_process_exit",
+        "sched:sched_process_fork",
+        "syscalls:sys_enter_bpf",
+        "syscalls:sys_enter_capset",
+        "syscalls:sys_enter_fanotify_init",
+        "syscalls:sys_enter_fanotify_mark",
+        "syscalls:sys_enter_io_uring_register",
+        "syscalls:sys_enter_io_uring_setup",
+        "syscalls:sys_enter_perf_event_open",
+        "syscalls:sys_enter_pidfd_getfd",
+        "syscalls:sys_enter_process_vm_readv",
+        "syscalls:sys_enter_process_vm_writev",
+        "syscalls:sys_enter_ptrace",
+        "syscalls:sys_enter_recvmmsg",
+        "syscalls:sys_enter_recvmsg",
+        "syscalls:sys_enter_sendmmsg",
+        "syscalls:sys_enter_sendmsg",
+        "syscalls:sys_enter_setfsgid",
+        "syscalls:sys_enter_setfsuid",
+        "syscalls:sys_enter_setgid",
+        "syscalls:sys_enter_setgroups",
+        "syscalls:sys_enter_setregid",
+        "syscalls:sys_enter_setresgid",
+        "syscalls:sys_enter_setresuid",
+        "syscalls:sys_enter_setreuid",
+        "syscalls:sys_enter_setuid",
+        "syscalls:sys_exit_pidfd_getfd"
+      ],
+      "fixed_file_observers": {
+        "archived_btf": true,
+        "events": [
+          "m5files/fd_install",
+          "m5files/filp_close",
+          "m5files/filp_flush"
+        ],
+        "field_layout": {
+          "f_flags": {
+            "offset_bytes": 72,
+            "btf_type_id": 6
+          },
+          "f_inode": {
+            "offset_bytes": 168,
+            "btf_type_id": 906
+          },
+          "i_generation": {
+            "offset_bytes": 592,
+            "btf_type_id": 14
+          },
+          "i_ino": {
+            "offset_bytes": 80,
+            "btf_type_id": 1
+          },
+          "i_mode": {
+            "offset_bytes": 0,
+            "btf_type_id": 364
+          },
+          "i_sb": {
+            "offset_bytes": 56,
+            "btf_type_id": 912
+          },
+          "s_dev": {
+            "offset_bytes": 16,
+            "btf_type_id": 363
+          }
+        },
+        "registered": true,
+        "rules": [
+          "p:m5files/fd_install fd_install fd=%di:u32 dev=+16(+56(+168(%si))):u32 ino=+80(+168(%si)):u64 gen=+592(+168(%si)):u32 mode=+0(+168(%si)):u16 flags=+72(%si):u32",
+          "p:m5files/filp_close filp_close dev=+16(+56(+168(%di))):u32 ino=+80(+168(%di)):u64 gen=+592(+168(%di)):u32 mode=+0(+168(%di)):u16 flags=+72(%di):u32",
+          "p:m5files/filp_flush filp_flush dev=+16(+56(+168(%di))):u32 ino=+80(+168(%di)):u64 gen=+592(+168(%di)):u32 mode=+0(+168(%di)):u16 flags=+72(%di):u32"
+        ],
+        "vmlinux_btf_sha256": "e4a80f258a7ef205e7c1a2d1ed955501f91aa4b89e4b8fe0e656782844917cda"
+      }
+    },
+    "sha256_originals": {
+      "environment.json": "a4cc04400c9bda73b25c1b5fa34b2cecf41f1231cdedcad71f047bca7990a7a6",
+      "actor.log": "5842f967bc122fba4ed77dd120ff14ed24d4c0f6f99f264b40aee0ca0f190b7c",
+      "sandbox.json": "9c8b7c13a1a2cb7469143e8e2be35ca987ea048f7b86c13acaf7b876fee6f35c",
+      "workspace.json": "c70cfe9888ab46e1813d89ac7491684c46a7ab17c39816a3c8dd4a29312c4a4b",
+      "workspace-ready.json": "365ef3eaa36649fb148ee7089cdb0e1e692708f7e8a79de001f69d3625a80957",
+      "writer-create-replay.json": "af7933752af1bc85b44c95e3d4ceb0575aea2202d880b6fa021fb87cc0c24d27",
+      "writer-created-state.json": "deb20af2e126055f82387aca3773f0b3dbbeb9f2d1a4e31e23cd3a2832a092b5",
+      "writer-present.json": "37c3a3e4be072325e969f8a6ce10ff77e34366fead24411c8df06977b6f05180",
+      "writer-mountinfo": "76745b1d499928e01b2f33f8fb985cfc76952cb5db5a068cd043840c043ff6a3",
+      "writer-start-replay.json": "a5fcc67a93073ae8f78f4b532f9a4b3c8cb3b15b1b193150c28988b4b787e97f",
+      "writer-ready.json": "7594844bf7972e42fd9693484519dc5bcebb755d7651a2da10eb73585ced4d96",
+      "writer-snapshot-intent.json": "0479d57992af0e2f2a54b9835246a1413d64bce6d92fd0f58c56f2e60a737381",
+      "writer-snapshot-prepared.json": "4234c2c9ae96f7eeb3d7d7b3e7b78cbaa00bb3f52473f040020953de17225f9e",
+      "writer-snapshot-complete.json": "23f0f485ac9d5fbbeb05ad86e7bc723ca221395f664cb83fcb1385f24cd21655",
+      "writer-upper.json": "f542ac8484f4c567827fcec0c51058db24ea3b00dc8bff68d26f841e60ff39f5",
+      "writer-upper-marker.bin": "c540719c1c4b85d24e09974ba5ee4376ca77b500e0ac5a353352d729b5d64283",
+      "writer-running-payload-identity.json": "a86e2f8f3ca8195536d628d3cbd83496b3d26bd8e9bf0a922f01fcd6e1bbad8d",
+      "writer-payload.bin": "c540719c1c4b85d24e09974ba5ee4376ca77b500e0ac5a353352d729b5d64283",
+      "writer-wait.json": "6d76c01c1685696b605464519d341233e7cb96aafe57d672174ec97c17458960",
+      "writer-delete-replay.json": "4c264a8bcb99c331f51910a8fa5147ac79ee051a170a2e5f63dc5eb4c0ffdf48",
+      "writer-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+      "writer-detached-state.json": "0fdf33b9d5efda25fd7eff843c2f76bd374c221d230b458b67de6aab36011391",
+      "writer-detached-payload-identity.json": "a86e2f8f3ca8195536d628d3cbd83496b3d26bd8e9bf0a922f01fcd6e1bbad8d",
+      "reader-create-replay.json": "2482be93cd30f83da624c0bade37b0d264851abac4b6349ceb7268fd634a00a9",
+      "reader-created-state.json": "03c37c07b06a9cf07d59beb4290d2a60f6e303ea462e08681eb76235a5104cc2",
+      "reader-present.json": "1f8715a80bccbb2e6623bed65acf7f6369162b64f9280fac43d91c8cf1aea9a7",
+      "reader-mountinfo": "7cb79ec1630f8752bc39a05c4afd32c38f7064150cf8c95a86fcc9d65a5927e1",
+      "reader-start-replay.json": "7367d52864218cecaa35b4bc955de66b255bab4cb4367bec46795b80d50cb5e2",
+      "reader-ready.json": "23e91e49cd4dca6cfb0d183b48a1f67c1080ed5f71d171e3a12abbbb19ebf456",
+      "writer-start-during-reader.json": "0b24d62d45ed6076a670b357cb39bd6a97bd0b4b9206d35a9440c0319b868c01",
+      "reader-snapshot-intent.json": "f3518e4b2d2ec1b12d8b630fa21da922e2c28f2e1639af783bbeedbb74194e56",
+      "reader-snapshot-prepared.json": "9b4d7b2520815062b58510251f8a75d0d82480ec5e4027901786a7d6d0a97073",
+      "reader-snapshot-complete.json": "86b459c3bd80d984d285bbf97d8daf8a3513b233a190764ca706f7c686d94ac4",
+      "reader-upper.json": "9d31e2bb066f71b27e980c0b8fff3be040fd441bf4739101d85d1536fda5e572",
+      "reader-running-payload-identity.json": "a86e2f8f3ca8195536d628d3cbd83496b3d26bd8e9bf0a922f01fcd6e1bbad8d",
+      "reader-payload.bin": "c540719c1c4b85d24e09974ba5ee4376ca77b500e0ac5a353352d729b5d64283",
+      "reader-wait.json": "46ab80ede293328b54970a59e070962a990238acec9fafbdb24b4f21697f38b0",
+      "reader-delete-replay.json": "df2d179f27d8d40b8cc12441ddbb228ecfb2083c98587c6377e1fcce9296445b",
+      "reader-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+      "reader-detached-state.json": "8e06af46c0b355394185f40fbda49183e7e0e6d6146b1c0baddfba66e45d7c0c",
+      "reader-detached-payload-identity.json": "a86e2f8f3ca8195536d628d3cbd83496b3d26bd8e9bf0a922f01fcd6e1bbad8d",
+      "workspace-deleted.json": "9d9157c00aaeddee4baca4c6a76493bce00b97a56c1507cfbeaad44759ecd728",
+      "workspace-retired.json": "a36fc2e35a85350d1e426f8f736800437e45d124a27ba6df38b06b9eeb40470a",
+      "source-holder-release.json": "26a7e94ee62b90c88bf665700651b5ebc554891d46de1c2df43c69039ea71771",
+      "final-state.json": "9a7d397d75ba5604ce291ea5d913114c2e47ce58dd3a58f26ff73f493819b75d",
+      "result.json": "886b8608e1e062b33880177375baa617b941dea7dc9bd044e7076a23c36644cf"
+    },
+    "source_role": "public-executor-workspace-retry-v1",
+    "verified_public_stream_and_retirement": false,
+    "verified_workspace_retry_and_retirement": true,
+    "trusted_components": [
+      "measured guest kernel, fixed readonly ext4 and bounded QEMU/host operator",
+      "single-argument-free PID1 resource release/observation",
+      "original administrative public-API test executable with production daemon path, original shim/actor and approved external Executor/ELF interpreter/compiler",
+      "disposable plain/quota ext4 disks and boot-bound managed receipts"
+    ],
+    "input_authority": "No guest NIC, input terminal, shared host directory or general user login. Two precommitted gate blocks direct start and post-observation shutdown only. Actual resource-vCPU/limits and file access checked.",
+    "reference_bounds": {
+      "same_boot_external_userspace": "Within the measured dedicated node and scoped public invocation, every recorded exec and credential syscall descends from fixed PID 1. Original one-pair permanent lease persists. No unrelated user service exists in the boot image.",
+      "kernel_syscall_evidence": "Per-interface entry counts and zero-loss trace included; a positive entry alone does not identify the resulting object. Fixed startup code opens no workload references before creation.",
+      "stdio_and_control": "Actual public protocol and command cleanup checked. Socket sendmsg/recvmsg counts are diagnostic; this archive does not infer arbitrary receiver ownership from their numbers.",
+      "workspace": "Two ordinary exclusive RW/RO Attempts, original mount/pin cleanup, recorded holder returns and physical project retirement were cross-checked on this boot.",
+      "other_deployments": "Original SSH Ubuntu roles and user-configured hosts have separate administration/service assumptions."
+    },
+    "general_host_reference_closure": false,
+    "scope": "Trusted dedicated validation image with a single fixed PID1 and one built-in scenario; applies to this measured configuration."
+  },
+  "compared_runtime": {
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "source_os_child_sha256": "b1d1bccb4e638b68bd401d10d4c2097684ac1d4a4ddd443367a6f55b6cd96f52",
+    "kernel_sha256": "d74be574189057a036866309fd5546724a92390a4f6ba086e93ddab2f6e0e01d",
+    "config_sha256": "01445868698b83907bc6c78e419540bf1358461e918015161ff58d0e825ff68b",
+    "identical_frozen_runtime_and_tool_payloads": {
+      "/boot-input/mydockerd.test": {
+        "sha256": "7fdd8e13471e7d165691f93ff741b9c568e37539c37f4889f8a8de16375f8aaa",
+        "size": 27823934,
+        "mode": "0o755"
+      },
+      "/mrt/bin/mydocker-shim": {
+        "sha256": "e3073a7d6fa48b2924778706f63fa5cb6332bc11bde84ca347b987ec0d13cc15",
+        "size": 14462706,
+        "mode": "0o755"
+      },
+      "/opt/m5e/trusted-executor": {
+        "sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+        "size": 8045891,
+        "mode": "0o755"
+      },
+      "/opt/m5e/apparmor_parser": {
+        "sha256": "85e67b4ebc2559cc84c7d256d14890b8a7521e0278aedd544e13a3204a387d05",
+        "size": 1629848,
+        "mode": "0o755"
+      },
+      "/lib64/ld-linux-x86-64.so.2": {
+        "sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81",
+        "size": 236616,
+        "mode": "0o755"
+      },
+      "/usr/lib/x86_64-linux-gnu/libc.so.6": {
+        "sha256": "8db37cf3f2169f59a0f07ef1fea308c35656668c64c8ff294e1860f4121eb161",
+        "size": 2125328,
+        "mode": "0o755"
+      },
+      "/mrt/rootfs/bin/sh": {
+        "sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "size": 2124608,
+        "mode": "0o755"
+      },
+      "/mrt/rootfs/bin/sleep": {
+        "sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "size": 2124608,
+        "mode": "0o755"
+      },
+      "/modules/overlay.ko": {
+        "sha256": "904bfb22d648258b38107cbe91f93b184082d550b3048f32d2e4649d5b7880d4",
+        "size": 454297,
+        "mode": "0o400"
+      },
+      "/modules/quota_tree.ko": {
+        "sha256": "954706831ce200e3169de535f6f0932772195a135a99036db62122679360d9fe",
+        "size": 38537,
+        "mode": "0o400"
+      },
+      "/modules/quota_v2.ko": {
+        "sha256": "f6fea9104e944ba31f5a3efdf89cd92603854877b6f8abbaab90665d39a35609",
+        "size": 25345,
+        "mode": "0o400"
+      },
+      "/mrt/.mydocker-rootful-test-root": {
+        "sha256": "55c19dc9bf0dd8dca2fb5fa81ea0139224422d9c7140cae279b42a0cf18ab6bf",
+        "size": 38,
+        "mode": "0o600"
+      },
+      "/mrt/rootfs/etc/resolv.conf": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0,
+        "mode": "0o644"
+      },
+      "/etc/resolv.conf": {
+        "sha256": "388b5f50173389e3c7648e1c2180883dd1c27ae7739f7b9f9de82b293f3a3b6f",
+        "size": 21,
+        "mode": "0o644"
+      },
+      "/etc/hosts": {
+        "sha256": "081ef9d5367595d16e30b4b4549d9f43537320508b4ce0788963e10e4f808857",
+        "size": 20,
+        "mode": "0o644"
+      },
+      "/etc/passwd": {
+        "sha256": "a23049a18e0f2e94dd3a0fb8278c4421d64830bee1db48d1fd4efd6a50aae636",
+        "size": 35,
+        "mode": "0o644"
+      },
+      "/etc/group": {
+        "sha256": "7a696fcfba89a55a6d73fa1a03c7f071fad2141340027b17a25db249e26b9be8",
+        "size": 10,
+        "mode": "0o644"
+      },
+      "/opt/m5e/fixture.json": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0,
+        "mode": "0o600"
+      },
+      "/boot-input/fixture-template.json": {
+        "sha256": "9566bdf8e638efd24dba0c4aad96f8ad52e1ac8cb8d27f37a0f388ba29ab42c0",
+        "size": 784,
+        "mode": "0o400"
+      }
+    },
+    "different_read_only_root_members": {
+      "/boot-input/case.json": [
+        {
+          "sha256": "5700ecd5135eb4c45c89e979eadfb6ffcaa2129a03cd175461682fc3bbdd6647",
+          "size": 562,
+          "mode": "0o400"
+        },
+        {
+          "sha256": "bf2de777c37d7c21da724c95518d80ab1d38733508161181602848aed6236c75",
+          "size": 600,
+          "mode": "0o400"
+        }
+      ],
+      "/init": [
+        {
+          "sha256": "084ce85b4898b27370aff293652b206d7d645965a8b6ee470c4e37442ff2b674",
+          "size": 3184630,
+          "mode": "0o755"
+        },
+        {
+          "sha256": "7f20495d4945a7a4bfa765f563155dcd0f8dd7e837285a3ed01952230245dd20",
+          "size": 3257499,
+          "mode": "0o755"
+        }
+      ]
+    },
+    "same_test_build_overlay": {
+      "source": "original filestore-retry formal test binary",
+      "sha256": "7fdd8e13471e7d165691f93ff741b9c568e37539c37f4889f8a8de16375f8aaa",
+      "fixture": {
+        "schema": 1,
+        "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+        "vm_uuid": "d7aa10c7-fbdb-437c-a8ad-187f2dd4ecb1",
+        "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+        "plain": "253:17",
+        "quota": "253:18",
+        "executor_sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+        "shim_sha256": "e3073a7d6fa48b2924778706f63fa5cb6332bc11bde84ca347b987ec0d13cc15",
+        "parser_path": "/opt/m5e/apparmor_parser",
+        "parser_sha256": "85e67b4ebc2559cc84c7d256d14890b8a7521e0278aedd544e13a3204a387d05",
+        "interpreter_path": "/lib64/ld-linux-x86-64.so.2",
+        "interpreter_sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81",
+        "libc_path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "libc_sha256": "8db37cf3f2169f59a0f07ef1fea308c35656668c64c8ff294e1860f4121eb161"
+      },
+      "selected_cases": [
+        "stream",
+        "workspace-retry"
+      ],
+      "no_filestore_faults_in_either_case": true
+    },
+    "distinct_boots": [
+      {
+        "role": "r6",
+        "vm_uuid": "c90e5947-a3d5-4728-8462-ebe1230893fe",
+        "boot_id": "c0eb860f-c5e4-4aad-80b5-3542aa5298c2",
+        "root_sha256": "6c22c5e5a2cbffabaae0374d9e47357a1cca31051ce0a0afda16eb3b4c26e488",
+        "private_plain_uuid": "4fca640c-1a12-4086-a4e8-eeab67c96344",
+        "private_quota_uuid": "e008422f-c822-4591-a919-acd3448d7349",
+        "ground_truth_sha256": "a3b0457d8d2786155d350fba256503ce89674ab1da520c5d2dadb1b5355644e9",
+        "pid1_sources_sha256": {
+          "init.go": "cae2e4c556d259558f5e07a65c9f52e9708909431b1dd2a8d972e24400f40ea6"
+        },
+        "fixed_qemu_args_sha256": "3238161f04d2fa7e0ee6921a6d53b2d6b30b54c986a92063938e875e85ed5c07"
+      },
+      {
+        "role": "workspace-r2",
+        "vm_uuid": "7427e20d-0440-401d-b4c5-10aac7d41028",
+        "boot_id": "c1423a95-134b-41dc-b49b-574176c3f2e0",
+        "root_sha256": "9ec21b242af9ec6d26e477059e5a1f0dba8bcdcd22a697b775f949f79e054fc3",
+        "private_plain_uuid": "78aa2574-94eb-4afa-8ec7-fc507050f219",
+        "private_quota_uuid": "0a6341dc-4101-4229-8fa5-1158584444c7",
+        "ground_truth_sha256": "e1b1eba1a36fee411dd283a75a23fa59a77d1a5c7fc1b858e8f2bd5b5ee76ba5",
+        "pid1_sources_sha256": {
+          "init.go": "201161ec97a5c5eb5c5316b96691e52bdea44f04e612975cbc575b01e3e24116",
+          "observer.go": "c0c242b1dd555eccfd161e6cb57b2cc8992d85f33a1fb40e9d493da4b34a43dd"
+        },
+        "fixed_qemu_args_sha256": "76b0271db05f76c79a09c9d98534773ed0e07260e9299e46f134949d63962dc6"
+      }
+    ],
+    "declared_change": "The Workspace boot uses a separately sealed single selector and extends the fixed PID1 measurement. The public test, guest kernel, canonical principal binaries, helper interpreter, compiler, modules and libraries have identical bytes."
+  },
+  "file_observations": {
+    "quota_device_major_minor": "253:32",
+    "observation_filter": "file probes limited to the original quota device; close and pidfd_getfd syscall pairs are global for this sole-vCPU image within the marked interval.",
+    "file_trace_loss": {
+      "overrun": 0,
+      "commit overrun": 0,
+      "dropped events": 0
+    },
+    "file_events": {
+      "fd_install": 27963,
+      "filp_flush": 27989,
+      "filp_close": 26
+    },
+    "read_faults": 0,
+    "named_workspace_summary": {
+      "device_inode_generation_match": 1814,
+      "direct_installs_with_returned_fd": 0,
+      "close_calls_with_same_thread_original_and_zero_return": 893,
+      "non_pid1_lineage": {},
+      "by_directory": {
+        "storage_root": 390,
+        "parent": 504,
+        "data": 920
+      }
+    },
+    "interpretation": [
+      "Object matches use same boot, real quota device, frozen source inode and generation plus directory file type. The function probes record only specified scalar fields.",
+      "fd_install and filp_close within the same TID and enclosing syscall link an object to the syscall result where present. Separate unrelated opens of the same object need not share an open file description. fd_install does not cover every possible descriptor duplication or kernel holder.",
+      "A successful close on the named object is specific to its source invocation. FileStore and actor receipts independently check named RW/RO mount and pin release and final physical project retirement. No assertion of global reference closure or all-holder identity follows from the trace."
+    ]
+  },
+  "earlier_diagnostic": {
+    "directory": "dedicated-node-327915/workspace-r1",
+    "partial_native_sha256": "21dcc9be8c28a4a6f42ae1290791beb9e6be7ec8814cb36a2016bc45aa41b20f"
+  }
+}

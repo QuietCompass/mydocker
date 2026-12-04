@@ -1,0 +1,473 @@
+{
+  "asserted_handler_cases": 7,
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "go_exit": 0,
+  "go_json_sha256": "d7de7103314e0033c7d80e1cf97264647c8ff77f43e625253b060b34354a96c1",
+  "ordinary_environment": {
+    "GOMAXPROCS": "1",
+    "GOPROXY": "off",
+    "affinity": [
+      0
+    ],
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-p=1",
+      "-vet=off",
+      "-timeout=75s",
+      "-overlay",
+      "/root/autodl-tmp/users/xsm/mydocker-m5-20261029/authority-dec04-cea5657ee8af/overlay.json",
+      "-run=^TestM5AuthorityHTTP$",
+      "./internal/engine"
+    ],
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "environment_private_memory_limit": false,
+    "gid": 1002,
+    "go_version": "go version go1.22.2 linux/amd64",
+    "raw_fixture_hashes": {
+      "authority_fixture_test.go": "f2f826d962d36506840dea2c6a635e9b9ad6fd89e22d50223eb313509288c8f5",
+      "authority_http_test.go": "dc030be480b6c8ed2f8a8499d95d0d4cc814177cb25bde58fd869f0f3577ca30"
+    },
+    "snapshot_count": 1553,
+    "source_directory": "/root/autodl-tmp/users/xsm/mydocker-m5-20261029/verify-dec01-008cfaa85961/source",
+    "timeout_seconds": 180,
+    "uid": 1002
+  },
+  "ordinary_full_race_scope": "Historical whole-repository ordinary and race records each prove the eight selected existing checks. The added seven HTTP cases ran once under ordinary Go on AutoDL and did not start a workload or VM.",
+  "original_full_run_selected": {
+    "archive_sha256": "83072bb71fa7cb704104ad817bf7c53851d606ed8e856231fdc2a1f44272d8bb",
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "raw_streams": {
+      "ordinary": {
+        "exit": 0,
+        "selected_lines_sha256": "f5b3c32d0c2773d1c5e62410a790585a80a617615d2f21422ab71af8b095eed8",
+        "stdout_sha256": "a095c31518699ae3b711fa302eafded134e4185e48ad97214913648884b829ba"
+      },
+      "race": {
+        "exit": 0,
+        "selected_lines_sha256": "60b2c49efc2df6869f9db5588698ebdc0d510426c415b172ea464f77e6a19858",
+        "stdout_sha256": "430c0adac9597d3b5e854e37ad8684562488d895eb74742de09aa68bfaafd50a"
+      }
+    },
+    "selected": {
+      "api/runtime/v1/network_contract_test.go": [
+        "TestCreateSandboxNetworkContract"
+      ],
+      "internal/daemon/executor_projection_test.go": [
+        "TestExecutorAPIHTTPRejectsPrivateAuthority"
+      ],
+      "internal/engine/executor_catalog_test.go": [
+        "TestExecutorNodeFreshAdmission/catalog-launch",
+        "TestExecutorNodeFreshAdmission/outside-pool",
+        "TestExecutorNodeFreshAdmission/no-catalog",
+        "TestExecutorNodeFreshAdmission/caller-binding"
+      ],
+      "internal/executor/catalog_test.go": [
+        "TestCatalogBindsCompleteApprovedLaunch/artifact"
+      ],
+      "internal/server/workspace_contract_test.go": [
+        "TestWorkspaceRoutesRejectUnsafeBodiesBeforeService"
+      ]
+    },
+    "snapshot_files": 1553,
+    "source_sha256": {
+      "api/runtime/v1/network_contract_test.go": "1cbc02b92b997e072a7f3bb1febd8fda1023ada0246c2cee4ff26b5eb9cb5e67",
+      "internal/daemon/executor_projection_test.go": "b61bfddd1d28dfc2265bf1c2b651620ef9548854e5497c8b39cbbec40f086622",
+      "internal/engine/executor_catalog_test.go": "ed39ed844900ad1cd2cc5d61c9b6f23cf6a510aca9f78d19e2477164b4d0d2b4",
+      "internal/executor/catalog_test.go": "e3bb194bc7ae52385268f855732ba7b563cefd764e7e24530e5da94802e81509",
+      "internal/server/workspace_contract_test.go": "f965210d118e90fa542d00ef22c2fed819bb56e79d332111b003671e95513cfd"
+    }
+  },
+  "production_and_original_test_sources": {
+    "api/runtime/v1/executor.go": {
+      "lines": [
+        33,
+        36,
+        49,
+        52
+      ],
+      "sha256": "6ae58e3ea345cd52edc2a3a448ec84698c671fadfee163c187e14e285866edbf"
+    },
+    "api/runtime/v1/types.go": {
+      "lines": [
+        390,
+        414
+      ],
+      "sha256": "3673548b356774e3aea809860e1ace4242ac364f6bfbac6683e1a751bc105818"
+    },
+    "api/runtime/v1/validation.go": {
+      "lines": [
+        127,
+        152,
+        153,
+        364
+      ],
+      "sha256": "23f69021bdf7dcd02d94667fed52752678b85b4fb22f9f58d5073b74aba3324f"
+    },
+    "internal/daemon/errors.go": {
+      "lines": [
+        156
+      ],
+      "sha256": "253d391037e60b61a0940407f62e815d99184fc5ed51b8e9e899285808367a41"
+    },
+    "internal/daemon/executor_projection_test.go": {
+      "lines": [
+        123,
+        142,
+        156,
+        159
+      ],
+      "sha256": "b61bfddd1d28dfc2265bf1c2b651620ef9548854e5497c8b39cbbec40f086622"
+    },
+    "internal/daemon/service.go": {
+      "lines": [
+        329,
+        348,
+        364
+      ],
+      "sha256": "944847ec9014cfe1704320f34848a655ba4e18df6f59b7c67f85fd31d209b2fd"
+    },
+    "internal/engine/container.go": {
+      "lines": [
+        23,
+        31
+      ],
+      "sha256": "c9725588987c1d2efd299fd253a59d9a4e28fb6274941e9e6e52ad6d24a0c1d5"
+    },
+    "internal/engine/executor_catalog.go": {
+      "lines": [
+        186,
+        197,
+        231
+      ],
+      "sha256": "57a2d69dbfcec80adddf5579da49d15cde2ac4989a0e777f678e6225165cc43e"
+    },
+    "internal/engine/executor_catalog_test.go": {
+      "lines": [
+        132,
+        155,
+        183
+      ],
+      "sha256": "ed39ed844900ad1cd2cc5d61c9b6f23cf6a510aca9f78d19e2477164b4d0d2b4"
+    },
+    "internal/executor/catalog.go": {
+      "lines": [
+        110,
+        124
+      ],
+      "sha256": "c1a2e3a14d6de7d3acb3f38a1c3ac2595fd14b1093d859a4ad1d661a45b6b409"
+    },
+    "internal/server/handler.go": {
+      "lines": [
+        398,
+        413,
+        416,
+        560,
+        575,
+        578,
+        1045
+      ],
+      "sha256": "e9bd831143a0e243df3fdda9e69e555156f255fdae49554402bce404ac0c67cf"
+    },
+    "internal/server/workspace_contract_test.go": {
+      "lines": [
+        99,
+        111,
+        112,
+        118,
+        141
+      ],
+      "sha256": "f965210d118e90fa542d00ef22c2fed819bb56e79d332111b003671e95513cfd"
+    }
+  },
+  "results": {
+    "host-network": {
+      "backend_causes": null,
+      "case": "host-network",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"sandbox_id\":\"authority-sandbox\",\"spec\":{\"network\":{\"mode\":\"host\"},\"resources\":{\"requests\":{},\"limits\":{}}}}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "spec.network.mode",
+          "message": "must be none, loopback, or bridge",
+          "retryable": false
+        },
+        "operation_id": "authority-host-network",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "management-socket": {
+      "backend_causes": null,
+      "case": "management-socket",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"reference\"}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"},\"management_socket\":\"/fixture-unused/admin.sock\"}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "body",
+          "message": "must contain one strict JSON object: json: unknown field \"management_socket\"",
+          "retryable": false
+        },
+        "operation_id": "authority-management-socket",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "private-executor-lease": {
+      "backend_causes": null,
+      "case": "private-executor-lease",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"reference\",\"identity_lease_id\":\"fixture-unused\"}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"}}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "body",
+          "message": "must contain one strict JSON object: json: unknown field \"identity_lease_id\"",
+          "retryable": false
+        },
+        "operation_id": "authority-private-executor-lease",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "private-executor-uid": {
+      "backend_causes": null,
+      "case": "private-executor-uid",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"reference\",\"uid\":1001}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"}}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "body",
+          "message": "must contain one strict JSON object: json: unknown field \"uid\"",
+          "retryable": false
+        },
+        "operation_id": "authority-private-executor-uid",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "runtime-socket": {
+      "backend_causes": null,
+      "case": "runtime-socket",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"reference\"}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"},\"runtime_socket\":\"/fixture-unused/runtime.sock\"}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "body",
+          "message": "must contain one strict JSON object: json: unknown field \"runtime_socket\"",
+          "retryable": false
+        },
+        "operation_id": "authority-runtime-socket",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "socket-bind-request": {
+      "backend_causes": null,
+      "case": "socket-bind-request",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 0,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 0,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"reference\"}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"},\"mounts\":[{\"source\":\"/fixture-unused/admin.sock\",\"target\":\"/fixture-unused/admin.sock\"}]}",
+      "response": {
+        "error": {
+          "code": "invalid_argument",
+          "field": "body",
+          "message": "must contain one strict JSON object: json: unknown field \"mounts\"",
+          "retryable": false
+        },
+        "operation_id": "authority-socket-bind-request",
+        "request_id": "request-authority"
+      },
+      "status": 400
+    },
+    "unregistered-selector": {
+      "backend_causes": [
+        "internal: internal server error",
+        "Executor catalog admission: Executor artifact or image is not approved",
+        "Executor artifact or image is not approved"
+      ],
+      "case": "unregistered-selector",
+      "deltas": {
+        "bundle_requests": 0,
+        "daemon_container_calls": 1,
+        "daemon_sandbox_calls": 0,
+        "gate_release_requests": 0,
+        "init_requests": 0,
+        "namespace_requests": 0,
+        "provider_acquisitions": 0,
+        "provider_cleanups": 0,
+        "readonly_image_resolutions": 1,
+        "rootfs_requests": 0,
+        "snapshot_requests": 0,
+        "state_update_calls": 0
+      },
+      "path": "/v1/sandboxes/sandbox-executor/containers",
+      "readback": {
+        "container_attempt_absent": true,
+        "no_executor_identity_leases": true,
+        "no_network_allocations": true,
+        "no_workspace_attachments": true,
+        "no_workspaces": true,
+        "operation_absent": true,
+        "requested_sandbox_absent": true
+      },
+      "request_body": "{\"container_id\":\"authority-container\",\"attempt_id\":\"authority-attempt\",\"process\":{\"argv\":[\"/opt/executor\"],\"environment\":[{\"name\":\"A\",\"value\":\"1\"},{\"name\":\"B\",\"value\":\"2\"}],\"working_directory\":\"/\",\"termination\":{},\"security\":{\"profile\":\"restricted-v1\",\"uid\":20000,\"gid\":21000},\"executor\":{\"artifact_id\":\"not-registered\"}},\"image_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"rootfs_view\":{\"profile\":\"private-devpts-v1\"}}",
+      "response": {
+        "error": {
+          "code": "internal",
+          "message": "internal server error",
+          "retryable": false
+        },
+        "operation_id": "authority-unregistered-selector",
+        "request_id": "request-authority"
+      },
+      "status": 500
+    }
+  },
+  "scope": "Real HTTP handler, daemon adapter, engine and Executor catalog. OCI metadata is synthetic, providers and durable state are in-memory fixtures, all request paths and socket names are inert text. Each negative request had zero state.Update calls, all fake effect counters unchanged, no operation, new requested Sandbox, Container/Attempt, identity, network allocation or Workspace. Unknown selector received one read-only image resolution before catalog refusal; public error is HTTP 500/internal.",
+  "selected_run_archive": "ordinary/public-control-authority-327915b-r1/attempt-1/results.tar.gz",
+  "selected_run_sha256": "fac7434c65f04198bd91b571a451d77c2438643d14f9da1d8ca77fadd2f71621"
+}

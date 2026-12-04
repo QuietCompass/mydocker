@@ -50,12 +50,14 @@ const (
 	TypeStop Type = "stop"
 	// TypeDelete removes a stopped resource and all resources it owns.
 	TypeDelete Type = "delete"
+	// TypeImport atomically publishes a verified external artifact as a local Image.
+	TypeImport Type = "import"
 )
 
 // Valid reports whether the lifecycle verb belongs to the M1 bounded set.
 func (t Type) Valid() bool {
 	switch t {
-	case TypeCreate, TypeStart, TypeState, TypeKill, TypeStop, TypeDelete:
+	case TypeCreate, TypeStart, TypeState, TypeKill, TypeStop, TypeDelete, TypeImport:
 		return true
 	default:
 		return false
@@ -68,17 +70,24 @@ type TargetKind string
 const (
 	// TargetSandbox addresses a stable Sandbox resource.
 	TargetSandbox TargetKind = "sandbox"
+	// TargetWorkspace addresses persistent Sandbox-owned data.
+	TargetWorkspace TargetKind = "workspace"
 	// TargetContainer addresses an API Container and its canonical Attempt.
 	TargetContainer TargetKind = "container"
 	// TargetAttempt addresses one execution Attempt when an internal stage needs
 	// the more specific identity.
 	TargetAttempt TargetKind = "attempt"
+	// TargetImage addresses one immutable manifest digest and its mutable reference set.
+	TargetImage TargetKind = "image"
+	// TargetImageReference addresses one mutable Image reference selector when
+	// no manifest digest existed at the instant a delete intent was bound.
+	TargetImageReference TargetKind = "image_reference"
 )
 
 // Valid reports whether the resource kind belongs to the M1 bounded set.
 func (k TargetKind) Valid() bool {
 	switch k {
-	case TargetSandbox, TargetContainer, TargetAttempt:
+	case TargetSandbox, TargetWorkspace, TargetContainer, TargetAttempt, TargetImage, TargetImageReference:
 		return true
 	default:
 		return false
@@ -97,7 +106,24 @@ func (t Target) Validate() error {
 	if !t.Kind.Valid() {
 		return fmt.Errorf("invalid operation target kind %q", t.Kind)
 	}
+	if t.Kind == TargetImageReference {
+		return validateImageReferenceTarget(t.ID)
+	}
 	return validateIdentifier("operation target ID", t.ID)
+}
+
+// validateImageReferenceTarget preserves the public mutable-reference bound
+// without truncation while rejecting ambiguous whitespace and control bytes.
+func validateImageReferenceTarget(value string) error {
+	if value == "" || strings.TrimSpace(value) != value || len(value) > 512 {
+		return errors.New("image reference target must be non-empty, trimmed, and no longer than 512 bytes")
+	}
+	for _, character := range value {
+		if unicode.IsControl(character) || unicode.IsSpace(character) {
+			return errors.New("image reference target contains unsupported whitespace or control characters")
+		}
+	}
+	return nil
 }
 
 // validateIdentifier applies the storage-safe identity contract shared by operations and their targets.
@@ -126,17 +152,19 @@ func validateTypeTarget(operationType Type, targetKind TargetKind) error {
 	allowed := false
 	switch operationType {
 	case TypeCreate:
-		allowed = targetKind == TargetSandbox || targetKind == TargetContainer
+		allowed = targetKind == TargetWorkspace || targetKind == TargetSandbox || targetKind == TargetContainer
 	case TypeStart:
 		allowed = targetKind == TargetContainer
 	case TypeState:
-		allowed = targetKind == TargetSandbox || targetKind == TargetContainer || targetKind == TargetAttempt
+		allowed = targetKind == TargetWorkspace || targetKind == TargetSandbox || targetKind == TargetContainer || targetKind == TargetAttempt
 	case TypeKill:
 		allowed = targetKind == TargetContainer || targetKind == TargetAttempt
 	case TypeStop:
 		allowed = targetKind == TargetSandbox || targetKind == TargetContainer
 	case TypeDelete:
-		allowed = targetKind == TargetSandbox || targetKind == TargetContainer
+		allowed = targetKind == TargetWorkspace || targetKind == TargetSandbox || targetKind == TargetContainer || targetKind == TargetImage || targetKind == TargetImageReference
+	case TypeImport:
+		allowed = targetKind == TargetImage
 	}
 	if !allowed {
 		return fmt.Errorf("operation type %q cannot target %q", operationType, targetKind)
@@ -194,22 +222,54 @@ const (
 	StageCheckPreconditions Stage = "check_preconditions"
 	// StageHostPreflight verifies Linux, privilege, namespace, mount, and cgroup prerequisites before acquisition.
 	StageHostPreflight Stage = "host_preflight"
+	// StageImageImport validates the selected OCI layout objects before local content acquisition begins.
+	StageImageImport Stage = "image_import"
+	// StageDigestVerification streams manifest, config, and layer content through descriptor checks.
+	StageDigestVerification Stage = "digest_verification"
+	// StageLayerUnpack applies ordered layers, verifies diff IDs, and publishes an immutable chain.
+	StageLayerUnpack Stage = "layer_unpack"
 	// StagePrepareCgroup creates the owned cgroup level and applies effective controls before process start.
 	StagePrepareCgroup Stage = "prepare_cgroup"
 	// StagePrepareStartGate creates the closed one-shot gate before an Attempt init process can exist.
 	StagePrepareStartGate Stage = "prepare_start_gate"
 	// StagePrepareStreams creates owned stdout and stderr endpoints before an Attempt init process can exist.
 	StagePrepareStreams Stage = "prepare_streams"
+	// StageExecutorNewborn creates the original gated PID 1 before any quota source.
+	StageExecutorNewborn Stage = "executor_newborn"
+	// StageExecutorNamespaces captures the original newborn PID and mount namespaces.
+	StageExecutorNamespaces Stage = "executor_namespaces"
+	// StageExecutorNamespacePin retains the newborn namespace before source acquisition.
+	StageExecutorNamespacePin Stage = "executor_namespace_pin"
 	// StageCreateProcess creates the gated init or keeper in its already prepared cgroup and captures a strong process identity.
 	StageCreateProcess Stage = "create_process"
 	// StagePrepareNamespaces captures or creates namespaces only after their owner process has strong identity evidence.
 	StagePrepareNamespaces Stage = "prepare_namespaces"
+	// StageReserveIP reserves one address and all requested host ports before creating host link state.
+	StageReserveIP Stage = "reserve_ip"
+	// StageCreateLink creates or rediscovers the owner-scoped link pair for one Sandbox attachment.
+	StageCreateLink Stage = "create_link"
+	// StageAttachBridge attaches the verified host-side link to its daemon-managed bridge.
+	StageAttachBridge Stage = "attach_bridge"
+	// StageConfigureNetwork installs and verifies the Sandbox-side address and route configuration.
+	StageConfigureNetwork Stage = "configure_network"
+	// StageConfigureFirewall installs the owner-scoped forwarding and port-mapping rules after link configuration.
+	StageConfigureFirewall Stage = "configure_firewall"
+	// StageVerifyNetwork reads back the complete attachment before the bridge-network Sandbox becomes Ready.
+	StageVerifyNetwork Stage = "verify_network"
 	// StageJoinNamespaces joins only owner-verified Sandbox namespaces from a dedicated runtime helper thread.
 	StageJoinNamespaces Stage = "join_namespaces"
+	// StageSnapshotPrepare creates or rediscovers the immutable parent plus per-Attempt writable snapshot contract.
+	StageSnapshotPrepare Stage = "snapshot_prepare"
+	// StageOverlayMount mounts and verifies one owner-scoped OverlayFS view without exposing its host target publicly.
+	StageOverlayMount Stage = "overlay_mount"
+	// StageBundlePrepare atomically publishes the final runtime bundle consumed before rootfs preparation and workload release.
+	StageBundlePrepare Stage = "bundle_prepare"
 	// StagePrepareRootfs contains mount propagation, pivot_root, proc, and explicitly allowed device setup.
 	StagePrepareRootfs Stage = "prepare_rootfs"
 	// StageAttachCgroup confirms process membership in the intended Attempt cgroup before releasing its gate.
 	StageAttachCgroup Stage = "attach_cgroup"
+	// StageAdmitIO confirms final source/cgroup readback and the original shim seal.
+	StageAdmitIO Stage = "admit_io"
 	// StageReleaseStartGate allows a fully prepared Attempt to exec its workload.
 	StageReleaseStartGate Stage = "release_start_gate"
 	// StageSignalProcess records a signal plan that was action-time verified and handed to the process controller.
@@ -234,9 +294,14 @@ const (
 func (s Stage) Valid() bool {
 	switch s {
 	case StageValidate, StagePersistIntent, StageCheckPreconditions,
-		StageHostPreflight, StagePrepareCgroup, StagePrepareStartGate, StagePrepareStreams,
-		StageCreateProcess, StagePrepareNamespaces, StageJoinNamespaces, StagePrepareRootfs,
-		StageAttachCgroup, StageReleaseStartGate, StageSignalProcess,
+		StageHostPreflight, StageImageImport, StageDigestVerification, StageLayerUnpack,
+		StagePrepareCgroup, StagePrepareStartGate, StagePrepareStreams,
+		StageExecutorNewborn, StageExecutorNamespaces, StageExecutorNamespacePin,
+		StageCreateProcess, StagePrepareNamespaces,
+		StageReserveIP, StageCreateLink, StageAttachBridge, StageConfigureNetwork,
+		StageConfigureFirewall, StageVerifyNetwork, StageJoinNamespaces,
+		StageSnapshotPrepare, StageOverlayMount, StageBundlePrepare, StagePrepareRootfs,
+		StageAttachCgroup, StageAdmitIO, StageReleaseStartGate, StageSignalProcess,
 		StageObserveProcess, StageTeardown, StageTransition, StagePersistState, StageRollback,
 		StagePersistResult, StageComplete:
 		return true

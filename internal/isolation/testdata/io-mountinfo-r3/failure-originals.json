@@ -1,0 +1,248 @@
+{
+  "boot_id": "40be4a3f-9540-4e5b-87a9-a7ee1d991f25",
+  "candidate_commit": "0468986baef0006cdcfd397fcde9e299f572735d",
+  "control_identity_verified": true,
+  "control_response": {
+    "schema_version": 1,
+    "request_id": "public-io-failure-inspect",
+    "observation": {
+      "io_policy_sha256": "4e4c22a32343d79339e0f768878e3b2a495712e52f7e0556913f0d7c5acdb6bc",
+      "schema_version": 3,
+      "mode": "init",
+      "owner": {
+        "operation_id": "op-io-create",
+        "target": {
+          "kind": "container",
+          "id": "io-container"
+        },
+        "generation": 1,
+        "token": "916859776e1bf9fa1b871eddc48e238ee82f33226319d0b8f875030de5e3a652"
+      },
+      "sandbox_id": "io-sandbox",
+      "container_id": "io-container",
+      "attempt_id": "io-attempt",
+      "state": "prepared",
+      "wrapper_evidence_sha256": "5745a407849ac35a519d7d81cee82ccc660186e67d4dbd79ed2b9f6134099344",
+      "rootfs": {
+        "io_dns": {
+          "runtime_directory": {
+            "device": 64800,
+            "inode": 31,
+            "mount_id": 324,
+            "unique_mount_id": 4294968338,
+            "mode": 16832,
+            "uid": 0,
+            "gid": 0
+          },
+          "source": {
+            "device": 64800,
+            "inode": 38,
+            "mount_id": 324,
+            "unique_mount_id": 4294968338,
+            "mode": 33152,
+            "uid": 0,
+            "gid": 0
+          },
+          "target": {
+            "device": 64800,
+            "inode": 38,
+            "mount_id": 329,
+            "unique_mount_id": 4294968343,
+            "mode": 33152,
+            "uid": 0,
+            "gid": 0
+          },
+          "generation": 1227250630
+        },
+        "schema_version": 4,
+        "request_sha256": "df02414fa21062baaa98d01b4ed29610315ab87d6dcd3fa4cbe91337f3aed934",
+        "evidence_sha256": "4e43e74c1f2266fcca88fe1763ede388de034c724bb20685aa82d6f0b9c27cce",
+        "prepared_at": "2026-10-29T23:57:33.150672043Z",
+        "workspace": {
+          "schema_version": 1,
+          "binding_sha256": "f83a7b61be93c5dc9d698472c3a984608e36ddb143ef0f52ad9eb238d3ffba26",
+          "boot_id": "40be4a3f-9540-4e5b-87a9-a7ee1d991f25",
+          "mount_namespace_device": 4,
+          "mount_namespace_inode": 4026532353,
+          "root": {
+            "mount_id": 328,
+            "device_major": 0,
+            "device_minor": 45,
+            "inode": 47,
+            "mode": 16877,
+            "uid": 0,
+            "gid": 0,
+            "rdevice_major": 0,
+            "rdevice_minor": 0,
+            "filesystem_magic": 2035054128
+          },
+          "target": {
+            "mount_id": 328,
+            "device_major": 0,
+            "device_minor": 45,
+            "inode": 39,
+            "mode": 16877,
+            "uid": 0,
+            "gid": 0,
+            "rdevice_major": 0,
+            "rdevice_minor": 0,
+            "filesystem_magic": 2035054128
+          },
+          "root_mount": {
+            "mount_id": 328,
+            "parent_mount_id": 137,
+            "device_major": 0,
+            "device_minor": 45,
+            "root": "/",
+            "target": "/",
+            "filesystem": "overlay",
+            "source": "overlay",
+            "mount_options": [
+              "nodev",
+              "nosuid",
+              "relatime",
+              "rw"
+            ],
+            "super_options": [
+              "lowerdir=/m5-io-a/i/unpacked/chains/cc9579357ad1127e7928973ce39cdb33695fa957c49ff177bb880f7a72b477a6/rootfs",
+              "nouserxattr",
+              "rw",
+              "upperdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/upper",
+              "uuid=on",
+              "workdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/work"
+            ]
+          },
+          "mount_info_sha256": "329244197f5991dab8b13d8a77f545c75e78dc0ef9796c6f904a98aef8e54cc5",
+          "target_path": "/workspace",
+          "target_unmounted": true
+        },
+        "rootfs_view": {
+          "schema_version": 1,
+          "plan_sha256": "238a72b2fc844efbecec76b108a05bb199d40f18514ba29cf64537e9000e6cbc",
+          "mount_namespace_inode": 4026532353,
+          "dev": {
+            "mount_id": 140,
+            "device_major": 0,
+            "device_minor": 49,
+            "inode": 1,
+            "mode": 16877,
+            "uid": 0,
+            "gid": 0,
+            "rdevice_major": 0,
+            "rdevice_minor": 0,
+            "filesystem_magic": 16914836
+          },
+          "devpts": {
+            "mount_id": 141,
+            "device_major": 0,
+            "device_minor": 50,
+            "inode": 1,
+            "mode": 16877,
+            "uid": 0,
+            "gid": 0,
+            "rdevice_major": 0,
+            "rdevice_minor": 0,
+            "filesystem_magic": 7377
+          },
+          "ptmx": {
+            "mount_id": 141,
+            "device_major": 0,
+            "device_minor": 50,
+            "inode": 2,
+            "mode": 8630,
+            "uid": 0,
+            "gid": 0,
+            "rdevice_major": 5,
+            "rdevice_minor": 2,
+            "filesystem_magic": 7377
+          },
+          "mount": {
+            "mount_id": 141,
+            "parent_mount_id": 140,
+            "device_major": 0,
+            "device_minor": 50,
+            "root": "/",
+            "target": "/dev/pts",
+            "filesystem": "devpts",
+            "source": "devpts",
+            "mount_options": [
+              "noexec",
+              "nosuid",
+              "relatime",
+              "rw"
+            ],
+            "super_options": [
+              "max=32",
+              "mode=600",
+              "ptmxmode=666",
+              "rw"
+            ]
+          },
+          "ptmx_link_target": "pts/ptmx"
+        }
+      },
+      "evidence_sha256": "bc85e9e9f4466183bddf552fcc8f59b5b2e3a4d921feafdc8a9f143f962fad7d"
+    }
+  },
+  "host_mountinfo_sha256": "85dcb5664ed9e403bb3c7f59628137e31506fd48190c95b5fca7f5ec00dbc6ce",
+  "host_runtime_alias": {
+    "device": 64800,
+    "inode": 31,
+    "mount_id": 93,
+    "unique_mount_id": 4294968300,
+    "mode": 16832,
+    "uid": 0,
+    "gid": 0
+  },
+  "host_runtime_ext4": {
+    "FilesystemUUID": "6cf02f8a133d4229a2b6969574d5dc98",
+    "Inode": 31,
+    "Generation": 1439294856,
+    "Device": 64800,
+    "MountID": 93,
+    "UID": 0,
+    "GID": 0,
+    "Mode": 16832
+  },
+  "init_mount_namespace": {
+    "type": "mnt",
+    "inode": 4026532353,
+    "owner": {
+      "pid": 3236,
+      "boot_id": "40be4a3f-9540-4e5b-87a9-a7ee1d991f25",
+      "start_time_ticks": 16964,
+      "cgroup_path": "/mydocker-rootful-test-public-io/sandbox-252f592237dda178c3d2345026846ca21af165481d65feff10be8d32358c226d/attempt-c31d48eb8684012d3f33d0ea4a73aabad5e2faea3a245f396006cb5f70b895a0",
+      "executable": "/mio/bin/mydocker-shim"
+    }
+  },
+  "init_mountinfo_identity_verified": true,
+  "init_mountinfo_sha256": "4de746a585eea2ab31c82607f5339193d6d0546d08347a077b2eafb792a0df02",
+  "init_receipt": {
+    "schema_version": 1,
+    "provider": "linux",
+    "kind": "init_process",
+    "local_id": "slim-init-process",
+    "owner": {
+      "operation_id": "op-io-create",
+      "target": {
+        "kind": "container",
+        "id": "io-container"
+      },
+      "generation": 1,
+      "token": "916859776e1bf9fa1b871eddc48e238ee82f33226319d0b8f875030de5e3a652"
+    },
+    "evidence_sha256": "0537d980f9ae7f3e7d667f50085d1c50e676b2204c30bd7db75ac84d8494942c",
+    "attributes": {
+      "attempt_id": "io-attempt",
+      "launcher_evidence_sha256": "6561d9b1ed7f6b4d400ddb2dc85d439767259c712f3ab6c641dcdedc092308a2",
+      "process_evidence": "{\"pid\":3236,\"boot_id\":\"40be4a3f-9540-4e5b-87a9-a7ee1d991f25\",\"start_time_ticks\":16964,\"cgroup_path\":\"/mydocker-rootful-test-public-io/sandbox-252f592237dda178c3d2345026846ca21af165481d65feff10be8d32358c226d/attempt-c31d48eb8684012d3f33d0ea4a73aabad5e2faea3a245f396006cb5f70b895a0\",\"executable\":\"/mio/bin/mydocker-shim\"}",
+      "sandbox_id": "io-sandbox",
+      "wrapper_evidence_sha256": "5745a407849ac35a519d7d81cee82ccc660186e67d4dbd79ed2b9f6134099344"
+    },
+    "adopted": false
+  },
+  "peer_pid": 3236,
+  "schema": 1,
+  "scope": "failure diagnostics only; no admission or cleanup authority",
+  "vm_uuid": "20e77153-20da-410c-8dcf-0cdbc4252dd6"
+}

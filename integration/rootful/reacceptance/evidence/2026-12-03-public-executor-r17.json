@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-lifecycle-v1",
+  "candidate": "3302a04e1c110ceafbff9a8235d092474192ef1f",
+  "vm_uuid": "6916dd95-f665-4ffe-88b4-55a35be57a93",
+  "guest_boot_id": "1449baa0-7482-478d-8fdc-0b7a0008aace",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archive_sha256": "9650bec77ecd0d543f9d3fe43a7d955ae01d4a23c05597fff6d1e2f2a8c3faec",
+  "archives": {
+    "public-executor/r17": {
+      "manifest_sha256": "7a7f79aacc6fdcbf469e8edde737ae94d71d082b3798ab8c478a75b52a2d4268",
+      "entries": 12
+    },
+    "public-executor-inputs/r17": {
+      "manifest_sha256": "bb0ef7bc518d09f68f62a6f9429ab1e55bc0e4c519ff24d90d24dec3e38609d5",
+      "entries": 28
+    },
+    "public-executor-r17-host-review": {
+      "manifest_sha256": "ecf90c0ba41739393662608630a7a98109eff2c91691615816625bb4035e565f",
+      "entries": 11
+    },
+    "public-executor-r17-retirement": {
+      "manifest_sha256": "d742beefaa947b49fca07d3605952f9cbd3c5e15a67ad16fbe18b1aef9945e57",
+      "entries": 4
+    }
+  },
+  "native_exit": 1,
+  "native_passed": false,
+  "last_stage": "container-delete",
+  "checkpoints": {
+    "created": {
+      "state": "verified",
+      "source": "m5e/evidence/created.json",
+      "sha256": "8410dd8151a24ce0e0b1df225b00b8ecfa759cf7e30fcf1f07cf2374fc2a196d",
+      "phase": "created",
+      "operation_id": "op-smoke-create",
+      "outcome_presence": "pending"
+    },
+    "created-state": {
+      "state": "verified",
+      "source": "m5e/evidence/created-state.json",
+      "sha256": "1410d7347edfca35ca51e0030d0d189d4f58a30a1be8107f8937feedf632fa13",
+      "adopted_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "receipt_count": 11,
+      "payload_sha256": "a509a9107fb07e532e6bb248478cef2a6a7cc19634762fe6ee78e49ef940d714"
+    },
+    "present": {
+      "state": "verified",
+      "source": "m5e/evidence/present.json",
+      "sha256": "281e2b7206d4e47b13ff62c092c46f66a147c063643f508512f79304ca430a3f",
+      "observed_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "verified_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ]
+    },
+    "started": {
+      "state": "verified",
+      "source": "m5e/evidence/started.json",
+      "sha256": "d62977a5a3159d8d9d4c2b0abc5c7b99a535cc31fcf3ee3fc9d29a5b49a6584c",
+      "phase": "running",
+      "operation_id": "op-smoke-start",
+      "outcome_presence": "pending"
+    },
+    "application-ready": {
+      "state": "verified",
+      "source": "m5e/evidence/application-ready.json",
+      "sha256": "df408f1efeddeb69931698a6f3b280c64dab633889f80061420349b5a76bcdbb",
+      "address": "127.0.0.1:45149",
+      "incarnation": "21ab168c31014689fe50613959aa5ae0c67470c18b11d788"
+    },
+    "stop": {
+      "state": "verified",
+      "source": "m5e/evidence/stop.json",
+      "sha256": "e58fefbc8369386fa7f94f2f456a7361a129cdfefeec97aacfed32723cf9c214",
+      "phase": "stopped",
+      "operation_id": "op-smoke-stop",
+      "outcome_presence": "captured"
+    },
+    "public-wait": {
+      "state": "verified",
+      "source": "m5e/evidence/public-wait.json",
+      "sha256": "41b427607572e90593850714a27e1346a4fc615c6bda88d9d0734276b446883e",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "terminal": {
+      "state": "verified",
+      "source": "m5e/evidence/terminal.json",
+      "sha256": "41b427607572e90593850714a27e1346a4fc615c6bda88d9d0734276b446883e",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "deleted": {
+      "state": "not_observed"
+    },
+    "absent": {
+      "state": "not_observed"
+    }
+  },
+  "verified_full_public_path": false,
+  "host_driver": {
+    "exit": 1,
+    "errors": [
+      "RuntimeError('guest-native: exit 1; see /home/steven/.codex/worktrees/m5-executor-smoke-20261201/run-public-3302a04-r17/runs/public-executor/host/0454-guest-native.stderr')"
+    ]
+  },
+  "host_independent": {
+    "closed": true,
+    "helper_count": 10,
+    "active_acceptance_runners": 0
+  },
+  "host_independent_sha256": "42281c9693dfbb58110b3fd7b038e261ddc0a1de3aa9193dbfd76123b980929b",
+  "resource_readback": {
+    "samples": 7,
+    "qemu_memory_max": 1610612736,
+    "guest_mib": 1024,
+    "guest_vcpus": 1,
+    "cpu_max": "100000 100000",
+    "swap_max": 0,
+    "pids_max": 128,
+    "whole_disk_per_direction_bytes_per_second": 10485760,
+    "whole_disk_per_direction_iops": 256,
+    "qemu_memory_peak": 1115447296,
+    "qemu_pids_peak": 37,
+    "qemu_oom_events": 0
+  },
+  "reader_sha256": "29e359ce74d0dd30f8af647d127a3f98d9cb0b5d1e12dde5be071388652b734e",
+  "m5_complete": false,
+  "failure_operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-start",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-stop",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-delete",
+      "stage": "persist_intent",
+      "result": "pending",
+      "state": "running",
+      "reason": "none"
+    }
+  ],
+  "last_actor_observation": [
+    {
+      "index": 31,
+      "phase": "runtime-reversed",
+      "checksum": "8a08a736349fe4caec7734925440944173a293d6e2c94589ac16dc876129ddbd"
+    }
+  ],
+  "failed_go_lines": [
+    "public_executor_ready_native_linux_amd64_test.go:61: M5_PUBLIC_READINESS_LOG_READS {\"container_id\":\"smoke-container\",\"attempt_id\":\"smoke-attempt\",\"unavailable\":0,\"first_cursor\":\"\"}",
+    "public_executor_native_linux_amd64_test.go:190: mydocker API internal: internal server error",
+    "--- FAIL: TestNativePublicExecutorLifecycle (12.47s)"
+  ],
+  "offline_retirement": {
+    "raw_daemon_stderr_sha256": "389480093fdd3ff2ec1ebb69191790affa35a0479981dbbae9087cbc76d0a716",
+    "daemon_request": {
+      "time": "2026-12-02T18:16:13.238946317Z",
+      "level": "error",
+      "message": "daemon API request failed internally",
+      "request_id": "req-ddb6a8c0c93e149cc81004b605782cdf",
+      "reason": "internal",
+      "error": "actor remove-resource failed: \"unsafe or stale isolation identity\\nanchor executable vanished without exact original zombie: no such file or directory\""
+    },
+    "matches_archive_create_receipts": true,
+    "journal_after_finalization": [
+      {
+        "index": 29,
+        "phase": "finalize-ready",
+        "sha256": "ab6d2393621ae7563a5d01521b34e0cdf1f33f2a92d0665dcc37eb139c194370",
+        "checksum": "32feb2e1ee9b2f711400e362fb1960c32efa0256a91666269bafd006a59f341c"
+      },
+      {
+        "index": 30,
+        "phase": "remove-before",
+        "sha256": "2a18b635561a1e89277df6d0163f775512915f163bb3a7b1b0b706887f990413",
+        "checksum": "d202fd2b5f4f93b442d3723af3f973dc3ca30cb72ebe046a9bf6389a1e7f9e92",
+        "kind": "init_process",
+        "original_receipt_sha256": "5a3dfc866c0582bc155a56c598d4bd92761685ff97a710032a5c6f677f42342f"
+      },
+      {
+        "index": 31,
+        "phase": "runtime-reversed",
+        "sha256": "05cf5e310bcbd63293e3d4c815a5b6c9318ac994e8eebf26b5285e3ab871e89f",
+        "checksum": "8a08a736349fe4caec7734925440944173a293d6e2c94589ac16dc876129ddbd",
+        "pivot": {}
+      },
+      {
+        "index": 32,
+        "phase": "actor-unknown",
+        "sha256": "6dcd96e69baab85c1441a573d916e240a734427953f82992e551b5fa0dbd3e78",
+        "checksum": "cec85d4cbbb0dec2e599e6184af9ddd1dea112aceb2a7b2dac6490a81a6273e9",
+        "available_fields": [
+          "reason"
+        ]
+      }
+    ],
+    "delete_durable_releases": [],
+    "journal_closed_kinds": [],
+    "journal_started_not_closed": [
+      "init_process"
+    ],
+    "workload_artifacts_opened": 0
+  }
+}

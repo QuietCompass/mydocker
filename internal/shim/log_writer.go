@@ -12,6 +12,11 @@ type LogAppender interface {
 	Append(logstore.Stream, []byte) (logstore.Frame, error)
 }
 
+// LogConsumer accepts deliberate quota discard without turning a drained pipe into an I/O error.
+type LogConsumer interface {
+	Consume(logstore.Stream, []byte) (logstore.ConsumeResult, error)
+}
+
 // LogWriter adapts one injected durable stream to the io.Writer expected by os/exec.
 type LogWriter struct {
 	store  LogAppender
@@ -29,10 +34,21 @@ func NewLogWriter(store LogAppender, stream logstore.Stream) (*LogWriter, error)
 	return &LogWriter{store: store, stream: stream}, nil
 }
 
-// Write durably appends one non-empty child-output chunk before reporting it consumed.
+// Write reports all bytes consumed after durable retention or an explicit durable quota marker.
+// Real storage errors remain errors so the existing child-drain qualification fails closed.
 func (writer *LogWriter) Write(payload []byte) (int, error) {
 	if len(payload) == 0 {
 		return 0, nil
+	}
+	if consumer, ok := writer.store.(LogConsumer); ok {
+		result, err := consumer.Consume(writer.stream, payload)
+		if result.Consumed < 0 || result.Consumed > len(payload) || result.StoredBytes > uint64(result.Consumed) || result.DroppedBytes != uint64(result.Consumed)-result.StoredBytes || (result.DroppedBytes > 0 && !result.Truncated) {
+			return 0, errors.New("output consumer returned invalid byte accounting")
+		}
+		if err == nil && result.Consumed != len(payload) {
+			return result.Consumed, errors.New("output consumer returned an incomplete successful write")
+		}
+		return result.Consumed, err
 	}
 	if _, err := writer.store.Append(writer.stream, append([]byte(nil), payload...)); err != nil {
 		return 0, err

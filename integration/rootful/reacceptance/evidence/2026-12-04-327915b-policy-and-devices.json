@@ -1,0 +1,100 @@
+{
+  "archive_sha256": "37c65e9ee5ec10e54bfda79a9c59c34cd034c28a5e7a7afb7183e7d8d9c5cb20",
+  "assurance": {
+    "all_descendants_fd_provenance_established": false,
+    "closed_reference_domain": false,
+    "hostile_workload_ready": false,
+    "kernel_profile_binary_recovered_from_archive": false,
+    "seccomp_instruction_bytes_recovered_from_kernel": false
+  },
+  "boot_id": "822ee8cb-4748-45b4-84a9-83aadbac394c",
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "devices": {
+    "dev_mount_id": 331,
+    "devpts_mount": {
+      "device_major": 0,
+      "device_minor": 52,
+      "filesystem": "devpts",
+      "mount_id": 332,
+      "mount_options": [
+        "noexec",
+        "nosuid",
+        "relatime",
+        "rw"
+      ],
+      "parent_mount_id": 331,
+      "root": "/",
+      "source": "devpts",
+      "super_options": [
+        "max=32",
+        "mode=600",
+        "ptmxmode=666",
+        "rw"
+      ],
+      "target": "/dev/pts"
+    },
+    "mount_namespace_inode": 4026532334,
+    "plan_sha256": "238a72b2fc844efbecec76b108a05bb199d40f18514ba29cf64537e9000e6cbc",
+    "ptmx_link_target": "pts/ptmx"
+  },
+  "matching_internal_and_module_files": 1189,
+  "members_sha256": {
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/command-security-readback.json": "a54ba3753f6a6faab7ededf37f8db7b243b6a2d2051c3d00016d1826b1953bf5",
+    "m5e/evidence/created-state.json": "4c32c9d71cb5007e4a771e32accedd37168bcd53d67166ec96f4ecdc25215843",
+    "m5e/evidence/present.json": "cee8689d43cbdf87d008cba953ba5f754f2855669d35e52b17641ccc05405a03",
+    "m5e/evidence/result.json": "dfb844bcacf652a60dee618a79e3df399086b1e280dc61d9e540d31b2856f2d9",
+    "m5e/evidence/security-readback.json": "b201220373c3f4023ff3b7921f91da68900b18fdf91058091ba1723404a691a1",
+    "m5e/evidence/stream-stress-live-summary.json": "1fbb72210161afee8a772f40f1c7d8528c7dd5210c459f32980895ae5bf6b78f",
+    "opt/m5-public-executor/evidence/source-after.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205",
+    "opt/m5-public-executor/evidence/source-before.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205"
+  },
+  "policy": {
+    "command_explicit_denials_checked": [
+      "deny /proc/[0-9]*/** rwklmx,",
+      "deny /run/mydocker-executor/control{,/**} rwklmx,",
+      "deny /run/mydocker-executor{,/**} rwklmx,",
+      "deny ptrace (read,trace),",
+      "deny signal (send) peer=\"mydocker-external-executor-v1-2ca7accb62e77db54ac6a0ef6dff2e6864702e18c94f634f427b376c1c604953\","
+    ],
+    "command_unix_rules": [
+      "unix (create,bind,listen,shutdown,getattr,setattr,getopt,setopt),"
+    ],
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+      "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+    ],
+    "namespace": "mydocker-18271830389165b7e83d5fd9be8fdb8b48e86165120096abfaad0760a4813880",
+    "originals_with_two_enforcing_readbacks": [
+      "executor",
+      "command"
+    ],
+    "policy_feature_abi": "apparmor-4.0",
+    "policy_feature_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+    "protected_control": {
+      "directory": "/run/mydocker-executor/control",
+      "pivot_target_source": "internal/slim/storage_actor_pivot_mounts_linux_amd64.go",
+      "profiles": {
+        "command": {
+          "deny_rule_raw": "  deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "profile": "mydocker-external-executor-v1-2ca7accb62e77db54ac6a0ef6dff2e6864702e18c94f634f427b376c1c604953-command",
+          "profile_source_bytes": 1617,
+          "profile_source_sha256": "2ec151c2e2029803bc06a473096c480e1f9fb09ae56dcc327f83cde041ee1e8b"
+        },
+        "executor": {
+          "deny_rule_raw": "  deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "profile": "mydocker-external-executor-v1-2ca7accb62e77db54ac6a0ef6dff2e6864702e18c94f634f427b376c1c604953",
+          "profile_source_bytes": 1534,
+          "profile_source_sha256": "0c3231db0bfd65191c66bcfdca3c1ff083aa34426236ba416c4d97f855bfff39"
+        }
+      },
+      "retained_oldroot_target": "/run/mydocker-executor/control/oldroot"
+    },
+    "scope": "2ca7accb62e77db54ac6a0ef6dff2e6864702e18c94f634f427b376c1c604953",
+    "source_sha256": "2412c1fc2de961fdde94ba19808345fa7a8beb7434eb30825743b5a180847ad4"
+  },
+  "role": "public-executor-stream-soak/r4",
+  "rootfs_receipt_sha256": "4df473b7ab131048e73ee8c447fd2b89ba449af2275e28717cce6dee7966cec8",
+  "vm_uuid": "f648eb74-78b7-4691-b517-918c184835da"
+}

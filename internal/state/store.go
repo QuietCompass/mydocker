@@ -2,6 +2,7 @@ package state
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"mydocker/internal/ownership"
 	"mydocker/internal/provider"
 	"mydocker/internal/rollback"
+	"mydocker/internal/strictjson"
 )
 
 // SandboxRecord wraps one Sandbox in the persistence schema and a store-local
@@ -39,10 +41,41 @@ func (r SandboxRecord) Clone() SandboxRecord {
 // ContainerAttemptRecord persists the M1 one-to-one Container/Attempt pair as
 // one CAS unit so the two identities and projected status cannot tear apart.
 type ContainerAttemptRecord struct {
-	SchemaVersion    SchemaVersion           `json:"schema_version"`
-	Revision         Revision                `json:"revision"`
-	ContainerAttempt domain.ContainerAttempt `json:"container_attempt"`
-	HostResources    []ownership.Receipt     `json:"host_resources,omitempty"`
+	ExecutorBinding           *domain.ExecutorBinding    `json:"executor_binding,omitempty"`
+	SchemaVersion             SchemaVersion              `json:"schema_version"`
+	Revision                  Revision                   `json:"revision"`
+	ContainerAttempt          domain.ContainerAttempt    `json:"container_attempt"`
+	HostResources             []ownership.Receipt        `json:"host_resources,omitempty"`
+	CreateBinding             *ContainerCreateBinding    `json:"create_binding,omitempty"`
+	FailedCreateRollbackProof *FailedCreateRollbackProof `json:"failed_create_rollback_proof,omitempty"`
+	IOIntent                  *ownership.IOIntent        `json:"io_intent,omitempty"`
+	createBindingPresent      bool                       `json:"-"`
+	rollbackProofPresent      bool                       `json:"-"`
+}
+
+// UnmarshalJSON strictly decodes one persisted aggregate while remembering
+// whether an older file schema tried to smuggle either v7 authorization member,
+// including explicit null values that cannot be detected from their pointers.
+func (r *ContainerAttemptRecord) UnmarshalJSON(encoded []byte) error {
+	if err := rejectNullExecutorBinding(encoded); err != nil {
+		return err
+	}
+	if err := rejectNullIOIntent(encoded); err != nil {
+		return err
+	}
+	type wireRecord ContainerAttemptRecord
+	var wire wireRecord
+	if err := strictjson.Decode(encoded, &wire); err != nil {
+		return err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		return err
+	}
+	*r = ContainerAttemptRecord(wire)
+	_, r.createBindingPresent = fields["create_binding"]
+	_, r.rollbackProofPresent = fields["failed_create_rollback_proof"]
+	return nil
 }
 
 // NewContainerAttemptRecord prepares a new v1 aggregate envelope whose first
@@ -60,22 +93,56 @@ func (r ContainerAttemptRecord) Clone() ContainerAttemptRecord {
 	clone := r
 	clone.ContainerAttempt = r.ContainerAttempt.Clone()
 	clone.HostResources = cloneReceipts(r.HostResources)
+	clone.IOIntent = cloneIOIntent(r.IOIntent)
+	clone.ExecutorBinding = r.ExecutorBinding.Clone()
+	if r.CreateBinding != nil {
+		binding := r.CreateBinding.Clone()
+		clone.CreateBinding = &binding
+	}
+	if r.FailedCreateRollbackProof != nil {
+		proof := r.FailedCreateRollbackProof.Clone()
+		clone.FailedCreateRollbackProof = &proof
+	}
+	return clone
+}
+
+// ImageRecord wraps one verified OCI image metadata aggregate in the state
+// schema and a store-local CAS revision keyed by its manifest digest.
+type ImageRecord struct {
+	SchemaVersion SchemaVersion `json:"schema_version"`
+	Revision      Revision      `json:"revision"`
+	Image         domain.Image  `json:"image"`
+}
+
+// NewImageRecord prepares a new v1 image envelope while leaving revision
+// assignment to the transaction that first commits the manifest digest.
+func NewImageRecord(image domain.Image) ImageRecord {
+	return ImageRecord{SchemaVersion: SchemaVersionV1, Image: image.Clone()}
+}
+
+// Clone returns a deeply independent image envelope so descriptor and
+// reference slices cannot alias state through callback or caller boundaries.
+func (r ImageRecord) Clone() ImageRecord {
+	clone := r
+	clone.Image = r.Image.Clone()
 	return clone
 }
 
 // OperationRecord wraps a durable operation model in the state schema and a
 // CAS revision used by reconcilers to prevent concurrent stage advancement.
 type OperationRecord struct {
-	SchemaVersion          SchemaVersion         `json:"schema_version"`
-	Revision               Revision              `json:"revision"`
-	HostProfile            HostProfile           `json:"host_profile"`
-	Operation              operation.Operation   `json:"operation"`
-	RollbackCause          *rollback.Cause       `json:"rollback_cause,omitempty"`
-	OOMBaseline            *provider.OOMSnapshot `json:"oom_baseline,omitempty"`
-	KillEscalationDeadline *time.Time            `json:"kill_escalation_deadline,omitempty"`
-	Rollback               []rollback.Record     `json:"rollback,omitempty"`
-	Receipts               []ownership.Receipt   `json:"receipts,omitempty"`
-	Releases               []ownership.Release   `json:"releases,omitempty"`
+	ExecutorBinding        *domain.ExecutorBinding `json:"executor_binding,omitempty"`
+	SchemaVersion          SchemaVersion           `json:"schema_version"`
+	Revision               Revision                `json:"revision"`
+	HostProfile            HostProfile             `json:"host_profile"`
+	Operation              operation.Operation     `json:"operation"`
+	RollbackCause          *rollback.Cause         `json:"rollback_cause,omitempty"`
+	OOMBaseline            *provider.OOMSnapshot   `json:"oom_baseline,omitempty"`
+	IOIntent               *ownership.IOIntent     `json:"io_intent,omitempty"`
+	KillEscalationDeadline *time.Time              `json:"kill_escalation_deadline,omitempty"`
+	Rollback               []rollback.Record       `json:"rollback,omitempty"`
+	Receipts               []ownership.Receipt     `json:"receipts,omitempty"`
+	Releases               []ownership.Release     `json:"releases,omitempty"`
 }
 
 // NewOperationRecord prepares an operation envelope for its first atomic
@@ -102,6 +169,8 @@ func NewOperationRecordForProfile(value operation.Operation, profile HostProfile
 func (r OperationRecord) Clone() OperationRecord {
 	clone := r
 	clone.Operation = r.Operation.Clone()
+	clone.IOIntent = cloneIOIntent(r.IOIntent)
+	clone.ExecutorBinding = r.ExecutorBinding.Clone()
 	if r.RollbackCause != nil {
 		cause := r.RollbackCause.Clone()
 		clone.RollbackCause = &cause
@@ -151,16 +220,44 @@ func cloneReleases(releases []ownership.Release) []ownership.Release {
 // Reader exposes immutable snapshots within one callback-scoped store view.
 // Every returned value is a deep copy and remains safe after the callback ends.
 type Reader interface {
+	// GetExecutorIdentityLease reads permanent managed UID/GID reservation history.
+	GetExecutorIdentityLease(string) (ExecutorIdentityLease, error)
+	// ListExecutorIdentityLeases includes reservations after Sandbox deletion.
+	ListExecutorIdentityLeases() ([]ExecutorIdentityLease, error)
+	// GetWorkspace reads independently owned persistent data.
+	GetWorkspace(domain.WorkspaceID) (WorkspaceRecord, error)
+	// ListWorkspaces lists one Sandbox or all Workspaces when the filter is empty.
+	ListWorkspaces(domain.SandboxID) ([]WorkspaceRecord, error)
+	// GetWorkspaceAttachment reads an exact Attempt lease including released history.
+	GetWorkspaceAttachment(domain.AttemptID) (WorkspaceAttachmentRecord, error)
+	// ListWorkspaceAttachments lists independent lease journals in deterministic order.
+	ListWorkspaceAttachments() ([]WorkspaceAttachmentRecord, error)
 	// GetSandbox returns one Sandbox by stable identity or ErrNotFound.
 	GetSandbox(id domain.SandboxID) (SandboxRecord, error)
+	// GetSandboxIncarnation returns the live record and its original Create in the same read view.
+	GetSandboxIncarnation(id domain.SandboxID) (SandboxRecord, operation.OperationID, error)
 	// ListSandboxes returns every Sandbox in deterministic identity order.
 	ListSandboxes() ([]SandboxRecord, error)
 	// GetContainerAttempt returns one atomic pair by its Container identity.
 	GetContainerAttempt(containerID domain.ContainerID) (ContainerAttemptRecord, error)
 	// ListContainerAttempts returns one Sandbox's pairs in Container identity order.
 	ListContainerAttempts(sandboxID domain.SandboxID) ([]ContainerAttemptRecord, error)
+	// GetImage returns one image by its immutable manifest digest or ErrNotFound.
+	GetImage(digest string) (ImageRecord, error)
+	// ResolveImage returns the image owning one globally unique reference or ErrNotFound.
+	ResolveImage(reference string) (ImageRecord, error)
+	// ListImages returns all images in deterministic manifest-digest order.
+	ListImages() ([]ImageRecord, error)
+	// GetNetworkAllocation returns one Sandbox reservation by network/Sandbox identity or ErrNotFound.
+	GetNetworkAllocation(networkID string, sandboxID domain.SandboxID) (NetworkAllocationRecord, error)
+	// ListNetworkAllocations returns every reservation in deterministic network-then-Sandbox order.
+	ListNetworkAllocations() ([]NetworkAllocationRecord, error)
 	// GetOperation returns one durable idempotency record by client identity.
 	GetOperation(id operation.OperationID) (OperationRecord, error)
+	// GetCompleteContainerCreateRollback returns the exact create proof pinned by
+	// this retained failed Container incarnation only when every acquired receipt
+	// has a successful inverse and no adopted resource remains.
+	GetCompleteContainerCreateRollback(containerID domain.ContainerID) (OperationRecord, error)
 	// ListOperations returns every retained operation in deterministic identity order.
 	ListOperations() ([]OperationRecord, error)
 	// ActiveOperation finds the unfinished operation currently owning a target.
@@ -173,6 +270,16 @@ type Reader interface {
 // zero for create and an exact non-zero revision for update.
 type Tx interface {
 	Reader
+	// ReserveExecutorIdentityLease atomically reserves without a release operation.
+	ReserveExecutorIdentityLease(ExecutorIdentityLease) error
+	// PutWorkspace atomically advances immutable Workspace data intent.
+	PutWorkspace(WorkspaceRecord, Revision) (WorkspaceRecord, error)
+	// DeleteWorkspace requires exact deleting intent and backend absence proof.
+	DeleteWorkspace(domain.WorkspaceID, Revision, ownership.WorkspaceSourceAbsenceProof) error
+	// PutWorkspaceAttachment advances the exclusive lease journal without dropping unknown effects.
+	PutWorkspaceAttachment(WorkspaceAttachmentRecord, Revision) (WorkspaceAttachmentRecord, error)
+	// ObserveWorkspaceAttachment checkpoints only read-only rediscovery of already authorized receipts while cleanup is active.
+	ObserveWorkspaceAttachment(WorkspaceAttachmentRecord, Revision) (WorkspaceAttachmentRecord, error)
 	// PutSandbox creates at revision zero or updates the exact expected revision.
 	PutSandbox(record SandboxRecord, expectedRevision Revision) (SandboxRecord, error)
 	// DeleteSandbox removes only the exact revision observed by the caller.
@@ -181,6 +288,14 @@ type Tx interface {
 	PutContainerAttempt(record ContainerAttemptRecord, expectedRevision Revision) (ContainerAttemptRecord, error)
 	// DeleteContainerAttempt removes Container and Attempt metadata as one CAS unit.
 	DeleteContainerAttempt(containerID domain.ContainerID, expectedRevision Revision) error
+	// PutImage creates by manifest digest or CAS-updates its reference set.
+	PutImage(record ImageRecord, expectedRevision Revision) (ImageRecord, error)
+	// DeleteImage removes an unreferenced image at the exact observed revision.
+	DeleteImage(digest string, expectedRevision Revision) error
+	// PutNetworkAllocation creates or exactly retries one immutable atomic reservation.
+	PutNetworkAllocation(record NetworkAllocationRecord, expectedRevision Revision) (NetworkAllocationRecord, error)
+	// DeleteNetworkAllocation releases only the exact network/Sandbox revision observed by the caller.
+	DeleteNetworkAllocation(networkID string, sandboxID domain.SandboxID, expectedRevision Revision) error
 	// PutOperation creates or advances an operation without changing its binding.
 	PutOperation(record OperationRecord, expectedRevision Revision) (OperationRecord, error)
 	// AppendEvent assigns the next transaction-local candidate global sequence.

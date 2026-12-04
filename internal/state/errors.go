@@ -6,10 +6,16 @@ import (
 )
 
 var (
+	// ErrExecutorIdentityConflict reports a permanently reserved host UID, GID or Sandbox incarnation.
+	ErrExecutorIdentityConflict = errors.New("executor identity conflict")
 	// ErrNotFound reports that the requested durable record is absent.
 	ErrNotFound = errors.New("state record not found")
 	// ErrRevisionConflict reports a stale or otherwise invalid CAS revision.
 	ErrRevisionConflict = errors.New("state revision conflict")
+	// ErrNetworkAllocationConflict reports an address or host binding already reserved by another Sandbox.
+	ErrNetworkAllocationConflict = errors.New("network allocation conflict")
+	// ErrNetworkConfigurationConflict reports one network ID resolving to different immutable configuration digests.
+	ErrNetworkConfigurationConflict = errors.New("network configuration conflict")
 	// ErrUnsupportedSchema reports a record whose persisted schema has no explicit reader or migration path.
 	ErrUnsupportedSchema = errors.New("unsupported state schema")
 	// ErrInvalidRecord reports a malformed record that cannot safely be stored.
@@ -28,6 +34,8 @@ var (
 	ErrFileStoreLocked = errors.New("state file store is already locked")
 	// ErrFileStoreClosed reports use of a FileStore after its process lock was released.
 	ErrFileStoreClosed = errors.New("state file store is closed")
+	// ErrFileStoreNotActivated rejects updates before the original startup projection is durably activated.
+	ErrFileStoreNotActivated = errors.New("state file store has not been activated")
 	// ErrDurabilityUncertain reports that rename completed but directory durability was not confirmed.
 	ErrDurabilityUncertain = errors.New("state file durability is uncertain")
 	// ErrOperationExpired reports an operation ID whose exact response left the replay window but whose tombstone still forbids reuse.

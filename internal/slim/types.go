@@ -176,15 +176,21 @@ type KeeperLaunch struct {
 
 // InitLaunch contains structured process data and already validated M2 dependencies, never host paths from the API.
 type InitLaunch struct {
-	Owner             ownership.OwnerKey
-	SandboxID         domain.SandboxID
-	AttemptID         domain.AttemptID
-	Cgroup            ownership.Receipt
-	Gate              ownership.Receipt
-	Streams           ownership.Receipt
-	SandboxNamespaces SandboxNamespaceReferences
-	Process           domain.ProcessSpec
-	Paths             ArtifactPaths
+	IO                        *domain.IOPolicy
+	WallTimeLimitMilliseconds *int64
+	OutputSpoolLimitBytes     *int64
+	Workspace                 *ownership.WorkspaceAttachmentBinding
+	Owner                     ownership.OwnerKey
+	SandboxID                 domain.SandboxID
+	AttemptID                 domain.AttemptID
+	Cgroup                    ownership.Receipt
+	Gate                      ownership.Receipt
+	Streams                   ownership.Receipt
+	SandboxNamespaces         SandboxNamespaceReferences
+	Process                   domain.ProcessSpec
+	RootfsView                *domain.AttemptRootfsViewSpec
+	ImageDigest               string
+	Paths                     ArtifactPaths
 }
 
 // SandboxNamespaceReferences are action-time launcher references reconstructed from the three adopted Sandbox receipts.
@@ -238,6 +244,7 @@ type NamespaceLaunch struct {
 
 // RootfsLaunch binds a catalog-resolved prepared source to verified init, PID, and mount launcher references.
 type RootfsLaunch struct {
+	Workspace           *ownership.WorkspaceAttachmentBinding
 	Owner               ownership.OwnerKey
 	AttemptID           domain.AttemptID
 	Process             ResourceReference
@@ -246,6 +253,8 @@ type RootfsLaunch struct {
 	SourceID            provider.OpaqueID
 	Source              isolation.RootfsConfig
 	DNS                 []string
+	RootfsView          *domain.AttemptRootfsViewSpec
+	Bundle              *ownership.Receipt
 	ConfigurationSHA256 string
 	Paths               ArtifactPaths
 }

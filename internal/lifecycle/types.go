@@ -128,11 +128,13 @@ type SandboxActionRequest struct {
 }
 
 // SandboxConfirmRequest confirms one prior Sandbox intent using its canonical fingerprint.
+// NetworkStatus is accepted only for create confirmation and is cloned before persistence.
 type SandboxConfirmRequest struct {
-	OperationID  operation.OperationID
-	SandboxID    domain.SandboxID
-	Fingerprint  operation.RequestFingerprint
-	Verification Verification
+	OperationID   operation.OperationID
+	SandboxID     domain.SandboxID
+	Fingerprint   operation.RequestFingerprint
+	Verification  Verification
+	NetworkStatus *domain.NetworkStatus
 }
 
 // ContainerCreateRequest is the semantic one-to-one Container/Attempt create intent.
@@ -144,6 +146,12 @@ type ContainerCreateRequest struct {
 	Process     domain.ProcessSpec
 	ImageDigest string
 	RootFS      string
+	RootfsView  *domain.AttemptRootfsViewSpec
+	Workspace   *domain.WorkspaceAttachmentSpec
+	// ExecutorBinding is engine-resolved administrator intent for a new create.
+	// It is not public input or part of the client fingerprint; retries consume
+	// the original persisted binding without reserving a new identity.
+	ExecutorBinding *domain.ExecutorBinding
 }
 
 // ContainerActionRequest binds start or delete intent to one Container and client operation ID.

@@ -27,6 +27,10 @@ type fakeRuntimeClient struct {
 	attemptID       string
 	createSandbox   v1.CreateSandboxRequest
 	createContainer v1.CreateContainerRequest
+	importImage     v1.ImportImageRequest
+	imageSelector   v1.RemoveImageRequest
+	imageAfter      string
+	imageLimit      int
 	killPolicy      v1.TerminationPolicy
 	err             error
 }
@@ -97,6 +101,38 @@ func (fake *fakeRuntimeClient) ListContainers(_ context.Context, sandboxID strin
 	return v1.ContainerListResponse{Containers: []v1.Container{}}, fake.err
 }
 
+// ImportImage records the exact configured-layout request and durable identity supplied by the CLI.
+func (fake *fakeRuntimeClient) ImportImage(_ context.Context, operationID string, request v1.ImportImageRequest) (v1.ImageResponse, error) {
+	fake.called, fake.operationID, fake.importImage = "image.import", operationID, request
+	return v1.ImageResponse{}, fake.err
+}
+
+// EnsureImage records one side-effect-free local completeness check by immutable digest.
+func (fake *fakeRuntimeClient) EnsureImage(_ context.Context, digest string) (v1.ImageResponse, error) {
+	fake.called = "image.ensure"
+	fake.imageSelector = v1.RemoveImageRequest{Digest: digest}
+	return v1.ImageResponse{}, fake.err
+}
+
+// GetImage records the explicit digest/reference selector without resolving it in the CLI.
+func (fake *fakeRuntimeClient) GetImage(_ context.Context, selector v1.GetImageRequest) (v1.ImageResponse, error) {
+	fake.called = "image.get"
+	fake.imageSelector = v1.RemoveImageRequest{Digest: selector.Digest, Reference: selector.Reference}
+	return v1.ImageResponse{}, fake.err
+}
+
+// ListImages records deterministic pagination arguments and returns an empty canonical page.
+func (fake *fakeRuntimeClient) ListImages(_ context.Context, after string, limit int) (v1.ImageListResponse, error) {
+	fake.called, fake.imageAfter, fake.imageLimit = "image.list", after, limit
+	return v1.ImageListResponse{Images: []v1.Image{}}, fake.err
+}
+
+// RemoveImage records one operation-scoped explicit selector without changing image state.
+func (fake *fakeRuntimeClient) RemoveImage(_ context.Context, operationID string, selector v1.RemoveImageRequest) (v1.OperationResponse, error) {
+	fake.called, fake.operationID, fake.imageSelector = "image.remove", operationID, selector
+	return operationResponse(operationID), fake.err
+}
+
 // GetOperation records one durable operation lookup without creating a new operation.
 func (fake *fakeRuntimeClient) GetOperation(_ context.Context, operationID string) (v1.OperationResponse, error) {
 	fake.called, fake.operationID = "operation.get", operationID
@@ -122,6 +158,7 @@ func operationResponse(operationID string) v1.OperationResponse {
 
 // TestRunSupportsCompleteCommandVocabulary verifies every required M3 command reaches only its public-client method.
 func TestRunSupportsCompleteCommandVocabulary(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("a", 64)
 	tests := []struct {
 		name       string
 		args       []string
@@ -139,6 +176,12 @@ func TestRunSupportsCompleteCommandVocabulary(t *testing.T) {
 		{"container start", []string{"--operation-id", "operation-one", "container", "start", "container-one"}, "", "container.start"},
 		{"container kill", []string{"--operation-id", "operation-one", "container", "kill", "--signal", "SIGTERM", "--grace-period", "5s", "--escalation-signal", "SIGKILL", "container-one"}, "", "container.kill"},
 		{"container delete", []string{"--operation-id", "operation-one", "container", "delete", "container-one"}, "", "container.delete"},
+		{"image import", []string{"--operation-id", "operation-one", "image", "import"}, `{"layout_id":"layout-one","manifest_digest":"` + digest + `","reference":"example.test/app:v1"}`, "image.import"},
+		{"image ensure", []string{"image", "ensure", digest}, "", "image.ensure"},
+		{"image get digest", []string{"image", "get", "--digest", digest}, "", "image.get"},
+		{"image get reference", []string{"image", "get", "--reference", "example.test/app:v1"}, "", "image.get"},
+		{"image list", []string{"image", "list", "--after", digest, "--limit", "10"}, "", "image.list"},
+		{"image remove", []string{"--operation-id", "operation-one", "image", "remove", "--reference", "example.test/app:v1"}, "", "image.remove"},
 		{"operation get", []string{"operation", "get", "operation-one"}, "", "operation.get"},
 		{"events", []string{"events", "--limit", "10"}, "", "events"},
 		{"logs", []string{"logs", "--attempt-id", "attempt-one", "container-one"}, "", "logs"},

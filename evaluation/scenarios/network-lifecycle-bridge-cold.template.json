@@ -1,0 +1,79 @@
+{
+  "schema_version": 5,
+  "kind": "network_lifecycle",
+  "name": "network-lifecycle-bridge-cold",
+  "version": "v1",
+  "classification": "cold",
+  "samples": 1,
+  "concurrency": 1,
+  "rootfs": "prepared-rootfs-baseline-v1",
+  "sandbox": {
+    "labels": {
+      "evaluation.myDocker/scenario": "network-lifecycle-bridge-cold-v1"
+    },
+    "network": {
+      "mode": "bridge",
+      "attachments": [
+        "replace-with-network-id"
+      ],
+      "requested_address": "replace-with-sandbox-ip",
+      "control_port_mappings": [
+        {
+          "protocol": "tcp",
+          "host_address": "replace-with-control-host-ip",
+          "host_port": 18080,
+          "container_port": 8080
+        }
+      ],
+      "preview_port_mappings": [
+        {
+          "protocol": "tcp",
+          "host_address": "replace-with-preview-host-ip",
+          "host_port": 18081,
+          "container_port": 8081
+        }
+      ],
+      "egress_allowlist": [
+        {
+          "ipv4_address": "replace-with-egress-ip",
+          "protocol": "udp",
+          "port": 53
+        }
+      ]
+    },
+    "resources": {
+      "requests": {},
+      "limits": {}
+    }
+  },
+  "process": {
+    "argv": [
+      "/bin/sleep",
+      "30"
+    ]
+  },
+  "kill_policy": {
+    "signal": "SIGTERM",
+    "grace_period_ns": 2000000000,
+    "escalation_signal": "SIGKILL"
+  },
+  "environment": {
+    "id": "replace-with-environment-id",
+    "cache": {
+      "content": "not-applicable-prepared-rootfs",
+      "unpacked_chain": "not-applicable-prepared-rootfs",
+      "snapshot": "not-created-prepared-rootfs-shared",
+      "page_cache": "not-controlled-network-correctness",
+      "immutable_layers": "not-applicable-prepared-rootfs"
+    },
+    "background_noise": "none",
+    "warmup": "none",
+    "labels": {
+      "privilege_profile": "replace-before-run",
+      "virtualization": "replace-before-run",
+      "firewall_backend": "replace-before-run",
+      "network_configuration_digest": "replace-before-run",
+      "result_kind": "raw-debug-evidence"
+    }
+  }
+}

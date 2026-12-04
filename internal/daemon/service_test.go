@@ -14,6 +14,7 @@ import (
 	v1 "mydocker/api/runtime/v1"
 	"mydocker/internal/cgroupv2"
 	"mydocker/internal/domain"
+	"mydocker/internal/engine"
 	"mydocker/internal/isolation"
 	"mydocker/internal/lifecycle"
 	"mydocker/internal/logstore"
@@ -27,6 +28,8 @@ var errInjectedMutation = errors.New("injected mutation failure")
 
 // recordingMutator captures semantic requests while returning a deterministic error before any host effect.
 type recordingMutator struct {
+	createSandboxCalls   int
+	lastCreateSandbox    lifecycle.SandboxCreateRequest
 	createContainerCalls int
 	lastCreateContainer  lifecycle.ContainerCreateRequest
 	lastKill             lifecycle.KillRequest
@@ -39,14 +42,36 @@ type coordinatorStopMutator struct {
 	coordinator *lifecycle.Coordinator
 }
 
+// recordingFilesystemUsageMutator adds the read-only Engine boundary to the
+// legacy mutation recorder without performing any host filesystem access.
+type recordingFilesystemUsageMutator struct {
+	*recordingMutator
+	calls       int
+	containerID domain.ContainerID
+	attemptID   domain.AttemptID
+	result      engine.ContainerFilesystemUsage
+	err         error
+}
+
+// GetContainerFilesystemUsage records both exact selectors and returns the
+// configured already-verified Engine observation without mutating lifecycle state.
+func (mutator *recordingFilesystemUsageMutator) GetContainerFilesystemUsage(_ context.Context, containerID domain.ContainerID, attemptID domain.AttemptID) (engine.ContainerFilesystemUsage, error) {
+	mutator.calls++
+	mutator.containerID = containerID
+	mutator.attemptID = attemptID
+	return mutator.result, mutator.err
+}
+
 // StopSandbox delegates to the durable Coordinator so tests exercise actual
 // conflict persistence and replay before the Service maps the returned error.
 func (mutator *coordinatorStopMutator) StopSandbox(ctx context.Context, request lifecycle.SandboxActionRequest) (lifecycle.SandboxResult, error) {
 	return mutator.coordinator.BeginSandboxStop(ctx, request)
 }
 
-// CreateSandbox records no host effects because adapter tests do not exercise Sandbox provider orchestration.
-func (mutator *recordingMutator) CreateSandbox(context.Context, lifecycle.SandboxCreateRequest) (lifecycle.SandboxResult, error) {
+// CreateSandbox captures immutable input and returns before any host effect.
+func (mutator *recordingMutator) CreateSandbox(_ context.Context, request lifecycle.SandboxCreateRequest) (lifecycle.SandboxResult, error) {
+	mutator.createSandboxCalls++
+	mutator.lastCreateSandbox = request
 	return lifecycle.SandboxResult{}, errInjectedMutation
 }
 
@@ -113,18 +138,38 @@ func (source *fakeLogSource) Read(after logstore.Cursor, limit int) ([]logstore.
 	return result, nil
 }
 
-// TestServiceInfoSnapshotsInjectedBuildIdentity verifies callers cannot mutate the daemon's immutable v1 metadata.
-func TestServiceInfoSnapshotsInjectedBuildIdentity(t *testing.T) {
+// TestServiceRuntimeInfoSnapshotsInjectedIdentities verifies callers cannot mutate either immutable read-only metadata response.
+func TestServiceRuntimeInfoSnapshotsInjectedIdentities(t *testing.T) {
 	coordinator, _ := seededCoordinator(t)
 	modified := false
-	info := v1.InfoResponse{DaemonBuild: v1.DaemonBuildIdentity{
-		Source: v1.DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified,
-	}}
-	service, err := newServiceWithInfo(&recordingMutator{}, coordinator, NewLogRegistry(), info)
+	info := v1.InfoResponse{
+		DaemonBuild: v1.DaemonBuildIdentity{
+			Source: v1.DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified,
+		},
+	}
+	storageInfo := v1.StorageInfoResponse{
+		ManagedStorage: v1.ManagedStorageIdentity{
+			Source: v1.ManagedStorageIdentitySource,
+			ImageRoot: &v1.ManagedStorageLocationIdentity{
+				Filesystem: "ext4", MountOptions: []string{"relatime", "rw"}, SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+				Device: v1.ManagedStorageDeviceIdentity{Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: v1.ManagedStorageModelSourceSysfs},
+			},
+			OCILayouts: []v1.OCIManagedStorageIdentity{{
+				LayoutID: "layout-one",
+				Storage: v1.ManagedStorageLocationIdentity{
+					Filesystem: "ext4", MountOptions: []string{"relatime", "rw"}, SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+					Device: v1.ManagedStorageDeviceIdentity{Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: v1.ManagedStorageModelSourceSysfs},
+				},
+			}},
+		},
+	}
+	service, err := newServiceWithInfoAndStorage(&recordingMutator{}, coordinator, NewLogRegistry(), info, storageInfo)
 	if err != nil {
-		t.Fatalf("newServiceWithInfo() error = %v", err)
+		t.Fatalf("newServiceWithInfoAndStorage() error = %v", err)
 	}
 	modified = true
+	storageInfo.ManagedStorage.ImageRoot.MountOptions[0] = "ro"
+	storageInfo.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] = "ro"
 	first, err := service.Info(context.Background(), v1.RequestContext{RequestID: "request-info-1"}, v1.GetInfoRequest{})
 	if err != nil {
 		t.Fatalf("Info() error = %v", err)
@@ -132,13 +177,29 @@ func TestServiceInfoSnapshotsInjectedBuildIdentity(t *testing.T) {
 	if first.DaemonBuild.VCSModified == nil || *first.DaemonBuild.VCSModified {
 		t.Fatalf("Info() observed caller mutation: %#v", first)
 	}
+	firstStorage, err := service.StorageInfo(context.Background(), v1.RequestContext{RequestID: "request-storage-info-1"}, v1.GetStorageInfoRequest{})
+	if err != nil {
+		t.Fatalf("StorageInfo() error = %v", err)
+	}
+	if firstStorage.ManagedStorage.ImageRoot.MountOptions[0] != "relatime" || firstStorage.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] != "relatime" {
+		t.Fatalf("StorageInfo() observed caller slice mutation: %#v", firstStorage)
+	}
 	*first.DaemonBuild.VCSModified = true
+	firstStorage.ManagedStorage.ImageRoot.MountOptions[0] = "ro"
+	firstStorage.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] = "ro"
 	second, err := service.Info(context.Background(), v1.RequestContext{RequestID: "request-info-2"}, v1.GetInfoRequest{})
 	if err != nil {
 		t.Fatalf("second Info() error = %v", err)
 	}
 	if second.DaemonBuild.VCSModified == nil || *second.DaemonBuild.VCSModified {
 		t.Fatalf("Info() response aliased service state: %#v", second)
+	}
+	secondStorage, err := service.StorageInfo(context.Background(), v1.RequestContext{RequestID: "request-storage-info-2"}, v1.GetStorageInfoRequest{})
+	if err != nil {
+		t.Fatalf("second StorageInfo() error = %v", err)
+	}
+	if secondStorage.ManagedStorage.ImageRoot.MountOptions[0] != "relatime" || secondStorage.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] != "relatime" {
+		t.Fatalf("StorageInfo() response aliased service state: %#v", secondStorage)
 	}
 }
 
@@ -198,6 +259,70 @@ func TestServiceQueriesProjectMemoryStoreFacts(t *testing.T) {
 	}
 }
 
+// TestServiceFilesystemUsageProjectsOnlyValidatedPathFreeEvidence verifies the
+// daemon adapter binds exact selectors, clones slice output, and remains closed
+// when its mutator does not expose the optional M4B read boundary.
+func TestServiceFilesystemUsageProjectsOnlyValidatedPathFreeEvidence(t *testing.T) {
+	coordinator, _ := seededCoordinator(t)
+	digest := "sha256:" + strings.Repeat("a", 64)
+	instanceID := "sha256:" + strings.Repeat("b", 64)
+	mutations := &recordingFilesystemUsageMutator{
+		recordingMutator: &recordingMutator{},
+		result: engine.ContainerFilesystemUsage{
+			ContainerID: "container-usage", AttemptID: "attempt-usage", ImageDigest: digest,
+			Phase: domain.AttemptCreated,
+			Observation: provider.FilesystemUsageObservation{
+				FilesystemInstanceID: instanceID,
+				Usage: provider.FilesystemUsage{
+					Method:        provider.FilesystemUsageMethodUniqueInodeLstatV1,
+					Scope:         provider.FilesystemUsageScopeOverlayWritableUpper,
+					ApparentBytes: 321, AllocatedBytes: 4096, Inodes: 4,
+				},
+				MountProfile: provider.FilesystemMountProfile{
+					Filesystem: provider.FilesystemUsageOverlay, ReadbackVerified: true,
+					LowerdirCount: 1, OptionNames: []string{"lowerdir", "upperdir", "workdir"},
+				},
+			},
+		},
+	}
+	service, err := newService(mutations, coordinator, NewLogRegistry())
+	if err != nil {
+		t.Fatalf("newService() error = %v", err)
+	}
+	request := v1.GetContainerFilesystemUsageRequest{ContainerID: "container-usage", AttemptID: "attempt-usage"}
+	response, err := service.GetContainerFilesystemUsage(context.Background(), v1.RequestContext{RequestID: "request-usage"}, request)
+	if err != nil {
+		t.Fatalf("GetContainerFilesystemUsage() error = %v", err)
+	}
+	if mutations.calls != 1 || mutations.containerID != "container-usage" || mutations.attemptID != "attempt-usage" {
+		t.Fatalf("filesystem usage delegate = calls=%d container=%q attempt=%q", mutations.calls, mutations.containerID, mutations.attemptID)
+	}
+	if response.ContainerID != request.ContainerID || response.AttemptID != request.AttemptID ||
+		response.ImageDigest != digest || response.FilesystemInstanceID != instanceID || response.ContainerPhase != "created" ||
+		response.Usage.Inodes != 4 || strings.Join(response.MountProfile.OptionNames, ",") != "lowerdir,upperdir,workdir" {
+		t.Fatalf("GetContainerFilesystemUsage() = %#v", response)
+	}
+	response.MountProfile.OptionNames[0] = "/host/lower"
+	if mutations.result.Observation.MountProfile.OptionNames[0] != "lowerdir" {
+		t.Fatal("filesystem usage response aliases Engine mount-profile memory")
+	}
+
+	_, err = service.GetContainerFilesystemUsage(context.Background(), v1.RequestContext{
+		RequestID: "request-usage-mutation", OperationID: "operation-forbidden",
+	}, request)
+	assertV1Error(t, err, v1.CodeInvalidArgument, false)
+	if mutations.calls != 1 {
+		t.Fatalf("read request with operation identity reached Engine %d time(s)", mutations.calls)
+	}
+
+	closedService, err := newService(&recordingMutator{}, coordinator, NewLogRegistry())
+	if err != nil {
+		t.Fatalf("newService(closed backend) error = %v", err)
+	}
+	_, err = closedService.GetContainerFilesystemUsage(context.Background(), v1.RequestContext{RequestID: "request-usage-closed"}, request)
+	assertV1Error(t, err, v1.CodeFailedPrecondition, false)
+}
+
 // TestServiceMutationConversionRejectsPathsAndPreservesPolicy verifies API-only validation happens before Engine and structured fields remain exact.
 func TestServiceMutationConversionRejectsPathsAndPreservesPolicy(t *testing.T) {
 	coordinator, _ := seededCoordinator(t)
@@ -243,6 +368,49 @@ func TestServiceMutationConversionRejectsPathsAndPreservesPolicy(t *testing.T) {
 	assertV1Error(t, err, v1.CodeInternal, false)
 	if got := mutations.lastKill.Policy; got.Signal != "SIGINT" || got.GracePeriod != 29*time.Nanosecond || got.EscalationSignal != "SIGQUIT" {
 		t.Fatalf("KillContainer policy = %#v, want exact API values", got)
+	}
+}
+
+// TestServiceCreateSandboxPassesCompleteBridgeIntent verifies validated M4C
+// input reaches the lifecycle mutator without the retired M3 adapter gate.
+func TestServiceCreateSandboxPassesCompleteBridgeIntent(t *testing.T) {
+	coordinator, _ := seededCoordinator(t)
+	mutations := &recordingMutator{}
+	service, err := newService(mutations, coordinator, NewLogRegistry())
+	if err != nil {
+		t.Fatalf("newService() error = %v", err)
+	}
+	request := v1.CreateSandboxRequest{
+		SandboxID: "sandbox-bridge-adapter",
+		Spec: v1.SandboxSpec{
+			Network: v1.NetworkIntent{
+				Mode: v1.NetworkModeBridge, Attachments: []string{"managed-net-a"}, RequestedAddress: "10.44.0.19",
+				ControlPortMappings: []v1.PortMapping{{
+					Protocol: "tcp", HostAddress: "127.0.0.1", HostPort: 18080, ContainerPort: 8080,
+				}},
+				PreviewPortMappings: []v1.PortMapping{{
+					Protocol: "tcp", HostPort: 18081, ContainerPort: 8081,
+				}},
+				EgressAllowlist: []v1.EgressEndpoint{{IPv4Address: "192.0.2.53", Protocol: "udp", Port: 53}},
+			},
+		},
+	}
+	_, err = service.CreateSandbox(context.Background(), v1.RequestContext{
+		RequestID: "request-bridge-adapter", OperationID: "operation-bridge-adapter",
+	}, request)
+	assertV1Error(t, err, v1.CodeInternal, false)
+	if mutations.createSandboxCalls != 1 {
+		t.Fatalf("bridge mutator calls = %d, want 1", mutations.createSandboxCalls)
+	}
+	got := mutations.lastCreateSandbox.Spec.Network
+	if got.Mode != domain.NetworkModeBridge || len(got.Attachments) != 1 || got.Attachments[0] != "managed-net-a" ||
+		got.RequestedAddress != "10.44.0.19" || len(got.ControlPortMappings) != 1 ||
+		got.ControlPortMappings[0] != (domain.PortMapping{Protocol: "tcp", HostAddress: "127.0.0.1", HostPort: 18080, ContainerPort: 8080}) ||
+		len(got.PreviewPortMappings) != 1 ||
+		got.PreviewPortMappings[0] != (domain.PortMapping{Protocol: "tcp", HostPort: 18081, ContainerPort: 8081}) ||
+		len(got.EgressAllowlist) != 1 ||
+		got.EgressAllowlist[0] != (domain.EgressEndpoint{IPv4Address: "192.0.2.53", Protocol: "udp", Port: 53}) {
+		t.Fatalf("bridge domain intent = %#v, want complete immutable request", got)
 	}
 }
 
@@ -356,6 +524,8 @@ func TestMapErrorClassifiesStableInternalFamilies(t *testing.T) {
 		{name: "durable internal", err: &lifecycle.OperationFailureError{OperationID: "op-internal", Reason: operation.ReasonInternal}, code: v1.CodeInternal},
 		{name: "state absent", err: state.ErrNotFound, code: v1.CodeNotFound},
 		{name: "state conflict", err: state.ErrRevisionConflict, code: v1.CodeConflict, retryable: true},
+		{name: "network allocation conflict", err: state.ErrNetworkAllocationConflict, code: v1.CodeConflict},
+		{name: "network configuration conflict", err: state.ErrNetworkConfigurationConflict, code: v1.CodeFailedPrecondition},
 		{name: "operation replay expired", err: state.ErrOperationExpired, code: v1.CodeOperationExpired},
 		{name: "event resume gap", err: &state.EventResumeGapError{Requested: 1, FirstAvailable: 3}, code: v1.CodeResumeGap},
 		{name: "retention capacity", err: state.ErrRetentionCapacity, code: v1.CodeResourceExhausted},
@@ -374,6 +544,20 @@ func TestMapErrorClassifiesStableInternalFamilies(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			assertV1Error(t, MapError(test.err), test.code, test.retryable)
 		})
+	}
+}
+
+// TestMapErrorKeepsDurableConflictDiagnosticNeutral verifies one low-cardinality
+// reason can safely represent both active-intent and network-allocation conflicts.
+func TestMapErrorKeepsDurableConflictDiagnosticNeutral(t *testing.T) {
+	mapped := MapError(&lifecycle.OperationFailureError{OperationID: "op-neutral-conflict", Reason: operation.ReasonConflict})
+	var typed *v1.Error
+	if !errors.As(mapped, &typed) {
+		t.Fatalf("MapError() = %v, want *v1.Error", mapped)
+	}
+	if typed.Code != v1.CodeConflict || typed.Field != "" || typed.Retryable ||
+		strings.Contains(typed.Message, "operation ID") {
+		t.Fatalf("MapError(durable conflict) = %#v, want neutral non-retryable conflict", typed)
 	}
 }
 

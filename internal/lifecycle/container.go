@@ -10,10 +10,11 @@ import (
 	"mydocker/internal/state"
 )
 
-// BeginContainerCreate atomically persists a one-to-one creating pair, Sandbox current refs, operation, and event.
+// BeginContainerCreate atomically binds immutable process/view intent to a
+// creating pair, Sandbox refs, operation and event. New Executor admission also
+// reserves its permanent Sandbox identity; replay never reallocates that lease.
 func (c *Coordinator) BeginContainerCreate(ctx context.Context, request ContainerCreateRequest) (ContainerResult, error) {
-	semantic := containerCreateSemantic{SandboxID: request.SandboxID, ContainerID: request.ContainerID, AttemptID: request.AttemptID, Process: request.Process, ImageDigest: request.ImageDigest, RootFS: request.RootFS}
-	binding, err := bindingFor(request.OperationID, operation.TypeCreate, operation.Target{Kind: operation.TargetContainer, ID: string(request.ContainerID)}, semantic)
+	binding, err := request.Binding()
 	if err != nil {
 		return ContainerResult{}, err
 	}
@@ -45,6 +46,8 @@ func (c *Coordinator) BeginContainerCreate(ctx context.Context, request Containe
 				Process:     existing.ContainerAttempt.Container.Spec.Process,
 				ImageDigest: existing.ContainerAttempt.Container.Spec.ImageDigest,
 				RootFS:      existing.ContainerAttempt.Container.Spec.RootFS,
+				RootfsView:  existing.ContainerAttempt.Container.Spec.RootfsView.Clone(),
+				Workspace:   existing.ContainerAttempt.Container.Spec.Workspace.Clone(),
 			}
 			existingBinding, fingerprintErr := bindingFor(request.OperationID, operation.TypeCreate, binding.Target, existingSemantic)
 			if fingerprintErr != nil {
@@ -71,20 +74,38 @@ func (c *Coordinator) BeginContainerCreate(ctx context.Context, request Containe
 				return domain.NewError(domain.CodeFailedPrecondition, "sandbox.active_attempt", "must be terminal before creating the next Container/Attempt pair")
 			}
 		}
-		pair, createErr := domain.NewContainerAttempt(sandboxRecord.Sandbox, request.ContainerID, request.AttemptID, request.Process, request.ImageDigest, request.RootFS)
+		pair, createErr := domain.NewContainerAttemptWithRootfsView(sandboxRecord.Sandbox, request.ContainerID, request.AttemptID, request.Process, request.ImageDigest, request.RootFS, request.RootfsView)
 		if createErr != nil {
 			return createErr
+		}
+		pair.Container.Spec.Workspace = request.Workspace.Clone()
+		if err := pair.Validate(); err != nil {
+			return err
+		}
+		executorBinding, admissionErr := c.reserveExecutorCreate(tx, request, sandboxRecord)
+		if admissionErr != nil {
+			return admissionErr
 		}
 		if setErr := sandboxRecord.Sandbox.SetCurrentPair(request.ContainerID, request.AttemptID); setErr != nil {
 			return setErr
 		}
-		operationRecord, putErr := c.putNewActiveOperation(tx, binding, nil)
+		operationRecord, putErr := c.putNewExecutorCreateOperation(tx, binding, executorBinding)
 		if putErr != nil {
 			return putErr
 		}
-		storedPair, putErr := tx.PutContainerAttempt(state.NewContainerAttemptRecord(pair), 0)
+		createBinding, bindingErr := state.NewContainerCreateBinding(pair, request.OperationID, binding.Fingerprint)
+		if bindingErr != nil {
+			return bindingErr
+		}
+		pairRecord := state.NewContainerAttemptRecord(pair)
+		pairRecord.CreateBinding = &createBinding
+		pairRecord.ExecutorBinding = executorBinding.Clone()
+		storedPair, putErr := tx.PutContainerAttempt(pairRecord, 0)
 		if putErr != nil {
 			return putErr
+		}
+		if err := reserveContainerWorkspace(tx, storedPair); err != nil {
+			return err
 		}
 		if _, putErr = tx.PutSandbox(sandboxRecord, sandboxRecord.Revision); putErr != nil {
 			return putErr
@@ -336,6 +357,9 @@ func (c *Coordinator) ConfirmContainerDelete(ctx context.Context, request Contai
 		if putErr != nil {
 			return putErr
 		}
+		if err := state.RequireWorkspaceReleased(tx, pairRecord.ContainerAttempt); err != nil {
+			return err
+		}
 		if deleteErr := tx.DeleteContainerAttempt(request.ContainerID, pairRecord.Revision); deleteErr != nil {
 			return deleteErr
 		}
@@ -345,7 +369,7 @@ func (c *Coordinator) ConfirmContainerDelete(ctx context.Context, request Contai
 	return finishContainerResult(result, err)
 }
 
-// BeginRecordStopped persists Linux observation intent before OOM and terminal process evidence are checkpointed.
+// BeginRecordStopped validates final timing against immutable Attempt intent before persisting the Linux observation for OOM and terminal evidence checkpoints.
 func (c *Coordinator) BeginRecordStopped(ctx context.Context, request RecordStoppedRequest) (ContainerResult, error) {
 	if err := request.Verification.validateFor(VerificationAttemptStopped); err != nil {
 		return ContainerResult{}, err
@@ -374,6 +398,9 @@ func (c *Coordinator) BeginRecordStopped(ctx context.Context, request RecordStop
 		record, getErr := tx.GetContainerAttempt(request.ContainerID)
 		if getErr != nil {
 			return getErr
+		}
+		if err := domain.ValidateWallTimeOutcome(record.ContainerAttempt.Container.Spec.Limits.WallTimeLimitMilliseconds, request.Outcome); err != nil {
+			return err
 		}
 		if resolved.Resolution == operation.ResolutionResume {
 			result = ContainerResult{Resolution: resolved.Resolution, Operation: resolved.Record.Operation.Clone(), Fingerprint: binding.Fingerprint, ContainerAttempt: pairPointer(record.ContainerAttempt)}
@@ -726,6 +753,14 @@ func (c *Coordinator) confirmContainerTransition(ctx context.Context, binding op
 		record, getErr := tx.GetContainerAttempt(domain.ContainerID(binding.Target.ID))
 		if getErr != nil {
 			return getErr
+		}
+		if to == domain.AttemptCreated {
+			if err := state.RequireIOAdmitted(record, *resolved.Record); err != nil {
+				return err
+			}
+			if err := state.RequireWorkspaceAttached(tx, record.ContainerAttempt); err != nil {
+				return err
+			}
 		}
 		if record.ContainerAttempt.Attempt.Phase != from {
 			return domain.NewError(domain.CodeFailedPrecondition, "attempt.phase", fmt.Sprintf("must be %s before confirmation", from))

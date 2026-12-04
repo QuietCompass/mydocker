@@ -110,10 +110,14 @@ func (policy descendantReapPolicy) validate() error {
 	return nil
 }
 
-// Start forks and execs a structured absolute argv without a shell and returns a pidfd-backed Child.
+// Start executes the legacy process contract with a pidfd-backed Child; an
+// explicit security profile must use the verified restricted bootstrap runner.
 func (OSChildRunner) Start(process domain.ProcessSpec, stdout, stderr io.Writer) (Child, error) {
 	if err := process.Validate(); err != nil {
 		return nil, NewPreExecChildStartError(err)
+	}
+	if process.Security != nil {
+		return nil, NewPreExecChildStartError(errors.New("security profile requires the restricted bootstrap runner"))
 	}
 	if stdout == nil || stderr == nil {
 		return nil, NewPreExecChildStartError(errors.New("OS child runner requires stdout and stderr writers"))
@@ -330,14 +334,21 @@ func unexpectedCommandWaitError(err error) error {
 // killNamespaceDescendants asks Linux PID1 semantics to kill every visible
 // process except the wrapper itself; it refuses to run outside a PID1 context.
 func killNamespaceDescendants() error {
+	_, err := signalNamespaceDescendants()
+	return err
+}
+
+// signalNamespaceDescendants preserves the PID1-only boundary and distinguishes
+// a successful kernel signal call from an already empty target set for timers.
+func signalNamespaceDescendants() (bool, error) {
 	if os.Getpid() != 1 {
-		return errors.New("namespace descendant cleanup requires PID 1")
+		return false, errors.New("namespace descendant cleanup requires PID 1")
 	}
 	err := unix.Kill(-1, unix.SIGKILL)
 	if errors.Is(err, unix.ESRCH) {
-		return nil
+		return false, nil
 	}
-	return err
+	return err == nil, err
 }
 
 // reapDescendants waits until the PID namespace contains no adopted child,
@@ -445,6 +456,7 @@ type osChild struct {
 	stderrCopy      *childOutputCopy
 	reaper          descendantWaiter
 	killDescendants func() error
+	wallTime        *WallTimeSession
 	waitMu          sync.Mutex
 	stateMu         sync.Mutex
 	waited          bool
@@ -475,6 +487,11 @@ func (child *osChild) Wait() (ChildExitEvidence, error) {
 		killDescendantsErr = child.killDescendants()
 	}
 	reapErr := reapDescendants(child.reaper)
+	if reapErr == nil {
+		child.wallTime.FinishExecution()
+	} else if child.wallTime != nil {
+		go finishTimedDescendants(child.reaper, child.wallTime)
+	}
 	outputErr := awaitChildOutput(child.stdoutCopy, child.stderrCopy, reapErr != nil, descendantCleanupTimeout)
 	var resultErr error
 	startedAt, finishedAt, runningDuration := durableExecutionWindow(child.startedAt, directFinishedAt)

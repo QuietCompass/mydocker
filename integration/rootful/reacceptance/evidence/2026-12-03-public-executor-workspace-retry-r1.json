@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "1e1c61b2-4552-413c-82ed-773e9180c9f9",
+    "candidate": "06d4272b9b2436ddc126825b3e55255651f0c5ba",
+    "gate": "public-executor-workspace-retry-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "dcdaf3fc-8315-4407-8875-e618c05f3732"
+  },
+  "test": "TestNativePublicExecutorWorkspaceRetry",
+  "native_exit": 0,
+  "native_elapsed_seconds": 64.28,
+  "archive_sha256": "7765b5418d2a85d81f6c484984b7a267180cbe5373a638c1473754678a117f0e",
+  "locations": {
+    "results": {
+      "directory": "public-executor-workspace-retry/r1",
+      "files": 47,
+      "sha256sums": "776a8df82260764a727064eac2251decd34c0ee5bdd2ed994fcc1d0354dbb2da"
+    },
+    "inputs": {
+      "directory": "public-executor-workspace-retry-inputs/r1",
+      "files": 34,
+      "sha256sums": "b5fa9e8fcade14306b169a3ecac4879f079cadada04d765a2a74ebdb1dcbdd99"
+    },
+    "resource_limits": {
+      "directory": "resource-limits/public-executor-workspace-retry/r1",
+      "files": 1,
+      "sha256sums": "d12c3209f18cedc2b94f07d4e6b64fe2ac87290d59e78efc1fada01bcf39bcfe"
+    },
+    "corrected_verifier": {
+      "directory": "public-executor-workspace-retry-r1-postaudit",
+      "files": 6,
+      "sha256sums": "4574571580e6a3e7ee3cad71a40debacd0a1fed74b09aa3523dd1ba07ad4f894"
+    },
+    "original_verifier_failure": {
+      "directory": "public-executor-workspace-retry-r1-original-verifier",
+      "files": 3,
+      "sha256sums": "01af12dcf88756dbca16ba0bf9681e1436ff9ef4e3a166e9bcb97a0c3f55bd79"
+    }
+  },
+  "observations": {
+    "workspace_id": "smoke-workspace",
+    "workspace_project": 50010,
+    "workspace_quota_bytes": 33554432,
+    "workspace_quota_inodes": 1024,
+    "attempts": [
+      {
+        "role": "writer",
+        "attempt_id": "retry-write-attempt",
+        "incarnation": "0264c34f3e02b1f435eb788828c427535308aafea04d82f1",
+        "container_id": "retry-write-container",
+        "mount_device": "253:33",
+        "mount_mode": "rw",
+        "mount_options": [
+          "rw",
+          "nosuid",
+          "nodev",
+          "relatime"
+        ],
+        "upper_project": 50011,
+        "upper_quota_charged_bytes": 12288,
+        "lease_owner": {
+          "operation_id": "op-retry-writer-create",
+          "target": {
+            "kind": "container",
+            "id": "retry-write-container"
+          },
+          "generation": 1,
+          "token": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537"
+        },
+        "lease_id": "executor-identity-f8675e0fc22d0e5b82e5e1474b59a54926e9dbc618ae65a5c6d925f799b5409a",
+        "lease_release": {
+          "operation_id": "op-retry-writer-delete",
+          "binding_sha256": "45e91dbcd87d9c3d66fbdcd11a8dfac8191f529a7d4119327d13e0cfe0e03ceb",
+          "mount_absent_sha256": "c511025a1c2e4c7419ad46f81870dedf87fed71a3050529dc434d81500c0fa3e",
+          "pin_absent_sha256": "b29b8d8d2c294e4951edf0b356e9ced4fd0922b5610b212f747d31102db37b2a"
+        },
+        "present": 11,
+        "absent": 11,
+        "wait_outcome": {
+          "presence": "captured",
+          "exit_code": 0,
+          "oom": "false",
+          "started_at": "2026-12-03T01:58:33.413827304Z",
+          "finished_at": "2026-12-03T01:58:34.30549508Z",
+          "running_duration_ns": 891667836
+        },
+        "current": {
+          "device": 64801,
+          "inode": 44,
+          "links": 1,
+          "bytes": "V29ya3NwYWNlIHJldHJ5AAJkw08+ArH0Net4iCjEJ1NTCKr+oE2C8Q=="
+        },
+        "replaced": {
+          "device": 64801,
+          "inode": 43,
+          "links": 0,
+          "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAAJkw08+ArH0Net4iCjEJ1NTCKr+oE2C8Q=="
+        },
+        "source_readback_sha256": "d5ec9c49bb07892f3b33f7f3c4745c8b6e934d528765f07407669c086970a940",
+        "upper_marker": "present",
+        "new_original_process": {
+          "verified": true,
+          "handle": "v1:process:78eb1029cfb008697677850a",
+          "evidence": "sha256:3b2432761f2586e31f2770bc6238081db9c8b54d1705cd867e63c71446e0a259"
+        },
+        "upper_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+        "mount_pin_key": "workspace-pin-45e91dbcd87d9c3d66fbdcd11a8dfac8191f529a7d4119327d13e0cfe0e03ceb"
+      },
+      {
+        "role": "reader",
+        "attempt_id": "retry-read-attempt",
+        "incarnation": "41d0ea90009014e7a343f710f6f298906cf8e3bb74ee54a1",
+        "container_id": "retry-read-container",
+        "mount_device": "253:33",
+        "mount_mode": "ro",
+        "mount_options": [
+          "ro",
+          "nosuid",
+          "nodev",
+          "relatime"
+        ],
+        "upper_project": 50012,
+        "upper_quota_charged_bytes": 12288,
+        "lease_owner": {
+          "operation_id": "op-retry-reader-create",
+          "target": {
+            "kind": "container",
+            "id": "retry-read-container"
+          },
+          "generation": 1,
+          "token": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585"
+        },
+        "lease_id": "executor-identity-f8675e0fc22d0e5b82e5e1474b59a54926e9dbc618ae65a5c6d925f799b5409a",
+        "lease_release": {
+          "operation_id": "op-retry-reader-delete",
+          "binding_sha256": "7ae4f69ec629dc3f0399c176cc3f9f67c19b5e920ec16c8a52b503b313da5c4b",
+          "mount_absent_sha256": "953d0597af9d22f02c01955ba6cb496aa1fca02245943eea4f35f954765c82e0",
+          "pin_absent_sha256": "163b5a70ac8ddf34ca64c58a4335e71a3f21717f9168a0e092a9891139c9ba18"
+        },
+        "present": 11,
+        "absent": 11,
+        "wait_outcome": {
+          "presence": "captured",
+          "exit_code": 0,
+          "oom": "false",
+          "started_at": "2026-12-03T01:59:01.255836863Z",
+          "finished_at": "2026-12-03T01:59:02.524350779Z",
+          "running_duration_ns": 1268513972
+        },
+        "current": {
+          "device": 64801,
+          "inode": 44,
+          "links": 1,
+          "bytes": "V29ya3NwYWNlIHJldHJ5AAJkw08+ArH0Net4iCjEJ1NTCKr+oE2C8Q=="
+        },
+        "replaced": null,
+        "source_readback_sha256": "d5ec9c49bb07892f3b33f7f3c4745c8b6e934d528765f07407669c086970a940",
+        "upper_marker": "absent",
+        "new_original_process": {
+          "verified": true,
+          "handle": "v1:process:c4caa6d1a401d4ba69c44d80",
+          "evidence": "sha256:8334ad2d23d68bb16310ceb057aec33e3b8151e6a78e5ad096e94954ef82061b"
+        },
+        "upper_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+        "mount_pin_key": "workspace-pin-7ae4f69ec629dc3f0399c176cc3f9f67c19b5e920ec16c8a52b503b313da5c4b"
+      }
+    ],
+    "workspace_payload_bytes": 40,
+    "old_start_replay_exact": true,
+    "holder_release_count": 2,
+    "retirement_operation": "op-retry-workspace-delete",
+    "final_records": {
+      "sandboxes": 0,
+      "container_attempts": 0,
+      "workspaces": 0,
+      "workspace_attachments": 2,
+      "network_allocations": 0,
+      "executor_identity_leases": 1,
+      "operations": 14,
+      "terminal_operation_sequences": 14
+    },
+    "retained_attachment_states": [
+      {
+        "attempt_id": "retry-read-attempt",
+        "state": "released"
+      },
+      {
+        "attempt_id": "retry-write-attempt",
+        "state": "released"
+      }
+    ]
+  },
+  "verification": {
+    "original_driver_exit": 1,
+    "original_driver_errors": [
+      "verify: KeyError('reservation')"
+    ],
+    "original_frozen_audit_exit": 1,
+    "original_audit_error": "KeyError: 'reservation'",
+    "producer": "storagequota.LimitObservation",
+    "producer_source": "internal/storagequota/allocation.go",
+    "encoded_fields": [
+      "ChargedBytes",
+      "ChargedInodes",
+      "Reservation"
+    ],
+    "original_verifier_sha256": "ffb3419efa5471b511ca674ed5ca410abf50e51f666c5a057b8894e1578574b4",
+    "corrected_verifier_sha256": "2350f92b28abc63e829b749369c5a8e77625ce1f949966704324c601299c14b5",
+    "corrected_semantics_and_host_audit_exit": 0,
+    "independent_audit_sha256": "b7dfe8c5e02fba6c40e327e584a489ede1be8196f092e7d48cd5ecccdf070977"
+  },
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 15,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0,
+    "vm_readings": 7,
+    "helper_readings": 30,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "vm_peak_bytes": 1112653824,
+    "vm_peak_tasks": 42,
+    "memory_swap_max": 0,
+    "oom": 0,
+    "vm_io_max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+    "limit_readings_sha256": "9312def0d93047c20fcefaabdbe18d5301f9afc1534fd0487e6ecd4dbc277df3"
+  },
+  "member_sha256": {
+    "opt/m5-public-executor/evidence/048-public-executor-workspace-retry.stdout": "5e451e28ce1a65fcfc3c46745c5dfa2ada34d172e427d71faca9dd93783638d5",
+    "opt/m5-public-executor/evidence/native-invocation.json": "af00c502aff6b8ef9fa0bf16128c6c5a07f138837791ba49eb010f6aef4ec38a",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "m5e/evidence/environment.json": "3f6ac4bdb80473743393caa99ae7a4142a4210c931efea975e3b1c64de3c2330",
+    "m5e/evidence/final-state.json": "dad8ff460993309e00180ceca79466af0983aad57d4ba31ce3f0626281c054c3",
+    "m5e/evidence/reader-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/reader-create-replay.json": "248147c903a628523708694a1883f354932e0bf243041015a7a65e1dd93f1772",
+    "m5e/evidence/reader-created-state.json": "f3d2a4d5a2bc6e66fd0f294f5b1d46ba6651cd3b80ab54644f0ec670f14b56ba",
+    "m5e/evidence/reader-delete-replay.json": "df2d179f27d8d40b8cc12441ddbb228ecfb2083c98587c6377e1fcce9296445b",
+    "m5e/evidence/reader-detached-payload-identity.json": "2f787aa9895021468dc558331ab81bf2dfe0db57940224b200d7882560c48b59",
+    "m5e/evidence/reader-detached-state.json": "5f4c4741c0127813283b053672260f19325acb26fffabd48588428f63e35d3b5",
+    "m5e/evidence/reader-mountinfo": "ec10de14c72dd6a59bd3b9763ceadd31b2970edff15ea1a2ba371462097fea01",
+    "m5e/evidence/reader-payload.bin": "d5ec9c49bb07892f3b33f7f3c4745c8b6e934d528765f07407669c086970a940",
+    "m5e/evidence/reader-present.json": "8a5567f5c569f6a6716bd2c58182386264a53c6a0554056996f8d3e4bddf1f9c",
+    "m5e/evidence/reader-ready.json": "f12f463714908d3cb8a2ef64a7a990d6e1c4ed15a95c84973e3847d93d973460",
+    "m5e/evidence/reader-running-payload-identity.json": "2f787aa9895021468dc558331ab81bf2dfe0db57940224b200d7882560c48b59",
+    "m5e/evidence/reader-snapshot-complete.json": "f0ba5baf9e7f03a86c894d1f9d1de1358e715d710261dc5a619f3ac8f393bea5",
+    "m5e/evidence/reader-snapshot-intent.json": "c1f5e8783a7fca3727a57cfd8b756cb3b8cfb345bd97c7c0f94c467c22afe373",
+    "m5e/evidence/reader-snapshot-prepared.json": "d5f3f7928e3f2c2e4a04ea64bbf4e33a1daac5bc7da85b845ca708213dd32d60",
+    "m5e/evidence/reader-start-replay.json": "a03d7e6c8b3653fc5553902b5a91ea04d4ece3161087954e38ce910cde715616",
+    "m5e/evidence/reader-upper.json": "cb86977d84a2071b1752031da6921964053847b3c0a5cb37253b8016854940ca",
+    "m5e/evidence/reader-wait.json": "e2c23fafbdb233a8c8ed839eb7bb54836d03b297cff305d2fc88cba2e3350bb5",
+    "m5e/evidence/result.json": "40fb9f74877001bb25a83b72083b298e3076caf87a233109a0d1208d63a1f0f0",
+    "m5e/evidence/sandbox.json": "9c8b7c13a1a2cb7469143e8e2be35ca987ea048f7b86c13acaf7b876fee6f35c",
+    "m5e/evidence/source-holder-release.json": "72853ec7db663724c9df4237b9d74bebb96447d4d4d22fa655cff38aba828bb8",
+    "m5e/evidence/workspace-deleted.json": "9d9157c00aaeddee4baca4c6a76493bce00b97a56c1507cfbeaad44759ecd728",
+    "m5e/evidence/workspace-ready.json": "6fa6e22f41a44ffb50fdae1b336347356a94ca93d8af016867625d768693da61",
+    "m5e/evidence/workspace-retired.json": "b91e226e172c3f64d77b4b5efdd473ebcd71ab511418197f2f3595e3c0aad76b",
+    "m5e/evidence/workspace.json": "c70cfe9888ab46e1813d89ac7491684c46a7ab17c39816a3c8dd4a29312c4a4b",
+    "m5e/evidence/writer-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/writer-create-replay.json": "a4c97f105fee79eae934e3871677b9ddf3ef3528bfa00d06da61124db3594b95",
+    "m5e/evidence/writer-created-state.json": "0548c554214e888550d3de7c405859a7b2ee71cdc706df7593f0eae9a08ccfc7",
+    "m5e/evidence/writer-delete-replay.json": "4c264a8bcb99c331f51910a8fa5147ac79ee051a170a2e5f63dc5eb4c0ffdf48",
+    "m5e/evidence/writer-detached-payload-identity.json": "2f787aa9895021468dc558331ab81bf2dfe0db57940224b200d7882560c48b59",
+    "m5e/evidence/writer-detached-state.json": "6102404a7138530a784f7aaa6bfd65f9bff0b0181b20260e73d35efaad4da06c",
+    "m5e/evidence/writer-mountinfo": "e3b3166cea79a68e265f2706d41d7a79e53efe05d7f9f9c58823934d8c0ebd37",
+    "m5e/evidence/writer-payload.bin": "d5ec9c49bb07892f3b33f7f3c4745c8b6e934d528765f07407669c086970a940",
+    "m5e/evidence/writer-present.json": "6129bfd331a3f0f3cd61a0924328bb9225ac38ac181488aa38d8ed176e2be571",
+    "m5e/evidence/writer-ready.json": "ca18d89a7c7993ab3bd8099f966085bb1da5d1a3e24108f0167a394f36dc792d",
+    "m5e/evidence/writer-running-payload-identity.json": "2f787aa9895021468dc558331ab81bf2dfe0db57940224b200d7882560c48b59",
+    "m5e/evidence/writer-snapshot-complete.json": "a919df97047dc2cbb5008462d375b4134def3d0e51e6cab07f58bc993a01a627",
+    "m5e/evidence/writer-snapshot-intent.json": "5c7e13ecce443021ece5f6e408f69cdc9d7abaca8a133b7771c8090c6b686c9c",
+    "m5e/evidence/writer-snapshot-prepared.json": "d442bc3f10d2cf641f1404f41bc82ad66b5fc3cdd05886736b66db75b8cf2dd5",
+    "m5e/evidence/writer-start-during-reader.json": "d9cbe739208aa43be6569eece5d1eb92974f254f42cffd36e8090c478c70b498",
+    "m5e/evidence/writer-start-replay.json": "d54cc0be97ecde3092bde88b1b098eed681e2d68ab49fe6aa0cb374f8ef526f6",
+    "m5e/evidence/writer-upper-marker.bin": "d5ec9c49bb07892f3b33f7f3c4745c8b6e934d528765f07407669c086970a940",
+    "m5e/evidence/writer-upper.json": "c538e07561bb5e9610c4026503411b6411ab211f82cf24f51e1b26f204634d94",
+    "m5e/evidence/writer-wait.json": "d68791d7c9af1330e09a87c43bf80d3c4cf99d339de5cc3dc26ad3186f41dd29"
+  },
+  "m5_complete": false
+}

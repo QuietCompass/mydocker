@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "gate": "external-executor-defensive-readback",
+  "scenario": "Fixed external OCI Executor E and its first authenticated fixed command C during normal paused-reader execution. The guest observation and offline checker each validate both original processes.",
+  "candidate": "06d4272b9b2436ddc126825b3e55255651f0c5ba",
+  "vm_uuid": "1c88eda9-8920-4a3b-a75b-4cd5f19e3b7e",
+  "boot_id": "1d0999c7-147c-4568-b6ed-cb5af56c21be",
+  "parent_guest_gate": {
+    "boot_id": "1d0999c7-147c-4568-b6ed-cb5af56c21be",
+    "candidate": "06d4272b9b2436ddc126825b3e55255651f0c5ba",
+    "gate": "public-executor-stream-soak-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "1c88eda9-8920-4a3b-a75b-4cd5f19e3b7e"
+  },
+  "independent_verifier_exit": 0,
+  "native_exit": 0,
+  "archive_sha256": "b3fd319ebf06163d751ea256fc7598a00ffa0591e1f96df3488b3e7cc07d9ca2",
+  "locations": {
+    "raw_signoff": {
+      "directory": "fixed-executor-security-06d4272/live",
+      "manifest_sha256": "1db13b340b7c0cb94de61a6f257fcaebe16ef2dd1287f5f18c4d47b01ddcf3a9"
+    },
+    "configuration_signoff": {
+      "directory": "fixed-executor-security-06d4272/offline-v2",
+      "manifest_sha256": "a6b828b72016869447a450cafe68f8bda3277e47e8d43668a1e1b23f1ad51257"
+    },
+    "whole_role": {
+      "directory": "public-executor-stream-soak/r2",
+      "manifest_sha256": "1b155b046660a11ccaa5754183a8da13d4652b779b11643dbf6c280428bbe112"
+    },
+    "operator_resource_limits": {
+      "directory": "resource-limits/public-executor-stream-soak/r2",
+      "manifest_sha256": "d8f7a965aa263d53b40ee62598a046e9b797973beedefffa86bb7d092f4ed7e6"
+    },
+    "relative_to": "M5 acceptance evidence root"
+  },
+  "signoff_sha256": "fa55f6f601c44816dd84dff2ed015e4c6d52ba5fe022023c3de595995fd82b56",
+  "machine_readback_sha256": "239d651241f8cd7bb0868e6cf8b0cb24a0f471d89d0e4569fa4b2da45e2be295",
+  "independent_verifier_sha256": "ef57f9ac229026756fc5d0c015a02543ac70a2453f035a3cdcb5620e6b1d8116",
+  "archive_members_sha256": {
+    "m5e/evidence/environment.json": "a3c4772c8a5074599c3b319967bb0302a08eb528e45f2f9ce57ccfbe8734501c",
+    "m5e/evidence/created-state.json": "e8172caf750ad2461dc81a24ec9e93630251ca6c42075287d6bf8c59b392f128",
+    "m5e/evidence/stream-stress-before-summary.json": "eb3c1077405f75e76750b4a26696e911e9463dcdc695a8a35cab6c5e6ca4bd33",
+    "m5e/evidence/pressure-00-baseline.json": "7b8a752ffbf39c89b3075c445b2f5eda1126824cdbde61ee089d8f137eca2636",
+    "m5e/evidence/pressure-01-paused.json": "46f7aff1e68a7c72cc130f935544ac1b987c02466c2f12a9483cf92da5e65661",
+    "m5e/evidence/security-readback.json": "3273610b9ef62d83066cd62f80362a4f93c78f61c1d60b7364eb3d39e00a390e",
+    "m5e/evidence/command-security-readback.json": "848d3943e1afe26da2d8e1546bdbaaa83b617411c503e2810b0cd9c83cbb781a",
+    "m5e/evidence/result.json": "b6514289b8f38c73c48280eb4323146429e9ed56d957277d900475f630015d8f"
+  },
+  "execution_binding": {
+    "FileStore_v19_payload_sha256": "fd85374bc0ce2d88d78cc8414547c4c37dde2d93cf26a792e8d82e41ab663188",
+    "trusted_binary_sha256": "34943ffb7c17c20cac6a7404d349e648519ede81104d8251e9e48a887d79b829",
+    "actor_birth_sha256": "68184f9984a702263a9cd54eeaf33f6ac778edb5c1a0b83a0160d6975acb081b",
+    "wrapper_evidence_sha256": "2d46c9f2cf87f2f932f09b3444cde079c16db6f83f93192fa44ec9748f6a93a5",
+    "credential_and_policy_object": "checksummed original adopted init, actor birth, original wrapper and namespace, held pidfds, guest boot and VM matched"
+  },
+  "observed_common": {
+    "Uid": [
+      26000,
+      26000,
+      26000,
+      26000
+    ],
+    "Gid": [
+      26000,
+      26000,
+      26000,
+      26000
+    ],
+    "supplementary_groups": [],
+    "capability_sets": {
+      "CapInh": "0000000000000000",
+      "CapPrm": "0000000000000000",
+      "CapEff": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "CapAmb": "0000000000000000"
+    },
+    "NoNewPrivs": 1,
+    "Seccomp": 2,
+    "seven_namespace_identities_shared_by_E_and_C": {
+      "cgroup": {
+        "dev": 4,
+        "inode": 4026531835
+      },
+      "ipc": {
+        "dev": 4,
+        "inode": 4026532272
+      },
+      "mnt": {
+        "dev": 4,
+        "inode": 4026532334
+      },
+      "net": {
+        "dev": 4,
+        "inode": 4026532273
+      },
+      "pid": {
+        "dev": 4,
+        "inode": 4026532335
+      },
+      "user": {
+        "dev": 4,
+        "inode": 4026531837
+      },
+      "uts": {
+        "dev": 4,
+        "inode": 4026532271
+      }
+    }
+  },
+  "executor": {
+    "guest_pid": 3073,
+    "guest_ppid": 3056,
+    "nspid": [
+      3073,
+      10
+    ],
+    "sample_count": 2,
+    "raw_status_sha256": [
+      "6625c9ab73b60aa0113ff02e31afdb29b63374a137074099bc299e09d6ebbbf8",
+      "6625c9ab73b60aa0113ff02e31afdb29b63374a137074099bc299e09d6ebbbf8"
+    ],
+    "fd_counts": [
+      7,
+      7
+    ],
+    "fd_kinds": [
+      {
+        "anonymous-inode": 1,
+        "pipe": 5,
+        "socket": 1
+      },
+      {
+        "anonymous-inode": 1,
+        "pipe": 5,
+        "socket": 1
+      }
+    ],
+    "stdio_0_1_2_stable_between_samples": true,
+    "apparmor_attr_current": ":mydocker-d113a44a0b33d944a15349eb97eca7e58dc52816537335f26095bafab2569fe3:mydocker-external-executor-v1-2d46c9f2cf87f2f932f09b3444cde079c16db6f83f93192fa44ec9748f6a93a5 (enforce)",
+    "seccomp_filter_count": 2,
+    "birth_evidence_sha256": "705a30e082d6efa96470d5505051fb7f3c7849edab73b2e51d800fb7a9adbe49",
+    "binary_sha256": "34943ffb7c17c20cac6a7404d349e648519ede81104d8251e9e48a887d79b829"
+  },
+  "command": {
+    "guest_pid": 3096,
+    "guest_ppid": 3084,
+    "nspid": [
+      3096,
+      32
+    ],
+    "sample_count": 2,
+    "raw_status_sha256": [
+      "eff5f211411079ce48c3dc49701a5b45064a6b7a7d639adad323cc8267a78bd6",
+      "eff5f211411079ce48c3dc49701a5b45064a6b7a7d639adad323cc8267a78bd6"
+    ],
+    "fd_counts": [
+      3,
+      3
+    ],
+    "fd_kinds": [
+      {
+        "pipe": 3
+      },
+      {
+        "pipe": 3
+      }
+    ],
+    "stdio_0_1_2_stable_between_samples": true,
+    "apparmor_attr_current": ":mydocker-d113a44a0b33d944a15349eb97eca7e58dc52816537335f26095bafab2569fe3:mydocker-external-executor-v1-2d46c9f2cf87f2f932f09b3444cde079c16db6f83f93192fa44ec9748f6a93a5//&mydocker-external-executor-v1-2d46c9f2cf87f2f932f09b3444cde079c16db6f83f93192fa44ec9748f6a93a5-command (enforce)",
+    "seccomp_filter_count": 3,
+    "command_id": "paused-reader-01",
+    "argv": [
+      "/bin/trusted-executor",
+      "-fixture-stream-burst"
+    ],
+    "selected_group_member_count": 1,
+    "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-e26a5cb466b2b6c55a794f1437149e7c532e653a833aa97eb6e07b7d60f86e3b",
+    "rlimits_soft_and_hard": {
+      "Max open files": [
+        "1024",
+        "1024"
+      ],
+      "Max file size": [
+        "1073741824",
+        "1073741824"
+      ],
+      "Max core file size": [
+        "0",
+        "0"
+      ]
+    },
+    "original_private_devices": {
+      "dev": {
+        "mount_id": 322,
+        "device_major": 0,
+        "device_minor": 51,
+        "inode": 1,
+        "mode": 16877,
+        "uid": 0,
+        "gid": 0,
+        "rdevice_major": 0,
+        "rdevice_minor": 0,
+        "filesystem_magic": 16914836
+      },
+      "dev/pts": {
+        "mount_id": 323,
+        "device_major": 0,
+        "device_minor": 52,
+        "inode": 1,
+        "mode": 16877,
+        "uid": 0,
+        "gid": 0,
+        "rdevice_major": 0,
+        "rdevice_minor": 0,
+        "filesystem_magic": 7377
+      },
+      "dev/pts/ptmx": {
+        "mount_id": 323,
+        "device_major": 0,
+        "device_minor": 52,
+        "inode": 2,
+        "mode": 8630,
+        "uid": 0,
+        "gid": 0,
+        "rdevice_major": 5,
+        "rdevice_minor": 2,
+        "filesystem_magic": 7377
+      }
+    }
+  },
+  "configured_policy": {
+    "apparmor_source_sha256": "10c0c4bd21a0bd444609b95f6d6df4c70a3492c469cada3b1c5c158cae15c07f",
+    "external_E_seccomp_program_sha256_in_install_order": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44"
+    ],
+    "C_seccomp_program_sha256_in_install_order": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+      "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+    ],
+    "program_byte_source": "fixed configuration and published instruction digests. The read-only observer checks live mode, filter count and exact enforcing label."
+  },
+  "ordinary_configuration_checks": {
+    "fixed-security-06d4272-r1": {
+      "manifest": {
+        "path": "ordinary/fixed-security-06d4272-r1/SHA256SUMS",
+        "sha256": "edf86919276dd673bfe7580b3f5f7037d0d20c0796b2b669787abd3dfeaa9fb6",
+        "matched_files": 9
+      },
+      "ordinary_selected_passes": 72,
+      "race_selected_passes": 72,
+      "skipped": 0,
+      "failed": 0
+    },
+    "fixed-security-admission-06d4272-r1": {
+      "manifest": {
+        "path": "ordinary/fixed-security-admission-06d4272-r1/SHA256SUMS",
+        "sha256": "9c9f3832488c72a15ccf992e233d97f69b61789c67d582f54e77b9de2c55f5db",
+        "matched_files": 9
+      },
+      "ordinary_selected_passes": 33,
+      "race_selected_passes": 33,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "preparatory_evidence": {
+    "same_candidate_workspace_runs": [
+      {
+        "role": "public-workspace-io/r6",
+        "archive_sha256": "5eaa12bbea2acc821abf866a7dc4e0e0c0c5dcada817c54f57bf6f87d6568f0d",
+        "source_manifest_sha256": "d5492ba425868a109a5c8fee4ed054ada2d0789a148360838873299b681016cd",
+        "joined_snapshots": 3
+      },
+      {
+        "role": "public-executor-workspace-retry/r1",
+        "archive_sha256": "7765b5418d2a85d81f6c484984b7a267180cbe5373a638c1473754678a117f0e",
+        "source_manifest_sha256": "776a8df82260764a727064eac2251decd34c0ee5bdd2ed994fcc1d0354dbb2da",
+        "joined_snapshots": 2
+      },
+      {
+        "role": "public-executor-workspace-crossboot/r3",
+        "archive_sha256": "8c9adb4c1c3581e2f8d61f9f21eb4f31fc68cc82c729139bba337aff70dc855e",
+        "source_manifest_sha256": "6980eb0bcdb44e9dc4239313a950b02aec8960f9306daeffc022117057135c04",
+        "joined_snapshots": 1
+      }
+    ],
+    "r1": {
+      "native_started": false,
+      "manifest_sha256": "acd124dcfd361b708b581c67af398fc5c29642b9a45ad1e2dee219cc6fb17bf9",
+      "disposition": "Superseded before native execution. Its one-filter expectation does not describe the external storage E."
+    },
+    "r2": {
+      "manifest_sha256": "a07ba4151f5a844856c48321919937bbd02a4b455d271008cf7cceb8e50fcd39",
+      "test_only_overlay_sha256": "f8a3c2361891873395fd507e6b070e74f8f323c2773f3e4a0e65514fd0d0555b",
+      "synthetic_positive_and_rejected_controls": [
+        1,
+        62
+      ]
+    }
+  },
+  "scope": {
+    "frozen_base_source_files": 1553,
+    "acceptance_only_test_files_overlaid": 5,
+    "trusted_workload_readbacks_verified": true,
+    "live_program_bytes_captured_by_this_observer": false,
+    "closed_reference_domain": false,
+    "hostile_workload_ready": false,
+    "limit": "Two procfs observations of each original process establish these selected states. They do not establish open-file-description provenance across the full lifetime of all descendants. The host resource limits and the full slow-reader time series have their own audit."
+  },
+  "replay_in_raw_signoff_directory": "python3 -BI audit-live-role.py evidence.tar.gz verify-security-readback.py"
+}

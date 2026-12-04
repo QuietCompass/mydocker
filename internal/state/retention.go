@@ -22,8 +22,9 @@ const (
 
 // RetentionPolicy bounds the unreferenced terminal replay window, all remembered
 // operation identities, and the contiguous event suffix in one store commit.
-// Terminal create operations that still own a live HostResources inventory are
-// additionally pinned, but continue to consume the hard identity budget.
+// Terminal create operations that still own a live HostResources inventory or
+// prove a retained failed-create rollback are additionally pinned, but continue
+// to consume the hard identity budget.
 type RetentionPolicy struct {
 	TerminalOperationLimit int
 	OperationIdentityLimit int
@@ -125,10 +126,10 @@ func stringLower(value string) string {
 
 // applyRetention assigns deterministic terminal order, converts old unreferenced
 // terminal records to fail-closed tombstones, and keeps one contiguous event
-// suffix. Live resource inventories pin their exact create-owner records until
-// verified deletion removes those receipts; pinned records still count toward
-// OperationIdentityLimit. Callers persist the returned candidate atomically or
-// discard every change.
+// suffix. Live resource inventories and retained failed-create histories pin
+// their exact proof records until verified deletion removes owning metadata;
+// pinned records still count toward OperationIdentityLimit. Callers persist the
+// returned candidate atomically or discard every change.
 func (data *memoryData) applyRetention(policy RetentionPolicy) (bool, error) {
 	if data == nil {
 		return false, fmt.Errorf("retention data is nil: %w", ErrInvalidRecord)
@@ -148,7 +149,10 @@ func (data *memoryData) applyRetention(policy RetentionPolicy) (bool, error) {
 		id       operation.OperationID
 		sequence uint64
 	}
-	pinned := data.liveInventoryOwnerOperations()
+	pinned, err := data.liveInventoryOwnerOperations()
+	if err != nil {
+		return false, err
+	}
 	terminal := make([]terminalCandidate, 0, len(data.terminalOperationSequences))
 	for id, sequence := range data.terminalOperationSequences {
 		record, exists := data.operations[id]
@@ -201,23 +205,38 @@ func (data *memoryData) applyRetention(policy RetentionPolicy) (bool, error) {
 	return changed, nil
 }
 
-// liveInventoryOwnerOperations returns the exact durable operation identities
-// referenced by current Sandbox and Container HostResources inventories. The
-// resulting pin set is bounded by the store-wide operation identity limit and
-// disappears automatically when verified deletion clears the inventory.
-func (data memoryData) liveInventoryOwnerOperations() map[operation.OperationID]struct{} {
+// liveInventoryOwnerOperations returns durable create identities referenced by
+// live inventories or by no-resource failed Container histories. The latter
+// remain pinned until deletion consumes their complete rollback proof.
+func (data memoryData) liveInventoryOwnerOperations() (map[operation.OperationID]struct{}, error) {
 	pinned := make(map[operation.OperationID]struct{})
+	for _, workspace := range data.workspaces {
+		pinned[workspace.Owner.OperationID] = struct{}{}
+	}
+	for _, lease := range data.workspaceAttachments {
+		if lease.State != WorkspaceLeaseReleased {
+			pinned[lease.Owner.OperationID] = struct{}{}
+		}
+	}
 	for _, record := range data.sandboxes {
 		for _, receipt := range record.HostResources {
 			pinned[receipt.Owner.OperationID] = struct{}{}
 		}
 	}
-	for _, record := range data.containerAttempts {
+	for containerID, record := range data.containerAttempts {
 		for _, receipt := range record.HostResources {
 			pinned[receipt.Owner.OperationID] = struct{}{}
 		}
+		if record.FailedCreateRollbackProof == nil {
+			continue
+		}
+		proof, found := data.completeFailedContainerCreateRollback(record)
+		if !found {
+			return nil, fmt.Errorf("container %q has an invalid failed-create rollback retention pin: %w", containerID, ErrInvariantViolation)
+		}
+		pinned[proof.Operation.ID] = struct{}{}
 	}
-	return pinned
+	return pinned, nil
 }
 
 // ensureRetentionMaps initializes additive v2 metadata when opening a v1

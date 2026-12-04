@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "663b5a20-ba97-4fe3-bb51-1071d45ff0ae",
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "gate": "public-executor-oom-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "3bfdac48-2fa2-4c7b-a4ad-ec928d2138c5"
+  },
+  "test": "TestNativePublicExecutorOOM",
+  "archive_sha256": "2d7dd4362409bf63925169d1e5c50e437401050fce8bb8aa0bb5144fb4192ee9",
+  "native_exit": 0,
+  "native_elapsed_seconds": 19.11,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "981ffdeddf32984d8f77ac1838434515739587bd52641cec4fb62cd0aac4b4e6",
+    "m5e/evidence/environment.json": "3a21a3d33885ca715d273e854bd24b342bcff9f60e368181add1487a0b4346af",
+    "opt/m5-public-executor/evidence/native-invocation.json": "bfb412ad8055c9c380a7e2356ebe4eda510c5d93b0d700f86c9584c9bbdaf124",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "opt/m5-public-executor/evidence/046-public-executor-oom.stdout": "71bf01cd7704b438520a8dc49f399fde71f49e7894175ac27161543f4967dbec",
+    "m5e/evidence/oom-before.json": "b0fbadf84971abe99794d3f330433794211015b48946fc9f4773d8c163677672",
+    "m5e/evidence/oom-swaps.txt": "615b077d430a7469a972688b6e10db6e37f8ecea47e6f2754cb179bb6c483e0a",
+    "m5e/evidence/present.json": "ec2bc83744e2464f3e05e95ce9d3496d47a5a27e18d4584b1fbbf0b223a02a37",
+    "m5e/evidence/public-wait.json": "057e290333cc87bab9fb87e3c1c095c526cab1d5eb4588164178f32afa9bda32",
+    "m5e/evidence/oom-after.json": "90b5a33bd45fd2e7be8693afcc17e8dad2945f38606fd7f9927b9b11ab6cf8bf",
+    "m5e/evidence/terminal.json": "057e290333cc87bab9fb87e3c1c095c526cab1d5eb4588164178f32afa9bda32",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "opt/m5-public-executor/evidence/oom-final-state.json": "bcb2f7c395bfeed3b800555d8906e707bfadb478ff1ade7a15db86f1d55a7b84",
+    "m5e/evidence/actor.log": "5842f967bc122fba4ed77dd120ff14ed24d4c0f6f99f264b40aee0ca0f190b7c",
+    "m5e/evidence/application-ready.json": "9e6239b90a3ca41873c7ad24e598348ae4271b1e5ae351008f586c4f9a99c22d",
+    "m5e/evidence/created-state.json": "849c587b52669e4fad45675437c7b46b8db25e2a611e2f8875129e1e236f3485",
+    "m5e/evidence/created.json": "b6e51941198ee538e4fb41d394746f4dad53084c4873a4cf6558fb7649027f8d",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/oom-at-wait.json": "ac288bb2f990ad4ab2aac47939297a3c79f10d96936ceb313e037c077bcfdb8a",
+    "m5e/evidence/oom-original-terminal.json": "c079e09c00188e9064aa090bd6ed36aac684fec9c09990fa9684d3a1cd8ff659",
+    "m5e/evidence/oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028",
+    "m5e/evidence/oom-ready-page.json": "b19ec5fc4151eee73d4f8cecb0a96d7437cc733b866715aa888fe782be653c0a",
+    "m5e/evidence/oom-reopen-gap.json": "4941fc68be7e2fcca903d451deb9bbece2f83e69175d8734ccc3aee17829b96d",
+    "m5e/evidence/oom-reopened-get.json": "4c1f67092ad1e5b4fb19c15a316c269451fffe0e6dbbb4115f6514eb535c2493",
+    "m5e/evidence/oom-reopened-observation.json": "ac288bb2f990ad4ab2aac47939297a3c79f10d96936ceb313e037c077bcfdb8a",
+    "m5e/evidence/oom-reopened-wait.json": "057e290333cc87bab9fb87e3c1c095c526cab1d5eb4588164178f32afa9bda32",
+    "m5e/evidence/oom-reopened.json": "983f71146a9cc5be9e68620b757b7770bb228f87f9319974e982da6e1fb67293",
+    "m5e/evidence/oom-start-operation.json": "77f418f0757ce1c31824973e05e92255b32c7a992998a7fa099045420faf0fae",
+    "m5e/evidence/oom-start-request.json": "458a1cb22609e6d09cfd3ac65b3862a7da9ab263e87c6174ba38f781cc7e0cc4",
+    "m5e/evidence/oom-start-state.json": "f7dc6eb75d15a9994335322ae0c5d7e750493f16baaebf49e9c7614060c34736",
+    "m5e/evidence/oom-stopped-before-state.json": "f7dc6eb75d15a9994335322ae0c5d7e750493f16baaebf49e9c7614060c34736",
+    "m5e/evidence/oom-stopped-reopened-state.json": "f7dc6eb75d15a9994335322ae0c5d7e750493f16baaebf49e9c7614060c34736",
+    "m5e/evidence/sandbox.json": "d6f5c808fefbb0060a6da98c89fedd73bb691656848cd70119afae5b2653a333",
+    "m5e/evidence/started.json": "06a0fbbcb657d0862aeace7de27f05d06c0fa57bd72b034013bd1000a58dcbd9"
+  },
+  "m5_complete": false,
+  "original_group": {
+    "device": 28,
+    "inode": 5037,
+    "raw_before": {
+      "memory.current": "7086080\n",
+      "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.max": "134217728\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n",
+      "pids.max": "64\n"
+    },
+    "counters_before": {
+      "OOM": 0,
+      "OOMKill": 0,
+      "OOMGroupKill": 0
+    }
+  },
+  "guest_swap_devices": 0,
+  "present_receipts": {
+    "attempt_cgroup": "4377faaf75b11a06ac7a5c74ffc557452982dfdcf3600310e4400b4b4337e5d1",
+    "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+    "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+    "init_process": "5ea2df9eb37a42757f3579afd8d78416e9b5bd41e894514fc9cb6c49e102d7dd",
+    "pid_namespace": "2265cf3a949e4b71b6e110008cd234fa3814caa4edc6249f2cd2269835f30019",
+    "mount_namespace": "ca6985f7020e268a69e8217303b58ee0002860e9ac678f02a749de48e9038dee",
+    "mount_namespace_pin": "35284e9b9613a2606be09a9f4d855d1be64a07b96d4dc55937e571300735c03e",
+    "snapshot": "57920158243256d68e9d3b8883c6ce79a3e438b44441bafbc540d93a16c18d0f",
+    "overlay_mount": "52b17ff9c0c5bdfb5ed2935ef14aa104be7b34ae6206c6b4eaceb413e609c4c1",
+    "bundle": "f6d7f289591cf38b4700c2b38227cc2d94b2e7cff7f04b28b9dbf8a731003c19",
+    "rootfs_mount": "41b8ed876db2bed6946df4bda126f76776265439fd1e72b649b837a06975dd86"
+  },
+  "wrapper_sha256": "d01990f44ee17d3026aafcc1b320f251e657b9c35c402bb2788355c77e7f92cf",
+  "public_wait": {
+    "satisfied": true,
+    "phase": "stopped",
+    "outcome": {
+      "presence": "captured",
+      "signal": "SIGKILL",
+      "oom": "true",
+      "started_at": "2026-12-04T03:32:19.37025838Z",
+      "finished_at": "2026-12-04T03:32:19.444094791Z",
+      "running_duration_ns": 73836463
+    },
+    "conditions": []
+  },
+  "native_observations": {
+    "recovered_terminal": {
+      "original_boot": "663b5a20-ba97-4fe3-bb51-1071d45ff0ae",
+      "uds_absent_in_gap": true,
+      "fully_verified_receipts": 11,
+      "original_owner_terminal_checksum": "3073ab7a54b0cb12d2cc5f9648de45a3b0fc2cc8adfd3292a77c5783fdcba721",
+      "original_public_wait": {
+        "presence": "captured",
+        "signal": "SIGKILL",
+        "oom": "true",
+        "started_at": "2026-12-04T03:32:19.37025838Z",
+        "finished_at": "2026-12-04T03:32:19.444094791Z",
+        "running_duration_ns": 73836463
+      },
+      "after_reopen_public_wait": {
+        "presence": "captured",
+        "signal": "SIGKILL",
+        "oom": "true",
+        "started_at": "2026-12-04T03:32:19.37025838Z",
+        "finished_at": "2026-12-04T03:32:19.444094791Z",
+        "running_duration_ns": 73836463
+      },
+      "same_cgroup": [
+        28,
+        5037
+      ],
+      "counters": {
+        "OOM": 1,
+        "OOMKill": 1,
+        "OOMGroupKill": 0
+      },
+      "test_overlay_sha256": "66ed2cbb2c44acdd85b70f3b2d79d86b1f529e5dda6fc0b3d21baf17dd76fc36",
+      "test_sha256": "b1175d3d294514b0ad9175564732a9c38e694b5e05bfc5b894adb8536e52b5cb"
+    },
+    "start_observation": {
+      "phase": "stopped",
+      "public_running_observed": false,
+      "operation_id": "op-smoke-start",
+      "fingerprint": {
+        "version": 1,
+        "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+      },
+      "completion_sequence": 36,
+      "process_observation_sha256": "49ff0d4336249d8fd48adf92c71d92887f3a2f81a98530196d247cee2d641acf",
+      "ready_bytes": 163,
+      "ready_sha256": "9e6239b90a3ca41873c7ad24e598348ae4271b1e5ae351008f586c4f9a99c22d",
+      "public_quota_page_sha256": "b19ec5fc4151eee73d4f8cecb0a96d7437cc733b866715aa888fe782be653c0a"
+    },
+    "original_executor_wait": {
+      "original_files": {
+        "oom-original-terminal.json": "c079e09c00188e9064aa090bd6ed36aac684fec9c09990fa9684d3a1cd8ff659",
+        "oom-at-wait.json": "ac288bb2f990ad4ab2aac47939297a3c79f10d96936ceb313e037c077bcfdb8a",
+        "oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028"
+      },
+      "terminal_checksum": "3073ab7a54b0cb12d2cc5f9648de45a3b0fc2cc8adfd3292a77c5783fdcba721",
+      "observer_checksum": "220d93f454d076e9f249e58c563877eadd89e281b33197ea17bc9d44afb38faf",
+      "original_birth_sha256": "748b432343d3ec3f63252c38ba61b688e2dfa7ffd806f5196408e718e750109d",
+      "original_wait": {
+        "pid": 10,
+        "uid": 26000,
+        "code": 2,
+        "status": 9
+      },
+      "group": {
+        "boot_id": "663b5a20-ba97-4fe3-bb51-1071d45ff0ae",
+        "device": 28,
+        "inode": 5037,
+        "mount_id": 33,
+        "unique_mount_id": 4294967333
+      },
+      "local_before": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "local_after": {
+        "oom": 1,
+        "oom_kill": 1,
+        "oom_group_kill": 0
+      },
+      "output_state": "unsealed",
+      "raw_private_oom": "unknown",
+      "public_oom": "true"
+    },
+    "attempt_oom": {
+      "group_device": 28,
+      "group_inode": 5037,
+      "raw_before": {
+        "memory.current": "7086080\n",
+        "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.max": "134217728\n",
+        "memory.swap.current": "0\n",
+        "memory.swap.max": "max\n",
+        "pids.max": "64\n"
+      },
+      "raw_after": {
+        "memory.current": "7487488\n",
+        "memory.events.local": "low 0\nhigh 0\nmax 20\noom 1\noom_kill 1\noom_group_kill 0\n",
+        "memory.max": "134217728\n",
+        "memory.swap.current": "0\n",
+        "memory.swap.max": "max\n",
+        "pids.max": "64\n"
+      },
+      "delta": {
+        "OOM": 1,
+        "OOMKill": 1,
+        "OOMGroupKill": 0
+      },
+      "outcome": {
+        "presence": "captured",
+        "signal": "SIGKILL",
+        "oom": "true",
+        "started_at": "2026-12-04T03:32:19.37025838Z",
+        "finished_at": "2026-12-04T03:32:19.444094791Z",
+        "running_duration_ns": 73836463
+      }
+    },
+    "sandbox_retirement": [
+      "op-smoke-stop-sandbox",
+      "op-smoke-delete-sandbox"
+    ],
+    "original_resources_present": 11,
+    "original_resources_absent": 11,
+    "public_explicit_signal": false
+  },
+  "release_count": 11,
+  "requested_memory_bytes": "134217728",
+  "requested_tasks": "64",
+  "host": {
+    "result_directory": "public-executor-oom/r6",
+    "result_manifest_sha256": "00c23fb36372d602ff45fefbd3c87bf86e89ac49312639f9423f8185470d5ec5",
+    "result_file_count": 40,
+    "independent_audit_sha256": "79ff784826b1b41e2537966f4adad21e8ef0baa71dcf2d9e45304efb1dc1052e",
+    "configuration_manifest_sha256": "f8c912f80d3fbd5457b0e88c579b132d7ac5b155d277031487ce5a73753d8734",
+    "inputs_directory": "public-executor-oom-inputs/r6",
+    "inputs_manifest_sha256": "d4b6343e389d5204a91545d5cbfce2ff5ececeec1a36d26397a129ab4bd5c25a",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 0,
+    "driver_exit": 0,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1130422272,
+    "vm_peak_tasks": 42,
+    "limits_directory": "resource-limits/public-executor-oom/r6",
+    "limits_manifest_sha256": "681a2ff85dcbf96ff80fe787473a53ebb2ac37bc130116949af8253bad3b19f8",
+    "readings_sha256": "3be54117c6e0da94145f7a47d713424076d643583b0a3ee3de95c84044d8c855"
+  }
+}

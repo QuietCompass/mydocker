@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "role": "public-executor-stream-stress",
+  "round": "r5",
+  "test": "TestNativePublicExecutorStreamStress",
+  "candidate": "e4971b87c63f3fafb2be582d7b99862877d94b83",
+  "classification": "host_poweroff_during_guest_preparation",
+  "guest_uuid": "6380d2d6-0278-4323-ac6b-eb797e1bce7c",
+  "guest_boot": "28e81880-f227-4d41-a1af-94ba5f171421",
+  "host_boot_before": "c3909b79-011c-497e-957a-ec139562d36d",
+  "host_boot_after": "018fd887-dca5-472b-86d5-8cf23c733eac",
+  "formal_archive": "public-executor-stream-stress-interrupted/r5",
+  "files_verified": 68,
+  "manifest_sha256": "c66d473951baac9ca4b3464614ea8ea3dfd2dc69ebab0c2c4247dcde13f8cf96",
+  "host_audit_sha256": "af4527a0dabea80058d2c68e9184ff55fb63aeb055c335649ec0719acbc025ec",
+  "original_manifest_sha256": "c629d8f085d6b59b7cd02e79ab98d9537b32e26f2ccf153e761e74eff6cd3818",
+  "original_events": [
+    {
+      "time": "2026-12-03T02:19:33.442571+00:00",
+      "phase": "create",
+      "state": "start"
+    },
+    {
+      "time": "2026-12-03T02:22:27.028404+00:00",
+      "phase": "create",
+      "state": "complete"
+    },
+    {
+      "time": "2026-12-03T02:22:27.028827+00:00",
+      "phase": "launch",
+      "state": "start"
+    },
+    {
+      "time": "2026-12-03T02:25:06.091925+00:00",
+      "phase": "launch",
+      "state": "complete"
+    },
+    {
+      "time": "2026-12-03T02:25:06.092196+00:00",
+      "phase": "ssh",
+      "state": "start"
+    },
+    {
+      "time": "2026-12-03T02:25:40.125755+00:00",
+      "phase": "ssh",
+      "state": "complete"
+    },
+    {
+      "time": "2026-12-03T02:25:40.126396+00:00",
+      "phase": "pin",
+      "state": "start"
+    },
+    {
+      "time": "2026-12-03T02:25:59.934303+00:00",
+      "phase": "pin",
+      "state": "complete"
+    },
+    {
+      "time": "2026-12-03T02:25:59.934401+00:00",
+      "phase": "stage",
+      "state": "start"
+    },
+    {
+      "time": "2026-12-03T02:26:10.576199+00:00",
+      "phase": "stage",
+      "state": "complete"
+    },
+    {
+      "time": "2026-12-03T02:26:10.576325+00:00",
+      "phase": "prepare",
+      "state": "start"
+    }
+  ],
+  "native_started_evidence": false,
+  "native_exit": null,
+  "driver_exit": null,
+  "completed_command_rounds_observed": 0,
+  "guest_archive": null,
+  "missing_originals": [
+    "driver.status",
+    "terminal.json",
+    "result.json",
+    "runs/public-executor/prepare-complete.json",
+    "runs/public-executor/native-requested.json",
+    "runs/public-executor/archive.json",
+    "runs/public-executor/evidence.tar.gz",
+    "runs/public-executor/host/0453-guest-prepare.result.json",
+    "runs/public-executor/host/0453-guest-prepare.status"
+  ],
+  "poweroff_local": "2026-12-03T10:27:41+08:00",
+  "poweroff_target_local": "2026-12-03T10:27:53+08:00",
+  "next_host_boot_first_entry_local": "2026-12-03T10:36:31+08:00",
+  "host_health_sha256": "d1d4101ab25beb51ade0a0ed5356fa71ca67d39599daeb735c79e070167761e9",
+  "old_profile": {
+    "name": "low-impact-v1",
+    "filesystem_device": "/dev/nvme1n1p2",
+    "filesystem_major_minor": "259:6",
+    "whole_disk_device": "/dev/nvme1n1",
+    "whole_disk_major_minor": "259:4"
+  },
+  "current_profile": {
+    "name": "low-impact-v1",
+    "filesystem_device": "/dev/nvme0n1p2",
+    "filesystem_major_minor": "259:6",
+    "whole_disk_device": "/dev/nvme0n1",
+    "whole_disk_major_minor": "259:4"
+  },
+  "registered_post_reboot_manifest_sha256": "2019e1e9da4d480473bd277e6fb7c2b7092809befa5132aa8c0449e83a7a8e2c",
+  "registered_post_reboot_observation_sha256": "c081831c4dd5ea39d597d485ff2b4a3c40a4c5bab1086618f75efb990bdee985",
+  "stable_device": {
+    "filesystem_uuid": "1c640ed8-67f4-4c21-897d-194372155fee",
+    "partition_uuid": "b2692c35-9213-45b0-b148-6c2da16958da",
+    "wwn": "eui.e8238fa6bf530001001b448b476d9c51",
+    "serial": "24035H804411"
+  },
+  "original_limits_sha256": {
+    "resource-start.json": "9cc8b83309e5e151f3e3e79d96dc78d69d978abd6eb979d4905a58e817595852",
+    "resource-stage-before-1796264760237864165.json": "1d02c327b187d47d04527f5f43d714729a13999cd136f9ffec06285ed2daaf24",
+    "resource-prepare-before-1796264770901209818.json": "3ab0a8b8ad76661e695c4c28e02e208c48abb63f8fe0b6f41fefbcf759fabe87",
+    "mydocker-public-6380d2d60278-img-341d65dd9991-before.json": "75f4c866900402000cc945925327da14c946fc4927afd72085f1a4d5e8e95f87",
+    "mydocker-public-6380d2d60278-img-7aab13385e46-before.json": "40ed73f71174ab412e36fd805e551b89333fc170d7d66e5f3a83c206d937035c",
+    "mydocker-public-6380d2d60278-img-c3a0a4352d6a-before.json": "f2ab9364fa78b5f9cf02c53a5b81c6ecd22f9eb74031da729dcac334431f97b3",
+    "mydocker-public-6380d2d60278-img-f2f677f2f35d-before.json": "eb90c87e5059bafc436ec119199e322d3b4587659d58a7fb6dc9ecd2fc0011cf",
+    "mydocker-public-6380d2d60278-img-fe6bf1d08013-before.json": "deff9fc2783eb5d085f4739ff4f06bea20da99788f24ff9b679aacc3e5b72974",
+    "mydocker-public-6380d2d60278-img-ffa66d3b50d9-before.json": "ede9e7679cc4443e89228c730b70432f298d21febceffb211f5f9a68db8de843",
+    "mydocker-public-6380d2d60278-img-341d65dd9991-after.json": "148bfb8c1ad309fd5e63843bcd064b3a7c97105db98d296f1e85400aae8f319f",
+    "mydocker-public-6380d2d60278-img-7aab13385e46-after.json": "2f3b64ba6aad258fd5fa36125320552768b94312d0062fceecc9f1dc75b43ffc",
+    "mydocker-public-6380d2d60278-img-c3a0a4352d6a-after.json": "7367e7bc235a4c4edf0e2b6b5ad1eaf3a5e749fb1d8443c93f1d5d3603772bdf",
+    "mydocker-public-6380d2d60278-img-f2f677f2f35d-after.json": "ed9dcfaddb4a4933eb03767daf43ed5f8e9dc1ef532a4ca8757dabc5d4ee627c",
+    "mydocker-public-6380d2d60278-img-fe6bf1d08013-after.json": "e1b81f144d9edfed8954b77100d19cf6d215c22b276ad3e6ca51339a40b33555",
+    "mydocker-public-6380d2d60278-img-ffa66d3b50d9-after.json": "994966041112b475fb52f5e94cd7d7428e8af920aee7b5a9b4c1c84b650dbb24"
+  },
+  "observed_original_qemu_peak_bytes": 710598656,
+  "observed_original_qemu_peak_pids": 40,
+  "host_qemu_and_six_helpers_exited_zero": true,
+  "host_active_runner_count": 0,
+  "original_lock_reacquired_and_released": true,
+  "normal_guest_shutdown_evidence": false,
+  "m5_complete": false
+}

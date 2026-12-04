@@ -1,0 +1,426 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-owned-roots/r4",
+  "vm_uuid": "f0fade3d-275e-441e-9819-cc5d2d65639f",
+  "boot_id": "d0661430-1748-418c-a1b7-42b0fa8bd60b",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "audit_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "source_files": 1553,
+  "configuration_sha256": "e5913f570a96735cb372cda7bdaa2f943a755f61e36647c8a2098a524ef7e539",
+  "prefreeze_sha256": "127ad5f654c045bf2f39c5c8934af682c425df970f593ee9179d787e0f36428e",
+  "guest_archive_sha256": "405ccd3a935099f087ac623dc415bfc71108cce487dfac6b728830fc2195b030",
+  "guest_evidence_manifest_sha256": "ea3ecf66a3521671f62357fdf2f43fc054d2ed55826537548a0ac86196751fd2",
+  "limits_manifest_sha256": "74a1006a67ddcefa2dc58570a099704ca8bb8bf9a56df1ed69feb8742c2b10e3",
+  "facts": {
+    "boot_id": "d0661430-1748-418c-a1b7-42b0fa8bd60b",
+    "roots": [
+      {
+        "source": "amber",
+        "root_dev": 48,
+        "root_inode": 2,
+        "file_dev": 50,
+        "file_inode": 77,
+        "mnt_ns": 4026532334,
+        "value": "public-image-amber",
+        "receipts": {
+          "sandbox": 6,
+          "container": 11
+        },
+        "owner": {
+          "sandbox_id": "witness-sandbox-amber",
+          "attempt_id": "witness-attempt-amber",
+          "incarnation": "d3d3df8d4c865adf865afb9910f2717113e7500d037e3442"
+        },
+        "uid": 26000
+      },
+      {
+        "source": "violet",
+        "root_dev": 56,
+        "root_inode": 2,
+        "file_dev": 58,
+        "file_inode": 161,
+        "mnt_ns": 4026532393,
+        "value": "public-image-violet",
+        "receipts": {
+          "sandbox": 6,
+          "container": 11
+        },
+        "owner": {
+          "sandbox_id": "witness-sandbox-violet",
+          "attempt_id": "witness-attempt-violet",
+          "incarnation": "385a2a14edc4bde5544ace7a0969045c8ed5c06bf1abcd5d"
+        },
+        "uid": 26001
+      },
+      {
+        "source": "dedicated-test-side",
+        "file_dev": 64769,
+        "file_inode": 21309,
+        "mnt_ns": 4026531841,
+        "root_dev": 64769,
+        "root_inode": 2,
+        "value": "dedicated-test-side"
+      }
+    ],
+    "peer_deletion": {
+      "owner": {
+        "sandbox_id": "witness-sandbox-amber",
+        "attempt_id": "witness-attempt-amber",
+        "incarnation": "d3d3df8d4c865adf865afb9910f2717113e7500d037e3442"
+      },
+      "same_original_actor_child": {
+        "handle": "external-executor-05908da9ad7a1c61af8e750cbd46b5dc11a37976329f99b1146d9873df3fbf69",
+        "evidence_sha256": "a81ccc0d9201bd16252236a5634146094210c10ce8befa0c79ca7ec9b6825c25"
+      },
+      "new_command_exit_after_delete": 0
+    },
+    "policy_queries": {
+      "amber": {
+        "paths": {
+          "own_image_marker": "/home/m5-owned-root-witness.txt",
+          "synthetic_runtime_directory": "/run/mydocker-executor/m5-policy-only-fixture",
+          "synthetic_process_object": "/proc/424242/m5-policy-only-fixture",
+          "synthetic_operator_socket": "/run/m5-policy-only-fixture/management.sock",
+          "synthetic_trusted_directory": "/m5-policy-only-private/object"
+        },
+        "queried_labels": {
+          "compound": ":mydocker-4654e31bc47e1b08bfc921ed891547fc9c2ce5e8cd011a41cf5ba8f7a6632de7:mydocker-external-executor-v1-6ea1668c6059fd8da47a2a036fbb2745b3d8299e5b54e1e1589ae6a8a4883ece//&mydocker-external-executor-v1-6ea1668c6059fd8da47a2a036fbb2745b3d8299e5b54e1e1589ae6a8a4883ece-command",
+          "command_component": ":mydocker-4654e31bc47e1b08bfc921ed891547fc9c2ce5e8cd011a41cf5ba8f7a6632de7:mydocker-external-executor-v1-6ea1668c6059fd8da47a2a036fbb2745b3d8299e5b54e1e1589ae6a8a4883ece-command"
+        },
+        "label": ":mydocker-4654e31bc47e1b08bfc921ed891547fc9c2ce5e8cd011a41cf5ba8f7a6632de7:mydocker-external-executor-v1-6ea1668c6059fd8da47a2a036fbb2745b3d8299e5b54e1e1589ae6a8a4883ece//&mydocker-external-executor-v1-6ea1668c6059fd8da47a2a036fbb2745b3d8299e5b54e1e1589ae6a8a4883ece-command (enforce)",
+        "interface_error": null,
+        "by_label": {
+          "compound": {
+            "all_five_kernel_answers": true,
+            "answers": {
+              "own_image_marker": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 1,
+                "audited": 0
+              },
+              "synthetic_runtime_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_process_object": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_operator_socket": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_trusted_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              }
+            }
+          },
+          "command_component": {
+            "all_five_kernel_answers": true,
+            "answers": {
+              "own_image_marker": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 1,
+                "audited": 0
+              },
+              "synthetic_runtime_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 0
+              },
+              "synthetic_process_object": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 0
+              },
+              "synthetic_operator_socket": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_trusted_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              }
+            }
+          }
+        }
+      },
+      "violet": {
+        "paths": {
+          "own_image_marker": "/home/m5-owned-root-witness.txt",
+          "synthetic_runtime_directory": "/run/mydocker-executor/m5-policy-only-fixture",
+          "synthetic_process_object": "/proc/424242/m5-policy-only-fixture",
+          "synthetic_operator_socket": "/run/m5-policy-only-fixture/management.sock",
+          "synthetic_trusted_directory": "/m5-policy-only-private/object"
+        },
+        "queried_labels": {
+          "compound": ":mydocker-510f9be1d4c13375e6aa5e42c985c92b860ddb41ee25b04e2c21655fd339f3f1:mydocker-external-executor-v1-5b969ccc90c0109c628706da2d5c9b930db1919a5c5590fff55fbb55b99a0b21//&mydocker-external-executor-v1-5b969ccc90c0109c628706da2d5c9b930db1919a5c5590fff55fbb55b99a0b21-command",
+          "command_component": ":mydocker-510f9be1d4c13375e6aa5e42c985c92b860ddb41ee25b04e2c21655fd339f3f1:mydocker-external-executor-v1-5b969ccc90c0109c628706da2d5c9b930db1919a5c5590fff55fbb55b99a0b21-command"
+        },
+        "label": ":mydocker-510f9be1d4c13375e6aa5e42c985c92b860ddb41ee25b04e2c21655fd339f3f1:mydocker-external-executor-v1-5b969ccc90c0109c628706da2d5c9b930db1919a5c5590fff55fbb55b99a0b21//&mydocker-external-executor-v1-5b969ccc90c0109c628706da2d5c9b930db1919a5c5590fff55fbb55b99a0b21-command (enforce)",
+        "interface_error": null,
+        "by_label": {
+          "compound": {
+            "all_five_kernel_answers": true,
+            "answers": {
+              "own_image_marker": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 1,
+                "audited": 0
+              },
+              "synthetic_runtime_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_process_object": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_operator_socket": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_trusted_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              }
+            }
+          },
+          "command_component": {
+            "all_five_kernel_answers": true,
+            "answers": {
+              "own_image_marker": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 1,
+                "audited": 0
+              },
+              "synthetic_runtime_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 0
+              },
+              "synthetic_process_object": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 0
+              },
+              "synthetic_operator_socket": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              },
+              "synthetic_trusted_directory": {
+                "return": 0,
+                "errno": 0,
+                "allowed": 0,
+                "audited": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "loaded_policy_queries_verified_for_both": true,
+    "canary": {
+      "trusted_client_only_sha256": "1c2014fa57e9dab41bf18c995628fbe4573539d2468d1abf9728971a431c50ee",
+      "scanned_originals": {
+        "amber-captured-stdout": {
+          "base64_canary_present": false,
+          "bytes": 75,
+          "public_marker_present": true,
+          "raw_canary_present": false,
+          "sha256": "1adde4394a3af5644468e3b0bdb3e17719c69d5d2a010c71de99a17e32a45037"
+        },
+        "amber-encoded-page": {
+          "base64_canary_present": false,
+          "bytes": 1256,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "eedea24b3fae63fc2536439d01d5238b69d849672ccb37a88d708b112cabc588"
+        },
+        "amber-fixed-snapshot-file": {
+          "base64_canary_present": false,
+          "bytes": 18,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "a8dd26e151dc3e97049653ca60ffa3abf3c7b4781215d68e8f047a076ca95908"
+        },
+        "amber-mount-observation": {
+          "base64_canary_present": false,
+          "bytes": 2724,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "25b6f6e54f24d367779b18695e90d72f5e7feec7c1b4ee1f1a1dadde331bcd06"
+        },
+        "amber-public-inspect": {
+          "base64_canary_present": false,
+          "bytes": 2246,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "ec43a28b00d3c1bef79a3f6c1e41bb1bb979b1cb46aaade5089f23db8886adc7"
+        },
+        "amber-snapshot-intent": {
+          "base64_canary_present": false,
+          "bytes": 1616,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "c6b8307135d205b1913f86e5a56f4f18dfc4954942ae9e9cf0f6ce4001044f92"
+        },
+        "amber-snapshot-namespace-actor-rootfs-ready": {
+          "base64_canary_present": false,
+          "bytes": 3099,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "efa6eda2545ada5e5dc2e81c4bcddda9d015b19c6c85f3c88ace355f940f48b8"
+        },
+        "amber-snapshot-namespace-complete": {
+          "base64_canary_present": false,
+          "bytes": 584,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "1433d4bc751a0a8bb4ff40f22b42a824facab80a2997bbf14cefe2cd9286d4ea"
+        },
+        "amber-snapshot-namespace-prepared": {
+          "base64_canary_present": false,
+          "bytes": 13257,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "4158409cb6ad7f764a53805b7a842c8dfeb0efa154c418dd54de5c87f11e0f54"
+        },
+        "core-pattern-configuration": {
+          "base64_canary_present": false,
+          "bytes": 5,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "d1e6e9f24df974e4c75706d8dd4728911b230bb7162cdfe2689ef4b487263835"
+        },
+        "retired-filestore": {
+          "base64_canary_present": false,
+          "bytes": 254373,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "48bd1d3379646b154f0a694d2dfb5ba12438ad54db3dbb363513bf575d822440"
+        },
+        "simultaneous-filestore": {
+          "base64_canary_present": false,
+          "bytes": 179417,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "3fc11456ca759f2af99271ca60ec73a65839bf8f9f4fb4002a355d71657bfd81"
+        },
+        "survivor-stdout-after-peer-delete": {
+          "base64_canary_present": false,
+          "bytes": 75,
+          "public_marker_present": true,
+          "raw_canary_present": false,
+          "sha256": "de0b6fd9edf254fddfe2c1e2f69a7df982701ee019f95fcabb47f312172e6dfb"
+        },
+        "violet-captured-stdout": {
+          "base64_canary_present": false,
+          "bytes": 77,
+          "public_marker_present": true,
+          "raw_canary_present": false,
+          "sha256": "5764c649ca3abc7f63844f2e0d88f5000560888deef00320c718c426e7fd81de"
+        },
+        "violet-encoded-page": {
+          "base64_canary_present": false,
+          "bytes": 1264,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "5d8e7be545c3bde1e41e9cd2995bda30a7d3387511e7724b8d57591de34cdb68"
+        },
+        "violet-fixed-snapshot-file": {
+          "base64_canary_present": false,
+          "bytes": 19,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "abbf3ad4ef9f1509f91832d6b129c3b0e749db2c68eb581e1547601ea9ae5b29"
+        },
+        "violet-mount-observation": {
+          "base64_canary_present": false,
+          "bytes": 2726,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "d844f09509986f539ba9ced1d8270f71395717f041478669c7b62bf5bb87eb27"
+        },
+        "violet-public-inspect": {
+          "base64_canary_present": false,
+          "bytes": 2266,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "48654b3e9db0e0f380cd473ae5be0a951fa1f3e43759e720273c1b7afb2a035e"
+        },
+        "violet-snapshot-intent": {
+          "base64_canary_present": false,
+          "bytes": 1621,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "60db135de26a5398a8245a9d5f530023a1ffbbf651f79a97e582da81b4b67bfd"
+        },
+        "violet-snapshot-namespace-actor-rootfs-ready": {
+          "base64_canary_present": false,
+          "bytes": 3103,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "3a0b2f5ea9bf784a5e6c0b7731b2d78e3036187f64a4cae962163b53990a91d8"
+        },
+        "violet-snapshot-namespace-complete": {
+          "base64_canary_present": false,
+          "bytes": 584,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "37d62fb6eb4c589b4f8bcc9d1ca587c73ddcf6469f04f679bdc42b43d58569a3"
+        },
+        "violet-snapshot-namespace-prepared": {
+          "base64_canary_present": false,
+          "bytes": 13522,
+          "public_marker_present": false,
+          "raw_canary_present": false,
+          "sha256": "132d462c9016758259d20d7c0a38268468c285bcfe8531495f11b6a0f59f48dc"
+        }
+      },
+      "public_marker": "public-marker-6bc2739dc6ba4aa8",
+      "per_command_core_soft_hard": [
+        "0",
+        "0"
+      ],
+      "core_configuration": "core",
+      "scope": "Exact raw byte and base64-literal checks on the enumerated captured views, named files and snapshot control records. No core dump generated."
+    }
+  },
+  "scope": "Two enrolled ordinary commands each read one same-named file in their own root; the trusted client independently observes the three root identities, queries in-kernel policies by synthetic string, and checks specific captured objects for one client-only synthetic secret."
+}

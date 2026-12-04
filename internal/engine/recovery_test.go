@@ -20,6 +20,60 @@ import (
 	"mydocker/internal/state"
 )
 
+// TestReconcileLeavesStorageProfileOperationsForImageRecovery verifies engine startup never interprets an active M4A import as Linux lifecycle work.
+func TestReconcileLeavesStorageProfileOperationsForImageRecovery(t *testing.T) {
+	host := newFakeHost()
+	runtime, store := testEngine(t, host)
+	fingerprint, err := operation.CanonicalRequestFingerprint(map[string]string{"layout_id": "fixture"})
+	if err != nil {
+		t.Fatalf("CanonicalRequestFingerprint: %v", err)
+	}
+	value := operation.Operation{
+		SchemaVersion: operation.SchemaVersion,
+		ID:            "op-image-recovery-owned",
+		Type:          operation.TypeImport,
+		Target:        operation.Target{Kind: operation.TargetImage, ID: "sha256:" + strings.Repeat("a", 64)},
+		Fingerprint:   fingerprint,
+		State:         operation.StateRunning,
+		Stage:         operation.StagePersistIntent,
+		Result:        operation.ResultPending,
+		Reason:        operation.ReasonNone,
+		Response:      []byte(`{"schema_version":1,"intent":{"layout_id":"fixture","manifest_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}`),
+	}
+	record, err := state.NewOperationRecordForProfile(value, state.HostProfileStorageM4A)
+	if err != nil {
+		t.Fatalf("NewOperationRecordForProfile: %v", err)
+	}
+	if err := store.Update(context.Background(), func(tx state.Tx) error {
+		_, err := tx.PutOperation(record, 0)
+		return err
+	}); err != nil {
+		t.Fatalf("persist active Image operation: %v", err)
+	}
+	plan, err := runtime.Discover(context.Background())
+	if err != nil {
+		t.Fatalf("Discover: %v", err)
+	}
+	if len(plan.ActiveOperations) != 0 {
+		t.Fatalf("engine recovery claimed storage operations: %#v", plan.ActiveOperations)
+	}
+	if _, err := runtime.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile: %v", err)
+	}
+	if err := store.View(context.Background(), func(reader state.Reader) error {
+		retained, err := reader.GetOperation(value.ID)
+		if err != nil {
+			return err
+		}
+		if !retained.Operation.State.Active() {
+			t.Fatalf("engine recovery changed storage operation: %#v", retained.Operation)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("read retained Image operation: %v", err)
+	}
+}
+
 // TestDiscoverFailureLeavesStateAndRuntimeRegistryUntouched verifies the daemon-wide read barrier fails before publishing identity or authorizing mutation.
 func TestDiscoverFailureLeavesStateAndRuntimeRegistryUntouched(t *testing.T) {
 	host := newFakeHost()
@@ -143,8 +197,9 @@ func TestReconcileResumesResponseLossAfterDaemonRestart(t *testing.T) {
 	}
 }
 
-// TestReconcileMarksRunningIdentityUnknownExactlyOnce verifies M3 restart preserves Running phase while making its reconnect limitation visible and replayable.
-func TestReconcileMarksRunningIdentityUnknownExactlyOnce(t *testing.T) {
+// TestReconcileReconnectsRunningWithoutMutation verifies same-boot strong discovery
+// preserves the original Running projection without creating a restart condition.
+func TestReconcileReconnectsRunningWithoutMutation(t *testing.T) {
 	host := newFakeHost()
 	first, store := testEngine(t, host)
 	createRunningEngineContainer(t, first, "recovery-running")
@@ -156,14 +211,14 @@ func TestReconcileMarksRunningIdentityUnknownExactlyOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Reconcile() error = %v", err)
 	}
-	if len(firstReport.Recorded) != 1 {
-		t.Fatalf("Reconcile().Recorded = %v, want one recovery condition", firstReport.Recorded)
+	if len(firstReport.Recorded) != 0 {
+		t.Fatalf("Reconcile().Recorded = %v, want no new lifecycle operation", firstReport.Recorded)
 	}
 	pair, err := restarted.Coordinator().GetContainer(context.Background(), "container-recovery-running")
 	if err != nil {
 		t.Fatalf("GetContainer() error = %v", err)
 	}
-	if pair.Attempt.Phase != domain.AttemptRunning || !hasEngineCondition(pair.Attempt.Conditions, domain.ConditionProcessIdentityUnknown) {
+	if pair.Attempt.Phase != domain.AttemptRunning || hasEngineCondition(pair.Attempt.Conditions, domain.ConditionProcessIdentityUnknown) {
 		t.Fatalf("reconciled Attempt status = %#v", pair.Attempt)
 	}
 	if pair.Attempt.ProcessIdentity == nil {
@@ -278,7 +333,7 @@ func TestReconcileRecordsTemporarySupervisorOutageWithoutFailingDaemon(t *testin
 }
 
 // TestReconcileAllocatesFreshInternalIdentityAfterRetirement verifies both
-// resource-issue and identity-unknown observations replay while retained, keep
+// unavailable resource observations replay while retained, keep
 // public tombstone reuse forbidden, and receive a new durable-state epoch ID
 // after small-policy compaction and FileStore reopen.
 func TestReconcileAllocatesFreshInternalIdentityAfterRetirement(t *testing.T) {
@@ -288,7 +343,6 @@ func TestReconcileAllocatesFreshInternalIdentityAfterRetirement(t *testing.T) {
 		observeUnavailable bool
 	}{
 		{name: "resource issue", suffix: "retired-resource-issue", observeUnavailable: true},
-		{name: "identity unknown", suffix: "retired-identity-unknown"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -384,20 +438,8 @@ func recoveryConditionRequestForTest(t *testing.T, report RecoveryReport, operat
 			Evidence:  recoveryIssueEvidence(report.Plan.Issues), ObservedAt: fixedClock{}.Now(),
 		}
 	}
-	if len(report.Plan.Running) != 1 {
-		t.Fatalf("recovery report has issues/running = %d/%d, want one reconstructable decision", len(report.Plan.Issues), len(report.Plan.Running))
-	}
-	running := report.Plan.Running[0]
-	target := operation.Target{Kind: operation.TargetContainer, ID: string(running.ContainerID)}
-	return lifecycle.ReconcileConditionRequest{
-		OperationID: operationID, Target: target,
-		Condition: &domain.Condition{
-			Type: domain.ConditionProcessIdentityUnknown, Reason: "DaemonRestart",
-			Message: "workload state was observed read-only, but M3 does not claim a reconnectable supervisor channel",
-		},
-		Evidence:   "M3 restart observed the retained init wrapper but supervisor reconnection is deferred to M5: " + running.Observation.Evidence,
-		ObservedAt: fixedClock{}.Now(),
-	}
+	t.Fatal("recovery report has no issue decision to reconstruct")
+	return lifecycle.ReconcileConditionRequest{}
 }
 
 // TestReconcileSeparatesRecreatedContainerAttemptIdentity verifies an
@@ -429,12 +471,14 @@ func TestReconcileSeparatesRecreatedContainerAttemptIdentity(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	host.observeUnavailable = true
 	firstReport, err := engine.Reconcile(ctx)
 	if err != nil || len(firstReport.Recorded) != 1 {
 		t.Fatalf("Reconcile(first incarnation) = (%#v, %v), want one condition operation", firstReport, err)
 	}
 	firstRecoveryID := firstReport.Recorded[0]
 
+	host.observeUnavailable = false
 	startedAt := fixedClock{}.Now()
 	finishedAt := startedAt.Add(time.Second)
 	host.mu.Lock()
@@ -469,6 +513,7 @@ func TestReconcileSeparatesRecreatedContainerAttemptIdentity(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	host.observeUnavailable = true
 	secondReport, err := engine.Reconcile(ctx)
 	if err != nil || len(secondReport.Recorded) != 1 {
 		t.Fatalf("Reconcile(second incarnation) = (%#v, %v), want one condition operation", secondReport, err)
@@ -481,7 +526,7 @@ func TestReconcileSeparatesRecreatedContainerAttemptIdentity(t *testing.T) {
 		t.Fatalf("GetContainer(second incarnation) = (%#v, %v), want Attempt %q observed by %q", current, err, secondAttemptID, secondReport.Recorded[0])
 	}
 
-	oldRequest := recoveryConditionRequestForTest(t, secondReport, firstRecoveryID)
+	oldRequest := recoveryConditionRequestForTest(t, firstReport, firstRecoveryID)
 	oldReplay, err := engine.lifecycle.ReconcileCondition(ctx, oldRequest)
 	if err != nil || oldReplay.ContainerAttempt == nil || oldReplay.ContainerAttempt.Attempt.ID != firstAttemptID {
 		t.Fatalf("ReconcileCondition(old exact identity) = (%#v, %v), want immutable first Attempt %q response", oldReplay, err, firstAttemptID)

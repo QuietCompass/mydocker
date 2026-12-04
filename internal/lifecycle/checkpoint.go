@@ -24,6 +24,7 @@ type CheckpointRequest struct {
 	Stage                  operation.Stage
 	RollbackCause          *rollback.Cause
 	OOMBaseline            *provider.OOMSnapshot
+	IOIntent               *ownership.IOIntent
 	KillEscalationDeadline *time.Time
 	Rollback               []rollback.Record
 	Receipts               []ownership.Receipt
@@ -47,6 +48,7 @@ type OperationProgress struct {
 	Operation              operation.Operation
 	RollbackCause          *rollback.Cause
 	OOMBaseline            *provider.OOMSnapshot
+	IOIntent               *ownership.IOIntent
 	KillEscalationDeadline *time.Time
 	Rollback               []rollback.Record
 	Receipts               []ownership.Receipt
@@ -73,12 +75,30 @@ func (c *Coordinator) CheckpointOperation(ctx context.Context, request Checkpoin
 		if err != nil {
 			return err
 		}
+		if request.IOIntent != nil && (record.IOIntent != nil || resolution == operation.ResolutionReplay) && !reflect.DeepEqual(request.IOIntent, record.IOIntent) {
+			return domain.NewError(domain.CodeFailedPrecondition, "io_intent", "immutable I/O intent differs")
+		}
+		if request.Stage == operation.StageAdmitIO {
+			// Final admission may carry forward only the original baseline and
+			// the atomically persisted pair/operation intent, never add either.
+			if record.Operation.Type != operation.TypeCreate || record.HostProfile != state.HostProfileLinuxM2 || record.IOIntent == nil || record.OOMBaseline == nil || !reflect.DeepEqual(record.OOMBaseline, request.OOMBaseline) {
+				return domain.NewError(domain.CodeFailedPrecondition, "oom_baseline", "I/O admission requires the unchanged existing baseline and intent")
+			}
+			pair, err := tx.GetContainerAttempt(domain.ContainerID(request.Target.ID))
+			if err != nil {
+				return err
+			}
+			if !reflect.DeepEqual(pair.IOIntent, record.IOIntent) {
+				return domain.NewError(domain.CodeFailedPrecondition, "io_intent", "I/O admission pair and operation originals differ")
+			}
+		}
 		if resolution == operation.ResolutionReplay {
 			result.Operation = record.Operation.Clone()
 			return nil
 		}
 		if record.Operation.Stage == request.Stage && reflect.DeepEqual(record.RollbackCause, request.RollbackCause) &&
 			reflect.DeepEqual(record.OOMBaseline, request.OOMBaseline) &&
+			(request.IOIntent == nil || reflect.DeepEqual(record.IOIntent, request.IOIntent)) &&
 			timesEqual(record.KillEscalationDeadline, request.KillEscalationDeadline) &&
 			reflect.DeepEqual(record.Rollback, request.Rollback) &&
 			reflect.DeepEqual(record.Receipts, request.Receipts) &&
@@ -90,7 +110,24 @@ func (c *Coordinator) CheckpointOperation(ctx context.Context, request Checkpoin
 		if err := validateLinuxCheckpointAdvance(record, request.Stage); err != nil {
 			return err
 		}
+		if err := validateSandboxNetworkCheckpointAdvance(tx, record, request.Stage, request.Receipts); err != nil {
+			return err
+		}
 
+		if request.IOIntent != nil && record.IOIntent == nil {
+			if record.Operation.Type != operation.TypeCreate || record.HostProfile != state.HostProfileLinuxM2 || request.Stage != operation.StageAttachCgroup {
+				return domain.NewError(domain.CodeFailedPrecondition, "io_intent", "first I/O intent requires the original Linux create attachment checkpoint")
+			}
+			pair, err := tx.GetContainerAttempt(domain.ContainerID(request.Target.ID))
+			if err != nil {
+				return err
+			}
+			pair.IOIntent = cloneIOIntent(request.IOIntent)
+			if _, err = tx.PutContainerAttempt(pair, pair.Revision); err != nil {
+				return err
+			}
+			record.IOIntent = cloneIOIntent(request.IOIntent)
+		}
 		record.Operation.Stage = request.Stage
 		record.RollbackCause = cloneRollbackCause(request.RollbackCause)
 		record.OOMBaseline = cloneOOMBaseline(request.OOMBaseline)
@@ -129,6 +166,85 @@ func (c *Coordinator) CheckpointOperation(ctx context.Context, request Checkpoin
 	return result, err
 }
 
+// validateSandboxNetworkCheckpointAdvance binds the receipt-profile branch to
+// immutable network intent and prevents an active create from skipping an
+// unrecorded effect under stage monotonicity. Rollback remains available from
+// every valid prefix.
+func validateSandboxNetworkCheckpointAdvance(tx state.Tx, record state.OperationRecord, requested operation.Stage, receipts []ownership.Receipt) error {
+	if record.HostProfile != state.HostProfileLinuxM2 || record.Operation.Type != operation.TypeCreate ||
+		record.Operation.Target.Kind != operation.TargetSandbox {
+		return nil
+	}
+	sandbox, err := tx.GetSandbox(domain.SandboxID(record.Operation.Target.ID))
+	if err != nil {
+		return err
+	}
+	var maximum operation.Stage
+	if sandbox.Sandbox.Spec.Network.Mode == domain.NetworkModeBridge {
+		maximum, err = bridgeSandboxMaximumCheckpoint(receipts)
+	} else {
+		maximum, err = legacySandboxMaximumCheckpoint(receipts)
+	}
+	if err != nil {
+		return domain.NewError(domain.CodeFailedPrecondition, "operation.receipts", err.Error())
+	}
+	if requested == operation.StageRollback {
+		return nil
+	}
+	if lifecycleStageRank(requested) > lifecycleStageRank(maximum) {
+		return domain.NewError(domain.CodeFailedPrecondition, "operation.stage",
+			fmt.Sprintf("bridge Sandbox must checkpoint the next network effect before advancing beyond %s", maximum))
+	}
+	return nil
+}
+
+// legacySandboxMaximumCheckpoint returns the furthest recoverable stage for a
+// none/loopback Sandbox, whose immutable intent forbids the M4C receipt suffix.
+func legacySandboxMaximumCheckpoint(receipts []ownership.Receipt) (operation.Stage, error) {
+	if err := ownership.ValidateReceiptJournalPrefix(operation.TargetSandbox, receipts); err != nil {
+		return "", err
+	}
+	if len(receipts) > 6 {
+		return "", fmt.Errorf("none/loopback Sandbox receipt prefix has %d entries, maximum 6", len(receipts))
+	}
+	stages := []operation.Stage{
+		operation.StagePrepareCgroup,
+		operation.StagePrepareCgroup,
+		operation.StageCreateProcess,
+		operation.StagePrepareNamespaces,
+		operation.StagePrepareNamespaces,
+		operation.StagePrepareNamespaces,
+		operation.StagePrepareNamespaces,
+	}
+	return stages[len(receipts)], nil
+}
+
+// bridgeSandboxMaximumCheckpoint returns the furthest recoverable stage for
+// the exact canonical receipt prefix supplied by a bridge Sandbox create.
+func bridgeSandboxMaximumCheckpoint(receipts []ownership.Receipt) (operation.Stage, error) {
+	if err := ownership.ValidateReceiptJournalPrefix(operation.TargetSandbox, receipts); err != nil {
+		return "", err
+	}
+	stages := []operation.Stage{
+		operation.StagePrepareCgroup,
+		operation.StagePrepareCgroup,
+		operation.StageCreateProcess,
+		operation.StagePrepareNamespaces,
+		operation.StagePrepareNamespaces,
+		operation.StagePrepareNamespaces,
+		operation.StageReserveIP,
+		operation.StageCreateLink,
+		operation.StageAttachBridge,
+		operation.StageConfigureNetwork,
+		operation.StageConfigureFirewall,
+		operation.StageVerifyNetwork,
+	}
+	if len(receipts) >= len(stages) {
+		return "", fmt.Errorf("bridge Sandbox receipt prefix has %d entries, maximum %d", len(receipts), len(stages)-1)
+	}
+	return stages[len(receipts)], nil
+}
+
 // validateLinuxCheckpointAdvance preserves the mandatory attach, gate-release, and process-observation acknowledgements for Start.
 func validateLinuxCheckpointAdvance(record state.OperationRecord, requested operation.Stage) error {
 	if record.HostProfile != state.HostProfileLinuxM2 || record.Operation.Type != operation.TypeStart || record.Operation.Stage == requested {
@@ -165,6 +281,7 @@ func (c *Coordinator) GetOperationProgress(ctx context.Context, id operation.Ope
 			Operation:              record.Operation.Clone(),
 			RollbackCause:          cloneRollbackCause(record.RollbackCause),
 			OOMBaseline:            cloneOOMBaseline(record.OOMBaseline),
+			IOIntent:               cloneIOIntent(record.IOIntent),
 			KillEscalationDeadline: cloneTime(record.KillEscalationDeadline),
 			Rollback:               cloneRollbackRecords(record.Rollback),
 			Receipts:               cloneOwnershipReceipts(record.Receipts),
@@ -214,12 +331,20 @@ func validateCheckpointRequest(request CheckpointRequest) error {
 			return errors.New("rollback cause requires rollback stage")
 		}
 	}
+	if request.IOIntent != nil {
+		if err := request.IOIntent.Validate(); err != nil {
+			return err
+		}
+		if request.Target.Kind != operation.TargetContainer || request.IOIntent.Owner.OperationID != request.OperationID || !request.IOIntent.Owner.Target.Equal(request.Target) {
+			return errors.New("I/O intent differs from checkpoint binding")
+		}
+	}
 	if request.OOMBaseline != nil {
 		if err := request.OOMBaseline.Validate(); err != nil {
 			return fmt.Errorf("OOM baseline: %w", err)
 		}
 		if request.Target.Kind != operation.TargetContainer ||
-			(request.Stage != operation.StageAttachCgroup && request.Stage != operation.StageRollback) {
+			(request.Stage != operation.StageAttachCgroup && request.Stage != operation.StageAdmitIO && request.Stage != operation.StageRollback) {
 			return errors.New("OOM baseline requires a Container cgroup-attachment checkpoint")
 		}
 	}
@@ -393,4 +518,13 @@ func cloneOwnershipReleases(releases []ownership.Release) []ownership.Release {
 // IsCheckpointNotFound reports an operation lookup that cannot be resumed by a provider.
 func IsCheckpointNotFound(err error) bool {
 	return errors.Is(err, state.ErrNotFound)
+}
+
+// cloneIOIntent preserves one pre-effect plan without lending its mutable source slice.
+func cloneIOIntent(intent *ownership.IOIntent) *ownership.IOIntent {
+	if intent == nil {
+		return nil
+	}
+	clone := intent.Clone()
+	return &clone
 }

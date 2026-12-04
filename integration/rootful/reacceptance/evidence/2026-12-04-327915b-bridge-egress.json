@@ -1,0 +1,344 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-network-synthetic-egress/r2",
+  "vm_uuid": "c91a9e1f-29a6-4b36-ac58-eee9dd1ae229",
+  "boot_id": "8505cd5c-26b3-4e40-a550-e181a0e4e7a9",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "source_files": 1553,
+  "configuration_sha256": "b09f51e3b3ab90f5beb1f508bbb522fc3d1a15f99fac20360026b392eb6ac8ff",
+  "prefreeze_sha256": "40df659b176de6520ab701a17671ca452f0120920aee989693744e7c11768f95",
+  "guest_archive_sha256": "d8896c03167e635a631111ae852c18ac23e78811c32e49b75bccb851b7650d4a",
+  "guest_evidence_manifest_sha256": "ccb3151fbe123181e0fdb774673dc2da2c28446c97ffed5033157c662d096b7b",
+  "limits_manifest_sha256": "b36ea78b207de76672a9de1127e47f3e8e200294aa8dca09ec9efe355518507d",
+  "facts": {
+    "control": {
+      "control": {
+        "protocol": "tcp",
+        "host_address": "198.18.64.1",
+        "host_port": 28080,
+        "container_port": 8765
+      },
+      "allocation": "198.18.64.2",
+      "sandbox_originals": 11,
+      "attempt_originals": 11,
+      "network_originals": 5,
+      "source_bridge_ifindex": 3,
+      "private_discovery_owner": {
+        "sandbox_id": "smoke-sandbox",
+        "attempt_id": "smoke-attempt",
+        "incarnation": "c51b5054ae250bb5108e8b0c5fa3277c6feed73581b86c3f"
+      },
+      "empty_egress": true,
+      "preview_bindings": 0,
+      "owned_links_after_delete": 0,
+      "owned_tables_after_delete": 0,
+      "final_allocation_released": true
+    },
+    "lab": {
+      "boot": "8505cd5c-26b3-4e40-a550-e181a0e4e7a9",
+      "synthetic_routes": {
+        "10.123.0.2": {
+          "address_present": true,
+          "gw": "198.19.0.2",
+          "index": 5,
+          "link": "m4csinkh0",
+          "sink_index": 2,
+          "sink_name": "m4csinkp0"
+        },
+        "100.100.100.200": {
+          "address_present": true,
+          "gw": "198.19.0.2",
+          "index": 5,
+          "link": "m4csinkh0",
+          "sink_index": 2,
+          "sink_name": "m4csinkp0"
+        },
+        "169.254.169.254": {
+          "address_present": true,
+          "gw": "198.19.0.2",
+          "index": 5,
+          "link": "m4csinkh0",
+          "sink_index": 2,
+          "sink_name": "m4csinkp0"
+        },
+        "198.19.0.2": {
+          "address_present": true,
+          "gw": "<nil>",
+          "index": 5,
+          "link": "m4csinkh0",
+          "sink_index": 2,
+          "sink_name": "m4csinkp0"
+        }
+      },
+      "prepolicy_positive_controls": {
+        "tcp@10.123.0.2": 1,
+        "tcp@100.100.100.200": 1,
+        "tcp@169.254.169.254": 1,
+        "tcp@198.19.0.2": 1,
+        "udp@10.123.0.2": 1,
+        "udp@100.100.100.200": 1,
+        "udp@169.254.169.254": 1,
+        "udp@198.19.0.2": 1
+      },
+      "phases": {
+        "permitted": {
+          "sandbox": "sandbox-lab-permitted",
+          "attempt": "attempt-lab-permitted",
+          "network_namespace": "net:[4026532337]",
+          "received": {
+            "tcp@198.19.0.2": 1,
+            "udp@198.19.0.2": 1
+          },
+          "request_results": [
+            {
+              "Protocol": "tcp",
+              "Address": "198.19.0.2",
+              "Marker": "MYDOCKER_M4C_EGRESS_OK",
+              "Error": ""
+            },
+            {
+              "Protocol": "udp",
+              "Address": "198.19.0.2",
+              "Marker": "MYDOCKER_M4C_EGRESS_UDP_OK",
+              "Error": ""
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "10.123.0.2",
+              "Marker": "",
+              "Error": "dial tcp4 10.123.0.2:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "10.123.0.2",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:60946->10.123.0.2:28444: i/o timeout"
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "169.254.169.254",
+              "Marker": "",
+              "Error": "dial tcp4 169.254.169.254:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "169.254.169.254",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:43185->169.254.169.254:28444: i/o timeout"
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "100.100.100.200",
+              "Marker": "",
+              "Error": "dial tcp4 100.100.100.200:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "100.100.100.200",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:51744->100.100.100.200:28444: i/o timeout"
+            }
+          ],
+          "retired_inventory": {
+            "Links": {},
+            "Tables": {}
+          }
+        },
+        "empty": {
+          "sandbox": "sandbox-lab-empty",
+          "attempt": "attempt-lab-empty",
+          "network_namespace": "net:[4026532337]",
+          "received": {
+            "tcp@198.19.0.2": 1,
+            "udp@198.19.0.2": 1
+          },
+          "request_results": [
+            {
+              "Protocol": "tcp",
+              "Address": "198.19.0.2",
+              "Marker": "",
+              "Error": "dial tcp4 198.19.0.2:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "198.19.0.2",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:43830->198.19.0.2:28444: i/o timeout"
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "10.123.0.2",
+              "Marker": "",
+              "Error": "dial tcp4 10.123.0.2:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "10.123.0.2",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:60684->10.123.0.2:28444: i/o timeout"
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "169.254.169.254",
+              "Marker": "",
+              "Error": "dial tcp4 169.254.169.254:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "169.254.169.254",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:49887->169.254.169.254:28444: i/o timeout"
+            },
+            {
+              "Protocol": "tcp",
+              "Address": "100.100.100.200",
+              "Marker": "",
+              "Error": "dial tcp4 100.100.100.200:28443: i/o timeout"
+            },
+            {
+              "Protocol": "udp",
+              "Address": "100.100.100.200",
+              "Marker": "",
+              "Error": "read udp4 198.18.64.2:51517->100.100.100.200:28444: i/o timeout"
+            }
+          ],
+          "retired_inventory": {
+            "Links": {},
+            "Tables": {}
+          }
+        }
+      },
+      "post": {
+        "calibration_connections": 8,
+        "catalog": {
+          "network_id": "m4c-rootful",
+          "ipv4_cidr": "198.18.64.0/24",
+          "gateway": "198.18.64.1",
+          "bridge_name": "mdbr0",
+          "bridge_owner_alias": "mydocker-m4c-rootful-operator",
+          "firewall_table": "mdm4c",
+          "control_publish_addresses": [
+            "198.18.64.1"
+          ],
+          "control_publish_ports": [
+            {
+              "protocol": "tcp",
+              "port": 28080
+            },
+            {
+              "protocol": "tcp",
+              "port": 28082
+            },
+            {
+              "protocol": "udp",
+              "port": 28083
+            }
+          ],
+          "preview_publish_addresses": [
+            "198.18.64.1"
+          ],
+          "preview_publish_ports": [
+            {
+              "protocol": "tcp",
+              "port": 28081
+            },
+            {
+              "protocol": "udp",
+              "port": 28084
+            }
+          ],
+          "allowed_egress": [
+            {
+              "ipv4_address": "198.19.0.2",
+              "protocol": "tcp",
+              "port": 28443
+            },
+            {
+              "ipv4_address": "198.19.0.2",
+              "protocol": "udp",
+              "port": 28444
+            }
+          ]
+        },
+        "cgroup_empty": true,
+        "client_path": "/mrt/rootfs/bin/lab-client",
+        "control_oci_separate": true,
+        "normal_workload_connections": 16,
+        "owner_inventory": {
+          "Links": {},
+          "Tables": {}
+        },
+        "phases": 2,
+        "port_pair": "28443/28444",
+        "sink_gone": true,
+        "synthetic_targets": 4
+      }
+    }
+  },
+  "owner_receipts": {
+    "permitted": {
+      "container": {
+        "create": "op-rootful-lab-permitted-create-container",
+        "delete": "op-rootful-lab-permitted-delete-container",
+        "matched_originals": 7
+      },
+      "sandbox": {
+        "create": "op-rootful-lab-permitted-create-sandbox",
+        "delete": "op-rootful-lab-permitted-delete-sandbox",
+        "matched_originals": 11
+      }
+    },
+    "empty": {
+      "container": {
+        "create": "op-rootful-lab-empty-create-container",
+        "delete": "op-rootful-lab-empty-delete-container",
+        "matched_originals": 7
+      },
+      "sandbox": {
+        "create": "op-rootful-lab-empty-create-sandbox",
+        "delete": "op-rootful-lab-empty-delete-sandbox",
+        "matched_originals": 11
+      }
+    }
+  },
+  "independent_ruleset_readback": {
+    "permitted": {
+      "source_ipv4": "198.18.64.2",
+      "total_owner_rules": 19,
+      "exact_lab_destination_accepts": [
+        [
+          "forward",
+          "tcp",
+          28443
+        ],
+        [
+          "forward",
+          "udp",
+          28444
+        ],
+        [
+          "input",
+          "tcp",
+          28443
+        ],
+        [
+          "input",
+          "udp",
+          28444
+        ]
+      ],
+      "explicit_drop_rule_count": 4
+    },
+    "empty": {
+      "source_ipv4": "198.18.64.2",
+      "total_owner_rules": 15,
+      "exact_lab_destination_accepts": [],
+      "explicit_drop_rule_count": 4
+    }
+  },
+  "scope": "The four TCP/UDP services run inside the disposable guest and are reached via its test-owned veth. Production Sandbox and prepared-rootfs application behavior is observed under a two-entry and an empty allowlist. Authenticated public OCI control is tested separately in the same guest. No external hosts or arbitrary workload are part of this run."
+}

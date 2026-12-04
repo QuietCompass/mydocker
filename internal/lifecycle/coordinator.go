@@ -59,12 +59,14 @@ type sandboxActionSemantic struct {
 
 // containerCreateSemantic excludes operation identity while preserving argv and environment order.
 type containerCreateSemantic struct {
-	SandboxID   domain.SandboxID   `json:"sandbox_id"`
-	ContainerID domain.ContainerID `json:"container_id"`
-	AttemptID   domain.AttemptID   `json:"attempt_id"`
-	Process     domain.ProcessSpec `json:"process"`
-	ImageDigest string             `json:"image_digest,omitempty"`
-	RootFS      string             `json:"rootfs,omitempty"`
+	SandboxID   domain.SandboxID                `json:"sandbox_id"`
+	ContainerID domain.ContainerID              `json:"container_id"`
+	AttemptID   domain.AttemptID                `json:"attempt_id"`
+	Process     domain.ProcessSpec              `json:"process"`
+	ImageDigest string                          `json:"image_digest,omitempty"`
+	RootFS      string                          `json:"rootfs,omitempty"`
+	RootfsView  *domain.AttemptRootfsViewSpec   `json:"rootfs_view,omitempty"`
+	Workspace   *domain.WorkspaceAttachmentSpec `json:"workspace,omitempty"`
 }
 
 // containerActionSemantic is the canonical payload for start and delete requests.
@@ -198,6 +200,12 @@ func eventResourceState(tx state.Tx, target operation.Target) ([]operation.Targe
 			return nil, 0, 0, err
 		}
 		return containerEventResources(record.ContainerAttempt), record.ContainerAttempt.Container.Status.Generation, record.ContainerAttempt.Container.Status.ObservedGeneration, nil
+	case operation.TargetWorkspace:
+		record, err := tx.GetWorkspace(domain.WorkspaceID(target.ID))
+		if err != nil {
+			return nil, 0, 0, err
+		}
+		return []operation.Target{target}, record.Workspace.Generation, record.Workspace.Generation, nil
 	default:
 		return []operation.Target{target}, 0, 0, nil
 	}
@@ -358,34 +366,60 @@ func lifecycleStageRank(stage operation.Stage) int {
 		return 5
 	case operation.StagePrepareStreams:
 		return 6
-	case operation.StageCreateProcess:
+	case operation.StageExecutorNewborn:
 		return 7
-	case operation.StagePrepareNamespaces:
+	case operation.StageExecutorNamespaces:
 		return 8
-	case operation.StageJoinNamespaces:
+	case operation.StageExecutorNamespacePin:
 		return 9
-	case operation.StagePrepareRootfs:
+	case operation.StageSnapshotPrepare:
 		return 10
-	case operation.StageAttachCgroup:
+	case operation.StageOverlayMount:
 		return 11
-	case operation.StageReleaseStartGate:
+	case operation.StageCreateProcess:
 		return 12
-	case operation.StageSignalProcess:
+	case operation.StagePrepareNamespaces:
 		return 13
-	case operation.StageObserveProcess:
+	case operation.StageReserveIP:
 		return 14
-	case operation.StageTeardown:
+	case operation.StageCreateLink:
 		return 15
-	case operation.StageTransition:
+	case operation.StageAttachBridge:
 		return 16
-	case operation.StagePersistState:
+	case operation.StageConfigureNetwork:
 		return 17
-	case operation.StageRollback:
+	case operation.StageConfigureFirewall:
 		return 18
-	case operation.StagePersistResult:
+	case operation.StageVerifyNetwork:
 		return 19
-	case operation.StageComplete:
+	case operation.StageJoinNamespaces:
 		return 20
+	case operation.StageBundlePrepare:
+		return 21
+	case operation.StagePrepareRootfs:
+		return 22
+	case operation.StageAttachCgroup:
+		return 23
+	case operation.StageAdmitIO:
+		return 24
+	case operation.StageReleaseStartGate:
+		return 25
+	case operation.StageSignalProcess:
+		return 26
+	case operation.StageObserveProcess:
+		return 27
+	case operation.StageTeardown:
+		return 28
+	case operation.StageTransition:
+		return 29
+	case operation.StagePersistState:
+		return 30
+	case operation.StageRollback:
+		return 31
+	case operation.StagePersistResult:
+		return 32
+	case operation.StageComplete:
+		return 33
 	default:
 		return -1
 	}

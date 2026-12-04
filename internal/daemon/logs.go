@@ -575,6 +575,7 @@ func isNilLogSource(source LogSource) bool {
 }
 
 // LogsAfter verifies the requested Attempt against authoritative metadata, resolves by identity, and projects only frame data.
+// Explicit quota intent is refused before legacy discovery; bounded output requires its four-state endpoint.
 func (service *Service) LogsAfter(ctx context.Context, requestContext v1.RequestContext, request v1.ListLogsRequest) ([]v1.LogFrame, error) {
 	if err := validateReadCall(ctx, requestContext); err != nil {
 		return nil, err
@@ -594,6 +595,9 @@ func (service *Service) LogsAfter(ctx context.Context, requestContext v1.Request
 	}
 	if string(pair.Attempt.ID) != request.AttemptID {
 		return nil, v1.NewError(v1.CodeFailedPrecondition, "attempt_id", "does not identify the Container's canonical Attempt")
+	}
+	if pair.Container.Spec.Limits.OutputSpoolLimitBytes != nil {
+		return nil, v1.NewError(v1.CodeFailedPrecondition, "logs.quota", "explicit output quota requires the quota log endpoint")
 	}
 	identity := logstore.Identity{ContainerID: pair.Container.ID, AttemptID: pair.Attempt.ID}
 	source, err := service.logs.Locate(ctx, identity)

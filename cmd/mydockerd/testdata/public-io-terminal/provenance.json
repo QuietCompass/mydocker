@@ -1,0 +1,8 @@
+{
+  "scope": "Immutable R1 failed-run config used only as offline protocol input; no live PID/path authority",
+  "archive": "/home/steven/.codex/worktrees/m5-public-io/acceptance-public-io-low-impact-20261030-r1/root-failure-originals.tar.gz",
+  "archive_sha256": "54502a2592c557bd9bc45f620c56a529c414635998606e0be32b74e0d7ef30a5",
+  "member": "m5-io-b/r/owners/916859776e1bf9fa1b871eddc48e238ee82f33226319d0b8f875030de5e3a652/shim.json",
+  "member_sha256": "9bc7b2259c7d8bc297c9395dbae7b45abeaf5f4cbf82fbfb34443ed1e64cbdb5",
+  "r1_native_passed": false
+}

@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "bb3d27e4-fb84-4e01-9f11-0a3097255b4a",
+    "candidate": "9865a8b0cba23d876fbf6b7d5001e981acc647ff",
+    "gate": "public-executor-running-reconnect-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "c5889547-e167-4f64-84b5-0d2d259e8a31"
+  },
+  "native_exit": 0,
+  "archive_sha256": "20fe6824794fb6ef26e0733c10992413e8cbe0a14e56b5d3db9e090a21739053",
+  "verified": {
+    "create": {
+      "id": "op-smoke-create",
+      "type": "create",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "start": {
+      "id": "op-smoke-start",
+      "type": "start",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "same_running_incarnation": {
+      "process": {
+        "verified": true,
+        "handle": "v1:process:69b303ab4c2ef6bf23acf36d",
+        "evidence": "sha256:240a7710a2bf0798e4ae66e48d3157ed12be0ea1a3dc1aba1110f05edd859f01"
+      },
+      "streams": {
+        "stdout": "v1:stream:stdout:6d059cec05e1a5eb290366ab",
+        "stderr": "v1:stream:stderr:bd68daaade7f1bafe1d7110c"
+      },
+      "wrapper_sha256": "daf0f50f48d2763be35f4ddb74e0ab604d663aaf7155000cdf19c72ec000814a",
+      "child": {
+        "handle": "external-executor-ce6b67305c7ad9f4db1dd85ed792ee1ffa6b9bcb108c4b11e474dd3894b477b6",
+        "evidence_sha256": "3e0a3b60308db94ef5d71fec8294d34d762a922cc5ef0b0a25868e7b8f4495b6"
+      },
+      "netns_receipt_sha256": "479a54a99b052d0323cc9394a63e8598fbd537fb5c23a7b4926421d9ff0b241f",
+      "netns_inode": 4026532273,
+      "application_incarnation": "76b703a4148a350b38e56f06cbb9a4bf18e92918d57eb7d2",
+      "receipt_sha256": {
+        "attempt_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+        "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+        "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+        "init_process": "505f362e05f25ec31ccbfdee2d840bd3a72c14dd2a9d65591ec57d225aa890b8",
+        "pid_namespace": "335e5dff438655b58d1570ae78516c2957218eda727063676489ba72a94c21e4",
+        "mount_namespace": "afecda74a01d20e399abafdd0cb78abac84e91cf855df71a3af65928ba1a2a46",
+        "mount_namespace_pin": "5fc687bcaf9e79972ab2ea3b2b30a68ed7e3b59bbb934bb543c85a280a96bd84",
+        "snapshot": "883ccf966370f9324114e1e767853f67046d630f9bdba1d5106fd53a7662de5d",
+        "overlay_mount": "57b3a5c50d080517a2c41bb1c98d52f850da29b739bc09ddcfcb05f41577bfa0",
+        "bundle": "f80711a1177fa9e13818bbc88d716ddbe8efeb3773758f3cd65e8f77b4728c8b",
+        "rootfs_mount": "03485e7ea9dbc705b5d4095fbf8be90a7e23127a5d932216c6a18b598f057d41"
+      },
+      "verified_present_before_after": [
+        11,
+        11
+      ]
+    },
+    "stop": {
+      "id": "op-smoke-stop",
+      "type": "kill",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none",
+      "verified_request_fingerprint_sha256": "f401cdeb9cb5c06d3d3e67b52deb52e3945800f4ee4739339c14f9aa899f5709",
+      "termination_policy": {
+        "signal": "SIGTERM",
+        "grace_period": 5000000000,
+        "escalation_signal": "SIGKILL"
+      },
+      "last_observation": {
+        "operation_id": "op-smoke-stop",
+        "event_sequence": 40,
+        "reason": "none"
+      }
+    },
+    "wait": {
+      "satisfied": true,
+      "phase": "stopped",
+      "outcome": {
+        "presence": "captured",
+        "exit_code": 0,
+        "oom": "false",
+        "started_at": "2026-12-02T20:30:10.017062206Z",
+        "finished_at": "2026-12-02T20:30:22.780885642Z",
+        "running_duration_ns": 12763823489
+      }
+    },
+    "delete": {
+      "id": "op-smoke-delete",
+      "type": "delete",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "absent": 11
+  },
+  "native_log": [
+    "--- PASS: TestNativePublicExecutorRunningReconnect (34.42s)"
+  ],
+  "diagnostic": {
+    "daemon_log": [
+      {
+        "time": "2026-12-02T20:29:59.45865978Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:29:59.459188366Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:29:59.479949666Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      },
+      {
+        "time": "2026-12-02T20:30:00.156647749Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:30:00.156894136Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:30:13.568482683Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      },
+      {
+        "time": "2026-12-02T20:30:19.623545619Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:30:19.623959833Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:30:33.149380315Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      }
+    ],
+    "actor_log": [
+      "accept unix /m5e/controller/actor.sock: i/o timeout",
+      "context canceled",
+      "actor journal retains original uncertainty"
+    ],
+    "absent_guest_members": [
+      "stop-followup-observation.json"
+    ]
+  },
+  "guest_member_sha256": {
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stderr": "9c328360a2dd9e46a622a0491e9d2736fd3afb88f931b2788ce97f9abb27eb76",
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stdout": "53984ac89fe37695312280ae6acce74ace45d8d01ad558f40175d5fa57e9ee24",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "m5e/evidence/actor.log": "5842f967bc122fba4ed77dd120ff14ed24d4c0f6f99f264b40aee0ca0f190b7c",
+    "m5e/evidence/application-ready.json": "3b51f5a16f14d97ed9b160f9e15cd029a94d7c9f90f59ca2abcc8fd2c389e6d3",
+    "m5e/evidence/created-state.json": "22f896fcacea414e378535183b5e26cf2b5ed0ca9908bf1a5eed222146a907c1",
+    "m5e/evidence/created.json": "92ec5c4d97ae262ddc530525933b12c08e28caecc583f2cdead4f16bc7541e45",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/environment.json": "1b8af7bcce369cc0fe1e6ebe7e98a39209e9fb766ef9a0dc48a9ffc0936a5761",
+    "m5e/evidence/present.json": "1b8cb2c24b4c9ed0435e8364d76488398e6c6f7fedf8afb56db2861353f384a7",
+    "m5e/evidence/public-wait.json": "fe2a42f5bad29905e6b344dd146d60305f93f29a9c35611765d2a93b89ae2161",
+    "m5e/evidence/reconnect-after-present.json": "1b8cb2c24b4c9ed0435e8364d76488398e6c6f7fedf8afb56db2861353f384a7",
+    "m5e/evidence/reconnect-after-state.json": "92ee3f499bc066256b3bc331d51343d2c000f4fd25f2dcdd1db69191352d5ddd",
+    "m5e/evidence/reconnect-after-summary.json": "827851a98b0d487e8c06b6b1ad1684087b5d015f524d7e0c6313061c3d2e45fb",
+    "m5e/evidence/reconnect-before-present.json": "1b8cb2c24b4c9ed0435e8364d76488398e6c6f7fedf8afb56db2861353f384a7",
+    "m5e/evidence/reconnect-before-state.json": "92ee3f499bc066256b3bc331d51343d2c000f4fd25f2dcdd1db69191352d5ddd",
+    "m5e/evidence/reconnect-before-summary.json": "827851a98b0d487e8c06b6b1ad1684087b5d015f524d7e0c6313061c3d2e45fb",
+    "m5e/evidence/result.json": "015b9256f2e2f8a2a8f1a7fb993d8f8eb4c75c28c9d8b7cc5cbd9aada685cd83",
+    "m5e/evidence/sandbox.json": "ce5a1606922d42abb41bc1bf4520615bba6d98943596353083f5e08298c8213a",
+    "m5e/evidence/started.json": "1a7933a36f38abce65d1f1c51ca503e3a6deb1fded65a702e99ae3d84122c1e7",
+    "m5e/evidence/stop.json": "62f5efc3d73d2596796d50b648fa0e288a1833e329931624d5598ba6c4883b35",
+    "m5e/evidence/terminal.json": "fe2a42f5bad29905e6b344dd146d60305f93f29a9c35611765d2a93b89ae2161",
+    "opt/m5-public-executor/evidence/native-invocation.json": "65f6f1adf64003e41ddaa1f55902c87dfa2a9279d35253907e8e27ddc9f771db",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "m5_complete": false,
+  "input_manifests": {
+    "SHA256SUMS": "a43f3a1863116cdc3306ae4cfad029440418fa90b8f359fa423469cb3dafa9ac",
+    "SHA256SUMS.after-elf": "3242a581b061fec796ce9c72f0f9e5e20776802d4c1fe242f759953d84b14b47"
+  },
+  "results_directory": "public-executor-reconnect/r4",
+  "result_manifest_sha256": "b7d7d70e4d8995f6086680e694ac72eb5f4117b697341f496bfecae2625350ff",
+  "result_file_count": 13,
+  "audit_sha256": "5196ce0e2fcf7d433da5642898b553da663ead8c6560a3281f5bc403eebdbf43",
+  "driver_exit": 0,
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "lock_reacquired_and_released": true,
+    "active_acceptance_runners_at_audit": 0,
+    "samples": 7,
+    "limits": {
+      "cpu.max": "100000 100000",
+      "memory.max": "1610612736",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+    },
+    "memory_peak_bytes": 1102401536,
+    "tasks_peak": 41,
+    "oom": 0
+  },
+  "native_duration_seconds": 34.42,
+  "closed_disk_supplement": {
+    "directory": "public-executor-reconnect-r4-stop",
+    "manifest_sha256": "1c2384ac384091367293fac181d2ecc1dc25dd3844091999eabe7749470b91e6",
+    "file_count": 8,
+    "original_file_sha256": {
+      "event-37.json": "ef766a4d8a4986f4c6b49e646319cb6b8b4dfbfc742378bdab849bcf1e8a0526",
+      "event-38.json": "135e692ea1de9d72f81283ea973259cfeda250ab8d57d5c163959c4328e22657",
+      "event-39.json": "769504bf1c6b6fad855a03085fa992048aceb2684318c764f8a43e22b07d1bcf",
+      "event-40.json": "108183e76886aaec37cdddc817f7486a7580d86f856bbb8ad29b16864cf050b1",
+      "offline-stop.json": "abdba627864e30a43cd111ba7e629eeda5f7f076d2d20c1a85f9ad385c5ffa7a",
+      "r12-start-terminal.py": "62c88fef88dda1a17199080bdf45c7b9dc02c85852b61c08c9fee498f5361178",
+      "reconnect-r4-stop-disk.py": "a9a1622a3bee3406edf1ed4e53aadbf7c951fb399b8feccf952e31d7ae9e698a",
+      "stop-operation.json": "2393964167fe1205ab271d4918e0ee077b8695c9d2d6a411cfcf56b3a3294e6b"
+    },
+    "state_payload_sha256": "a2510d49207beff9b1f31d44085c098d1971b40a87728f07446776f4c1003f34",
+    "original_disk_sha256": "0c39678f15e27433478a7f208489f5fd11eefd11a7d169a3789d31063b94a013",
+    "read_only": true,
+    "disk_metadata_unchanged": true,
+    "reads": 54,
+    "bytes_read": 3407984,
+    "max_read_bps": 5242880,
+    "max_iops": 128,
+    "stop_operation_id": "op-smoke-stop",
+    "event_sequence": [
+      37,
+      38,
+      39,
+      40
+    ],
+    "initial_delivery": {
+      "signal": "SIGTERM",
+      "identity_evidence_sha256": "ccd07c4c55f5984f28873301e6443501e80c71474f88eac6304be1c3e4f3e1b9",
+      "delivered": true,
+      "delivered_at": "2026-12-02T20:30:22.766908443Z"
+    },
+    "signal_evidence_recomputed_from_original_child": true,
+    "verified_signal_deliveries_for_this_operation": 1,
+    "escalation_deadline": "2026-12-02T20:30:27.766908443Z",
+    "stop_completed_before_escalation_deadline": true,
+    "escalation_delivery_observed": false,
+    "original_owner_terminal": {
+      "reason": "child_exit",
+      "recorded_at": "2026-12-02T20:30:22.780892101Z",
+      "child_exit": {
+        "exit_code": 0,
+        "oom": "unknown"
+      },
+      "checksum_sha256": "8e7f6627fa5f43853fb7a5c313e05ade61164b5fccf7e6bae9d3b8443fd46794",
+      "sha256": "9f0be50a28413f2734a7d70a70513eba0f828e9ae68d2918b228e003d8a79e0b"
+    },
+    "original_actor_last_journal_record": {
+      "index": 62,
+      "phase": "actor-unknown",
+      "sha256": "2c5b7d43756fc14bccf86d98a60ee1ba05a504d5794b502705adf440309fe3c0",
+      "checksum": "038c53f8cb8056b60678eadd015d17d1057a6111e3718dec7b7b47f4408b652e",
+      "reason": "actor service ended with original Attempt owners"
+    },
+    "immutable_attempt_records_after": 0,
+    "retained_owner_directory_entries": [
+      "shim.json",
+      "terminal.json",
+      "workload.log"
+    ]
+  },
+  "evidence_limits": [
+    "单次 SIGTERM 送达有该操作的唯一持久检查点，摘要与原 E 身份、信号及送达时刻相符；公开 Wait 和 Stop 终态均在升级期限前确认。原件没有独立的内核信号系统调用计数器。",
+    "Delete 后 11 项受管原件均获 verified absent，原 state 没有 Container/Attempt 记录。关闭盘另保留 shim.json、terminal.json 和 workload.log；actor 结束时最后一条 journal 为 actor-unknown，原文载明服务结束时仍持有原 Attempt owners。",
+    "本轮同时包含正常退出排序与按回复更新时限的改动，成功覆盖该组合。R3 失败的具体子步骤仍未取得独立证据。"
+  ]
+}

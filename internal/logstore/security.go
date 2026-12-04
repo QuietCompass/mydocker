@@ -82,6 +82,12 @@ func validateSecurePath(files FilePrimitives, path string) (os.FileInfo, error) 
 
 // validateOpenedFile proves that the opened descriptor is the same private regular file seen through the path.
 func validateOpenedFile(files FilePrimitives, path string, before os.FileInfo, file File) error {
+	return validateOpenedLog(file, before, func() (os.FileInfo, error) { return files.Lstat(path) })
+}
+
+// validateOpenedLog ties a writable descriptor to the current directory entry
+// and any original observation using the caller's own lookup authority.
+func validateOpenedLog(file File, before os.FileInfo, inspect func() (os.FileInfo, error)) error {
 	opened, err := file.Stat()
 	if err != nil {
 		return fmt.Errorf("%w: inspect opened log descriptor: %v", ErrUnsafePath, err)
@@ -89,7 +95,7 @@ func validateOpenedFile(files FilePrimitives, path string, before os.FileInfo, f
 	if err := validateOwnedMode(opened, 0o600, false); err != nil {
 		return fmt.Errorf("%w: opened log descriptor: %v", ErrUnsafePath, err)
 	}
-	after, err := files.Lstat(path)
+	after, err := inspect()
 	if err != nil {
 		return fmt.Errorf("%w: re-inspect log path: %v", ErrUnsafePath, err)
 	}

@@ -16,10 +16,10 @@
 | M1 生命周期基础 | Verified | 纯领域模型、状态及 operation 契约 |
 | M2 隔离与 cgroup v2 | Verified | rootful 隔离、资源强制执行与 OOM 证据已通过一次性 KVM 验收 |
 | M3 守护进程与本地 API | Verified | 精简 provider 的 daemon/API/CLI/launcher/恢复与 rootful 生命周期已验收 |
-| M4A 镜像与内容 | Not started | OCI Image Layout 导入、内容寻址与 layer unpack |
-| M4B 文件系统与 Snapshot | Not started | OverlayFS snapshot、rootfs、mount 与 bundle |
-| M4C Sandbox 网络 | Not started | 稳定的 netns、veth/bridge、IPAM 与 port mapping |
-| M5 监督与可靠性 | Not started | 重连、崩溃一致性、压力/故障覆盖 |
+| M4A 镜像与内容 | Verified | 指定 revision 已通过 OCI 导入/content/unpack 的一次性 KVM 正确性验收；非 Measured |
+| M4B 文件系统与 Snapshot | Verified | 指定 revision 已通过真实 OverlayFS/image-to-process 的一次性 KVM 正确性验收；非 Measured |
+| M4C Sandbox 网络 | Verified | 指定 revision 已通过六个真实网络场景及独立 cold/warm 调试证据门；非 Measured |
+| M5 监督与可靠性 | In progress | `327915b9` 的单节点可靠性已达 Verified，16 项正式场景全部通过。未知仓库及模型代码的完整准入仍开放。 [验收范围](m5-final-327915b.md) |
 | M6 性能与发布基线 | Not started | 实测基线与证据驱动的优化 |
 | C0 派生 mycluster | Not started | 仅在运行时通过门槛后创建 `mydocker-cluster` 分支 |
 | C1 控制面基础 | Not started | API/存储/控制器/代理基础 |
@@ -27,6 +27,17 @@
 | C3 协调与幂等性 | Not started | 在重试下实现期望/实际状态收敛 |
 | C4 故障恢复 | Not started | Lease、节点故障、重新调度、MTTR |
 | C5 集群性能 | Not started | 规模/E2E 基线与受控优化 |
+
+Coding Agent readiness 是跨 M4C–M6 的 workload gate，不是新的 daemon、分支或集群
+里程碑：M4C 提供网络强制原语，M5 完成长期 Executor、流/Workspace/安全与恢复契约，
+M6 才建立 Agent workload 基线。详见
+[Coding Agent 工作负载与执行契约](features/coding-agent-workloads.md)。
+
+M4A/M4B 的 `Verified` 严格绑定 commit
+`1531ed4d130803e7fb08240ad3eb4e00da51f1ce` 和 run
+`m4ab-1531ed4-20260903t1442z`；它不会自动覆盖后续未验收的 revision、性能或生产
+安全性。证据哈希见
+[rootful 验收记录](../integration/rootful/README.md#m4am4b-2026-09-03-正式验收记录)。
 
 ## M0：仓库初始化
 
@@ -324,7 +335,37 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 
 ## M4A：镜像与内容
 
-**状态：** Not started。
+**状态：** Verified（仅限 commit `1531ed4d130803e7fb08240ad3eb4e00da51f1ce`
+的正确性范围）。Linux/sha256 OCI Image Layout 的本地导入、content store、
+tar/tar+gzip layer unpack、持久 Image/reference/operation、公共 API/CLI 和 evaluator
+证据链已通过非特权 race/故障测试，并在 2026-09-03 的全新一次性 KVM
+中通过真实存储正确性门。该 run 的 cold/warm image-import 原始记录均通过 harness
+baseline eligibility 门，但每个场景只有一个正式样本，尚未建立稳定、可重复的
+M4A 性能 baseline，所以不是 `Measured`。证据位置见
+[正式验收记录](../integration/rootful/README.md#m4am4b-2026-09-03-正式验收记录)。
+
+### 当前实现
+
+- `internal/content` 使用 owner-bound directory descriptor、流式 digest/size 校验、
+  `RENAME_NOREPLACE`、文件及目录同步发布不可变 blob；并发相同 digest 只保留一个完整对象。
+- `internal/unpack` 按 manifest 顺序应用安全 tar/tar+gzip、whiteout/opaque、symlink/
+  hardlink 和 mode/owner 语义；DiffID 与递归 ChainID 必须一致，不同压缩表示必须重新
+  解码证明 DiffID 后才能复用相同 chain。
+- `internal/image` 只从 daemon 配置的 opaque OCI Layout catalog 读取来源，最后以一次
+  state 事务发布 available Image 与 operation 结果；reference、删除保护、exact replay、
+  active import recovery 和 schema-v4 migration 已有测试。不存在的 reference 删除会
+  固化为 `image_reference` target 的持久 `noop`，不会在重试时跟随后来创建的映射。
+- M4A 私有存储子目录在创建和 EEXIST 重开后都同步父目录；旧 file schema 拒绝 M4A
+  词汇偷渡，StorageM4A profile 只允许可恢复的 active import，delete 必须原子终态。
+- UDS v1、`pkg/client`、JSON CLI 实现 `ImportImage`、`EnsureImage`、`GetImage`、
+  `ListImages`、`RemoveImage`。`EnsureImage` 返回 path-free storage inventory：压缩
+  descriptor 的 logical/unique bytes，以及 final-chain unique-inode 的 apparent/
+  allocated bytes 和 inode 数。
+- `mydocker-eval` 的 schema-v2 image-import 场景保留调用方 span、daemon 单调阶段、
+  immutable 输入和权威 inventory，并计算声明为 compressed-descriptor basis 的
+  `content_dedup_ratio`。raw-v5 还保存 daemon 观测的 image root 与 OCI layout storage
+  provenance；只有该 provenance 缺失、无效或未覆盖当前 layout 等资格条件不满足时，
+  才会被标为 baseline-ineligible。初始样本资格不等于可重复性能基线。
 
 ### 功能目标
 
@@ -368,12 +409,34 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 
 ## M4B：文件系统与 Snapshot
 
-**状态：** Not started。
+**状态：** Verified（仅限 commit `1531ed4d130803e7fb08240ad3eb4e00da51f1ce`
+的正确性范围）。纯 Go、临时文件系统与注入 host-ops 的正确性、回滚和恢复测试
+已覆盖；2026-09-03 的全新一次性 KVM 又通过真实 OverlayFS mount、镜像
+workload 与 image-to-process 正确性门，并封存通过各自资格门的 lifecycle/filesystem
+原始记录。每个场景只有一个正式样本，尚未建立稳定、可重复的 filesystem 性能
+baseline，因此不是 `Measured` 或生产可用声明。
+
+### 当前实现
+
+- `internal/snapshot` 将 M4A 验证过的 chain 作为 immutable lower，为每个 Attempt
+  原子发布独享 upper/work、schema-v1 owner 元数据和结构化 mount spec。
+- `internal/mount` 在 mount syscall 前持久化 owner intent，只接受单一受管 OverlayFS
+  rootfs，并用 `/proc/self/mountinfo` 校验 source/type/options；busy/unknown 时不使用
+  lazy unmount，也不删除可能仍暴露数据的目录。
+- `internal/bundle` 合并已验证 image config 与结构化 Container process，使用 checksum、
+  Attempt owner 和 no-replace rename 原子发布 schema-v1 bundle；当前尚无 UID/GID 切换，
+  因而非空 image `User` 会失败关闭而不会被忽略。
+- engine/API 要求 `image_digest` 与 M3 `rootfs` 恰选其一；镜像缺失或未发布会在生命周期
+  intent 前失败。镜像路径依次持久化 snapshot、overlay、gated init、PID/mount namespace、
+  bundle 与 Attempt 内 rootfs receipt；最终 bundle 绑定实际 namespace receipt，并在
+  rootfs 准备和 workload gate 释放前复核。
+- daemon 按 image、snapshot、mount、bundle、engine 的依赖顺序恢复；未知或所有权不足的
+  目录/mount 只报告并失败关闭。首版没有通用 nested mounts、volume 或 secrets。
 
 ### 功能目标
 
 - 以 M4A 经验证的 unpacked layers 为输入，实现每个 Attempt 的
-  OverlayFS snapshot、rootfs 和嵌套 mount。
+  OverlayFS snapshot 和单一 rootfs mount；通用嵌套挂载留给后续扩展。
 - 实现 mount manager 与 bundle builder，产生供低层 runtime 消费的
   rootfs/bundle，而不让 runtime 解析镜像。
 - 实现版本化 snapshot/mount 元数据、引用与 daemon restart recovery。
@@ -409,19 +472,48 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 
 ## M4C：Sandbox 网络
 
-**状态：** Not started。
+**状态：** Verified（仅限 commit `3dabc377a70dfc147e58ddac9a1b7ce05b47d84c` 的正确性范围）。
+2026-09-07 的独立 correctness/evaluation KVM 门与证据封存均通过；六个真实子场景无 skip，
+cold/warm raw-v8 均为非 baseline 调试证据。完整 hash 见
+[M4C 正式记录](../integration/rootful/README.md#m4c-2026-09-07-正式验收记录)。不是 `Measured`
+或 hostile-workload 安全声明，也不自动覆盖后续 M5 修改。
+
+### 当前实现
+
+- 公共 API/domain 分离 `control_port_mappings`、`preview_port_mappings` 与
+  `egress_allowlist`，拒绝含糊的历史 `port_mappings` 权限语义。
+- FileStore schema v8 持久精确策略与 network allocation。v1–v5 可迁移为无
+  bridge allocation；v6/v7 只有在不含旧 generic mapping 或新策略字段时才可迁移，
+  避免隐式授权升级。
+- `internal/network` 已实现不可变 catalog、并发分配、owner/dependency-bound receipt、
+  类型化 rtnetlink 和 nftables Linux `HostOps`；它不组装 shell 命令。
+- 生产 `mydockerd --network-config` 安全加载 schema-v1 operator catalog，在 UDS
+  绑定前完成 preflight/reconcile；control/preview 的地址权限与精确 protocol/host-port
+  权限必须成对配置；bridge、forwarding/IPv6 sysctl 由 operator 预先管理。
+- slim launcher 仅在重新验证 owner/process/cgroup/namespace receipt 后向网络动作提供
+  短生命、`CLOEXEC` 的 network namespace FD；清理与恢复按精确 host identity
+  失败关闭，tombstoned allocation 只能依据 receipt/Sandbox intent/namespace 证据重建权限。
+- 默认关闭的 production rootful 组合套件与 `mydocker-eval` schema-v5/raw-v8
+  cold/warm network-lifecycle 场景已实现，并在上述 revision 产生正式通过证据。
+- 同一 FileStore 内的 publication 冲突原子拒绝，但当前没有跨 daemon crash 的宿主
+  listener lease；operator 必须分配专用且已确认空闲的 publish 地址/端口。
 
 ### 功能目标
 
 - 实现由 keeper 持有的 Sandbox network namespace、veth/bridge、本地并发 IPAM、
-  routes、DNS inputs 和 port mappings。
+  routes、DNS inputs，以及分离的 control/preview publication 与 default-deny egress。
 - 将网络所有权、持久化状态、生命周期回滚及 daemon recovery 集成。
+- 为 Coding Agent 场景区分 host-private Executor control endpoint、显式 preview port 与
+  outbound egress attachment；mydocker 只负责 L3/L4 强制和防绕过，域名/L7/secret
+  proxy 由外部 Gateway 持有。
 
 ### 正确性验收
 
-- netns、IP uniqueness、route、DNS 和 port mapping 行为测试在受控环境中通过。
+- netns、IP uniqueness、route、DNS 和 control/preview/egress 行为测试在受控环境中通过。
 - 顺序 Attempts 保持 Sandbox 网络身份。
 - 并发 IPAM 请求具有唯一性和幂等性。
+- 默认拒绝 egress、未授权 private/link-local/metadata 目标、control/preview 端口隔离与
+  endpoint 撤销行为均有测试。
 
 ### 可靠性验收
 
@@ -441,7 +533,104 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 
 ## M5：监督与可靠性
 
-**状态：** Not started。
+**冻结版本 `327915b9` 的节点监督、故障恢复和资源泄漏压力门为 Verified。** 有界隔离、Workspace 与数据流逐项留有原件。两次独立百轮和一次实际超过一小时的慢读均通过。完整工作负载准入的剩余条件列在报告末尾。 [同版裁定与原件](m5-final-327915b.md)
+
+### 历次验收记录
+
+上一版 `b652ce0e` 修复 FileStore 响应丢失后的 OOM 终态核对后，固定 Executor 与子命令的隔离、六项进程与持久化故障、四项端口与 Workspace 场景，以及两项压测都取得同版原件。完整引用域与不受信工作负载准入仍待验证。[上一版 M5 验收](m5-final-b652ce0.md)
+
+2026-12-01，顺序生命周期压力门在 `63177d02` 的受限本地 KVM 通过。
+32 次 prepared-rootfs Attempt 已完成并清理。随后 `07a15994` 在同上限通过 100 次
+Attempt、14 次重开检查及 303 个终态 operation 的独立核对。独立的公开 OCI Executor 门在
+`f95e3a36` 成功启动 actor 和 daemon、导入 OCI 镜像并创建 Sandbox，随后
+Container Create 失败。空 AppArmor namespace 与策略首次加载的检查已修复并
+通过定向测试。在 `660b75e4` 的独立复验中，原始 PID1 已创建，首次握手收到 EOF。
+`2cfcbb3b` 记录了 PID1 设置控制管道写入期限失败。修复后，`9be33be6` 已取得 PID1 回执，
+完成快照和 overlay，Create 在 bundle 阶段失败。后续 `1d2528ea` 的 bundle 与 rootfs 元数据已完成。`cf53a7af` 的原始 PID1 在准备执行器文件时返回 `invalid argument`。`7469a81d` 已完成文件与 spool 挂载和根文件系统切换。`9ea9094` 已通过 DNS，公开 Create 在重读私有 devpts 挂载表时失败。修复后，`88562fa8` 的公开 Create 与 11 类资源核验通过，Start 在释放启动门后因打开 cgroup 路径返回 ENOENT 而失败。
+12 月 3 日，`e786d47f` 首次公开 Start 成功，返回 Running 和已验证进程身份。读取应用就绪日志时，配额日志接口缺少可核验的 wrapper 摘要。随后 `e47015c1` 成功读取公开就绪日志，SIGTERM 后 Wait 返回退出码 0。R14 的 Delete 拒绝了测试镜像创建的输出目录名。修正后的 `70a77945` 已清理应用输出，并在原 actor journal 中记录十项私有资源的回收。R15 的公开 Delete 在最后回收 Attempt cgroup 时收到不支持该操作的错误。R16 在 `77508f12` 改为核对原父、子 cgroup 身份和此前的十项回收记录，公开生命周期首次完整通过，11 项原资源在 Delete 后均已确认缺席。独立的稳定 Workspace 源门在 `bac6377c` 通过。
+R17 的 `3302a04e` 收到应用退出码 0，但 Delete 核对原 PID1 身份时失败。
+原盘未记录任何一项资源已释放。R18 在 `4bc3e36c` 上通过完整公开流程，
+修复后的 actor 确认原 PID1 已退出，11 项资源全部回收。30 秒 Attempt 时限的 R1 在终态记录失败，
+R2 捕获 SIGKILL 后在 Delete 失败。R3 在 `873ede72` 上走通完整时限流程，原 supervisor 和公开 Wait
+均记录 SIGKILL，stdout 保留 163 字节、状态为 `unsealed`，Delete 后 11 项资源均确认缺席。[时限 R3 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-attempt-deadline-r3.json)
+公开 OOM 在 `72aaff6b` 的 128 MiB Attempt 中取得原进程的 SIGKILL 和内核 OOM kill 计数。公开 Wait 返回 `oom=true`，删除后 11 项资源均确认缺席。来宾测试退出 0，原驱动因存储与公开响应的版本字段比较错误退出 1，同包更正审计退出 0。[OOM R2 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-oom-r2.json)
+
+双盘 I/O 首轮在挂载预检阶段失败。R2 通过预检，在 Create 阶段查明数据盘上的 shim 缺少执行位，已修正测试副本的权限。[R2 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-io-r2.json)
+R3 在 `9865a8b0` 核实了六类来源和两盘的四项 I/O 限额，Running 时重开、Stop、Wait 和 Delete 均成功。随后 Sandbox 已删除，daemon 重开时无法核验原 Attempt cgroup 的缺席。[R3 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-io-r3.json)
+R4 在 `85ae337c` 通过无 Workspace 的公开 Executor 双盘 I/O 验收。删除后重开的 daemon 核实原 cgroup 缺席，FileStore 保留原 Create 的 12 份收据与逐项匹配的 Delete 释放记录。[R4 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-io-r4.json)
+公开 OCI 的同 boot Running 重连在 `9865a8b0` 通过。原应用在重开后继续运行，收到 SIGTERM 后退出 0，Delete 后 11 项原资源全部确认缺席。[重连原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-reconnect-r4.json)
+已退役 Attempt 的原历史与公开重放在 `3ee8e280` 的真实来宾重启门通过。
+12 月 2 日，`1b30ff73` 在同一来宾 boot 中两次真实杀死并重启 daemon。两次原 workload 自然退出 23，原资源经核实已清理。另在 `10fab2bb` 的真实双 boot 中，
+旧 keeper、init 和 workload 句柄全部拒认，原终态缺席时保留身份未知和原 reservation。
+在 `9ea9094` 上重验的原始日志收尾四个场景全部通过，五个 Attempt 产生三份有效结束记录。
+`88562fa8` 的输出配额门也通过，两路输出共享 128 KiB 上限，写入 16 MiB 后仍可完整核对保留量、丢弃量及停止重开后的记录。
+公开 OCI 的真实 daemon SIGKILL 在 `9865a8b0` 通过。原应用与 11 份收据跨 daemon 进程保持一致，Stop、Wait 和 Delete 均成功。[崩溃原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-oscrash-r1.json)
+
+`e4971b87` 已验证固定慢消费者在丢弃超额输出后仍可取消、重放和按原游标读取，两条输出均有 EOF。同一候选的命令级时限 R4 已确认 5 秒到期的命令收到 SIGKILL，另一命令自然退出 37，两者结束后原 Attempt 继续运行。该候选的八轮连续慢读已在同一 Attempt 通过，保全了 17 个进程、输出与 cgroup 检查点。[八轮原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-stream-stress-r6.json) [命令时限原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-command-deadline-r4.json) [单命令原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-stream-r6.json)
+同一候选的前台 PTY、resize 重放、后台 pipe 与公开会话关闭已通过。[交互原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-interactive-r4.json)
+带 Workspace 的双盘 R5 在原 init 释放后停止。R6 在 `06d4272b` 完成七类来源、双盘限额、卸载后原文件读回与租约退役；重开后十二项原释放记录均匹配，独立 Workspace project 也已回收。[R6 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-workspace-io-r6.json) [R5 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-workspace-io-r5.json)
+同一候选的两次独立 Attempt 也通过了读写转只读验收。第一次原子替换文件，第二次从同一 Workspace 读回新文件；两个 Attempt 各自的 11 项资源都已回收。来宾通过，修正配额诊断字段读法后，同包复核通过，原校验器的失败记录已保留。[跨 Attempt 原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-workspace-retry-r1.json)
+在 `06d4272b` 上，公开 OCI Attempt 带可写 Workspace 运行期间重启来宾，第二次启动拒认四个旧进程句柄。原 daemon 在开放管理接口前拒绝接管，原租约、所有权记录和 70 字节文件仍可核对。该项验证了身份失效时的拒绝接管和数据保留，工作负载自动续跑与遗留资源回收仍无此项证据。[跨重启原件](../integration/rootful/reacceptance/evidence/2026-12-03-public-executor-workspace-crossboot-r3.json)
+[本轮命令、结果和原件](m5-reacceptance-20261023.md#2026-12-01-验收)
+
+2026-10-23 源码恢复和重新验收以[当前记录](m5-reacceptance-20261023.md)为准；
+下方指定 revision 的结论不自动适用于恢复候选。
+
+**状态：** In progress。首个固定 `restricted-v1` 增量的 API/domain、FileStore v9、
+bundle v2/config 绑定、固定策略与实际 bootstrap/exec 已在
+`17a09bbadb523578553baae2789bf1c0a96562f7` 通过非特权门及完整固定安全 VM 套件，
+见 [正式记录](../integration/rootful/README.md#m5-restricted-v1-2026-09-07-正式验收记录)。
+capability discovery、bounded Attempt wait、bounded event watch 与 raw-output completion 已实现；原始日志完成
+增量已在 `72221d97` 的全新 KVM 通过四个场景、清理、严格 gate 和封存，见
+[正式记录](../integration/rootful/README.md#m5-log-completion-2026-09-08-正式验收记录)。
+私有 devpts 和 snapshot/mount 根权限修复已在 `e67a4a3` 的全新 KVM 通过并封存，见
+[正式记录](../integration/rootful/README.md#m5-private-devpts-2026-09-07-正式验收记录)。
+Workspace ext4 持久源在 `4f7f4cf` 的独立 KVM 完成三个真实场景及封存，见
+[正式记录](../integration/rootful/README.md#m5-workspace-source-2026-09-08-正式验收记录)；
+源后端范围不包含公共 API 或挂载。后续 `ba232f64de2ac5a59b010fe5b6618a12212b4361`
+已在新 KVM 完成公共 API、namespace pin、RW/RO mount、跨 Attempt 保留、daemon 重开
+和最终清理的三个真实场景并封存，见
+[挂载正式记录](../integration/rootful/README.md#m5-workspace-attachment-2026-09-08-正式验收记录)。
+原 Attempt 的同 boot 监督重连在 `fd7808fd` 的 fresh KVM 完成两个顺序 Attempt、
+自然 exit 23、原身份/日志保留及清理，见
+[重连正式记录](../integration/rootful/README.md#m5-supervisor-reconnect-2026-09-08-正式验收记录)。
+其 daemon 重开是同一测试进程内的实例重建；OS 进程 crash、reboot 与长期压力仍待验证。
+输出配额在 `715fee8b` 的新 KVM 通过两个二进制输出/共享配额截断场景、Stopped
+重开和最终清理，独立 gate、正常停机与封存均通过，见
+[配额正式记录](../integration/rootful/README.md#m5-output-quota-2026-09-08-正式验收记录)。
+此门不覆盖 Running 重连、nil legacy、OS crash、reboot 或长期压力。
+后续开发树为已接通的 quota 只读端点补齐独立能力声明，并提供保持原 cursor、
+显式 retention gap 和取消语义的 `events.watch`；它不等于实时原始输出 follow。
+本工作树的 [Attempt 执行时限](features/attempt-wall-time.md)已在 `db5c7c8` 的
+全新 KVM 通过三个 prepared-rootfs 正确性场景、原结果重开、独立证据门与清理并封存，
+见[正式记录](../integration/rootful/README.md#m5-attempt-wall-time-2026-09-08-正式验收记录)。
+该 prepared-rootfs 时限增量为 Verified。公开 OCI 的 30 秒 Attempt 时限也已在
+`873ede72` 通过。Workspace、OS crash/reboot 与时限的组合及长期压力仍待覆盖。
+M5 总体仍为 In progress，M6 仍须等待完整 M5 正确性与可靠性门闭合。
+其余安全、流/PTY、Workspace quota/fault/reboot、长期监督与恢复、压力及 Agent 组合门仍待
+完成；首个增量完成不等于本 milestone 或完整 Agent 执行能力目标完成。
+
+开发树新增公共 `managed-oci-io-v1` 的四轴策略、原 FD 全量来源准入、immutable
+IOIntent 与 shim 独立封门，以及 same-epoch 只读恢复和原 cgroup 最后释放。受影响包
+和末轮兼容修正的组合普通验证已完成；双盘四轴公共原生 R1 已运行，
+在 Create 的 DNS runtime 跨 mount namespace 原件校验处失败，未执行 I/O 写入。
+第二轮公共 I/O 仍在 host mount inventory 校验处失败，未生成 IOIntent。
+持久会话原生 R1 的私有 `/dev` 准备失败保留；修复后的 R2 已在 `cde69297`
+通过同 E 下两个固定 pipe/PTY 命令、resize、EOF/关闭和原挂载树恢复。
+这些组件结果不包含任意命令树或完整公共存储准入。restricted-v1 的
+foreign FD/SCM 引用域仍未关闭，
+不能把受管路径覆盖等同 hostile I/O 不可绕过或完整 M5 通过。细节见
+[I/O 限制](features/io-limits.md)。
+
+2026-10-30 后续组件门已有新证据：固定命令树正例 `c818d1f` 的原生/清理/driver
+均通过；固定 E/A/C quota `c74b6eb` 的原生 Retire 已独立校验通过，但原外层
+driver 的身份/版本谓词失败保持原样。公共 I/O 基本生命周期 `8ebdd013` 已通过
+原生和独立证据复核；`68b3a136` 的 daemon-off 与 Stopped-reopen 终态路径均已
+独立复核通过，前者原外层失败保留，后者原生/清理/外层均 0。
+A-loss R1 与修复后 `c6f8a3cd` 的 A+E-loss R3 已通过限定故障安全门，保留 Unknown
+和原四层非零退出，不宣称正常清理。外部 Executor 公共准入、完整引用域和 M5 完成门
+仍未完成。
+详见[重新验收记录](m5-reacceptance-20261023.md)及对应功能文档。
 
 ### 功能目标
 
@@ -450,29 +639,48 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 - 使用 pidfd 或经过验证的后备身份，持久化 exit outcome，并让守护进程
   与 supervisors 重连。
 - 完成崩溃一致的协调和有主孤儿资源清理。
+- 固定 Coding Agent 首版为“一个长期 Sandbox Executor 对应一个 active Attempt”，
+  不放宽现有单 active Attempt 不变量；Gateway 只能通过版本化 API 使用它。
+- 增加 capability discovery、durable wait/watch、可重连 stream、EOF/gap/truncation、
+  output quota、stdin/PTY/resize/signal 和显式 cancel 的契约；命令级协议可先由 Executor
+  提供，不能把 schema 占位或 HTTP 断线描述成已实现行为。
+- 定义独立 Workspace 资源和 hostile-code execution profile；Workspace 不复用 Attempt
+  upperdir，安全门覆盖 UID/GID、capability、`no_new_privs`、seccomp/LSM、devices/mount
+  及 disk/inode/FD/I/O/wall-time/output 限制。
 
 ### 正确性验收
 
 - exit code、signal、OOM、log stream 和 process identity 测试通过。
 - 重连会保留当前 Attempt 和顺序历史。
 - PID reuse/unowned process 测试证明不会意外发信号或收养进程。
+- pipe/PTY、stdin EOF、resize、后台服务加后续前台命令、stream cursor/EOF，以及
+  transport disconnect/command deadline/turn cancel/session close 的区别均通过测试。
+- Workspace 的 mount、跨 Executor retry 保留、rootfs 隔离和最终清理，以及 hostile
+  resource exhaustion/host-path/socket/network escape 测试通过。
 
 ### 可靠性验收
 
 - 守护进程、supervisor 和用户进程崩溃矩阵通过。
 - 每个 setup/teardown/persistence 失败都具有确定性的恢复行为。
 - 长期/重复生命周期压力测试能区分有界缓存与持续泄漏。
+- 高输出、慢消费者、断线重连、cancel race 和 output quota 场景保持内存/磁盘有界，
+  仍可取消且不会把 gap 或 runtime loss 伪装成成功。
 
 ### 度量准备
 
 - 记录每个 Sandbox 的 supervisor 开销及恢复阶段时长。
 - 实现故障矩阵和资源清单趋势采集。
 - 同时定义恢复正确性和时长；绝不单独报告 MTTR。
+- 为 cold Executor readiness、warm command、time-to-first-output、stream reconnect、
+  terminal/cancel convergence 和 output spool 建立逻辑边界；不预填目标数值。
 
 ### 完成条件
 
 - 故障矩阵、重启恢复和资源泄漏压力测试在有记录的环境中达到 Verified，且不存在
   无法解释的、经所有者验证的残留资源。
+- [Coding Agent 工作负载与执行契约](features/coding-agent-workloads.md)中的安全、流、
+  Workspace 和恢复门均有证据后，才可称为适合执行模型生成代码；这不等于多租户、
+  E2B/OpenHands 兼容或生产 SLO 声明。
 
 ## M6：性能与发布基线
 
@@ -482,6 +690,8 @@ lifecycle/daemon restart/OOM 套件均通过。共享 prepared-rootfs 是被明�
 
 - 建立稳定的 benchmark 环境和节点本地发布基线。
 - 度量启动/生命周期、文件系统及内存/资源开销场景。
+- 度量 Agent Executor readiness、warm command、首个输出、重连、取消、workspace I/O
+  与受控端口路径；Gateway 的日志/token 压缩另属中间层评测。
 - 对一个已观测瓶颈进行 profiling，实现一项受控优化，并重复完全相同的 benchmark。
 - 只有正确性/可靠性门槛通过后，才生成明确的发布基线 tag。
 
@@ -694,6 +904,6 @@ samples 及 trace/profiling 状态。
 
 ## 下一里程碑
 
-M2/M3 的范围与一次性 KVM 验收门已闭合。下一里程碑是 M4A：先实现并验证 OCI Image
-Layout 导入、digest/content store 与安全 layer unpack；不要自动把 M3 的共享
-prepared-rootfs 重新命名为 snapshot，也不要提前开始 M4B/M4C 或集群分支。
+M2/M3、指定 revision 的 M4A/M4B 与 M4C 均已闭合各自正确性门；均未达到 M6 的
+`Measured` 基线。下一阶段是 M5 的安全执行、流与交互、独立 Workspace、长期监督和
+故障/压力验收；按独立增量实现并在最终候选上重新验证。集群工作仍须等待 C0 门。

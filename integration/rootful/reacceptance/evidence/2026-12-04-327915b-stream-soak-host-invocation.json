@@ -1,0 +1,15 @@
+{
+  "old_argv": [
+    "public-executor-driver.py",
+    "run"
+  ],
+  "corrected_argv": [
+    "public-executor-driver.py",
+    "run",
+    "--enable-native"
+  ],
+  "native_executed": false,
+  "frozen_configuration_sha256": "a54e3b34b1b028b1899fc4a117f794854bd3baf7ad6269534137a4d987d7ffae",
+  "lock_inode": 1337054,
+  "active_runners": 0
+}

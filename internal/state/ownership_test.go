@@ -21,6 +21,9 @@ func testStateReceipt(t *testing.T, op operation.Operation, kind ownership.Kind,
 	provider := ownership.ProviderLinux
 	if kind == ownership.KindSandboxCgroup || kind == ownership.KindAttemptCgroup || kind == ownership.KindKeeperCgroup {
 		provider = ownership.ProviderCgroupV2
+	} else if kind == ownership.KindNetworkAllocation || kind == ownership.KindNetworkLink ||
+		kind == ownership.KindBridgeAttachment || kind == ownership.KindNetworkConfiguration || kind == ownership.KindFirewallRules {
+		provider = ownership.ProviderNetwork
 	}
 	owner, err := ownership.NewOwnerKey(op.ID, op.Target, domain.InitialGeneration)
 	if err != nil {
@@ -57,6 +60,16 @@ func testStateRollback(t *testing.T, receipt ownership.Receipt) rollback.Record 
 		action = ownership.ActionCloseGate
 	case ownership.KindStreams:
 		action = ownership.ActionCloseStreams
+	case ownership.KindNetworkAllocation:
+		action = ownership.ActionReleaseNetworkAllocation
+	case ownership.KindNetworkLink:
+		action = ownership.ActionDeleteNetworkLink
+	case ownership.KindBridgeAttachment:
+		action = ownership.ActionDetachBridge
+	case ownership.KindNetworkConfiguration:
+		action = ownership.ActionRemoveNetworkConfiguration
+	case ownership.KindFirewallRules:
+		action = ownership.ActionRemoveFirewallRules
 	default:
 		t.Fatalf("receipt kind %q has no direct inverse", receipt.Kind)
 	}
@@ -116,7 +129,11 @@ func testStateProfile(t *testing.T, op operation.Operation) ([]ownership.Receipt
 func testRunningProfileRecord(t *testing.T, op operation.Operation) OperationRecord {
 	t.Helper()
 	op.State = operation.StateRunning
-	op.Stage = operation.StageAttachCgroup
+	if op.Target.Kind == operation.TargetSandbox {
+		op.Stage = operation.StagePrepareNamespaces
+	} else {
+		op.Stage = operation.StagePrepareRootfs
+	}
 	receipts, records := testStateProfile(t, op)
 	record := NewOperationRecord(op)
 	record.HostProfile = HostProfileLinuxM2
@@ -129,59 +146,68 @@ func testRunningProfileRecord(t *testing.T, op operation.Operation) OperationRec
 func putOwnershipOperation(t *testing.T, store Store, record OperationRecord) OperationRecord {
 	t.Helper()
 	desired := record.Clone()
-	if desired.HostProfile == HostProfileLinuxM2 && desired.Operation.State.Active() {
-		intent := desired.Clone()
+	stored := putOwnershipIntent(t, store, desired)
+	return advanceOwnershipOperation(t, store, stored, desired)
+}
+
+// putOwnershipIntent publishes only the side-effect-free operation state so a
+// test can atomically attach other metadata before any acquisition checkpoint.
+func putOwnershipIntent(t *testing.T, store Store, record OperationRecord) OperationRecord {
+	t.Helper()
+	intent := record.Clone()
+	if intent.HostProfile == HostProfileLinuxM2 && intent.Operation.State.Active() {
 		intent.Operation.Stage = operation.StagePersistIntent
 		intent.Rollback = nil
 		intent.Receipts = nil
 		intent.Releases = nil
-		var stored OperationRecord
-		err := store.Update(context.Background(), func(tx Tx) error {
-			var err error
-			stored, err = tx.PutOperation(intent, 0)
-			return err
-		})
-		if err != nil {
-			t.Fatalf("PutOperation(ownership intent setup) error = %v", err)
-		}
-		rollbackIndex := 0
-		for _, receipt := range desired.Receipts {
-			var rollbackRecord *rollback.Record
-			if testStateReceiptNeedsInverse(receipt.Kind) {
-				if rollbackIndex >= len(desired.Rollback) {
-					t.Fatalf("ownership setup receipt %s lacks rollback record", receipt.Kind)
-				}
-				value := desired.Rollback[rollbackIndex].Clone()
-				rollbackRecord = &value
-				rollbackIndex++
-			}
-			stored = appendTestOwnershipReceipt(t, store, stored, receipt, rollbackRecord)
-		}
-		if rollbackIndex != len(desired.Rollback) {
-			t.Fatalf("ownership setup used %d rollback records, want %d", rollbackIndex, len(desired.Rollback))
-		}
-		if stored.Operation.Stage != desired.Operation.Stage {
-			advanced := stored.Clone()
-			advanced.Operation.Stage = desired.Operation.Stage
-			err = store.Update(context.Background(), func(tx Tx) error {
-				var err error
-				stored, err = tx.PutOperation(advanced, stored.Revision)
-				return err
-			})
-			if err != nil {
-				t.Fatalf("PutOperation(ownership final stage setup) error = %v", err)
-			}
-		}
-		return stored
 	}
 	var stored OperationRecord
 	err := store.Update(context.Background(), func(tx Tx) error {
 		var err error
-		stored, err = tx.PutOperation(record, 0)
+		stored, err = tx.PutOperation(intent, 0)
 		return err
 	})
 	if err != nil {
-		t.Fatalf("PutOperation(ownership setup) error = %v", err)
+		t.Fatalf("PutOperation(ownership intent setup) error = %v", err)
+	}
+	return stored
+}
+
+// advanceOwnershipOperation appends the fixture's receipts and inverse
+// descriptors after its intent exists, preserving the production checkpoint
+// ordering while allowing tests to publish bound resource metadata in between.
+func advanceOwnershipOperation(t *testing.T, store Store, stored, desired OperationRecord) OperationRecord {
+	t.Helper()
+	if desired.HostProfile != HostProfileLinuxM2 || !desired.Operation.State.Active() {
+		return stored
+	}
+	rollbackIndex := 0
+	for _, receipt := range desired.Receipts {
+		var rollbackRecord *rollback.Record
+		if testStateReceiptNeedsInverse(receipt.Kind) {
+			if rollbackIndex >= len(desired.Rollback) {
+				t.Fatalf("ownership setup receipt %s lacks rollback record", receipt.Kind)
+			}
+			value := desired.Rollback[rollbackIndex].Clone()
+			rollbackRecord = &value
+			rollbackIndex++
+		}
+		stored = appendTestOwnershipReceipt(t, store, stored, receipt, rollbackRecord)
+	}
+	if rollbackIndex != len(desired.Rollback) {
+		t.Fatalf("ownership setup used %d rollback records, want %d", rollbackIndex, len(desired.Rollback))
+	}
+	if stored.Operation.Stage != desired.Operation.Stage {
+		advanced := stored.Clone()
+		advanced.Operation.Stage = desired.Operation.Stage
+		err := store.Update(context.Background(), func(tx Tx) error {
+			var err error
+			stored, err = tx.PutOperation(advanced, stored.Revision)
+			return err
+		})
+		if err != nil {
+			t.Fatalf("PutOperation(ownership final stage setup) error = %v", err)
+		}
 	}
 	return stored
 }
@@ -212,7 +238,9 @@ func testStateReceiptNeedsInverse(kind ownership.Kind) bool {
 	switch kind {
 	case ownership.KindSandboxCgroup, ownership.KindKeeperCgroup, ownership.KindAttemptCgroup,
 		ownership.KindKeeperProcess, ownership.KindInitProcess, ownership.KindRootfsMount,
-		ownership.KindStartGate, ownership.KindStreams:
+		ownership.KindStartGate, ownership.KindStreams, ownership.KindNetworkAllocation,
+		ownership.KindNetworkLink, ownership.KindBridgeAttachment, ownership.KindNetworkConfiguration,
+		ownership.KindFirewallRules:
 		return true
 	default:
 		return false
@@ -233,6 +261,16 @@ func testStateReceiptCheckpointStage(kind ownership.Kind) operation.Stage {
 	case ownership.KindUTSNamespace, ownership.KindIPCNamespace, ownership.KindNetworkNamespace,
 		ownership.KindPIDNamespace, ownership.KindMountNamespace:
 		return operation.StagePrepareNamespaces
+	case ownership.KindNetworkAllocation:
+		return operation.StageReserveIP
+	case ownership.KindNetworkLink:
+		return operation.StageCreateLink
+	case ownership.KindBridgeAttachment:
+		return operation.StageAttachBridge
+	case ownership.KindNetworkConfiguration:
+		return operation.StageConfigureNetwork
+	case ownership.KindFirewallRules:
+		return operation.StageConfigureFirewall
 	case ownership.KindRootfsMount:
 		return operation.StagePrepareRootfs
 	default:
@@ -560,6 +598,130 @@ func TestMemoryStoreCountsPinnedCreateOwnerAgainstIdentityLimit(t *testing.T) {
 	}
 }
 
+// TestMemoryStorePinsFailedCreateRollbackProof verifies retention cannot
+// tombstone the completed create journal while its no-resource failure history
+// still needs that journal to authorize metadata deletion.
+func TestMemoryStorePinsFailedCreateRollbackProof(t *testing.T) {
+	policy := RetentionPolicy{TerminalOperationLimit: 1, OperationIdentityLimit: 6, EventLimit: 8}
+	store, err := NewMemoryStoreWithRetention(policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sandbox := testReadySandbox(t, "sandbox-pinned-failed-create")
+	pair := testContainerAttempt(t, sandbox, "container-pinned-failed-create", "attempt-pinned-failed-create")
+	sandboxRecord := NewSandboxRecord(sandbox)
+	var pairRecord ContainerAttemptRecord
+	err = store.Update(context.Background(), func(tx Tx) error {
+		var putErr error
+		sandboxRecord, putErr = tx.PutSandbox(sandboxRecord, 0)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("seed retained failed-history Sandbox: %v", err)
+	}
+
+	create := testOperation("op-pinned-failed-create", string(pair.Container.ID))
+	create.Target.Kind = operation.TargetContainer
+	create.Fingerprint, err = failedCreateRequestFingerprint(pair)
+	if err != nil {
+		t.Fatalf("failedCreateRequestFingerprint() setup error = %v", err)
+	}
+	desiredCreate := testRunningProfileRecord(t, create)
+	createRecord := putOwnershipIntent(t, store, desiredCreate)
+	createBinding, err := NewContainerCreateBinding(pair, create.ID, create.Fingerprint)
+	if err != nil {
+		t.Fatalf("NewContainerCreateBinding() setup error = %v", err)
+	}
+	pairRecord = NewContainerAttemptRecord(pair)
+	pairRecord.CreateBinding = &createBinding
+	if err := sandboxRecord.Sandbox.SetCurrentPair(pair.Container.ID, pair.Attempt.ID); err != nil {
+		t.Fatalf("Sandbox.SetCurrentPair() setup error = %v", err)
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		if _, putErr := tx.PutSandbox(sandboxRecord, sandboxRecord.Revision); putErr != nil {
+			return putErr
+		}
+		var putErr error
+		pairRecord, putErr = tx.PutContainerAttempt(pairRecord, 0)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("seed bound retained failed history: %v", err)
+	}
+	createRecord = advanceOwnershipOperation(t, store, createRecord, desiredCreate)
+	cause, err := rollback.NewCause(operation.ReasonInternal, "create process resolution failed")
+	if err != nil {
+		t.Fatalf("rollback.NewCause() setup error = %v", err)
+	}
+	rollbackComplete := createRecord.Clone()
+	rollbackComplete.Operation.Stage = operation.StageRollback
+	rollbackComplete.RollbackCause = &cause
+	for index := range rollbackComplete.Rollback {
+		rollbackComplete.Rollback[index].Started = true
+		rollbackComplete.Rollback[index].Succeeded = true
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		var putErr error
+		rollbackComplete, putErr = tx.PutOperation(rollbackComplete, createRecord.Revision)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("persist completed create rollback: %v", err)
+	}
+	failed := rollbackComplete.Clone()
+	failed.Operation.State = operation.StateFailed
+	failed.Operation.Stage = operation.StageComplete
+	failed.Operation.Result = operation.ResultFailed
+	failed.Operation.Reason = operation.ReasonInternal
+	failed.Operation.Response = []byte(`{"failed":true}`)
+	if err := pairRecord.ContainerAttempt.UpsertCondition(domain.Condition{
+		Type: domain.ConditionFailure, Reason: string(operation.ReasonInternal), Message: "create failed after acquisition",
+	}); err != nil {
+		t.Fatalf("ContainerAttempt.UpsertCondition() setup error = %v", err)
+	}
+	if err := pairRecord.ContainerAttempt.Transition(domain.AttemptStopped, domain.NotApplicableOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition() setup error = %v", err)
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		storedFailure, putErr := tx.PutOperation(failed, rollbackComplete.Revision)
+		if putErr != nil {
+			return putErr
+		}
+		proof, proofErr := NewFailedCreateRollbackProof(pairRecord, storedFailure)
+		if proofErr != nil {
+			return proofErr
+		}
+		pairRecord.FailedCreateRollbackProof = &proof
+		pairRecord, putErr = tx.PutContainerAttempt(pairRecord, pairRecord.Revision)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("persist terminal create failure: %v", err)
+	}
+	putTerminalOperationWithEvent(t, store, "op-pinned-failed-create-window-1", "sandbox-pinned-window-1")
+	putTerminalOperationWithEvent(t, store, "op-pinned-failed-create-window-2", "sandbox-pinned-window-2")
+
+	err = store.View(context.Background(), func(reader Reader) error {
+		proof, getErr := reader.GetCompleteContainerCreateRollback(pair.Container.ID)
+		if getErr != nil {
+			return getErr
+		}
+		if proof.Operation.ID != create.ID {
+			t.Fatalf("retained rollback proof ID = %q, want %q", proof.Operation.ID, create.ID)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("GetCompleteContainerCreateRollback(after retention pressure) error = %v", err)
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		return deleteContainerAttemptAndClearCurrent(tx, pairRecord)
+	})
+	if err != nil {
+		t.Fatalf("DeleteContainerAttempt(with retained rollback proof) error = %v", err)
+	}
+}
+
 // TestMemoryStoreTransfersContainerAttemptInventory verifies a Container create
 // adopts per-Attempt host resources into the atomic pair record, not its Sandbox.
 func TestMemoryStoreTransfersContainerAttemptInventory(t *testing.T) {
@@ -571,10 +733,21 @@ func TestMemoryStoreTransfersContainerAttemptInventory(t *testing.T) {
 	}
 	op := testOperation("op-attempt-transfer", string(pair.Container.ID))
 	op.Target.Kind = operation.TargetContainer
-	opRecord := testRunningProfileRecord(t, op)
+	var err error
+	op.Fingerprint, err = failedCreateRequestFingerprint(pair)
+	if err != nil {
+		t.Fatalf("failedCreateRequestFingerprint() setup error = %v", err)
+	}
+	desiredOperation := testRunningProfileRecord(t, op)
+	opRecord := putOwnershipIntent(t, store, desiredOperation)
+	createBinding, err := NewContainerCreateBinding(pair, op.ID, op.Fingerprint)
+	if err != nil {
+		t.Fatalf("NewContainerCreateBinding() setup error = %v", err)
+	}
 	pairRecord := NewContainerAttemptRecord(pair)
+	pairRecord.CreateBinding = &createBinding
 
-	err := store.Update(context.Background(), func(tx Tx) error {
+	err = store.Update(context.Background(), func(tx Tx) error {
 		if _, err := tx.PutSandbox(NewSandboxRecord(sandbox), 0); err != nil {
 			return err
 		}
@@ -585,7 +758,7 @@ func TestMemoryStoreTransfersContainerAttemptInventory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Update(Container ownership setup) error = %v", err)
 	}
-	opRecord = putOwnershipOperation(t, store, opRecord)
+	opRecord = advanceOwnershipOperation(t, store, opRecord, desiredOperation)
 
 	for index, receipt := range opRecord.Receipts {
 		opRecord.Receipts[index], err = receipt.Adopt()
@@ -598,6 +771,9 @@ func TestMemoryStoreTransfersContainerAttemptInventory(t *testing.T) {
 	opRecord.Operation.Result = operation.ResultSucceeded
 	opRecord.Operation.Response = []byte(`{"created":true}`)
 	pairRecord.HostResources = cloneReceipts(opRecord.Receipts)
+	if err := pairRecord.ContainerAttempt.Transition(domain.AttemptCreated, domain.PendingOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition(Created) setup error = %v", err)
+	}
 	err = store.Update(context.Background(), func(tx Tx) error {
 		if _, err := tx.PutOperation(opRecord, opRecord.Revision); err != nil {
 			return err
@@ -639,6 +815,92 @@ func TestMemoryStoreRequiresReceiptRollbackBeforeFailure(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatalf("PutOperation(failed after receipt rollback) error = %v", err)
+	}
+}
+
+// TestMemoryStoreRejectsFailedHistoryDeletionWithoutRollbackProof verifies a
+// caller cannot use an empty HostResources slice and a Failure condition alone
+// to erase terminal Container history without its completed create journal.
+func TestMemoryStoreRejectsFailedHistoryDeletionWithoutRollbackProof(t *testing.T) {
+	store := NewMemoryStore()
+	sandbox := testReadySandbox(t, "sandbox-unproven-failed-history")
+	pair := testContainerAttempt(t, sandbox, "container-unproven-failed-history", "attempt-unproven-failed-history")
+	if err := pair.UpsertCondition(domain.Condition{
+		Type: domain.ConditionFailure, Reason: string(operation.ReasonInternal), Message: "unproven fixture failure",
+	}); err != nil {
+		t.Fatalf("ContainerAttempt.UpsertCondition() setup error = %v", err)
+	}
+	if err := pair.Transition(domain.AttemptStopped, domain.NotApplicableOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition() setup error = %v", err)
+	}
+	var stored ContainerAttemptRecord
+	err := store.Update(context.Background(), func(tx Tx) error {
+		if _, putErr := tx.PutSandbox(NewSandboxRecord(sandbox), 0); putErr != nil {
+			return putErr
+		}
+		var putErr error
+		stored, putErr = tx.PutContainerAttempt(NewContainerAttemptRecord(pair), 0)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("seed unproven failed history: %v", err)
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		return tx.DeleteContainerAttempt(pair.Container.ID, stored.Revision)
+	})
+	if !errors.Is(err, ErrInvalidRecord) {
+		t.Fatalf("DeleteContainerAttempt(unproven failed history) error = %v, want ErrInvalidRecord", err)
+	}
+}
+
+// TestMemoryStoreAllowsExecutedFailureHistoryDeletion verifies the failed-create
+// guard does not require create rollback proof for a workload that reached
+// Running and retained a captured process outcome and execution identities.
+func TestMemoryStoreAllowsExecutedFailureHistoryDeletion(t *testing.T) {
+	store := NewMemoryStore()
+	sandbox := testReadySandbox(t, "sandbox-executed-failure-history")
+	pair := testContainerAttempt(t, sandbox, "container-executed-failure-history", "attempt-executed-failure-history")
+	if err := pair.SetProcessIdentity(domain.ProcessIdentity{
+		Verified: true, Handle: "pidfd-executed-failure", Evidence: "starttime-executed-failure",
+	}); err != nil {
+		t.Fatalf("ContainerAttempt.SetProcessIdentity() setup error = %v", err)
+	}
+	if err := pair.SetStreams(domain.StreamReferences{Stdout: "stdout-executed-failure", Stderr: "stderr-executed-failure"}); err != nil {
+		t.Fatalf("ContainerAttempt.SetStreams() setup error = %v", err)
+	}
+	if err := pair.Transition(domain.AttemptCreated, domain.PendingOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition(Created) setup error = %v", err)
+	}
+	if err := pair.Transition(domain.AttemptRunning, domain.PendingOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition(Running) setup error = %v", err)
+	}
+	startedAt := time.Date(2026, time.September, 3, 0, 0, 0, 0, time.UTC)
+	finishedAt := startedAt.Add(time.Second)
+	if err := pair.Transition(domain.AttemptStopped, domain.ExitOutcome(1, domain.EvidenceFalse, startedAt, finishedAt, time.Second)); err != nil {
+		t.Fatalf("ContainerAttempt.Transition(Stopped) setup error = %v", err)
+	}
+	if err := pair.UpsertCondition(domain.Condition{
+		Type: domain.ConditionFailure, Reason: string(operation.ReasonInternal), Message: "runtime failure after execution",
+	}); err != nil {
+		t.Fatalf("ContainerAttempt.UpsertCondition() setup error = %v", err)
+	}
+	var stored ContainerAttemptRecord
+	err := store.Update(context.Background(), func(tx Tx) error {
+		if _, putErr := tx.PutSandbox(NewSandboxRecord(sandbox), 0); putErr != nil {
+			return putErr
+		}
+		var putErr error
+		stored, putErr = tx.PutContainerAttempt(NewContainerAttemptRecord(pair), 0)
+		return putErr
+	})
+	if err != nil {
+		t.Fatalf("seed executed failure history: %v", err)
+	}
+	err = store.Update(context.Background(), func(tx Tx) error {
+		return tx.DeleteContainerAttempt(pair.Container.ID, stored.Revision)
+	})
+	if err != nil {
+		t.Fatalf("DeleteContainerAttempt(executed failure history) error = %v", err)
 	}
 }
 

@@ -203,7 +203,7 @@ func TestOpenRejectsCompleteCorruption(t *testing.T) {
 		want   error
 	}{
 		{name: "length", offset: 0, mutate: func(payload []byte) { binary.BigEndian.PutUint64(payload, binary.BigEndian.Uint64(payload)+1) }, want: ErrCorrupt},
-		{name: "schema", offset: framePrefixBytes + 4, mutate: func(payload []byte) { binary.BigEndian.PutUint32(payload, SchemaVersion+1) }, want: ErrUnsupportedSchema},
+		{name: "schema", offset: framePrefixBytes + 4, mutate: func(payload []byte) { binary.BigEndian.PutUint32(payload, SealSchemaVersion+1) }, want: ErrUnsupportedSchema},
 		{name: "record checksum", offset: 16, mutate: func(payload []byte) { payload[0] ^= 0xff }, want: ErrCorrupt},
 		{name: "payload checksum", offset: framePrefixBytes + 36, mutate: func(payload []byte) { payload[0] ^= 0xff }, want: ErrCorrupt},
 		{name: "identity", offset: framePrefixBytes + frameFixedBytes, mutate: func(payload []byte) { payload[0] = 'x' }, want: ErrCorrupt},

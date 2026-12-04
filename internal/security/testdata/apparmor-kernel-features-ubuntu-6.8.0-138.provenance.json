@@ -1,0 +1,32 @@
+{
+  "kind": "actual-readonly-guest-feature-observation",
+  "kernel": "6.8.0-138-generic",
+  "candidate": "3b566a658358f5747b36fae33510823177da570a",
+  "uuid": "54a8017d-9ef2-4a41-87ee-c192189a153e",
+  "boot_id": "db8d18e3-8c80-4540-84dd-10c54225f4be",
+  "source_stdout_sha256": "933f82bede5553af42d7e6608fd07977eff067c72a0d0d08ea12fef0a59c3e2f",
+  "collector_sha256": "72467d6a126e51397c3c354fb6c2338c5472562c4085dc09628ea5496b2230b4",
+  "completion_audit_sha256": "7a7f1cfce7641c6368078a05774d441a16075344ee11dd14f94c23e744e1d864",
+  "serialized_sha256": "21b452bc7b0c19173f5348fdebdbe8c0f4da67ac80d0ddfac86fd3474fe4f631",
+  "serialization": "Deterministic sorted featureTree brace format from complete raw leaf bytes; new observation, not reconstructed earlier native-failure evidence.",
+  "policy_feature_abi_unchanged_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+  "native_acceptance": false,
+  "primary_sources": [
+    {
+      "url": "https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/noble/plain/security/apparmor/apparmorfs.c?h=Ubuntu-6.8.0-138.138",
+      "sha256": "b1ca831daf886cf31bc8438ad609134edea0fa833786a4cf22c29ea931d6600f"
+    },
+    {
+      "url": "https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/noble/plain/security/apparmor/policy_unpack.c?h=Ubuntu-6.8.0-138.138",
+      "sha256": "e3617c457321fce7a1bf1453cfcca85ee458f3dd67b72d6ec6e6ba7ee19be51c"
+    },
+    {
+      "url": "https://gitlab.com/apparmor/apparmor/-/raw/v4.0.1/libraries/libapparmor/src/features.c",
+      "sha256": "f3fef16f4226b8b773029c1241dc1f3661221f3479b049b15d96fac707ff9eb4"
+    },
+    {
+      "url": "https://gitlab.com/apparmor/apparmor/-/raw/v4.0.1/profiles/apparmor.d/abi/4.0",
+      "sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd"
+    }
+  ]
+}

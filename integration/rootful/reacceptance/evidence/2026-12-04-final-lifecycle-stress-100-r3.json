@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "scenario": "Dedicated single-guest bounded prepared-rootfs lifecycle correctness",
+  "run": "r3",
+  "candidate": "06d4272b9b2436ddc126825b3e55255651f0c5ba",
+  "vm_uuid": "bdbba0ea-c3f5-4d36-9d75-648083584bb0",
+  "boot_id": "f1e6250b-694a-4d5e-8e74-468ea7923de2",
+  "run_id": "m5-stress100-bdbba0eac3f54d36",
+  "test": "TestRootfulM5LifecycleStress100Acceptance",
+  "statuses": {
+    "driver.status": 0,
+    "archive.status": 0,
+    "postflight.status": 0,
+    "test.status": 0
+  },
+  "native_elapsed_seconds": 874.58,
+  "passed": true,
+  "archive_sha256": "b5bfc235897ee667e75d131ac614b4261a51b5e849db5fc64db3cb2ae4bc5c7c",
+  "locations": {
+    "lifecycle-stress-100": {
+      "directory": "lifecycle-stress-100/r3",
+      "files": 16,
+      "sha256sums": "905cc43b3ce6b5e85b06b37e09e2234dccc0cff24bf125542645b536526d6000"
+    },
+    "lifecycle-stress-100-inputs": {
+      "directory": "lifecycle-stress-100-inputs/r3",
+      "files": 26,
+      "sha256sums": "b8df189c1ad269cac202549b6412199e239ef07c9f64ef318fa69050ecdc00ec"
+    },
+    "resource-limits/lifecycle-stress-100": {
+      "directory": "resource-limits/lifecycle-stress-100/r3",
+      "files": 1,
+      "sha256sums": "1b820b44eee2318fadae78f259d8678dfa791a1d89dd379d6a69ab6054fd9f23"
+    },
+    "test_only_observer": {
+      "directory": "final-06d4272/stress100-observer-r3",
+      "files": 7,
+      "sha256sums": "0b5401954891805d2ec0aa3973f4de10db356cd40c8bc9a510e5d999154b37df"
+    }
+  },
+  "evidence": {
+    "whole_attempts_with_exact_replay_and_verified_cleanup": 100,
+    "first_ordinal": 0,
+    "last_verified_ordinal": 99,
+    "emitted_exit_code": 23,
+    "fixed_output": "M5_STRESS_<ordinal> followed by LF",
+    "ordinary_sequence": "Create, Start, natural exit, same-operation Start replay, Delete; original PID/mount namespace links, process and cgroup absent before next Create.",
+    "attempt_records_sorted_member_and_sha256_index_sha256": "b903063ef3c87d484b6cff975e62eefd97f87cedd47b267dc5d89633d265f955",
+    "expected_total_checkpoints": 14,
+    "observed_checkpoints": [
+      {
+        "completed_attempts": 4,
+        "retained_owners": 5,
+        "retained_owner_bytes": 86539,
+        "retained_owner_files": 18,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 24824,
+        "test_process_threads": 8,
+        "raw_sha256": "15689f152476742752e92ba359929b51dab022432700faaefa7307a0473be4f3"
+      },
+      {
+        "completed_attempts": 8,
+        "retained_owners": 9,
+        "retained_owner_bytes": 171713,
+        "retained_owner_files": 34,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 27884,
+        "test_process_threads": 8,
+        "raw_sha256": "9c7ced86337e60738299039b2557be5b3db918d3a09b25591d6a516f7bc5861d"
+      },
+      {
+        "completed_attempts": 16,
+        "retained_owners": 17,
+        "retained_owner_bytes": 342075,
+        "retained_owner_files": 66,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 37400,
+        "test_process_threads": 8,
+        "raw_sha256": "fb6b9d6ac2d8fba9c273b26a6cc2f036e7848cae7a41e26e9c61f95e2ecfa23e"
+      },
+      {
+        "completed_attempts": 24,
+        "retained_owners": 25,
+        "retained_owner_bytes": 512434,
+        "retained_owner_files": 98,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 43820,
+        "test_process_threads": 8,
+        "raw_sha256": "816e3d411e19069846f605e7cbcbe21cc0e34c1c3bb00e7acffd15cfe8e0e953"
+      },
+      {
+        "completed_attempts": 32,
+        "retained_owners": 33,
+        "retained_owner_bytes": 682794,
+        "retained_owner_files": 130,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 40940,
+        "test_process_threads": 8,
+        "raw_sha256": "45624973d4387737e09d4ff63c34c19cba25f135817494f16dc3949f379318f3"
+      },
+      {
+        "completed_attempts": 40,
+        "retained_owners": 41,
+        "retained_owner_bytes": 853156,
+        "retained_owner_files": 162,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 58620,
+        "test_process_threads": 8,
+        "raw_sha256": "482e4553b18c937ade27da49d879dabce78e0b14260ae6dbe91511184626d74e"
+      },
+      {
+        "completed_attempts": 48,
+        "retained_owners": 49,
+        "retained_owner_bytes": 1023518,
+        "retained_owner_files": 194,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 59876,
+        "test_process_threads": 8,
+        "raw_sha256": "e8746fac45f3144dd2d1c4aeeb4c599a5e53b3a484b5da9a6940521dec4ff174"
+      },
+      {
+        "completed_attempts": 56,
+        "retained_owners": 57,
+        "retained_owner_bytes": 1193883,
+        "retained_owner_files": 226,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 70252,
+        "test_process_threads": 8,
+        "raw_sha256": "e9cb4a4f7f8dfca34c2243e2d5cc7a30f771b4862c7d16784cbba4f040b9b020"
+      },
+      {
+        "completed_attempts": 64,
+        "retained_owners": 65,
+        "retained_owner_bytes": 1364237,
+        "retained_owner_files": 258,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 57516,
+        "test_process_threads": 8,
+        "raw_sha256": "6da8da2858f001ef0f47d29a1064575b57b0b4e9f0b2d5bbc65025e3ed20a16c"
+      },
+      {
+        "completed_attempts": 72,
+        "retained_owners": 73,
+        "retained_owner_bytes": 1534603,
+        "retained_owner_files": 290,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 61056,
+        "test_process_threads": 8,
+        "raw_sha256": "b9a1827aea931769d292a9b17fbf5002003ee956b03ccd2d84dca71857d95e72"
+      },
+      {
+        "completed_attempts": 80,
+        "retained_owners": 81,
+        "retained_owner_bytes": 1704964,
+        "retained_owner_files": 322,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 81964,
+        "test_process_threads": 8,
+        "raw_sha256": "7e1c3e38855f5f25cd64fbab0726c9c56af3c948bccc8c5ae55340d9403595de"
+      },
+      {
+        "completed_attempts": 88,
+        "retained_owners": 89,
+        "retained_owner_bytes": 1875324,
+        "retained_owner_files": 354,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 89728,
+        "test_process_threads": 8,
+        "raw_sha256": "2c3dc915b8d6b766c1f3daa00500c45bb724ac543ec21d53701331bef518b76a"
+      },
+      {
+        "completed_attempts": 96,
+        "retained_owners": 97,
+        "retained_owner_bytes": 2045698,
+        "retained_owner_files": 386,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 93016,
+        "test_process_threads": 8,
+        "raw_sha256": "a400f03679834005721d94c6b8bc8848ffaa20fadfc7ec8b3d738707c88ee509"
+      },
+      {
+        "completed_attempts": 100,
+        "retained_owners": 101,
+        "retained_owner_bytes": 2130884,
+        "retained_owner_files": 402,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "test_process_rss_kib": 91856,
+        "test_process_threads": 8,
+        "raw_sha256": "65b676834c16d6136d157138540ac438bb7f0bf22b9ad39422dd7e6c5f75efe0"
+      }
+    ],
+    "guest_postflight_readonly": {
+      "passed": true,
+      "sha256": "02cef311e6492a8b5f7855ec523002c3f47452a738376ae4ec8cc79c04f808d7",
+      "owned_processes": [],
+      "workspace_mounts": [],
+      "cgroup_children": []
+    }
+  },
+  "closed_host": {
+    "helper_count": 5,
+    "limits_readbacks": 6,
+    "max_observed_memory_peak": 1123831808,
+    "max_observed_pids_peak": 43,
+    "all_containers_exit_zero": true,
+    "backing_and_qcow_checked": true,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0,
+    "raw_kernel_readings": {
+      "vm": 6,
+      "helper": 10
+    }
+  },
+  "host_audit_sha256": "12007dc6336ba6d60b44b42ad2113d699a9de3335da29fa78a67c958101265a6",
+  "limits_scope": "Host peaks are sampled observations under the single-VM profile. Checkpoint runtime counts belong to the guest test process containing its daemon. No latency, memory-leak or long-duration performance inference.",
+  "test_observer": {
+    "overlay_sha256": "af198998abc656cbb58f0ae9fd39ec9daaf635f3176af051c2eb522cfbe5e428",
+    "purpose": "Record the identity of the first sampled remaining namespace reference when the existing assertion fails. An observed match still fails the run."
+  },
+  "final": {
+    "durable_operations_with_terminal_events": 303,
+    "checksummed_state_payload_sha256": "85e82ca0169ff4a2a48927cfe4442c6bc52a823be3b4b2d55c2fcc88ac039823",
+    "final_state_raw_sha256": "d44893d82a0758722b2f1b42543a8130bd5beb1fdef8047ea9297ccea4636fba",
+    "cleanup_raw_sha256": "8d295e7ae374050f15866d583d09543be9981feba456809475229b8a5f59ee57",
+    "cleanup_processes_raw_sha256": "1efdab4dfd0bca2fa33700800c7b82aad82cb642ed5f036acc872d9a75cd13da",
+    "active_sandboxes": 0,
+    "active_attempts": 0
+  }
+}

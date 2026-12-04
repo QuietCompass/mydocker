@@ -1,0 +1,46 @@
+{
+  "candidate": "3ee8e280cb912bdd1900c04e32648c830bf0aedf",
+  "scope": "m5-retired-lifecycle-cross-boot-v1",
+  "vm_uuid": "a81e5415-0c2b-40c9-b716-5d2234dd9291",
+  "run_id": "m5-crossboot-a81e54150c2b40c9",
+  "driver_exit": 0,
+  "archive_sha256": "1e2c008adda813e62e02786418482c73bb44462f89454e37bf9641aca9d3c938",
+  "guest": {
+    "old_boot": "334519c5-1b9f-40df-b427-0a3c438a3404",
+    "new_boot": "3e04ea56-4b75-45af-a424-09a9301d0bcd",
+    "retired_original_sha256": "ee536d347e122d6737bd1ef9676d92edd32f3c64c73d8ea989004fe942c5db33",
+    "original_state_sha256": "5964a28fe2ded02a2fd708664f7f85fb9c3f5199ce393f10d8eb22e57b6043b0",
+    "old_processes_rejected": 2,
+    "old_history_and_public_replay_preserved": true,
+    "old_container": "container-m5-boot-a",
+    "new_container": "container-m5-boot-b",
+    "natural_exit_codes": [
+      23,
+      23
+    ],
+    "running_attempt_reboot_verified": false
+  },
+  "helper_count": 5,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 8,
+  "max_observed_memory_peak": 1115729920,
+  "max_observed_pids_peak": 39,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "m5_complete": false,
+  "raw_manifest_sha256": "1b3910e4775bde4ce71f19919c3354986442a5abf6fb52c8cd409f6b0e211335",
+  "independent_audit_sha256": "90bd0da1e8214419d14c10b28d905f2a996b30a7473fd546ac8b82638c81a353",
+  "guest_exit_statuses": {
+    "test.status": 0,
+    "postflight.status": 0,
+    "after-boot/test.status": 0,
+    "after-boot/postflight.status": 0
+  }
+}

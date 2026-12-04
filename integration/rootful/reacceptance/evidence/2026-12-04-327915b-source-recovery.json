@@ -1,0 +1,18 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "git_tree": "51330404c6f50e3bc896c43c1a12c2b0cc9bd766",
+  "files_matching_all_three": 1553,
+  "git_bundle": "public-executor-oscrash-inputs/r4/candidate.bundle",
+  "git_bundle_sha256": "cb7df1e2bf57f085ab003dafdb77ecd075cb2b89a33dbdf808b791929111c701",
+  "ordinary_source_tar": "ordinary/final-327915b-full-r1/source.tar.gz",
+  "ordinary_source_tar_sha256": "ba293484e8ba6474d6914c3eb4ff2f9741f424730d5133d75eac995b534992b8",
+  "source_manifest": "ordinary/final-327915b-full-r1/freeze.json",
+  "source_manifest_sha256": "e503a2886279da150c2ffc10f6adfd34d551d3a31af6eac7579f6a706ea8a498",
+  "bundle_has_no_missing_prerequisites_in_an_empty_repository": true,
+  "checks": [
+    "git bundle verify in a new empty repository",
+    "git fetch into the empty repository",
+    "git ls-tree and cat-file on all ordinary file blobs",
+    "independent SHA-256 comparison to source.tar.gz member bytes and original manifest"
+  ]
+}

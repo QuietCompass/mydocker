@@ -23,6 +23,10 @@ import (
 
 const maxTerminalBytes = 1 << 20
 
+// UncertainStartTerminalVersion adds an explicitly unknown-exec terminal
+// reason while retaining the exact checksums and semantics of v1 records.
+const UncertainStartTerminalVersion uint32 = 2
+
 var (
 	// ErrTerminalExists reports an attempted replacement of the immutable Attempt terminal record with different content.
 	ErrTerminalExists = errors.New("terminal record already exists")
@@ -43,13 +47,17 @@ const (
 	// TerminalLaunchAborted records a workload that exec'd but was killed and
 	// fully reaped before a strong child handle could be published.
 	TerminalLaunchAborted TerminalReason = "launch_aborted"
+	// TerminalStartUnknown seals a fully quiescent aborted start for which
+	// neither successful exec nor a pre-exec failure could be proven.
+	TerminalStartUnknown TerminalReason = "start_unknown"
 	// TerminalWaitFailed records a child that existed but could not yield a trustworthy wait result.
 	TerminalWaitFailed TerminalReason = "wait_failed"
 )
 
-// Valid reports whether reason is in the durable M3 terminal vocabulary.
+// Valid reports the union of supported terminal reasons; record validation
+// separately enforces each reason's exact artifact schema version.
 func (reason TerminalReason) Valid() bool {
-	return reason == TerminalChildExit || reason == TerminalStartFailed || reason == TerminalLaunchAborted || reason == TerminalWaitFailed
+	return reason == TerminalChildExit || reason == TerminalStartFailed || reason == TerminalLaunchAborted || reason == TerminalWaitFailed || reason == TerminalStartUnknown
 }
 
 // TerminalRecord is the immutable owner-scoped result written by the long-lived init wrapper.
@@ -62,6 +70,7 @@ type TerminalRecord struct {
 	Reason          TerminalReason     `json:"reason"`
 	Outcome         domain.Outcome     `json:"outcome"`
 	ChildExit       *ChildExitEvidence `json:"child_exit,omitempty"`
+	WallTime        *WallTimeEvidence  `json:"wall_time,omitempty"`
 	Diagnostic      string             `json:"diagnostic,omitempty"`
 	RecordedAt      time.Time          `json:"recorded_at"`
 	ChecksumSHA256  string             `json:"checksum_sha256"`
@@ -71,6 +80,10 @@ type TerminalRecord struct {
 func (record TerminalRecord) Clone() TerminalRecord {
 	clone := record
 	clone.Outcome = record.Outcome.Clone()
+	if record.WallTime != nil {
+		e := record.WallTime.Clone()
+		clone.WallTime = &e
+	}
 	if record.ChildExit != nil {
 		exit := record.ChildExit.Clone()
 		clone.ChildExit = &exit
@@ -78,9 +91,23 @@ func (record TerminalRecord) Clone() TerminalRecord {
 	return clone
 }
 
-// Validate checks schema, owner and Attempt scope, wrapper evidence, coherent outcome, and checksum.
+// Validate checks schema-specific reason, owner, Attempt scope and outcome
+// evidence; legacy v1 cannot reinterpret start_unknown as an old start result.
 func (record TerminalRecord) Validate() error {
-	if record.SchemaVersion != SchemaVersion {
+	expectedVersion := SchemaVersion
+	if record.Reason == TerminalStartUnknown {
+		expectedVersion = UncertainStartTerminalVersion
+	}
+	if record.WallTime != nil {
+		expectedVersion = WallTimeTerminalVersion
+	}
+	if record.ChildExit != nil && record.ChildExit.ExternalOOM != nil {
+		if record.Reason != TerminalChildExit || record.WallTime != nil || record.Diagnostic != externalOOMOutputGap {
+			return errors.New("external OOM terminal requires its actual child exit and output gap")
+		}
+		expectedVersion = ExternalOOMTerminalVersion
+	}
+	if record.SchemaVersion != expectedVersion {
 		return fmt.Errorf("unsupported terminal schema version %d", record.SchemaVersion)
 	}
 	if err := record.Owner.Validate(); err != nil {
@@ -98,6 +125,9 @@ func (record TerminalRecord) Validate() error {
 	if !validDigest(record.WrapperEvidence) || !record.Reason.Valid() || record.RecordedAt.IsZero() {
 		return errors.New("terminal wrapper evidence, reason, and record time must be explicit")
 	}
+	if err := validateWallTimeTerminal(record); err != nil {
+		return err
+	}
 	if err := record.Outcome.Validate(); err != nil {
 		return fmt.Errorf("terminal outcome: %w", err)
 	}
@@ -109,7 +139,7 @@ func (record TerminalRecord) Validate() error {
 		if record.ChildExit != nil || record.Outcome.Presence != domain.OutcomeNotApplicable || record.Diagnostic == "" {
 			return errors.New("start failure requires no child, a not-applicable outcome, and a diagnostic")
 		}
-	case TerminalLaunchAborted:
+	case TerminalLaunchAborted, TerminalStartUnknown:
 		if record.ChildExit != nil || record.Outcome.Presence != domain.OutcomeUnknown || record.Diagnostic == "" {
 			return errors.New("aborted launch requires no publishable child, an unknown outcome, and a diagnostic")
 		}
@@ -121,7 +151,9 @@ func (record TerminalRecord) Validate() error {
 			return err
 		}
 		expected := record.ChildExit.DomainOutcome()
-		if !reflect.DeepEqual(record.Outcome, expected) {
+		processOutcome := record.Outcome.Clone()
+		processOutcome.WallTime = nil
+		if !reflect.DeepEqual(processOutcome, expected) {
 			return errors.New("terminal outcome does not match child exit and OOM evidence")
 		}
 		if record.Reason == TerminalWaitFailed && record.ChildExit.WaitError == "" {
@@ -141,12 +173,22 @@ func (record TerminalRecord) Validate() error {
 	return nil
 }
 
-// NewTerminalRecord constructs and checksums one immutable Attempt terminal result.
+// NewTerminalRecord chooses the exact reason-specific version and checksums
+// one immutable result; existing reasons keep their legacy v1 encoding.
 func NewTerminalRecord(spec InitSpec, reason TerminalReason, outcome domain.Outcome, childExit *ChildExitEvidence, diagnostic string, recordedAt time.Time) (TerminalRecord, error) {
+	if spec.WallTime != nil || outcome.WallTime != nil {
+		return TerminalRecord{}, errors.New("timed terminal requires real execution evidence")
+	}
 	record := TerminalRecord{
 		SchemaVersion: SchemaVersion, Owner: spec.Owner, ContainerID: spec.ContainerID,
 		AttemptID: spec.AttemptID, WrapperEvidence: spec.WrapperEvidence, Reason: reason,
 		Outcome: outcome.Clone(), Diagnostic: diagnostic, RecordedAt: recordedAt,
+	}
+	if childExit != nil && childExit.ExternalOOM != nil {
+		record.SchemaVersion = ExternalOOMTerminalVersion
+	}
+	if reason == TerminalStartUnknown {
+		record.SchemaVersion = UncertainStartTerminalVersion
 	}
 	if childExit != nil {
 		clone := childExit.Clone()
@@ -163,7 +205,8 @@ func NewTerminalRecord(spec InitSpec, reason TerminalReason, outcome domain.Outc
 	return record, nil
 }
 
-// terminalChecksum hashes canonical JSON with the checksum field omitted.
+// terminalChecksum hashes typed JSON with the existing checksum field empty;
+// legacy record bytes are preserved when wall-time evidence is nil.
 func terminalChecksum(record TerminalRecord) (string, error) {
 	record.ChecksumSHA256 = ""
 	encoded, err := json.Marshal(record)

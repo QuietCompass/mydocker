@@ -1,0 +1,437 @@
+{
+  "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "source_count": 1553,
+  "archive_role": "ordinary/final-b652ce0-full-r1",
+  "raw_sha256": "e55d9e33ad95e6b9e740ccfdc14ca34a0a9fcf559de1e0795802de4653c2c001",
+  "manifest_sha256": "6ff47327e0d18f0a49bce36a9a205b5b49cd033cc2469d8e81d13d91b6c2d2ca",
+  "source_tar_sha256": "5dc9b6f7bf31f4f919c74bf3803e3a80c899b21d482db9a56f474baeb3b7dfb9",
+  "checks": {
+    "gofmt": {
+      "exit": 0,
+      "argv": [
+        "gofmt",
+        "-l",
+        "<all frozen .go files>"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "go-version": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "version"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "65593ce58a2f4d22e9222d43a2c8330d6e6d2f6257da2f06b80949958c14a4ec"
+    },
+    "configured-recovery": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "bec5241a9db2d524d8a9f8183c9757b2e4e49934216f6ee9ee59844209bc3c96"
+    },
+    "configured-recovery-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "9616a7360ace502983775446e1d19cf165c45cd3ecee72dd5ae37f382a810197"
+    },
+    "policy-contracts": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "94a33f1a6fa0b7c944cf0c021aa0e11acdbfba1b2e259094618ae3bf97d32d42"
+    },
+    "policy-contracts-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "2a65ee40daee0db300c853448f8d226bdc3bf804e83078cf27298a6c5b2358ec"
+    },
+    "guard-admission": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "19a0926d39205fc089d958603f0b7ee6e6e50be7df0d93ed5e1cf41f770e4717"
+    },
+    "guard-admission-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "be2fb15186cff29f3431ab396977eae029a18b02869cade780ad8d184f84cbf7"
+    },
+    "build": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vet": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "vet",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tag-compile": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-tags=mydocker_rootful",
+        "-run=^$",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "38e4110540530e652bf4775b5ed22fa3fa245949db191da770108bbff7eca21e"
+    },
+    "ordinary": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 11652,
+        "skip": 12,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "7e5266815ddf85a374289026933e4cafe5bc1bf0b5b9ef8b5c629339f4055dd5",
+      "skips": [
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixPreservesSetgidParentGroup",
+          "message": "socket_test.go:36: process has no supplementary group distinct from its effective GID"
+        },
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixWideUmaskHelper",
+          "message": "socket_test.go:186: subprocess helper"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+          "message": "anchor_bootstrap_linux_amd64_test.go:157: kernel lacks non-executable memfd seals: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapMemfdSealsAreEffective",
+          "message": "workload_bootstrap_linux_amd64_test.go:146: kernel lacks non-executable memfd sealing: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsStoresActualHostUpper",
+          "message": "quota_namespace_actor_rootfs_test.go:67: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsUnknownCannotRetry",
+          "message": "quota_namespace_actor_rootfs_test.go:115: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsDurabilityUnknown",
+          "message": "quota_namespace_actor_rootfs_test.go:325: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/integration/testdata/trusted-executor",
+          "test": "TestCommandAnchorReference",
+          "message": "command_anchor_linux_amd64_test.go:64: ordinary anchor reference requires explicit opt-in"
+        }
+      ]
+    },
+    "race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 11652,
+        "skip": 12,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "465929ecab5bbf8cc1780cb7cb1d70c79e148e849022c4b0d13188866fb74292",
+      "skips": [
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixPreservesSetgidParentGroup",
+          "message": "socket_test.go:36: process has no supplementary group distinct from its effective GID"
+        },
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixWideUmaskHelper",
+          "message": "socket_test.go:186: subprocess helper"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+          "message": "anchor_bootstrap_linux_amd64_test.go:157: kernel lacks non-executable memfd seals: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapMemfdSealsAreEffective",
+          "message": "workload_bootstrap_linux_amd64_test.go:146: kernel lacks non-executable memfd sealing: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsStoresActualHostUpper",
+          "message": "quota_namespace_actor_rootfs_test.go:67: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsUnknownCannotRetry",
+          "message": "quota_namespace_actor_rootfs_test.go:115: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsDurabilityUnknown",
+          "message": "quota_namespace_actor_rootfs_test.go:325: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/integration/testdata/trusted-executor",
+          "test": "TestCommandAnchorReference",
+          "message": "command_anchor_linux_amd64_test.go:64: ordinary anchor reference requires explicit opt-in"
+        }
+      ]
+    }
+  },
+  "fault_contracts": {
+    "original": "final-b652ce0e0e/ordinary-fault-contracts.json",
+    "sha256": "7532b6de8d7079ff8e3e202f727be7c2d96bf5d9ad257b1f567cb6d8875d46f3",
+    "counts": {
+      "ordinary": 145,
+      "race": 145
+    }
+  },
+  "local_bounded_regression": {
+    "relative_directory": "ordinary/final-b652ce0e0e-bounded-short-r1",
+    "manifest_sha256": "bbc7bd4e2febdc6b7804eb79c9cabb7f6a4c515e3a4ae29e921735b4ed591c95",
+    "checks": {
+      "gofmt": {
+        "status": 0,
+        "elapsed_ns": 1117850407,
+        "counts": {
+          "pass": 0,
+          "skip": 0,
+          "fail": 0
+        },
+        "failed": [],
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "focused": {
+        "status": 0,
+        "elapsed_ns": 19759309446,
+        "counts": {
+          "pass": 36,
+          "skip": 0,
+          "fail": 0
+        },
+        "failed": [],
+        "stdout_sha256": "198257b26c52fcd90a01a38350d878cf47e239edd39816e2d7db0c49996b1bb0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "focused-race": {
+        "status": 0,
+        "elapsed_ns": 54492258941,
+        "counts": {
+          "pass": 36,
+          "skip": 0,
+          "fail": 0
+        },
+        "failed": [],
+        "stdout_sha256": "79e15436e1ee40bd7bd5884c5591202dc98029667fe1dbf0cf2e88de43c482b0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "focused-vet": {
+        "status": 0,
+        "elapsed_ns": 3728647275,
+        "counts": {
+          "pass": 0,
+          "skip": 0,
+          "fail": 0
+        },
+        "failed": [],
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "limits_after": {
+      "cpu.max": "100000 100000",
+      "memory.max": "1610612736",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+      "memory.peak": "925491200",
+      "pids.peak": "12",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+      "memory.swap.current": "0"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "candidate": "10fab2bb91b921683ecca42d97bd5ec69547d209",
+  "scope": "m5-running-prepared-cross-boot-v1",
+  "vm_uuid": "d45a81c1-d611-4806-837b-58930a9cfcbb",
+  "run_id": "m5-runningboot-d45a81c1d6114806",
+  "driver_exit": 0,
+  "archive_sha256": "4582bf952417f6ee4bb5a9f5fc52668ebf5f2b63c617ef4acd7f70345c5aec4c",
+  "guest": {
+    "old_boot": "a322fd47-6755-4f9c-99d3-cd48e74404ff",
+    "new_boot": "6a29b8c1-21b5-499c-8642-f0473698e3b5",
+    "running_original_sha256": "4a472852cef460c01a48f0f794e8ade798f7fbad5e40931d9394214e42f4b012",
+    "original_state_sha256": "8e7e021ec6b199baeaf516cd18eb29ac074c27a8819b16c55b1f6757289eeb85",
+    "guest_exit_statuses": {
+      "opt/m5-acceptance/evidence/postflight.status": 0,
+      "opt/m5-acceptance/evidence/after-boot/postflight.status": 0,
+      "opt/m5-acceptance/evidence/after-boot/test.status": 0,
+      "opt/m5-acceptance/evidence/test.status": 0
+    },
+    "old_processes_rejected": 3,
+    "old_pids_sorted": [
+      5856,
+      5867,
+      5878
+    ],
+    "public_condition": [
+      {
+        "type": "ProcessIdentityUnknown",
+        "reason": "DaemonRecoveryEvidenceMissing"
+      }
+    ],
+    "public_phase": "running",
+    "outcome": {
+      "presence": "pending",
+      "oom": "unknown"
+    },
+    "start_operation": "op-rootful-m5-live-start-container",
+    "delete_code": "failed_precondition",
+    "retained_attempts": 1,
+    "retained_sandboxes": 1,
+    "initial_owner_files": 4,
+    "retained_disk_artifacts": {
+      "/mrt/r5x/owners/6275897f8a670f7fc66f62415791f3ae42c3da9737027767fd7f60c3b13f91d0/slim-streams.json": {
+        "device": 64769,
+        "inode": 1572881,
+        "mode": 33152,
+        "uid": 0,
+        "gid": 0
+      },
+      "/mrt/r5x/owners/6275897f8a670f7fc66f62415791f3ae42c3da9737027767fd7f60c3b13f91d0/slim-start-gate.json": {
+        "device": 64769,
+        "inode": 1572889,
+        "mode": 33152,
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    "active_runtime_processes_after": 0,
+    "late_terminal_present": false,
+    "running_attempt_reboot_verified": true
+  },
+  "helper_count": 5,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 8,
+  "max_observed_memory_peak": 1114783744,
+  "max_observed_pids_peak": 39,
+  "backing_and_qcow_checked": true,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "m5_complete": false,
+  "raw_manifest_sha256": "92644482f2247106792796c748e40e24e64b704a2a46e4be9787e49812c5d33d",
+  "independent_audit_sha256": "9487295720956708360c8d8434d983fbd37e61691ffd65ecf7014099f2029a69"
+}

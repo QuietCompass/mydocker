@@ -1,0 +1,1133 @@
+{
+  "schema_version": 1,
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "frozen_source_count": 1553,
+  "role": "public-executor-benign-tree/r1",
+  "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+  "vm_uuid": "d1479c70-1abf-4fc4-8cab-c5af1faffac7",
+  "result": {
+    "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "gate": "public-executor-benign-tree-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "d1479c70-1abf-4fc4-8cab-c5af1faffac7"
+  },
+  "native_exit": 0,
+  "driver_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "limits": {
+    "qemu_samples": 7,
+    "helper_samples": 20,
+    "qemu_max_observed_memory_bytes": 1125253120,
+    "qemu_max_observed_tasks": 39,
+    "manifest_sha256": "5cc7ede523a752dabee6c366e3f235dfe27208766baceabbc726a56f9a6de866"
+  },
+  "manifest_sha256": "c6b3b813c53e2fdb07ab676c466af4f1050c8439f853bee8bfa8f869154fc0b1",
+  "guest_archive_sha256": "97b407e8077b8ab27be80e978183e722b35ad877c49471e7edc0f94d6035d5a4",
+  "originals": {
+    "049-public-executor-stream-stress.stdout": "251dc8db3312234d8eb844f4cbfcb25114e7516ebb5a397c9f4ef2af108a9174",
+    "absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "configuration-manifest.json": "229d06c814c4a0b0e2c1c5e38cc853f52867b0648e1d2bf7e5124e41e52f75b1",
+    "core-pattern-after-native.json": "9f36069efdef8edd0e101b2535e2c09a64e8bea88479af5ae384ce5c4f86001d",
+    "core-pattern-before-native.json": "9f36069efdef8edd0e101b2535e2c09a64e8bea88479af5ae384ce5c4f86001d",
+    "core-preparation-intent.json": "302277309592cf8c5cbb251dff155b5040fc47ff8460282490f63b00f8cea06a",
+    "core-preparation-result.json": "29e4d36b4e34585c0d1b9a9899694ee468a91e37050968c644a79f099a53ebfe",
+    "elf-independent-audit.json": "c39327535f11ae4665bbe46a8ac15140f8ba55ce819b1e25e725dbc941fd6147",
+    "guest-preflight.json": "daf598f7270dde1100f6713e4dad6be8bed8c10b9865c65e9422126d33da18bb",
+    "host-result.json": "4376792867a6f444ab23145c624f313f7074484bc99200c9f0ba3b35e18b049f",
+    "independent-audit.json": "cbcbbdf8f24235f5c71308e93aa0722002826327c6f1cb344826d34fa1b415df",
+    "native-invocation.json": "b987c142a181b7e1516bd8fb33b5568062d0d7d1af888752a18c74dfe02b4167",
+    "result.json": "1a5d44124c6d42fbeff242ab8757b50b9a5304d93fb5afc43ab3165c0928c480",
+    "shutdown-guest-identity.json": "6007f3ec50a59cd6120086a41e90416b5cb7cdd191eb1cb97c7714e61b545df6",
+    "started.json": "051ec7fe0c5079d7a44cd7b1971da194e34fd04956098f0ab9e25243d4240ce1",
+    "terminal.json": "7a55058fbfb8f72508e04e3f36b8b59f2ff412c4cdba4027cd93c817bdbae1d4",
+    "tree-after-clean.json": "193870e85f99e40ed2de0c65884df78c67440f8b7c95038a7f72e8b2ed7921d7",
+    "tree-clean-present.json": "d52583232ff471b25d528b5c15cb03de756565507f66d004816a1034a37d13f5",
+    "tree-clean-state.json": "bd8f3bc1bee14063dda36597b09d4865d489de8a0d9648df4f27f9ed86a21e0a",
+    "tree-clean-summary.json": "25113126f744cbb80191bc75a98d09058c01af29513cb122b69ad24a3713bc54",
+    "tree-core-configured.json": "fdf026e3e7b02b9d50ed9e7a6c96376353091447959a89a2dde54fec6b8f7988",
+    "tree-core-default.json": "8e8f9d37a154c77a5fe80ee5ed8c54ba04a2623677f8de04faa1c300ad6df147",
+    "tree-first.json": "03f65d4fa02326b764242c6bc4b46437b314c42e8136c8a5eb6e566911388664",
+    "tree-lineage.json": "06df2eb3517e84eb8e82bc86666c8f6eb592bb1783131b8bf1fb37aaf2084ea6",
+    "tree-live-present.json": "d52583232ff471b25d528b5c15cb03de756565507f66d004816a1034a37d13f5",
+    "tree-live-state.json": "bd8f3bc1bee14063dda36597b09d4865d489de8a0d9648df4f27f9ed86a21e0a",
+    "tree-live-summary.json": "25113126f744cbb80191bc75a98d09058c01af29513cb122b69ad24a3713bc54",
+    "tree-public-replies.json": "341da624910e7353986a79c219df396f712fd79920300ef7310f99106c213876",
+    "tree-registration.json": "4c184a45a7b9942e7bbc13fa4748168711373d7690e09de60d6b679639699b32",
+    "tree-second.json": "03f65d4fa02326b764242c6bc4b46437b314c42e8136c8a5eb6e566911388664"
+  },
+  "original_source_check_after": true,
+  "core_default": {
+    "admitted": false,
+    "decision": "tree requires observed non-pipe core_pattern",
+    "phase": "default",
+    "raw": {
+      "boot_id_raw": "f89f890a-5776-4163-a08d-1ca58abb5bf4\n",
+      "core_pattern_raw": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+      "limits": {},
+      "verified": false
+    }
+  },
+  "core_supported": {
+    "admitted": true,
+    "phase": "configured",
+    "raw": {
+      "boot_id_raw": "f89f890a-5776-4163-a08d-1ca58abb5bf4\n",
+      "core_pattern_raw": "core\n",
+      "limits": {},
+      "verified": false
+    }
+  },
+  "normal_tree": {
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+    "vm_uuid": "d1479c70-1abf-4fc4-8cab-c5af1faffac7",
+    "lineage": {
+      "wrapper": 3095,
+      "executor": 3112,
+      "guard": 3122,
+      "command": 3133,
+      "child": 3137,
+      "grandchild": 3138
+    },
+    "fd_count_per_command_process": [
+      3,
+      3,
+      3
+    ],
+    "matched_pipe_identities": [
+      {
+        "fd": 0,
+        "target": "pipe:[12377]",
+        "dev": 14,
+        "inode": 12377,
+        "mode": 4480,
+        "mount_id": 15,
+        "flags": "00"
+      },
+      {
+        "fd": 1,
+        "target": "pipe:[12379]",
+        "dev": 14,
+        "inode": 12379,
+        "mode": 4480,
+        "mount_id": 15,
+        "flags": "01"
+      },
+      {
+        "fd": 2,
+        "target": "pipe:[12380]",
+        "dev": 14,
+        "inode": 12380,
+        "mode": 4480,
+        "mount_id": 15,
+        "flags": "01"
+      }
+    ],
+    "observed_core_patterns": {
+      "default": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+      "configured": "core\n"
+    },
+    "exit": 25,
+    "stdout": "TREE_READY\nLEAF_DONE\nBRANCH_DONE\nROOT_DONE\n",
+    "all_11_resources_absent": true,
+    "closed_reference_domain": false
+  },
+  "process_results": {
+    "command": [
+      {
+        "pid": 3133,
+        "ppid": 3122,
+        "start_ticks": 21636,
+        "nspid": [
+          "3133",
+          "30"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "pid": 3133,
+        "ppid": 3122,
+        "start_ticks": 21636,
+        "nspid": [
+          "3133",
+          "30"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      }
+    ],
+    "child": [
+      {
+        "pid": 3137,
+        "ppid": 3133,
+        "start_ticks": 21645,
+        "nspid": [
+          "3137",
+          "34"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "pid": 3137,
+        "ppid": 3133,
+        "start_ticks": 21645,
+        "nspid": [
+          "3137",
+          "34"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      }
+    ],
+    "grandchild": [
+      {
+        "pid": 3138,
+        "ppid": 3137,
+        "start_ticks": 21645,
+        "nspid": [
+          "3138",
+          "35"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "pid": 3138,
+        "ppid": 3137,
+        "start_ticks": 21645,
+        "nspid": [
+          "3138",
+          "35"
+        ],
+        "status": {
+          "Uid": "26000\t26000\t26000\t26000",
+          "Gid": "26000\t26000\t26000\t26000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2",
+          "Seccomp_filters": "3"
+        },
+        "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+        "namespaces": {
+          "pid": "pid:[4026532335]",
+          "mnt": "mnt:[4026532334]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026532271]",
+          "ipc": "ipc:[4026532272]",
+          "net": "net:[4026532273]",
+          "cgroup": "cgroup:[4026531835]"
+        },
+        "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+        "core": [
+          "0",
+          "0"
+        ],
+        "fd": [
+          {
+            "fd": 0,
+            "target": "pipe:[12377]",
+            "dev": 14,
+            "inode": 12377,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12379]",
+            "dev": 14,
+            "inode": 12379,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12380]",
+            "dev": 14,
+            "inode": 12380,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ]
+      }
+    ]
+  },
+  "file_limit_evidence": {
+    "per_process_nofile_retained": false,
+    "guest_attempt_pids_max_retained": false,
+    "host_qemu_pids_max": 128,
+    "host_image_helper_pids_max": 32
+  },
+  "all_six_observed_fd_origins": [
+    [
+      {
+        "subject": "command",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12377]",
+          "dev": 14,
+          "inode": 12377,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 4,
+            "flags": "02004001"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 0,
+            "flags": "00"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 0,
+            "flags": "00"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "command",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12379]",
+          "dev": 14,
+          "inode": 12379,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 68,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 8,
+            "flags": "02004000"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 1,
+            "flags": "01"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 1,
+            "flags": "01"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "command",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12380]",
+          "dev": 14,
+          "inode": 12380,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 69,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 10,
+            "flags": "02004000"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 2,
+            "flags": "01"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 2,
+            "flags": "01"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12214]",
+          "dev": 14,
+          "inode": 12214,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 60,
+            "flags": "02004001"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12215]",
+          "dev": 14,
+          "inode": 12215,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 61,
+            "flags": "02004000"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12216]",
+          "dev": 14,
+          "inode": 12216,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 63,
+            "flags": "02004000"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12350]",
+          "dev": 14,
+          "inode": 12350,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 64,
+            "flags": "02004001"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12351]",
+          "dev": 14,
+          "inode": 12351,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 65,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12352]",
+          "dev": 14,
+          "inode": 12352,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 66,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "subject": "command",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12377]",
+          "dev": 14,
+          "inode": 12377,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 4,
+            "flags": "02004001"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 0,
+            "flags": "00"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 0,
+            "flags": "00"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "command",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12379]",
+          "dev": 14,
+          "inode": 12379,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 68,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 8,
+            "flags": "02004000"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 1,
+            "flags": "01"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 1,
+            "flags": "01"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "command",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12380]",
+          "dev": 14,
+          "inode": 12380,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 69,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 10,
+            "flags": "02004000"
+          },
+          {
+            "role": "command",
+            "pid": 3133,
+            "fd": 2,
+            "flags": "01"
+          },
+          {
+            "role": "child",
+            "pid": 3137,
+            "fd": 2,
+            "flags": "01"
+          },
+          {
+            "role": "grandchild",
+            "pid": 3138,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12214]",
+          "dev": 14,
+          "inode": 12214,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 60,
+            "flags": "02004001"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12215]",
+          "dev": 14,
+          "inode": 12215,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 61,
+            "flags": "02004000"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "executor",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12216]",
+          "dev": 14,
+          "inode": 12216,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 63,
+            "flags": "02004000"
+          },
+          {
+            "role": "executor",
+            "pid": 3112,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 0,
+          "target": "pipe:[12350]",
+          "dev": 14,
+          "inode": 12350,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 64,
+            "flags": "02004001"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 0,
+            "flags": "00"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 1,
+          "target": "pipe:[12351]",
+          "dev": 14,
+          "inode": 12351,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 65,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 1,
+            "flags": "01"
+          }
+        ]
+      },
+      {
+        "subject": "guard",
+        "source": {
+          "fd": 2,
+          "target": "pipe:[12352]",
+          "dev": 14,
+          "inode": 12352,
+          "mode": 4480,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        "seen_owners_among_six_originals": [
+          {
+            "role": "wrapper",
+            "pid": 3095,
+            "fd": 66,
+            "flags": "02004000"
+          },
+          {
+            "role": "guard",
+            "pid": 3122,
+            "fd": 2,
+            "flags": "01"
+          }
+        ]
+      }
+    ]
+  ],
+  "preflight": {
+    "sha256": "daf598f7270dde1100f6713e4dad6be8bed8c10b9865c65e9422126d33da18bb",
+    "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+    "uname": [
+      "Linux",
+      "mydocker-m4ab-provision",
+      "6.8.0-138-generic",
+      "#138-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 22:41:49 UTC 2026",
+      "x86_64"
+    ],
+    "kernel_config_text_sha256": "01445868698b83907bc6c78e419540bf1358461e918015161ff58d0e825ff68b",
+    "kernel_binary_recorded": false,
+    "uid_pool_exclusivity_verified": false
+  },
+  "remaining_scope": {
+    "external_fd_holders_generally_excluded": false,
+    "hostile_workload_ready": false,
+    "normal_exit_only": true
+  }
+}

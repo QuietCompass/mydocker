@@ -12,6 +12,8 @@ import (
 	"golang.org/x/sys/unix"
 
 	"mydocker/internal/isolation"
+	"mydocker/internal/ownership"
+	"mydocker/internal/rootfsview"
 )
 
 const dnsMountSourceName = ".mydocker-resolv.conf.mount-source"
@@ -20,8 +22,12 @@ const dnsMountSourceName = ".mydocker-resolv.conf.mount-source"
 // wrapper and injects DNS from an exact descriptor opened beneath the retained
 // private owner directory rather than trusting a mutable host path.
 type PID1RootfsPreparer struct {
-	ops              isolation.Ops
-	ownerDirectoryFD int
+	ioRequired        bool
+	ioDNS             *ownership.IODNSOrigin
+	ops               isolation.Ops
+	ownerDirectoryFD  int
+	expectedWorkspace *ownership.WorkspaceAttachmentBinding
+	expectedView      *rootfsview.Plan
 }
 
 // NewPID1RootfsPreparer constructs the production Linux preparer with a
@@ -31,24 +37,84 @@ func NewPID1RootfsPreparer(ownerDirectoryFD int) *PID1RootfsPreparer {
 	return &PID1RootfsPreparer{ops: isolation.NewSystemOps(), ownerDirectoryFD: ownerDirectoryFD}
 }
 
+// NewPID1RootfsPreparerWithView binds the launch-config plan before any DNS
+// artifact or mount effect. The caller retains the borrowed owner-directory FD.
+func NewPID1RootfsPreparerWithView(ownerDirectoryFD int, plan rootfsview.Plan) (*PID1RootfsPreparer, error) {
+	if ownerDirectoryFD < 3 {
+		return nil, errors.New("rootfs view preparer requires a retained private directory descriptor")
+	}
+	if err := plan.Validate(); err != nil {
+		return nil, err
+	}
+	view := plan.Clone()
+	return &PID1RootfsPreparer{ops: isolation.NewSystemOps(), ownerDirectoryFD: ownerDirectoryFD, expectedView: &view}, nil
+}
+
 // PrepareRootfs creates a private inode-backed resolv.conf source, verifies
 // this process is the expected PID1/mount owner, then performs the one-shot
 // bind and pivot sequence. The source name exists only while mount(2) needs a
 // mountable filesystem inode and is removed before this method returns.
-func (preparer *PID1RootfsPreparer) PrepareRootfs(request RootfsRequest) (resultErr error) {
+func (preparer *PID1RootfsPreparer) PrepareRootfs(request RootfsRequest) error {
+	if err := preparer.validateRootfsRequest(request, false); err != nil {
+		return err
+	}
+	_, err := preparer.prepareRootfsRequest(request, false)
+	return err
+}
+
+// PrepareRootfsView accepts only the exact view bound by the constructor and
+// returns actual descriptor-derived evidence after DNS and fixed-view cleanup.
+func (preparer *PID1RootfsPreparer) PrepareRootfsView(request RootfsRequest) (isolation.RootfsViewEvidence, error) {
+	if err := preparer.validateRootfsRequest(request, true); err != nil {
+		return isolation.RootfsViewEvidence{}, err
+	}
+	return preparer.prepareRootfsRequest(request, true)
+}
+
+// validateRootfsRequest rejects plan downgrade, substitution or unsupported
+// mode before createDNSMountSource can write into the retained owner directory.
+func (preparer *PID1RootfsPreparer) validateRootfsRequest(request RootfsRequest, view bool) error {
 	if preparer == nil || preparer.ops == nil || preparer.ownerDirectoryFD < 3 {
 		return errors.New("PID1 rootfs preparer is not configured")
 	}
 	if err := request.Validate(); err != nil {
 		return err
 	}
+	if preparer.expectedWorkspace != nil || request.Workspace != nil {
+		return errors.New("legacy or devpts entry cannot ignore Workspace intent")
+	}
+	if view {
+		if request.SchemaVersion != RootfsViewRequestVersion {
+			return errors.New("rootfs view entry requires exact v2 request")
+		}
+		if preparer.expectedView == nil || request.RootfsView == nil || *preparer.expectedView != *request.RootfsView {
+			return errors.New("rootfs view request differs from the launch-bound preparer")
+		}
+		return preparer.expectedView.Validate()
+	}
+	if preparer.expectedView != nil || request.RootfsView != nil || request.SchemaVersion != 0 {
+		return errors.New("legacy rootfs entry cannot ignore an explicit or launch-bound view")
+	}
+	return nil
+}
+
+// prepareRootfsRequest owns the temporary DNS artifact and runs the validated
+// one-shot action in the exact PID1 namespace; any cleanup error removes success evidence.
+func (preparer *PID1RootfsPreparer) prepareRootfsRequest(request RootfsRequest, view bool) (evidence isolation.RootfsViewEvidence, resultErr error) {
 	dnsFD, err := createDNSMountSource(preparer.ownerDirectoryFD, request.DNS)
 	if err != nil {
-		return err
+		return isolation.RootfsViewEvidence{}, err
 	}
 	defer func() {
 		resultErr = errors.Join(resultErr, removeDNSMountSource(preparer.ownerDirectoryFD, dnsFD), unix.Close(dnsFD))
+		if resultErr != nil {
+			evidence = isolation.RootfsViewEvidence{}
+			preparer.ioDNS = nil
+		}
 	}()
+	if err := preparer.captureIODNSOriginal(dnsFD); err != nil {
+		return isolation.RootfsViewEvidence{}, err
+	}
 	bootstrap := isolation.PID1Bootstrap{
 		SchemaVersion: isolation.PID1BootstrapSchemaVersion,
 		Namespaces: isolation.CreatedNamespaceSet{Inodes: map[isolation.NamespaceType]uint64{
@@ -56,9 +122,21 @@ func (preparer *PID1RootfsPreparer) PrepareRootfs(request RootfsRequest) (result
 		}},
 		Rootfs: request.Source,
 	}
-	return isolation.RunPID1Child(context.Background(), preparer.ops, bootstrap, func(ctx context.Context, helper *isolation.LockedHelper) error {
-		return helper.PrepareRootWithDNS(ctx, request.Source, dnsFD)
+	err = isolation.RunPID1Child(context.Background(), preparer.ops, bootstrap, func(ctx context.Context, helper *isolation.LockedHelper) error {
+		if view {
+			var prepareErr error
+			evidence, prepareErr = helper.PrepareRootWithView(ctx, request.Source, dnsFD, *request.RootfsView)
+			if prepareErr == nil {
+				prepareErr = preparer.captureIODNSTarget()
+			}
+			return prepareErr
+		}
+		if err := helper.PrepareRootWithDNS(ctx, request.Source, dnsFD); err != nil {
+			return err
+		}
+		return preparer.captureIODNSTarget()
 	})
+	return evidence, err
 }
 
 // createDNSMountSource publishes canonical nameserver lines as one exclusive

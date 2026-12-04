@@ -1,0 +1,540 @@
+{
+  "guest_count": 16,
+  "distinct_helpers": 160,
+  "serialized_on_single_lock": true,
+  "host_cgroup_oom_events_per_reading": 0,
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "registered_plan_sha256": "c8689a4a3b3c7d91788890a9d40e0891131cf2b8ecbe62f6f5e41411ba48359f",
+  "native_index_sha256": "2442ad1fa53b0cc5fa7b74b32b413b3edc88b40143bdeb17f85cfea0927a2cb0",
+  "budget": {
+    "simultaneous_guests": 1,
+    "guest_vcpu": 1,
+    "guest_memory_bytes": 1073741824,
+    "qemu_cpu_us_per_100000us": 100000,
+    "qemu_memory_bytes": 1610612736,
+    "qemu_swap_bytes": 0,
+    "qemu_tasks": 128,
+    "helper_cpu_us_per_100000us": 50000,
+    "helper_memory_bytes": 268435456,
+    "helper_swap_bytes": 0,
+    "helper_tasks": 32,
+    "whole_disk_read_bytes_per_second": 10485760,
+    "whole_disk_write_bytes_per_second": 10485760,
+    "whole_disk_read_iops": 256,
+    "whole_disk_write_iops": 256
+  },
+  "roles": [
+    {
+      "directory": "public-executor-filestore-retry/r3",
+      "readings_sha256": "59dc9654ef30fc3ffcdf2ee49f8e297d9dd04991a63a3c93e018dd49b4a8c155",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 17911808,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1124741120,
+          "peak_tasks": 39
+        }
+      },
+      "qemu": "9ebffbc95e805b6f0de6509a71c01d6fb6ba6e4bc0c78868c210bcef1c5ba906",
+      "helpers": [
+        "066e8e5890e425656ae1c148b6b848971b8d165939d4e7377bcdd73bfd83bd74",
+        "18d6741d897f44e8bc4547d70ef94f2597d4fab3f42cba267a6225a2ff641431",
+        "1d3cad35bc30a74cd063ab0b0cc7e8b04a5df010ffa2851d8db9640a7b3379cf",
+        "497adf3a8e7b91fb9cbf3912670db1c8fa71f0798f50a08ed7d2f120e2c56f0e",
+        "b3469fc9250bd8f5427a64dcdd4708965ece4cd60b380b2b56d2b50f473cf8ff",
+        "bba43e693b99c2658de897f3c0f523369aa800a8a65d8032a93d35314e3fd236",
+        "c467fff378ad043b590b97355b3acf4870a6ae9d1375dbc0195119a8a05bff42",
+        "cca58a894200aabcf46c0660f4564f7826b3c7a403599226537182b72bf4bff7",
+        "cf3444c1f627994adf7d0179415e63475d553b934dfd4855160e2b9ec46c7ae3",
+        "e31b1f9197c8de0cc26b2acd49346b0513254f3f45c1ec1ba265f7be1db2142d"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T02:54:05.325426+00:00",
+      "last_event": "2026-12-04T03:08:29.687133+00:00"
+    },
+    {
+      "directory": "public-executor-oom/r6",
+      "readings_sha256": "3be54117c6e0da94145f7a47d713424076d643583b0a3ee3de95c84044d8c855",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 10338304,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1130422272,
+          "peak_tasks": 42
+        }
+      },
+      "qemu": "a3a366e2af206cd2007bbba3a36ae5a3a2643e558f17c32a1a0abeb8597ca8c6",
+      "helpers": [
+        "252e8de60131ee85175e4557658959c3ff6da4eb3195053203cc0780f9d52ccb",
+        "49ea71c223e04faf820ef3d5cc50f526c5f9be7e875c682354030367871c3dc7",
+        "5158be13461ac640b8f822611e6d017b0f014669d5381ea2f0f69a69fbd8496c",
+        "6db8de995151a300b9630c07baf4e6311fdf30622c5d55e75eda019554141c76",
+        "755fece037048529ffc1388d1b5a89356c7f844cbb1f9c8a6d9c2607ef034204",
+        "b98820ebeae3722f484163f6257e9c5db307d9f8f2b374e5fd39be19bdc70c0e",
+        "bc1b1fc7a39b368770f39428b722d61d609b30666662728dff1ad24b3c8f58b3",
+        "ce4af85791b63d704dbaf3174206673d31ed6a0b111d9244fb98416a09351564",
+        "e14c99c2cd58e3bcd447ca8b3fad4322e5d3085211fba4a3714e054828b2e706",
+        "ef14d7a1d10436c8678fa6b3e992713d4b176a66cd690d492503e3eb738e6290"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T03:23:21.975930+00:00",
+      "last_event": "2026-12-04T03:37:02.521274+00:00"
+    },
+    {
+      "directory": "public-executor-setup-retained/r3",
+      "readings_sha256": "2eeeb25e5c70aee7dc15b1f8cd117b7a48915de10b682e4b752474f333c36e01",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 20930560,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1121067008,
+          "peak_tasks": 43
+        }
+      },
+      "qemu": "b203825158e9779bdd4e1a833d3f5d8879a24750851d13cd160771d690dfb2d7",
+      "helpers": [
+        "12688fe7ae033942e4bb325fa2b4728604c1aa5ef262377e3cd16756e9c6fd23",
+        "2bea1fc189603ca1fe8ddfc7fdd9c0dbf03bd3e810a363c7c44a9b178b61b4cf",
+        "2d76ec5ec3e9fcad05793c7772fbbf6737431147fa2c6016318bffe4155c6499",
+        "4fd679836628012594c68b87d652c4c1b724a0b8dabc39b18baec3b5652fc5a5",
+        "5762252d9642a004e22c3f26263e7ba1a3033db241f56e633c0b2cb29cc93fb0",
+        "6cfa0caf925e3a5ef79ee2d0a91cbcb4813f3d8a9104b8c9fc5504f0241f8dd0",
+        "9a66621599165b93809327d66840a3351504d591fc35fefce2ca1a0c3e208a80",
+        "a0546028bd1239cfdc243279449507a8b7c0ecd11d8c4086dbca5a5c77672fea",
+        "acbe8d158b0ef3af89e67c5bc32fbd5acc24b008155937147a63f4d26f8f4f85",
+        "d9e7a2ac096abb20a749171ffadea33de773f8458e41581dd4180f4e265bcf3c"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T04:00:42.893332+00:00",
+      "last_event": "2026-12-04T04:14:15.981938+00:00"
+    },
+    {
+      "directory": "public-executor-delete-retry/r3",
+      "readings_sha256": "246caf4a25231cf5d63440eefc4d9b4c47478813a4e6416545449233d4d7c299",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 11132928,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1112875008,
+          "peak_tasks": 40
+        }
+      },
+      "qemu": "434102c43ca6dfbcc34d9238779f3cdbf79fc1343830c2a54d556024f5f0509d",
+      "helpers": [
+        "2119f8497966d5f683311b6a23f861670dd1c7899463cb7f02cda130a591e62a",
+        "213c831fc8c47dfd974cfb0a3f6648eb79a30bd8e135298c6aadab1c80497c35",
+        "3e01494e97bcc3ce06922fa50e008f18e457f1e3cfc54cf699d0d0ab462ba83b",
+        "66692fced7ac374cb1329cb378b67aa4d11674d710c089bf41555cc269be0ab3",
+        "789cd4189f774e0c79231f093ec8ad368c2f58649784410ef2a29669a03755bf",
+        "832a694b164b5bbb8f05614d7f25798f7c91365b5d09b1dbec411f0c003b72cc",
+        "8472da82d97eb0e6d15ad6016901396aa3e3c7f535d3aee2acdad1fd81068ed2",
+        "a2b92ba2f4e8d751422d59349e0b1a960cc00d0857a461ed5da9d23483f98ccf",
+        "a3a362ca99d14f6e733294a93643754aa0d3a745884e0a3df7abf7a9bd8b7bb1",
+        "c23b96f372139aef13ba87cccf386bb6a4543f5ea9444c862221c48cec7cb838"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T04:22:59.055506+00:00",
+      "last_event": "2026-12-04T04:36:47.323360+00:00"
+    },
+    {
+      "directory": "public-executor-oscrash/r4",
+      "readings_sha256": "25f374a6a5487df0964346433508a8d7399e045bf8842a2387a34557930a489b",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 12492800,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1127034880,
+          "peak_tasks": 45
+        }
+      },
+      "qemu": "ae4f075009a7ae39c750ec376e3146c3bc9a5601d30217610ba6a278895e3a90",
+      "helpers": [
+        "4b7e1f014f6b459c0534eb9fe5c711c44d22ccdd0b50b261cb75baa87357cf4b",
+        "782294adb0c15462e57cbca442f5215a51ae020164e2b230d12958a120af2937",
+        "9f18ec217f20042f2d9597ec945d66e97ae4935d85287a8bb04b6bacd0f1b69d",
+        "a1579676a89ca70fe86cb66c5fd6fed4fe85f934e2d2f6786e50c788f88289ae",
+        "a7b1fb3590c9aa6395369552b3fdbad58756a35ec49ed2515eae65e0ae5407db",
+        "c36eeb952887cecaae3e7124fd182a0d81610cf9f8707b067670f7846a9af827",
+        "d2f5d8062d591db16b26379e91a2d9ed68297d97b6b8f2b0c35e99671956d7c3",
+        "d4b26fe465afe43ebc5a0251f049913704e4e6164934847f3ef23cda506ebbdd",
+        "d5666b55dcda3f0eb3277b616af57158bc403f5974fdc6e0ea300fece31de1a0",
+        "f6c6d8d76cbaae1be892e4310d10683ba329c440cbeee75e77bd7bec7a35e31e"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T04:52:45.513050+00:00",
+      "last_event": "2026-12-04T05:06:58.082149+00:00"
+    },
+    {
+      "directory": "supervisorloss/r7",
+      "readings_sha256": "cbe31544d3d12addbb452d4a82178b0cc1dd69a31e22cbeb0e6d7aba20e50895",
+      "groups": {
+        "helper": {
+          "observations": 10,
+          "peak_bytes": 10878976,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 6,
+          "peak_bytes": 1119731712,
+          "peak_tasks": 34
+        }
+      },
+      "qemu": "afa993c71f992912202818f46e8ce0c2357864b8799a95c3147367b51c55f933",
+      "helpers": [
+        "6a215a95ffd0d7925569e4cc6fe059033ac3ba8839da4301c594ed76b0674877",
+        "761a05f7589d5d75da71539623e552177cdc9d574a7c6eec2eccd7d4e7b5f191",
+        "8f1878fd385c84e73521e5c8fbba1ffb091037312ec2404177033eae7e50e24a",
+        "9efdddf996cba7e64a76dc8d27c5a5e637dae6501ba044d8396e2ebdf11eb330",
+        "fe30d1d94687f26fdbabfc8370239feb010c3d576640bc6bed29823dcedb41f3"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T05:12:17.230032+00:00",
+      "last_event": "2026-12-04T05:32:24.781744+00:00"
+    },
+    {
+      "directory": "public-port-workspace-cycles/r3",
+      "readings_sha256": "7a299e47db07ff7c69e0cb8cae1af33269dd1c4f58ef56a8510035c4987b19fa",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 11767808,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1110523904,
+          "peak_tasks": 37
+        }
+      },
+      "qemu": "01e037ae4483655a4ed579ffe14f5cbebd199eddb280141be7882ccf4f9c127d",
+      "helpers": [
+        "072a52f1538234846eddd3020ee9b9a50ec418a431fdb12bcaa60b085aaaa8e0",
+        "10a135e63e58e68a4c5b5efdfe368c22366ea4d58f0f377d150169700283f2ee",
+        "170ce00a8ac256761a364e1753d3108fe90071a56a04cad6d904c651c8c9e494",
+        "478c12911bdfbd6031377f07f47f2825df0e2228b2089dca55427145a5cc9127",
+        "6e7f8ae0d62d6e100337cf085670efb38bf2beb4c6565fc325a5c0eacd5f65b7",
+        "701bc4848f60c37fc85627ba67165466f22d9506522de894d88efa02bfc76b57",
+        "7e57a0a52f086849ef6d4e3737e84e0d3bbec231e0d04b40523bd36623478eee",
+        "8e42c38918502a4172a8fc188b3421edd0b2b8ba5c6fdef73f40105358eb90ed",
+        "b0fe3f55757a09c1dadb4412782062a0db0077466599edd767bca1d202efb67e",
+        "b84b33ad00769ecf882fe8f0981006d1e5166d627f32c31a9f5b3a72c2e1ebd7"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T05:49:06.009876+00:00",
+      "last_event": "2026-12-04T06:02:45.012601+00:00"
+    },
+    {
+      "directory": "public-workspace-io/r8",
+      "readings_sha256": "04d616719e760a80875f188f264b04d641b73342be474ce140f5adc3e007b77b",
+      "groups": {
+        "helper": {
+          "observations": 30,
+          "peak_bytes": 11137024,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1107030016,
+          "peak_tasks": 38
+        }
+      },
+      "qemu": "0bd3f76a16e5acd81927d56ea668c1b82c3a5cae0226cf70020858a82767895d",
+      "helpers": [
+        "01f507e1db83a98d9b4aded0c9e2de2c296d59f7bf2a388427d5b6c1f05e4696",
+        "09ffe8e97af775522e1826b1a05f304c693f52f97a080ec7308a5514fda12c29",
+        "1ed33d28ba1f703555c2202a1c68bbf6b606e0c1ef150f96ad29f048db9f8675",
+        "1fd71b061e36d0623afb0ee1af07b03b43c6d8c398020313cbb8e48da1fadee8",
+        "2d46ef12c4722d3b41f7a1cc07497c9e687043fd397214e055a6744e79496fd4",
+        "4634750d9b31fc4ad9e3a4194185ffd3feb8e5229d1ac88348e1ed79bd26f02a",
+        "4c178e778aaf69b62ebf860b76e98af985e3a709f78efa4405ac4d2048f0bba8",
+        "51848f918f88aeab4e6ef26d47c6abc7738441891b9991cfc9c2aa6325313ed9",
+        "6b91bb4e73e0c9c07ba0dd751dd89326fca54c70b0560089920070886d1ad53f",
+        "8bf12d15854db1e197ba44ccb8f826d4b4e7a757b3f358e676f6b6df9f67c87d",
+        "9e1525ee5e20f4e0bbcea5a845738e7d28ef519639b2a25e4511b9c1213be6a2",
+        "b6d4d619405d9526d188eee64f955951a97b222c351953ef114703a2976b8a03",
+        "d7400e517277a0ede6fbddc2154f61b01037c2fbf67401f1580d9e2999eef665",
+        "e7d85958ddb863c34a393a9879778af769fadb5b935d39847cccbd1029b59265",
+        "f4c3d1dbb9c21015a5088ba9ea1754fd018ad50aa76d2f4676e27ebf485f2da2"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T06:10:34.305404+00:00",
+      "last_event": "2026-12-04T06:24:35.811517+00:00"
+    },
+    {
+      "directory": "public-executor-workspace-retry/r3",
+      "readings_sha256": "5e2acf449b2108d0cee67a07fbb6575e287f9c8d8336e2de4447ec74d072841f",
+      "groups": {
+        "helper": {
+          "observations": 30,
+          "peak_bytes": 11497472,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1103642624,
+          "peak_tasks": 34
+        }
+      },
+      "qemu": "3a334e1ad08ff72243564f9ccffdfb678abc3563c809608f22afa350a75a1eab",
+      "helpers": [
+        "132bbdbb1bd09282c0fd1b9388ce57da2bd97dc040c5e693eff9bf47a1319c22",
+        "367a7d6f931d1c270faa1aee0d1c4f77e60c124f94f460bb13d11f28bb2f3c36",
+        "54c36363a6d8a6655f26cb9fa59fe98290c08ce26640b6057b5f16fb4f12cee3",
+        "580e84839012ebffdf6782a9164b15989ba50f8841c5389bea3899ca9ecf7674",
+        "7b418017bef2ca74f226447d5a5442c5f7b425df50aaf57ee4077c4fc5a9797e",
+        "7f1778b28c23360cb7ab72888a1dcfd8ec7bfbe8295e35897f5c7d3cd0bb5466",
+        "82c32dc645d14e311aded22f4051233e3a4013945a27889f5eac285445e45956",
+        "895a3bf8561fa6640c0da3697949875a380cf980a143735506d775642fcc40db",
+        "8f5a1d0d05f9a62f86155edb966aa4f7bc4f8feb9083b49b1fa23cd8c8d629b1",
+        "a0cf4c4d9acd489f5f83b0e9bce2f25d9aba9cd37d04af38e47a3208d72fbf41",
+        "a3dd048d5f324f6db23af4a5642e84a2cec168c0ad17a24385f582fc192ce49d",
+        "bc1b28cf6aca5d7f96f84668d70fce1f86f05182fbb605df28124ba9ca0539ac",
+        "c372ce23f1db11c47e2ee7389656bf524cb796d680a926fecd11916ba13813e4",
+        "d69720e6149d67c4a22265ae1d37483391117c3b94b6be6576745c34d9a6c1ef",
+        "fcd262dfbba4bc24804300a54676d2ecea016bfc50e2266f03bcb15803911e65"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T06:42:25.002388+00:00",
+      "last_event": "2026-12-04T06:56:31.183277+00:00"
+    },
+    {
+      "directory": "public-executor-workspace-crossboot/r5",
+      "readings_sha256": "999dfead8c0fe99f2733c0b32117e50f9a8498a868831f522ccd93b33da05b70",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 10862592,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 9,
+          "peak_bytes": 1123708928,
+          "peak_tasks": 39
+        }
+      },
+      "qemu": "2307631cb8b8f702aaf10343c4896af0739566335a76a693737a19a1fdc65417",
+      "helpers": [
+        "10dc86735692f8fcabfd1d2e33a32c0fe7ff3e4709fc519ab252af6a9a4a2c0e",
+        "14a553165201f99738af930ec2105699ea77beb154cc8a1fb342c7d5c53601f1",
+        "1584cb79386995c8881316194851f2a0f4796d7e7140177436868e084430d809",
+        "6d999fbd9ae7ba2e4aa47983595f328c1858a37914597df74c764cbb1e7ccc35",
+        "7d698ed3394b11b0ae792d0561180c95515bea0377b26106478c3c3b85d765b0",
+        "aba6e56a5defd6725f38775bf880dcace483cb8b26e7aa7371d86d19f982edcc",
+        "c85ba2e00a7528906003caf7d4fb6cbe4726c07b3da06bd346b8e22dfe4c7ef2",
+        "ddb13e3a9dcc17ed48cd9e923204030d0c44fbb3056b8c203912fc4ad63a2e92",
+        "e7308b4ba402231829b86f87f1642c2ccd4b7485af1e34f803dc65cceb0dc0d9",
+        "fb46cce395363d4ab78c8dcd3b3240deff040a12ce5d8b9f754979e96ef2d91b"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T06:56:38.436474+00:00",
+      "last_event": "2026-12-04T07:11:49.944037+00:00"
+    },
+    {
+      "directory": "lifecycle-stress-100/r7",
+      "readings_sha256": "e9a5dc60382d8a9ac0bf3fa66714cfdf05f34b5ac45438b605db276596b742c6",
+      "groups": {
+        "helper": {
+          "observations": 10,
+          "peak_bytes": 10731520,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 6,
+          "peak_bytes": 1114140672,
+          "peak_tasks": 38
+        }
+      },
+      "qemu": "232f5ed08298fd4e2fd37554cddfb1af72b11c7cf925f6dee4a1536423ba8f00",
+      "helpers": [
+        "24ce7c09c2ac422236b81058100ca8b6ddadf88f652cf6d85fc1ad5b967e3876",
+        "3a73035ff0089107dd503f7e4190f73acf372af6acdfafcf0296c02299f48107",
+        "4c21132119dd70886e1c682c8f0997b0714b0f91ca7984578858b20af461b2a8",
+        "5fdd4c1ad032d83bdea77517eeda377d25076a9399c155cb6497500fa94f3376",
+        "c6d19c5d7cd65363dd649273441685801a8c7e2ce644b362f72ab865a75e67e6"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T08:27:04.725344+00:00",
+      "last_event": "2026-12-04T09:00:44.604823+00:00"
+    },
+    {
+      "directory": "public-executor-stream-soak/r4",
+      "readings_sha256": "c373de13d523d724443a9be95c80a5b5bf792e7f1de2ba2e1d9059c3d84a16f2",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 9502720,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 19,
+          "peak_bytes": 1129938944,
+          "peak_tasks": 41
+        }
+      },
+      "qemu": "5d218df15fe0c083fa09ab942751fb998b5cb7d7f7b01dee336ed859673a1ea4",
+      "helpers": [
+        "0be6e5b348904938920d4ce92bae5878a1a5260212cab0a728a33f99bf423bbd",
+        "31b5a7adffc6630f74fe53a12cfc30873e72c451d9f8317623cae169f412f5e5",
+        "5c1f64f0aade98492598a2ba3062c08c6cc89df8a2e3818ad068725013ec699e",
+        "736b1c9295509e1be15af5d63eee82b0d81633af53bac8a3a9198e593f4f17a2",
+        "8ad7a6e45976ee02656074fbe6256908475eade9102c32f4c6980461a63bffad",
+        "a289574b0e19157cd0a647f76980875210e7256a7c320265402f2d93272db34f",
+        "d49472e98b20cfcc4d9e1e609898daa34c70eb3ced8ecc8de90ec58c0f62ce0d",
+        "d84ebe8acf56c7e9a2bce2d50261314a5b11b23c5509f35ab51defb296a4c66d",
+        "ddcca25dd9ed0487e8598b474b4cd158bde4e404b634cbe3b6be26f0e0aff8fa",
+        "e2f5fa8a671bc106530706d8c98daa3ffe15e3111c98635a36fbe1245822ca25"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T09:36:43.402610+00:00",
+      "last_event": "2026-12-04T10:51:01.279719+00:00"
+    },
+    {
+      "directory": "public-executor-interactive/r5",
+      "readings_sha256": "3f0436e12197a4cbbf2f8442e04ede19c945833bdb27ffb3bdfd46c3a3156467",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 14524416,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1120440320,
+          "peak_tasks": 37
+        }
+      },
+      "qemu": "e2cf82aa0cdd7406e0f97d8eed244ab4981aae08385e96d203cd51f8407902d5",
+      "helpers": [
+        "0035c07a8eea093ad8d3bba58ac36cc33a6fe5546d1c7980799f8b658a33a48f",
+        "0e6c5c651d7076bc595e2105a653424d8b46c79afd45583001e6cf97712ea0fa",
+        "3eb441945cd12fb9a899deaf03f5d59b1b81b9ef13da7cd9ce0940e39ff9dcb2",
+        "406763f5a20640d30f5e4b6295c75ff85849879ab8edfb35f2a955d92c8294d4",
+        "676132597c71cef4adf304b0ed1abc8afa4efa5ef6a438d2b4aefc2e38cbffa0",
+        "8108ef2d7fc8de5c48cc45d6ea4700b45b6e50f424544716d083bdedf9103646",
+        "b4c0df93c6fe2ada2331fa7bc1c4fdeabc29297a5f6885bdbd33e588e18f6d2b",
+        "db1e8cce17ebf11e253bc8980ad92ac7539f55cf85771444e46a50d0ceec3162",
+        "f69daf38ac39cc2beeb0b7739ea57aebc80efeed2f24e2b0779f327941a043e7",
+        "f76851f3e186cba5eda29981cf895f6c1d184119cf0e46c19117b2811bf4a32b"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T10:51:03.406693+00:00",
+      "last_event": "2026-12-04T11:04:57.117543+00:00"
+    },
+    {
+      "directory": "public-executor-command-deadline/r5",
+      "readings_sha256": "acca8a6c9fcbe13ab9563f29cf3b3ae0b15c3321fefc5a2b75004faaa44edaf6",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 17207296,
+          "peak_tasks": 8
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1136627712,
+          "peak_tasks": 39
+        }
+      },
+      "qemu": "5f4d93e9c80c65c0b9e6d46394ed56f9f038313d156326eeeab1d62eb8755fac",
+      "helpers": [
+        "08ba1f0d7987b4fec8278ce65f500f6f62b0218fdba5c0672c15030f80f71f67",
+        "3e070f9f05645d392a2891f56fce54e1d2d804b1f6daa1c0c1d7b784a5788d94",
+        "48fa37e695b944693b148986f957d49740dc06719ea9fd6d59926409229d4b39",
+        "5d60dbdb7439fe4acfa4a33cf3f1f168e7347cf6f4de8a48d15b53610bfd175a",
+        "6ffee9677d5fc40ba4cc2e47d4a9de4b5d526667cfb0929360d73d9e9b0a8893",
+        "8d2e5802fa5b28b8660cc2d096e6241890b9183bf7dcecda3695c072d5a6aff3",
+        "ab53635daad465c6018615cc228dc084a65990345988cd296d9805375cd37576",
+        "be0bdb71f4718d57168ef0be26928018a674e1d5316857eac577db3ff46cef9b",
+        "f9dae4f24503d31b1780a282c85d126e6ea0192b26e14fc21bef99985df458a8",
+        "fd1e7e6f1ab576530717773607e15d0af609ef6163fb26ee8ece50869ac13687"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T11:04:58.252003+00:00",
+      "last_event": "2026-12-04T11:19:04.745290+00:00"
+    },
+    {
+      "directory": "public-executor-deadline/r4",
+      "readings_sha256": "843b998febcb5a08f5ac53668ef2c140db5d81e75fd7a8dffee6d87f7120c7ed",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 10293248,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1115279360,
+          "peak_tasks": 38
+        }
+      },
+      "qemu": "6a20aeaf0756cd0eb4bcc1f734a7bfab21403bf31e444eccd681e6449980b686",
+      "helpers": [
+        "0a0674a770213bbf8c33aeeef651c35b787da4f7e042e57e1f1c5949cc061888",
+        "36885d76ea8816c7c96ab4f015eaa42c129bf8923ffceeeaf8eb4201fcc3089e",
+        "639cb343cdf4dcaafc2bd0bf7101c1fda1956222480b333a1f5155e55e3b9ef0",
+        "73eaa798351709e1aaacbeb370d6f2f91049e2b5969fbf66f3b0841487855165",
+        "896a0afe28ee5db08409f888509552393c12ac390866051f756ce48353372514",
+        "a980f683ae2170e377254c58f8f614990a0860066be10ca70e4a3db0d03b51c0",
+        "dc436533b6aaa516ba117d8d36c221b4d55b91f08d0fc804ccc3f3cd3348626d",
+        "e258776129983f750f4b07d836a6c370f6c050fe422f9a70d77d716de6573d18",
+        "e573b0edcc2abf5b8ac65e2cb454b163a3a5dbbeb38eeac7568f33967687169e",
+        "f86dca09bd8346643fda7f1b6d934e8bc236c6b6005209d7387dd17dd7a45093"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T11:19:05.986024+00:00",
+      "last_event": "2026-12-04T11:33:22.013400+00:00"
+    },
+    {
+      "directory": "public-executor-bridge-control/r2",
+      "readings_sha256": "7e436d8140feae2ebfe378fe860b96bb006f9fcaf714dcf700c038700dfe4bd7",
+      "groups": {
+        "helper": {
+          "observations": 20,
+          "peak_bytes": 11620352,
+          "peak_tasks": 9
+        },
+        "vm": {
+          "observations": 7,
+          "peak_bytes": 1113763840,
+          "peak_tasks": 42
+        }
+      },
+      "qemu": "8ce55624c6d0258945750694a8eabdf11bf26d2dc0a2ff6efc5448e2ef0e8b4a",
+      "helpers": [
+        "07277f1ad7a2ef77b28d2a46f7cfc9a069bb122030c04dd56740cfa3970f49e9",
+        "1728e86bb9ada9373ba5909612c21df965ebf174d3c54e09d383c867979a8c4b",
+        "3972921c4afb816314fccd11cf9678e06b1aaec00352ffcb6ea7f530ffb6fb76",
+        "4ccb71733329f9854de40d4b7a6372696e051364bf9a1f49a4cb7405368e11c1",
+        "6a79b3f9b08cdc22fd688e8574bff949518fb3cce3b997389e14d87afa57a8ad",
+        "8bc6f40966673e4ff19b69fdeaf2a4396d930eb5ce56be6e6f850cf302e66d2d",
+        "c20adfab3432234b78b6ca30126f444514ebffad9e251db2933c5f80850fc2cd",
+        "ec42a93a1cd54cc9ce669b5b7b4c04e99f0cb8ba436c4f2ac0450439dceb378d",
+        "f34b33e80fc83d0a1b756582a2baa4fcee5d31efa412881ad39f644c5ef20628",
+        "f826f40c848afa3c43719a2e8e8b409474f92b41a19f4073cf096c8f8fa832a0"
+      ],
+      "lock_inode": 1337054,
+      "first_event": "2026-12-04T11:33:23.644798+00:00",
+      "last_event": "2026-12-04T11:47:07.838348+00:00"
+    }
+  ]
+}

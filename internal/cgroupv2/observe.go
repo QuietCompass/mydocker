@@ -227,6 +227,12 @@ func (m *Manager) readOOMPath(path string) (OOMSnapshot, error) {
 	if err != nil {
 		return OOMSnapshot{}, fmt.Errorf("read memory.events.local: %w", err)
 	}
+	return ParseLocalOOM(value)
+}
+
+// ParseLocalOOM decodes one complete memory.events.local read from an owner-verified cgroup.
+// A missing optional group-kill counter keeps its historical zero value.
+func ParseLocalOOM(value []byte) (OOMSnapshot, error) {
 	fields, err := parseKeyValues("memory.events.local", string(value))
 	if err != nil {
 		return OOMSnapshot{}, err

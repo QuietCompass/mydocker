@@ -1,0 +1,102 @@
+{
+  "candidate": "1b30ff730eb9b8546191bc88704efdb6a1f70d43",
+  "scope": "M5-same-boot-os-daemon-sigkill-reacceptance-v1",
+  "vm_uuid": "f976c872-fe30-4b5d-9a80-a60b5726e69a",
+  "run_id": "m5-oscrash-f976c872fe304b5d",
+  "driver_exit": 0,
+  "archive_sha256": "d329bd74e5846e6c3d9b30251c80de1a6672d731f9903d02c31be53ccbfd88b5",
+  "guest": {
+    "guest_boot_id": "0b9a5b72-91fd-4365-8463-9e35f42411a0",
+    "original_processes": [
+      [
+        5809,
+        38967
+      ],
+      [
+        5848,
+        39295
+      ],
+      [
+        5881,
+        39723
+      ]
+    ],
+    "daemon_waits": [
+      {
+        "pid": 5809,
+        "requested_signal": 9,
+        "wait_confirmed": true,
+        "signaled": true,
+        "signal": 9,
+        "exit_code": -1
+      },
+      {
+        "pid": 5848,
+        "requested_signal": 9,
+        "wait_confirmed": true,
+        "signaled": true,
+        "signal": 9,
+        "exit_code": -1
+      },
+      {
+        "pid": 5881,
+        "requested_signal": 15,
+        "wait_confirmed": true,
+        "signaled": false,
+        "signal": -1,
+        "exit_code": 0
+      }
+    ],
+    "production_daemon_sha256": "3b5769f28e5427edb928e58e7c14c0231aeaa978fe7564b3623c98497738e7d1",
+    "both_original_attempts_preserved": true,
+    "old_public_replay_preserved": true,
+    "natural_exit_codes": [
+      23,
+      23
+    ],
+    "cleanup": {
+      "attempt_count": 2,
+      "cgroups_absent": true,
+      "control_sockets_absent": true,
+      "daemon_stopped": true,
+      "exact_probe_argv0_absent": true,
+      "host_mount_namespace_unchanged": true,
+      "hostile_workload_ready": false,
+      "m5_complete": false,
+      "namespace_references_absent": true,
+      "owned_host_mounts_absent": true,
+      "owned_nsfs_mounts_absent": true,
+      "owner_count": 3,
+      "performance_claim": false,
+      "public_delete_complete": true,
+      "scope": "M5-same-boot-os-daemon-sigkill-reacceptance-v1",
+      "strong_process_absent": true
+    }
+  },
+  "helper_count": 5,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 6,
+  "max_observed_memory_peak": 1138401280,
+  "max_observed_pids_peak": 39,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "m5_complete": false,
+  "raw_manifest_sha256": "7a1b97ce39621a08aca8bd3341aba5e3793bfa5466d14ffdc5bc5a516ccd33bc",
+  "independent_audit_sha256": "ca69a62e4fbd77529a38ec230e76faf80e3f16405f1399aa9fe0661cd942ee4e",
+  "guest_exit_statuses": {
+    "test.status": 0,
+    "postflight.status": 0,
+    "archive.status": 0
+  },
+  "original_prefix_read_retry_counts": [
+    4,
+    8
+  ]
+}

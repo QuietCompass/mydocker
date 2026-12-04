@@ -42,6 +42,7 @@ type RunningDiscovery struct {
 	ContainerID domain.ContainerID
 	Process     ownership.Receipt
 	Observation AttemptObservation
+	snapshot    state.ContainerAttemptRecord
 }
 
 // RecoveryPlan is a deterministic read-only snapshot from which reconciliation may begin.
@@ -61,9 +62,11 @@ type RecoveryReport struct {
 
 // recoverySnapshot owns deep-copied persistence records collected in one consistent Store view.
 type recoverySnapshot struct {
-	sandboxes  []state.SandboxRecord
-	containers []state.ContainerAttemptRecord
-	operations []state.OperationRecord
+	sandboxes            []state.SandboxRecord
+	containers           []state.ContainerAttemptRecord
+	operations           []state.OperationRecord
+	workspaceAttachments []state.WorkspaceAttachmentRecord
+	workspaces           []state.WorkspaceRecord
 }
 
 // recoveryEpoch binds a candidate internal operation identity to the exact
@@ -74,33 +77,57 @@ type recoveryEpoch struct {
 }
 
 // Discover performs a daemon-wide read-only inventory before publishing any
-// process identity or authorizing a host mutation.
+// process identity or authorizing a host mutation. Configured filesystem
+// inventory includes orphan entries even when no Workspace or receipt exists.
+// Workspace and supported filesystem originals are reverified after all host
+// and supervisor callbacks, before discovered process identities are published.
 func (engine *Engine) Discover(ctx context.Context) (RecoveryPlan, error) {
+	if err := engine.ValidateExecutorRecovery(ctx); err != nil {
+		return RecoveryPlan{}, err
+	}
 	identityRevision := engine.identityRevision()
 	snapshot, err := engine.recoverySnapshot(ctx)
 	if err != nil {
 		return RecoveryPlan{}, err
 	}
+	verifyFilesystem, err := engine.captureFilesystemRecovery(ctx, snapshot)
+	if err != nil {
+		return RecoveryPlan{}, err
+	}
+	verifySources, err := engine.discoverWorkspaceSources(ctx, snapshot)
+	if err != nil {
+		return RecoveryPlan{}, err
+	}
 	plan := RecoveryPlan{}
 	activeTargets := make(map[string]struct{})
+	cleanupTargets := make(map[string]bool)
 	attemptIDs := make(map[domain.ContainerID]domain.AttemptID, len(snapshot.containers))
 	for _, record := range snapshot.operations {
 		if !record.Operation.State.Active() {
 			continue
 		}
+		if record.HostProfile == state.HostProfileStorageM4A || record.HostProfile == state.HostProfileWorkspaceC1 {
+			continue
+		}
+		if record.HostProfile != state.HostProfileLinuxM2 {
+			return RecoveryPlan{}, fmt.Errorf("active operation %q uses unsupported engine recovery profile %q", record.Operation.ID, record.HostProfile)
+		}
 		plan.ActiveOperations = append(plan.ActiveOperations, record.Operation.Clone())
 		activeTargets[recoveryTargetKey(record.Operation.Target)] = struct{}{}
+		if record.Operation.Type == operation.TypeDelete || (record.Operation.Type == operation.TypeCreate && record.Operation.Stage == operation.StageRollback && record.RollbackCause != nil) {
+			cleanupTargets[recoveryTargetKey(record.Operation.Target)] = true
+		}
 	}
 	for _, record := range snapshot.sandboxes {
 		target := operation.Target{Kind: operation.TargetSandbox, ID: string(record.Sandbox.ID)}
-		if err := engine.discoverReceipts(ctx, target, "", record.HostResources, &plan); err != nil {
+		if err := engine.discoverReceipts(ctx, target, "", record.HostResources, cleanupTargets[recoveryTargetKey(target)], &plan); err != nil {
 			return RecoveryPlan{}, err
 		}
 	}
 	for _, record := range snapshot.containers {
 		target := operation.Target{Kind: operation.TargetContainer, ID: string(record.ContainerAttempt.Container.ID)}
 		attemptIDs[record.ContainerAttempt.Container.ID] = record.ContainerAttempt.Attempt.ID
-		if err := engine.discoverReceipts(ctx, target, record.ContainerAttempt.Attempt.ID, record.HostResources, &plan); err != nil {
+		if err := engine.discoverReceipts(ctx, target, record.ContainerAttempt.Attempt.ID, record.HostResources, cleanupTargets[recoveryTargetKey(target)], &plan); err != nil {
 			return RecoveryPlan{}, err
 		}
 	}
@@ -108,13 +135,22 @@ func (engine *Engine) Discover(ctx context.Context) (RecoveryPlan, error) {
 		if !record.Operation.State.Active() {
 			continue
 		}
+		if record.HostProfile == state.HostProfileStorageM4A || record.HostProfile == state.HostProfileWorkspaceC1 {
+			continue
+		}
 		attemptID := domain.AttemptID("")
 		if record.Operation.Target.Kind == operation.TargetContainer {
 			attemptID = attemptIDs[domain.ContainerID(record.Operation.Target.ID)]
 		}
-		if err := engine.discoverReceipts(ctx, record.Operation.Target, attemptID, record.Receipts, &plan); err != nil {
+		if err := engine.discoverReceipts(ctx, record.Operation.Target, attemptID, record.Receipts, cleanupTargets[recoveryTargetKey(record.Operation.Target)], &plan); err != nil {
 			return RecoveryPlan{}, err
 		}
+	}
+	if err := engine.discoverPendingIOIntents(ctx, snapshot, &plan); err != nil {
+		return RecoveryPlan{}, err
+	}
+	if err := engine.discoverWorkspaceAttachments(ctx, snapshot, &plan); err != nil {
+		return RecoveryPlan{}, err
 	}
 	identities := make(map[string]ownership.Receipt)
 	for _, discovery := range plan.Receipts {
@@ -148,7 +184,7 @@ func (engine *Engine) Discover(ctx context.Context) (RecoveryPlan, error) {
 		if _, present := identities[processIdentityHandle(process)]; !present {
 			continue
 		}
-		observation, observeErr := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+		observation, observeErr := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 		if observeErr != nil {
 			if provider.IsObservationUnavailable(observeErr) {
 				plan.Issues = append(plan.Issues, RecoveryIssue{
@@ -163,7 +199,17 @@ func (engine *Engine) Discover(ctx context.Context) (RecoveryPlan, error) {
 		if err := observation.Validate(); err != nil {
 			return RecoveryPlan{}, fmt.Errorf("validate running Container %q observation: %w", pair.Container.ID, err)
 		}
-		plan.Running = append(plan.Running, RunningDiscovery{ContainerID: pair.Container.ID, Process: process.Clone(), Observation: observation})
+		plan.Running = append(plan.Running, RunningDiscovery{ContainerID: pair.Container.ID, Process: process.Clone(), Observation: observation, snapshot: record.Clone()})
+	}
+	if verifySources != nil {
+		if err := verifySources(ctx); err != nil {
+			return RecoveryPlan{}, fmt.Errorf("reverify original Workspace inventory: %w", err)
+		}
+	}
+	if verifyFilesystem != nil {
+		if err := verifyFilesystem(ctx); err != nil {
+			return RecoveryPlan{}, fmt.Errorf("reverify original filesystem inventory: %w", err)
+		}
 	}
 	engine.publishDiscoveredIdentities(identityRevision, identities)
 	return plan, nil
@@ -186,6 +232,14 @@ func (engine *Engine) recoverySnapshot(ctx context.Context) (recoverySnapshot, e
 			snapshot.containers = append(snapshot.containers, pairs...)
 		}
 		snapshot.operations, err = reader.ListOperations()
+		if err != nil {
+			return err
+		}
+		snapshot.workspaceAttachments, err = reader.ListWorkspaceAttachments()
+		if err != nil {
+			return err
+		}
+		snapshot.workspaces, err = reader.ListWorkspaces("")
 		return err
 	})
 	return snapshot, err
@@ -193,10 +247,19 @@ func (engine *Engine) recoverySnapshot(ctx context.Context) (recoverySnapshot, e
 
 // discoverReceipts inspects an ordered inventory without mutating providers or
 // persistence, retaining exact owner and Attempt-incarnation evidence for any
-// issue that may become an internal recovery operation.
-func (engine *Engine) discoverReceipts(ctx context.Context, target operation.Target, attemptID domain.AttemptID, receipts []ownership.Receipt, plan *RecoveryPlan) error {
+// issue that may become an internal recovery operation. Only a persisted active
+// cleanup may verify snapshot publication evidence retained during deletion.
+func (engine *Engine) discoverReceipts(ctx context.Context, target operation.Target, attemptID domain.AttemptID, receipts []ownership.Receipt, cleanup bool, plan *RecoveryPlan) error {
 	for _, receipt := range receipts {
-		observation, err := engine.inspectReceipt(ctx, receipt)
+		var observation provider.ResourceObservation
+		var err error
+		if cleanup && receipt.Kind == ownership.KindIOAdmission {
+			observation, err = engine.inspectIOReceiptMode(ctx, receipt, true)
+		} else if cleanup && receipt.Kind == ownership.KindSnapshot {
+			observation, err = engine.inspectSnapshotForCleanup(ctx, receipt)
+		} else {
+			observation, err = engine.inspectReceipt(ctx, receipt)
+		}
 		if err != nil {
 			if !provider.IsObservationUnavailable(err) {
 				return fmt.Errorf("discover %s %q: %w", receipt.Kind, receipt.LocalID, err)
@@ -228,7 +291,8 @@ func receiptPointer(receipt ownership.Receipt) *ownership.Receipt {
 	return &clone
 }
 
-// Reconcile completes the global discovery barrier before resuming active intents or recording M3 restart facts.
+// Reconcile completes the global discovery barrier before resuming active intents,
+// reconnecting exact retained supervisors, or recording terminal and unknown facts.
 func (engine *Engine) Reconcile(ctx context.Context) (RecoveryReport, error) {
 	plan, err := engine.Discover(ctx)
 	if err != nil {
@@ -319,47 +383,16 @@ func (engine *Engine) Reconcile(ctx context.Context) (RecoveryReport, error) {
 		report.Recorded = append(report.Recorded, operationID)
 	}
 	for _, running := range plan.Running {
-		if running.Observation.Terminal {
-			target := operation.Target{Kind: operation.TargetContainer, ID: string(running.ContainerID)}
-			request := engine.terminalRecordRequest("", running.ContainerID, running.Observation)
-			fingerprint, fingerprintErr := request.RequestFingerprint()
-			if fingerprintErr != nil {
-				return report, fingerprintErr
-			}
-			operationID, identityErr := engine.recoveryOperationID(ctx, "terminal", operation.TypeStop, target, fingerprint)
-			if identityErr != nil {
-				return report, identityErr
-			}
-			if _, err := engine.RecordTerminal(ctx, operationID, running.ContainerID); err != nil {
-				return report, err
-			}
-			report.Recorded = append(report.Recorded, operationID)
+		containerKey := recoveryTargetKey(operation.Target{Kind: operation.TargetContainer, ID: string(running.ContainerID)})
+		sandboxKey := recoveryTargetKey(operation.Target{Kind: operation.TargetSandbox, ID: string(running.snapshot.ContainerAttempt.Container.SandboxID)})
+		if len(issuesByTarget[containerKey]) != 0 || len(issuesByTarget[sandboxKey]) != 0 {
 			continue
 		}
-		target := operation.Target{Kind: operation.TargetContainer, ID: string(running.ContainerID)}
-		evidence := "M3 restart observed the retained init wrapper but supervisor reconnection is deferred to M5: " + running.Observation.Evidence
-		request := lifecycle.ReconcileConditionRequest{
-			Target: target,
-			Condition: &domain.Condition{
-				Type: domain.ConditionProcessIdentityUnknown, Reason: "DaemonRestart",
-				Message: "workload state was observed read-only, but M3 does not claim a reconnectable supervisor channel",
-			},
-			Evidence: evidence, ObservedAt: engine.diagnosticNow(),
-		}
-		fingerprint, fingerprintErr := request.RequestFingerprint()
-		if fingerprintErr != nil {
-			return report, fingerprintErr
-		}
-		operationID, identityErr := engine.recoveryOperationID(ctx, "identity-unknown", operation.TypeState, target, fingerprint)
-		if identityErr != nil {
-			return report, identityErr
-		}
-		request.OperationID = operationID
-		_, err := engine.lifecycle.ReconcileCondition(ctx, request)
+		recorded, err := engine.reconnectRunningAttempt(ctx, running)
 		if err != nil {
 			return report, err
 		}
-		report.Recorded = append(report.Recorded, operationID)
+		report.Recorded = append(report.Recorded, recorded...)
 	}
 	return report, nil
 }
@@ -505,7 +538,7 @@ func (engine *Engine) reconcileActiveOperation(ctx context.Context, active opera
 		_, err = engine.CreateContainer(ctx, lifecycle.ContainerCreateRequest{
 			OperationID: active.ID, SandboxID: pair.Container.SandboxID, ContainerID: pair.Container.ID,
 			AttemptID: pair.Attempt.ID, Process: pair.Container.Spec.Process,
-			ImageDigest: pair.Container.Spec.ImageDigest, RootFS: pair.Container.Spec.RootFS,
+			ImageDigest: pair.Container.Spec.ImageDigest, RootFS: pair.Container.Spec.RootFS, RootfsView: pair.Container.Spec.RootfsView.Clone(), Workspace: pair.Container.Spec.Workspace.Clone(),
 		})
 		return err
 	case operation.TypeStart:
@@ -622,7 +655,7 @@ func (engine *Engine) reconcileActiveKill(ctx context.Context, active operation.
 	if err != nil {
 		return err
 	}
-	observation, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+	observation, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 	if err != nil {
 		if provider.IsObservationUnavailable(err) {
 			return engine.checkpointRecoveryIssue(ctx, active, []RecoveryIssue{{
@@ -678,7 +711,7 @@ func (engine *Engine) checkpointInitialKillDuringRecovery(ctx context.Context, a
 		return err
 	}
 	signalStartedAt := engine.beginMeasurement()
-	delivery, signalErr := engine.providers.Isolation.SignalVerified(ctx, provider.SignalRequest{
+	delivery, signalErr := engine.signalAttempt(ctx, provider.SignalRequest{
 		Owner: process.Owner, Process: process, ActionOperationID: active.ID,
 		Step: provider.SignalStepInitial, Signal: signal,
 	})
@@ -733,7 +766,7 @@ func (engine *Engine) observeStartingAttempt(ctx context.Context, containerID do
 	if err != nil {
 		return AttemptObservation{}, err
 	}
-	observation, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+	observation, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 	if err != nil {
 		return AttemptObservation{}, err
 	}
@@ -864,4 +897,35 @@ func (engine *Engine) recoveryTargetEpoch(ctx context.Context, target operation.
 		return nil
 	})
 	return epoch, err
+}
+
+// discoverFilesystem requires a configured inventory boundary for retained
+// image executions or filesystem receipts, including receipts whose acquisition
+// has not completed. Configured providers also inspect otherwise empty graphs.
+func (engine *Engine) discoverFilesystem(ctx context.Context, snapshot recoverySnapshot) error {
+	if engine.providers.Filesystem != nil {
+		if err := engine.providers.Filesystem.DiscoverFilesystem(ctx); err != nil {
+			return fmt.Errorf("discover filesystem inventory: %w", err)
+		}
+		return nil
+	}
+	var receipts []ownership.Receipt
+	for _, record := range snapshot.containers {
+		if record.ContainerAttempt.Container.Spec.ImageDigest != "" {
+			return errors.New("retained image execution requires filesystem recovery configuration")
+		}
+		receipts = append(receipts, record.HostResources...)
+	}
+	for _, record := range snapshot.sandboxes {
+		receipts = append(receipts, record.HostResources...)
+	}
+	for _, record := range snapshot.operations {
+		receipts = append(receipts, record.Receipts...)
+	}
+	for _, receipt := range receipts {
+		if receipt.Provider == ownership.ProviderFilesystem {
+			return errors.New("retained filesystem receipt requires recovery configuration")
+		}
+	}
+	return nil
 }

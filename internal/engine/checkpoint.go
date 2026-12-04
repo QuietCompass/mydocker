@@ -13,7 +13,8 @@ import (
 	"mydocker/internal/rollback"
 )
 
-// checkpointProgress advances an active operation without changing its acquisition journal or an already persisted Kill deadline.
+// checkpointProgress advances an active operation without changing its acquisition
+// journal, original OOM baseline or an already persisted Kill deadline.
 func (engine *Engine) checkpointProgress(
 	ctx context.Context,
 	operationID operation.OperationID,
@@ -29,8 +30,8 @@ func (engine *Engine) checkpointProgress(
 	}
 	_, err = engine.lifecycle.CheckpointOperation(ctx, lifecycle.CheckpointRequest{
 		OperationID: operationID, Target: target, Fingerprint: fingerprint, Stage: stage,
-		KillEscalationDeadline: progress.KillEscalationDeadline,
-		Rollback:               progress.Rollback, Receipts: progress.Receipts, Releases: progress.Releases,
+		KillEscalationDeadline: progress.KillEscalationDeadline, OOMBaseline: progress.OOMBaseline,
+		Rollback: progress.Rollback, Receipts: progress.Receipts, Releases: progress.Releases,
 		OccurredAt: measurement.occurredAt, Duration: measurement.duration, Details: details,
 	})
 	if err != nil {
@@ -134,7 +135,7 @@ func (engine *Engine) checkpointReceipt(
 		progress.Rollback = append(cloneRollback(progress.Rollback), rollback.Record{Descriptor: descriptor})
 	}
 	_, err = engine.lifecycle.CheckpointOperation(ctx, lifecycle.CheckpointRequest{
-		OperationID: operationID, Target: target, Fingerprint: fingerprint, Stage: stage,
+		OperationID: operationID, Target: target, Fingerprint: fingerprint, Stage: stage, OOMBaseline: progress.OOMBaseline,
 		Rollback: progress.Rollback, Receipts: progress.Receipts, Releases: progress.Releases,
 		OccurredAt: measurement.occurredAt, Duration: measurement.duration, Details: receipt,
 	})
@@ -181,6 +182,10 @@ func (engine *Engine) checkpointOOMBaseline(
 // inverseAction maps only independently actionable resources to their bounded idempotent cleanup operation.
 func inverseAction(receipt ownership.Receipt) (ownership.Action, bool) {
 	switch receipt.Kind {
+	case ownership.KindIOAdmission:
+		return ownership.ActionReleaseIO, true
+	case ownership.KindMountNamespacePin:
+		return ownership.ActionUnpinMountNamespace, true
 	case ownership.KindSandboxCgroup, ownership.KindKeeperCgroup, ownership.KindAttemptCgroup:
 		return ownership.ActionRemoveCgroup, true
 	case ownership.KindKeeperProcess, ownership.KindInitProcess:
@@ -191,6 +196,22 @@ func inverseAction(receipt ownership.Receipt) (ownership.Action, bool) {
 		return ownership.ActionCloseGate, true
 	case ownership.KindStreams:
 		return ownership.ActionCloseStreams, true
+	case ownership.KindSnapshot:
+		return ownership.ActionRemoveSnapshot, true
+	case ownership.KindOverlayMount:
+		return ownership.ActionUnmountOverlay, true
+	case ownership.KindBundle:
+		return ownership.ActionRemoveBundle, true
+	case ownership.KindNetworkAllocation:
+		return ownership.ActionReleaseNetworkAllocation, true
+	case ownership.KindNetworkLink:
+		return ownership.ActionDeleteNetworkLink, true
+	case ownership.KindBridgeAttachment:
+		return ownership.ActionDetachBridge, true
+	case ownership.KindNetworkConfiguration:
+		return ownership.ActionRemoveNetworkConfiguration, true
+	case ownership.KindFirewallRules:
+		return ownership.ActionRemoveFirewallRules, true
 	default:
 		return "", false
 	}

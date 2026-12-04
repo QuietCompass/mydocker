@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "gate": "Fixed trusted external Executor and command defensive runtime observations",
+  "boot_id": "112c3663-00f5-460f-9276-6774b0df29a0",
+  "vm_uuid": "4e270c94-878a-4367-a2dd-f7f190879940",
+  "origins": {
+    "results": "public-executor-stream-soak/r3",
+    "result_manifest_sha256": "8220c666a69c92396fc3123db20262fde63cc9443c1923620ecb7ffc19c70c4a",
+    "guest_archive_sha256": "af7b9f0271fd27f51afb103fd12ee512a54fa115616b534d25f70bfdf682c388",
+    "independent_host_audit_sha256": "0a797add121ce3db4e19aac989a1693e6090a6bacf717e32191800278a01807e",
+    "limits": "resource-limits/public-executor-stream-soak/r3",
+    "limits_manifest_sha256": "ec4bc08407eef569f997433a7617c3538f0178e1d0826a14e01f366bfa25adaf",
+    "limits_readings_sha256": "e01f6f003f376994672cb4a8cc20970a67b4d0c231b770790babf660d917122c",
+    "guest_source_files_unchanged": 1553,
+    "config_manifest_sha256": "ab169b17754d08385cf74d40499d65a31053e0d7c90fe390803e9abf3e5efce9",
+    "fixture_only_overlay_sha256": "7fa26b8517f8a6f6c318d83f1d462fb0ab2a589551e8ac4a2a4b7d3fd1b03d6a",
+    "independent_security_verifier_sha256": "c4033e8fde2efea3da2da6305373023d4bfc6cabfb93592d554fa1f01ec197a6",
+    "evidence_members_sha256": {
+      "environment.json": "2a52717191f87c00078a39e3f7f62482584f86081ef74123efe3ae372579a0c8",
+      "created-state.json": "cf2ce6f8a56b0bceebfbe1f6755f16a95105390891fe165dcef23627b44e6d7d",
+      "stream-stress-before-summary.json": "7adfd30e95477d919c58c5ec40cb1c0b977d619575ee153a0cab0237ec68095c",
+      "pressure-00-baseline.json": "31ae48531a3edf729741c610882168a56724f7fa2c53aca21f7df94c85317450",
+      "pressure-01-paused.json": "afda88d235084b3528aa7553d07a0616cfb08576289cb31abae8a0b620029883",
+      "security-readback.json": "b13f02739c51cfdf1bda7aa229ab8ec2fc4df1830e9b01d90d9a25ffe3bccc29",
+      "command-security-readback.json": "ceb1e0c3a837c093c1f7f5b29372c548343e9cae80065cca806fedd66c3c2975",
+      "result.json": "22097044b10d06790658b12c8c496fe4db9195005eb996fae59f95f1ebc1141c"
+    }
+  },
+  "host": {
+    "vm_readings": 19,
+    "helper_readings": 20,
+    "helpers": 10,
+    "driver_exit": 0,
+    "native_exit": 0,
+    "same_original_lock_released": true,
+    "remaining_runners": 0
+  },
+  "originals": {
+    "actor_birth_sha256": "f7b097b5d91b37b2d25fb614c6070ae0f6175c8c1f74eb547837812fd6e66654",
+    "original_wrapper_sha256": "f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df",
+    "original_command_executable_sha256": "fc7a2dee48ed5a788ba95284af3b5a8965117ab88be9a7d8b3495534fefc0d9d"
+  },
+  "ordinary_configuration": {
+    "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+    "ordinary_archive": "ordinary/final-b652ce0-full-r1",
+    "manifest_sha256": "6ff47327e0d18f0a49bce36a9a205b5b49cd033cc2469d8e81d13d91b6c2d2ca",
+    "verified_results_sha256": "e55d9e33ad95e6b9e740ccfdc14ca34a0a9fcf559de1e0795802de4653c2c001",
+    "selected": {
+      "ordinary": {
+        "stdout_sha256": "7e5266815ddf85a374289026933e4cafe5bc1bf0b5b9ef8b5c629339f4055dd5",
+        "families": {
+          "admission_and_guard": {
+            "TestProductionExecutorFactoryPrecedesState": 1,
+            "TestExecutorCatalogDaemonConfig": 1,
+            "TestExecutorNodeFreshAdmission": 10,
+            "TestExecutorShimAdmissionPrecedesReservation": 1,
+            "TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily": 1,
+            "TestExecutorStorageAnchorInstallsOriginalGuardBeforeE": 1,
+            "TestExecutorStorageCommandAddsOnlyC": 7,
+            "TestExecutorStorageRootReadbackRequiresWholeOrderedStack": 11
+          },
+          "policy_and_bootstrap": {
+            "TestExecutorPolicyJSONRejectsMissingAndNullFields": 51,
+            "TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs": 1,
+            "TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse": 1,
+            "TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram": 5,
+            "TestExternalExecutorBootstrapBindingRejectsRecomputedDrift": 14
+          }
+        }
+      },
+      "race": {
+        "stdout_sha256": "465929ecab5bbf8cc1780cb7cb1d70c79e148e849022c4b0d13188866fb74292",
+        "families": {
+          "admission_and_guard": {
+            "TestProductionExecutorFactoryPrecedesState": 1,
+            "TestExecutorCatalogDaemonConfig": 1,
+            "TestExecutorNodeFreshAdmission": 10,
+            "TestExecutorShimAdmissionPrecedesReservation": 1,
+            "TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily": 1,
+            "TestExecutorStorageAnchorInstallsOriginalGuardBeforeE": 1,
+            "TestExecutorStorageCommandAddsOnlyC": 7,
+            "TestExecutorStorageRootReadbackRequiresWholeOrderedStack": 11
+          },
+          "policy_and_bootstrap": {
+            "TestExecutorPolicyJSONRejectsMissingAndNullFields": 51,
+            "TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs": 1,
+            "TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse": 1,
+            "TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram": 5,
+            "TestExternalExecutorBootstrapBindingRejectsRecomputedDrift": 14
+          }
+        }
+      }
+    },
+    "selected_skipped": 0,
+    "selected_failed": 0,
+    "scope": "Nonprivileged configuration, policy-object validation and fail-closed admission and guard ordering; actual running originals have separate readbacks."
+  },
+  "defensive_evidence": {
+    "command_readback": {
+      "command_security_readback_sha256": "ceb1e0c3a837c093c1f7f5b29372c548343e9cae80065cca806fedd66c3c2975",
+      "command_id": "paused-reader-01",
+      "kernel_label": ":mydocker-75d6566cdbab4dfc58b550383a05fd9ad3aa391aa670659792b445d6616360f2:mydocker-external-executor-v1-f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df//&mydocker-external-executor-v1-f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df-command (enforce)",
+      "uid": 26000,
+      "gid": 26000,
+      "no_new_privs": 1,
+      "seccomp_mode": 2,
+      "seccomp_filter_count": 3,
+      "intended_seccomp_stack": [
+        "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+        "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+        "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+      ],
+      "command_group_occupants_observed": 1,
+      "selected_command_pid": 3094,
+      "private_devices": {
+        "dev": {
+          "mount_id": 329,
+          "device_major": 0,
+          "device_minor": 51,
+          "inode": 1,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0,
+          "rdevice_major": 0,
+          "rdevice_minor": 0,
+          "filesystem_magic": 16914836
+        },
+        "dev/pts": {
+          "mount_id": 330,
+          "device_major": 0,
+          "device_minor": 52,
+          "inode": 1,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0,
+          "rdevice_major": 0,
+          "rdevice_minor": 0,
+          "filesystem_magic": 7377
+        },
+        "dev/pts/ptmx": {
+          "mount_id": 330,
+          "device_major": 0,
+          "device_minor": 52,
+          "inode": 2,
+          "mode": 8630,
+          "uid": 0,
+          "gid": 0,
+          "rdevice_major": 5,
+          "rdevice_minor": 2,
+          "filesystem_magic": 7377
+        }
+      },
+      "observations": [
+        {
+          "status_sha256": "5378569f4f36a1bff1e0b6145210a4843fc8d31c816ec5ef6d8281250950cd19",
+          "descriptor_count": 3,
+          "descriptor_kinds": {
+            "pipe": 3
+          },
+          "pid": 3094,
+          "parent": 3082,
+          "private_device_count": 3,
+          "limits": {
+            "Max open files": [
+              "1024",
+              "1024"
+            ],
+            "Max file size": [
+              "1073741824",
+              "1073741824"
+            ],
+            "Max core file size": [
+              "0",
+              "0"
+            ]
+          },
+          "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-128c9b45b4640efd3c8f3f36f9a9e2906780f2855b2c8c5403996245f237333f"
+        },
+        {
+          "status_sha256": "5378569f4f36a1bff1e0b6145210a4843fc8d31c816ec5ef6d8281250950cd19",
+          "descriptor_count": 3,
+          "descriptor_kinds": {
+            "pipe": 3
+          },
+          "pid": 3094,
+          "parent": 3082,
+          "private_device_count": 3,
+          "limits": {
+            "Max open files": [
+              "1024",
+              "1024"
+            ],
+            "Max file size": [
+              "1073741824",
+              "1073741824"
+            ],
+            "Max core file size": [
+              "0",
+              "0"
+            ]
+          },
+          "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-128c9b45b4640efd3c8f3f36f9a9e2906780f2855b2c8c5403996245f237333f"
+        }
+      ],
+      "filter_instructions_dumped_by_this_observer": false
+    },
+    "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+    "boot_id": "112c3663-00f5-460f-9276-6774b0df29a0",
+    "vm_uuid": "4e270c94-878a-4367-a2dd-f7f190879940",
+    "security_readback_sha256": "b13f02739c51cfdf1bda7aa229ab8ec2fc4df1830e9b01d90d9a25ffe3bccc29",
+    "atomic_state_payload_sha256": "724ce4da9845e623e3ff740a5d9c2b2489d227f3ba79c34e7c491df5a8ad1f50",
+    "application_birth_sha256": "5dae6f28463563222643f015685448e6251700ca5a824373d23df54bc9669a7d",
+    "kernel_label": ":mydocker-75d6566cdbab4dfc58b550383a05fd9ad3aa391aa670659792b445d6616360f2:mydocker-external-executor-v1-f304428abc565551f6ed8b76d8c44c3f27feb8c484e7e1ee4883512ec6e543df (enforce)",
+    "expected_policy_source_sha256": "962dfec16320d35e9fdcf2aa27c8b9c871ee989682a1cce55cb1e09c7a74ead5",
+    "uid": 26000,
+    "gid": 26000,
+    "empty_supplementary_groups": true,
+    "zero_capability_sets": [
+      "CapInh",
+      "CapPrm",
+      "CapEff",
+      "CapBnd",
+      "CapAmb"
+    ],
+    "no_new_privs": 1,
+    "seccomp_mode": 2,
+    "seccomp_filter_count": 2,
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44"
+    ],
+    "namespace_identities": {
+      "cgroup": {
+        "dev": 4,
+        "inode": 4026531835
+      },
+      "ipc": {
+        "dev": 4,
+        "inode": 4026532272
+      },
+      "mnt": {
+        "dev": 4,
+        "inode": 4026532334
+      },
+      "net": {
+        "dev": 4,
+        "inode": 4026532273
+      },
+      "pid": {
+        "dev": 4,
+        "inode": 4026532335
+      },
+      "user": {
+        "dev": 4,
+        "inode": 4026531837
+      },
+      "uts": {
+        "dev": 4,
+        "inode": 4026532271
+      }
+    },
+    "observations": [
+      {
+        "status_sha256": "3b0130d76689aa4920b8114e3889cda1e7b848c158d907f06bede5cd32715c5e",
+        "descriptor_count": 7,
+        "descriptor_kinds": {
+          "anonymous-inode": 1,
+          "pipe": 5,
+          "socket": 1
+        }
+      },
+      {
+        "status_sha256": "3b0130d76689aa4920b8114e3889cda1e7b848c158d907f06bede5cd32715c5e",
+        "descriptor_count": 7,
+        "descriptor_kinds": {
+          "anonymous-inode": 1,
+          "pipe": 5,
+          "socket": 1
+        }
+      }
+    ],
+    "stdio_identity_stable": true,
+    "closed_reference_domain": false,
+    "hostile_workload_ready": false
+  },
+  "scope": {
+    "trusted_originals": [
+      "running configured external Executor",
+      "first paused authenticated fixed command"
+    ],
+    "readbacks": "Two snapshots of each original process cover credentials, capability sets, seccomp mode/filter count, enforcing label, namespace inodes and descriptors. The command also has rlimits, private-device and cgroup observations.",
+    "filter_instruction_bytes_from_kernel": false,
+    "all_descendants_fd_provenance_established": false,
+    "closed_reference_domain": false,
+    "hostile_workload_ready": false
+  }
+}

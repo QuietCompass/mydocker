@@ -91,6 +91,30 @@ func testCheckpointProfile(t *testing.T, operationID operation.OperationID, targ
 	return receipts, records
 }
 
+// testBridgeCheckpointProfile appends the complete M4C network acquisition suffix to the passive Sandbox profile.
+func testBridgeCheckpointProfile(t *testing.T, operationID operation.OperationID, target operation.Target) ([]ownership.Receipt, []rollback.Record) {
+	t.Helper()
+	receipts, records := testCheckpointProfile(t, operationID, target)
+	baseCount := len(receipts)
+	type acquisition struct {
+		kind   ownership.Kind
+		action ownership.Action
+	}
+	for index, item := range []acquisition{
+		{ownership.KindNetworkAllocation, ownership.ActionReleaseNetworkAllocation},
+		{ownership.KindNetworkLink, ownership.ActionDeleteNetworkLink},
+		{ownership.KindBridgeAttachment, ownership.ActionDetachBridge},
+		{ownership.KindNetworkConfiguration, ownership.ActionRemoveNetworkConfiguration},
+		{ownership.KindFirewallRules, ownership.ActionRemoveFirewallRules},
+	} {
+		localID := fmt.Sprintf("%s-%d", item.kind, index+baseCount)
+		receipt, record := testCheckpointAcquisition(t, operationID, target, ownership.ProviderNetwork, item.kind, localID, item.action)
+		receipts = append(receipts, receipt)
+		records = append(records, record)
+	}
+	return receipts, records
+}
+
 // checkpointTestProfile acknowledges one acquisition per transaction so crash tests cannot hide multiple host effects in one checkpoint.
 func checkpointTestProfile(t *testing.T, coordinator *Coordinator, operationID operation.OperationID, target operation.Target, fingerprint operation.RequestFingerprint, receipts []ownership.Receipt, rollbackRecords []rollback.Record) {
 	t.Helper()
@@ -123,7 +147,9 @@ func testReceiptNeedsInverse(kind ownership.Kind) bool {
 	switch kind {
 	case ownership.KindSandboxCgroup, ownership.KindKeeperCgroup, ownership.KindAttemptCgroup,
 		ownership.KindKeeperProcess, ownership.KindInitProcess, ownership.KindRootfsMount,
-		ownership.KindStartGate, ownership.KindStreams:
+		ownership.KindStartGate, ownership.KindStreams, ownership.KindNetworkAllocation,
+		ownership.KindNetworkLink, ownership.KindBridgeAttachment, ownership.KindNetworkConfiguration,
+		ownership.KindFirewallRules:
 		return true
 	default:
 		return false
@@ -144,6 +170,16 @@ func testReceiptCheckpointStage(kind ownership.Kind) operation.Stage {
 	case ownership.KindUTSNamespace, ownership.KindIPCNamespace, ownership.KindNetworkNamespace,
 		ownership.KindPIDNamespace, ownership.KindMountNamespace:
 		return operation.StagePrepareNamespaces
+	case ownership.KindNetworkAllocation:
+		return operation.StageReserveIP
+	case ownership.KindNetworkLink:
+		return operation.StageCreateLink
+	case ownership.KindBridgeAttachment:
+		return operation.StageAttachBridge
+	case ownership.KindNetworkConfiguration:
+		return operation.StageConfigureNetwork
+	case ownership.KindFirewallRules:
+		return operation.StageConfigureFirewall
 	case ownership.KindRootfsMount:
 		return operation.StagePrepareRootfs
 	default:
@@ -380,7 +416,7 @@ func TestContainerCreateAdoptsAndDeleteConsumesCompleteAttemptInventory(t *testi
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	request := ContainerCreateRequest{
 		OperationID: "op-owned-attempt", SandboxID: sandbox.ID, ContainerID: "container-owned", AttemptID: "attempt-owned",
-		Process: testProcessSpec(),
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-owned",
 	}
 	begin, err := coordinator.BeginContainerCreate(context.Background(), request)
 	if err != nil {
@@ -437,8 +473,7 @@ func TestContainerCreateAdoptsAndDeleteConsumesCompleteAttemptInventory(t *testi
 
 // TestCheckpointOperationRejectsBindingAndStageRegression verifies recovery cannot attach progress to another request or move backward.
 func TestCheckpointOperationRejectsBindingAndStageRegression(t *testing.T) {
-	_, store := testCoordinator(t)
-	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
+	coordinator, _ := testCoordinator(t)
 	request := SandboxCreateRequest{OperationID: "op-checkpoint-guard", SandboxID: "sandbox-checkpoint-guard", Spec: testSandboxSpec()}
 	begin, err := coordinator.BeginSandboxCreate(context.Background(), request)
 	if err != nil {
@@ -479,7 +514,7 @@ func TestLinuxProfileRejectsCreateWithoutCompleteReceipts(t *testing.T) {
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	request := ContainerCreateRequest{
 		OperationID: "op-strict-empty", SandboxID: sandbox.ID, ContainerID: "container-strict-empty",
-		AttemptID: "attempt-strict-empty", Process: testProcessSpec(),
+		AttemptID: "attempt-strict-empty", Process: testProcessSpec(), RootFS: "prepared-rootfs-strict-empty",
 	}
 	begin, err := coordinator.BeginContainerCreate(context.Background(), request)
 	if err != nil {
@@ -511,7 +546,7 @@ func TestLinuxProfileRequiresStartAndExitObservationStages(t *testing.T) {
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	createRequest := ContainerCreateRequest{
 		OperationID: "op-strict-stage-create", SandboxID: sandbox.ID, ContainerID: "container-strict-stages",
-		AttemptID: "attempt-strict-stages", Process: testProcessSpec(),
+		AttemptID: "attempt-strict-stages", Process: testProcessSpec(), RootFS: "prepared-rootfs-strict-stages",
 	}
 	creating, err := coordinator.BeginContainerCreate(context.Background(), createRequest)
 	if err != nil {
@@ -607,7 +642,7 @@ func TestRecordContainerStartTerminalPersistsExactFailure(t *testing.T) {
 	coordinator := testCoordinatorForStoreProfile(t, store, state.HostProfileLinuxM2)
 	createRequest := ContainerCreateRequest{
 		OperationID: "op-create-start-terminal", SandboxID: sandbox.ID, ContainerID: "container-start-terminal",
-		AttemptID: "attempt-start-terminal", Process: testProcessSpec(),
+		AttemptID: "attempt-start-terminal", Process: testProcessSpec(), RootFS: "prepared-rootfs-start-terminal",
 	}
 	creating, err := coordinator.BeginContainerCreate(context.Background(), createRequest)
 	if err != nil {

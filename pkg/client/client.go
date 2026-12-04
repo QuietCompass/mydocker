@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"time"
 
@@ -114,13 +115,22 @@ func (c *Client) CloseIdleConnections() {
 	}
 }
 
-// Info returns the build identity read from the running daemon binary without creating an operation.
+// Info returns an alias-free daemon-build snapshot using the original v1 wire schema and no operation.
 func (c *Client) Info(ctx context.Context) (v1.InfoResponse, error) {
 	var response v1.InfoResponse
 	if err := c.doJSON(ctx, http.MethodGet, v1.BasePath+"/info", "", nil, &response); err != nil {
 		return v1.InfoResponse{}, err
 	}
-	return response, nil
+	return response.Clone(), nil
+}
+
+// StorageInfo returns alias-free, path-free managed-storage provenance without creating an operation.
+func (c *Client) StorageInfo(ctx context.Context) (v1.StorageInfoResponse, error) {
+	var response v1.StorageInfoResponse
+	if err := c.doJSON(ctx, http.MethodGet, v1.BasePath+"/storage-info", "", nil, &response); err != nil {
+		return v1.StorageInfoResponse{}, err
+	}
+	return response.Clone(), nil
 }
 
 // CreateSandbox submits immutable Sandbox intent using the caller's durable operation ID.
@@ -212,6 +222,9 @@ func (c *Client) CreateContainer(ctx context.Context, operationID, sandboxID str
 	if err = validateContainerCall(response, input.ContainerID, input.SandboxID, input.AttemptID, operationID, "create", "created"); err != nil {
 		return v1.ContainerResponse{}, err
 	}
+	if err = validateExecutorCreateResponse(input, response.Container); err != nil {
+		return v1.ContainerResponse{}, err
+	}
 	return response, nil
 }
 
@@ -283,6 +296,29 @@ func (c *Client) GetContainer(ctx context.Context, containerID string) (v1.Conta
 	return response, nil
 }
 
+// GetContainerFilesystemUsage returns one alias-free, path-free writable-upper
+// sample for the exact current Container/Attempt identity.
+func (c *Client) GetContainerFilesystemUsage(ctx context.Context, containerID, attemptID string) (v1.ContainerFilesystemUsageResponse, error) {
+	input := v1.GetContainerFilesystemUsageRequest{ContainerID: containerID, AttemptID: attemptID}
+	if err := input.Validate(); err != nil {
+		return v1.ContainerFilesystemUsageResponse{}, err
+	}
+	path, err := resourcePath(v1.BasePath+"/containers/", containerID, "/filesystem-usage")
+	if err != nil {
+		return v1.ContainerFilesystemUsageResponse{}, err
+	}
+	path += "?attempt_id=" + url.QueryEscape(attemptID)
+	var response v1.ContainerFilesystemUsageResponse
+	if err = c.doJSON(ctx, http.MethodGet, path, "", nil, &response); err != nil {
+		return v1.ContainerFilesystemUsageResponse{}, err
+	}
+	if response.ContainerID != containerID || response.AttemptID != attemptID {
+		return v1.ContainerFilesystemUsageResponse{}, errors.New("mydocker API returned filesystem usage for a different Container Attempt")
+	}
+	response.MountProfile.OptionNames = append([]string(nil), response.MountProfile.OptionNames...)
+	return response, nil
+}
+
 // ListContainers returns deterministic Container order within one Sandbox.
 func (c *Client) ListContainers(ctx context.Context, sandboxID string) (v1.ContainerListResponse, error) {
 	path, err := resourcePath(v1.BasePath+"/sandboxes/", sandboxID, "/containers")
@@ -299,6 +335,117 @@ func (c *Client) ListContainers(ctx context.Context, sandboxID string) (v1.Conta
 		}
 	}
 	return response, nil
+}
+
+// ImportImage verifies and imports one manifest from a daemon-configured OCI
+// Image Layout using the caller's durable operation identity.
+func (c *Client) ImportImage(ctx context.Context, operationID string, input v1.ImportImageRequest) (v1.ImageResponse, error) {
+	if err := input.Validate(); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	var response v1.ImageResponse
+	if err := c.doJSON(ctx, http.MethodPost, v1.BasePath+"/images:import", operationID, input, &response); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	if err := validateImportedImage(response, operationID, input); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	return response, nil
+}
+
+// EnsureImage verifies that one immutable Image digest still has complete local
+// content and an unpacked chain without acquiring or mutating Image state.
+func (c *Client) EnsureImage(ctx context.Context, digest string) (v1.ImageResponse, error) {
+	if err := v1.ValidateImageDigest("digest", digest); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	path := v1.BasePath + "/images/" + url.PathEscape(digest) + ":ensure"
+	var response v1.ImageResponse
+	if err := c.doJSON(ctx, http.MethodGet, path, "", nil, &response); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	if err := validateReadImage(response, v1.GetImageRequest{Digest: digest}); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	if response.Inventory == nil {
+		return v1.ImageResponse{}, errors.New("mydocker API omitted storage inventory from an ensured Image response")
+	}
+	return response, nil
+}
+
+// GetImage returns one authoritative Image selected by exactly one immutable
+// digest or mutable reference without acquiring or changing local state.
+func (c *Client) GetImage(ctx context.Context, selector v1.GetImageRequest) (v1.ImageResponse, error) {
+	path, err := imageSelectorPath(selector.Digest, selector.Reference)
+	if err != nil {
+		return v1.ImageResponse{}, err
+	}
+	var response v1.ImageResponse
+	if err = c.doJSON(ctx, http.MethodGet, path, "", nil, &response); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	if err = validateReadImage(response, selector); err != nil {
+		return v1.ImageResponse{}, err
+	}
+	return response, nil
+}
+
+// ListImages returns one deterministic manifest-digest page strictly after the
+// optional continuation digest and never creates an operation.
+func (c *Client) ListImages(ctx context.Context, afterDigest string, limit int) (v1.ImageListResponse, error) {
+	if afterDigest != "" {
+		if err := v1.ValidateImageDigest("after", afterDigest); err != nil {
+			return v1.ImageListResponse{}, err
+		}
+	}
+	if limit <= 0 || limit > 100 {
+		return v1.ImageListResponse{}, v1.NewError(v1.CodeInvalidArgument, "limit", "must be from 1 through 100")
+	}
+	query := make(url.Values)
+	if afterDigest != "" {
+		query.Set("after", afterDigest)
+	}
+	query.Set("limit", strconv.Itoa(limit))
+	var response v1.ImageListResponse
+	if err := c.doJSON(ctx, http.MethodGet, v1.BasePath+"/images?"+query.Encode(), "", nil, &response); err != nil {
+		return v1.ImageListResponse{}, err
+	}
+	if err := validateImagePage(afterDigest, limit, response); err != nil {
+		return v1.ImageListResponse{}, err
+	}
+	return response, nil
+}
+
+// RemoveImage removes exactly one mutable reference mapping or one unreferenced
+// immutable Image using the caller's durable operation identity.
+func (c *Client) RemoveImage(ctx context.Context, operationID string, selector v1.RemoveImageRequest) (v1.OperationResponse, error) {
+	path, err := imageSelectorPath(selector.Digest, selector.Reference)
+	if err != nil {
+		return v1.OperationResponse{}, err
+	}
+	var response v1.OperationResponse
+	if err = c.doJSON(ctx, http.MethodDelete, path, operationID, struct{}{}, &response); err != nil {
+		return v1.OperationResponse{}, err
+	}
+	if err = validateImageRemovalOperation(response.Operation, operationID, selector); err != nil {
+		return v1.OperationResponse{}, err
+	}
+	return response, nil
+}
+
+// validateImageRemovalOperation accepts a resolved manifest target or the
+// explicit mutable selector used for an already-absent reference no-op.
+func validateImageRemovalOperation(value v1.Operation, operationID string, selector v1.RemoveImageRequest) error {
+	if selector.Digest != "" {
+		return validateMutationOperation(value, operationID, "delete", "image", selector.Digest)
+	}
+	if value.Target.Kind == "image_reference" {
+		return validateMutationOperation(value, operationID, "delete", "image_reference", selector.Reference)
+	}
+	if value.Target.Kind != "image" {
+		return errors.New("mydocker API returned an Image removal for an unsupported target kind")
+	}
+	return validateMutationOperation(value, operationID, "delete", "image", value.Target.ID)
 }
 
 // GetOperation looks up the retained result or resumable stage for an operation ID.
@@ -381,6 +528,83 @@ func resourcePath(prefix, id, suffix string) (string, error) {
 		return "", err
 	}
 	return prefix + url.PathEscape(id) + suffix, nil
+}
+
+// imageSelectorPath validates exactly one Image selector and encodes the
+// matching immutable-digest path or mutable-reference query endpoint.
+func imageSelectorPath(digest, reference string) (string, error) {
+	if (digest == "") == (reference == "") {
+		return "", v1.NewError(v1.CodeInvalidArgument, "image_selector", "requires exactly one digest or reference")
+	}
+	if digest != "" {
+		if err := v1.ValidateImageDigest("digest", digest); err != nil {
+			return "", err
+		}
+		return v1.BasePath + "/images/" + url.PathEscape(digest), nil
+	}
+	if err := v1.ValidateImageReference("reference", reference); err != nil {
+		return "", err
+	}
+	query := make(url.Values)
+	query.Set("reference", reference)
+	return v1.BasePath + "/images:resolve?" + query.Encode(), nil
+}
+
+// validateImportedImage binds an Image import response to the exact operation,
+// optional requested manifest digest, and optional requested reference.
+func validateImportedImage(response v1.ImageResponse, operationID string, input v1.ImportImageRequest) error {
+	if response.Operation == nil {
+		return errors.New("mydocker API omitted the mutation operation from an Image import response")
+	}
+	if err := validateMutationOperation(*response.Operation, operationID, "import", "image", response.Image.Digest); err != nil {
+		return err
+	}
+	if input.ManifestDigest != "" && response.Image.Digest != input.ManifestDigest {
+		return errors.New("mydocker API imported a different manifest digest")
+	}
+	if input.Reference != "" && !containsSortedString(response.Image.References, input.Reference) {
+		return errors.New("mydocker API omitted the requested Image reference")
+	}
+	return nil
+}
+
+// validateReadImage binds a side-effect-free response to the requested digest
+// or reference and rejects mutation metadata on a read-only call.
+func validateReadImage(response v1.ImageResponse, selector v1.GetImageRequest) error {
+	if response.Operation != nil {
+		return errors.New("mydocker API attached a mutation operation to a read-only Image response")
+	}
+	if selector.Digest != "" && response.Image.Digest != selector.Digest {
+		return errors.New("mydocker API returned a different Image digest")
+	}
+	if selector.Reference != "" && !containsSortedString(response.Image.References, selector.Reference) {
+		return errors.New("mydocker API returned an Image without the requested reference")
+	}
+	return nil
+}
+
+// containsSortedString reports membership in a response list already required
+// by the v1 schema to be strictly sorted and unique.
+func containsSortedString(values []string, target string) bool {
+	index := sort.SearchStrings(values, target)
+	return index < len(values) && values[index] == target
+}
+
+// validateImagePage binds schema-valid digest ordering to the caller's
+// exclusive continuation key and requested page size.
+func validateImagePage(afterDigest string, limit int, response v1.ImageListResponse) error {
+	if len(response.Images) > limit {
+		return errors.New("mydocker API returned more Images than requested")
+	}
+	for _, image := range response.Images {
+		if image.Digest <= afterDigest {
+			return errors.New("mydocker API returned an Image at or before the requested continuation digest")
+		}
+	}
+	if response.HasMore && len(response.Images) != limit {
+		return errors.New("mydocker API marked a short Image page as having more results")
+	}
+	return nil
 }
 
 // doJSON reuses the exact caller operation ID on every transport retry while assigning a fresh request ID.

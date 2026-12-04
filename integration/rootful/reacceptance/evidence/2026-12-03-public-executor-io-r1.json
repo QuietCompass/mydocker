@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-io-v1",
+  "candidate": "70a77945669ccd94007a0bd31f9dc7543bd1386a",
+  "vm_uuid": "28ef3ebe-7a75-4b9d-8c58-4f573ab80740",
+  "guest_boot_id": "4b15fd5f-8491-4930-9924-3108bdde12ea",
+  "local_date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archive_sha256": "1dc10096db2cf4cdeebc53d31ebcabd571a2080fac67713964a53f4dce4a888f",
+  "native": {
+    "test": "TestNativePublicExecutorIO",
+    "exit_code": 1,
+    "passed": false,
+    "last_stage": "io-disk-preflight",
+    "result": {
+      "member": "m5e/evidence/result.json",
+      "sha256": "6401878028d99e854c728e1503924452081a38f96147b9c180eadf6aab5395e4"
+    },
+    "invocation": {
+      "member": "opt/m5-public-executor/evidence/native-invocation.json",
+      "sha256": "4e58d601cb354949ebf6b26873a184fda6ca4bf8a411b4fd4fa0e95c6ba38508"
+    },
+    "output": {
+      "stdout": {
+        "member": "opt/m5-public-executor/evidence/048-public-executor-io.stdout",
+        "sha256": "ba1d0ab5d6952d60d81877479a2700ad85bef343ed48718d873346ad8b7845a1"
+      },
+      "stderr": {
+        "member": "opt/m5-public-executor/evidence/048-public-executor-io.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": {
+        "member": "opt/m5-public-executor/evidence/048-public-executor-io.status",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    },
+    "test_failure_lines": [
+      "public_executor_io_native_linux_amd64_test.go:40: capture original guest disks I/O binding requires explicit ext4 dax=never",
+      "--- FAIL: TestNativePublicExecutorIO (0.07s)"
+    ],
+    "daemon_errors": [],
+    "environment": {
+      "member": "m5e/evidence/environment.json",
+      "sha256": "2a374fde341db4f865c00b2415ecf62910b2ea6f86c1f434cd215537fb57cbdc"
+    }
+  },
+  "m5_complete": false,
+  "guest_disks": {
+    "preparation": {
+      "member": "opt/m5-public-executor/evidence/partition-readback.json",
+      "sha256": "76cb12ad21825e205a064f2fd9bd966aa18938b1e393eb9166735378ab51fab1"
+    },
+    "devices": {
+      "plain": {
+        "name": "vdb",
+        "serial": "m5ioa-28ef3ebe7a75",
+        "size_bytes": 268435456,
+        "whole_device": "253:16",
+        "disk_sequence": 10,
+        "partition": "vdb1",
+        "partition_device": "253:17",
+        "configured_filesystem_uuid": "ed75de86-1e8f-4c45-8eee-e1549e7e0bbe",
+        "mount": {
+          "command": {
+            "member": "opt/m5-public-executor/evidence/043-mount-m5e.command.json",
+            "sha256": "9c2217b788f3895a2d06a99159d79d9e2b99f26379d7115211297119fb17ad7b"
+          },
+          "argv": [
+            "mount",
+            "-t",
+            "ext4",
+            "-o",
+            "rw,nosuid,nodev,exec",
+            "/dev/vdb1",
+            "/m5e"
+          ],
+          "status": {
+            "member": "opt/m5-public-executor/evidence/043-mount-m5e.status",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          "exit_code": 0,
+          "readback": {
+            "member": "opt/m5-public-executor/evidence/plain-mount.json",
+            "sha256": "692999bd9f64ce36120641e29b6df3e05b60592a769384f4612a1f34ba654ddb"
+          },
+          "mountinfo": "52 29 253:17 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb1 rw",
+          "superblock_options": [
+            "rw"
+          ],
+          "explicit_dax_never": false
+        }
+      },
+      "quota": {
+        "name": "vdc",
+        "serial": "m5iob-28ef3ebe7a75",
+        "size_bytes": 268435456,
+        "whole_device": "253:32",
+        "disk_sequence": 11,
+        "partition": "vdc1",
+        "partition_device": "253:33",
+        "configured_filesystem_uuid": "6151d9da-e535-4d77-9a74-5e0b830de096",
+        "mount": {
+          "command": {
+            "member": "opt/m5-public-executor/evidence/045-mount-m5q.command.json",
+            "sha256": "1fbe271ee37f55bb2d4ee67edb4e2037cb1e65d09ea04f62c445d35d1bc4eae3"
+          },
+          "argv": [
+            "mount",
+            "-t",
+            "ext4",
+            "-o",
+            "rw,nosuid,nodev,exec,prjquota,dax=never",
+            "/dev/vdc1",
+            "/m5q"
+          ],
+          "status": {
+            "member": "opt/m5-public-executor/evidence/045-mount-m5q.status",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          "exit_code": 0,
+          "readback": {
+            "member": "opt/m5-public-executor/evidence/quota-mount.json",
+            "sha256": "d18d1ccd0fd37b59b3150592bb1af9d6c99c51b8b51548d3e99fd0bb36020224"
+          },
+          "mountinfo": "158 29 253:33 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc1 rw,prjquota,dax=never",
+          "superblock_options": [
+            "rw",
+            "prjquota",
+            "dax=never"
+          ],
+          "explicit_dax_never": true
+        }
+      }
+    }
+  },
+  "observed": {},
+  "unobserved": [
+    "io-disks.json",
+    "sandbox.json",
+    "created.json",
+    "present.json",
+    "created-state.json",
+    "created-io-intent.json",
+    "created-controls.json",
+    "started.json",
+    "application-ready.json",
+    "running-state.json",
+    "running-io-intent.json",
+    "running-controls.json",
+    "running-reopened-state.json",
+    "running-reopened-io-intent.json",
+    "running-reopened-controls.json",
+    "stop.json",
+    "public-wait.json",
+    "terminal.json",
+    "deleted.json",
+    "absent.json",
+    "deleted-io-cgroup.json",
+    "removed-reopened-state.json",
+    "removed-reopened-io-cgroup.json"
+  ],
+  "original_go_gate_verified_all_stages": false,
+  "archives": {
+    "public-executor-io/r1": {
+      "entries": 9,
+      "manifest_sha256": "7ddb9e5e77407653e9da337c1e30c3ba62e08f8cf34a9c119d60d854dbadd5ff"
+    },
+    "public-executor-io-inputs/r1": {
+      "entries": 30,
+      "manifest_sha256": "591c49fd1f8e96ebbbbe7d1b6ae79fe8331656b0dd7c75b0130200fac865208c"
+    }
+  },
+  "host_driver": {
+    "exit_code": 1,
+    "normal_shutdown": true,
+    "terminal_sha256": "e37779a25220736122379ea1d687f10b700dfb6f2974c57a68ba059a30401ad2",
+    "events_sha256": "d162b7f1788bc39c49f4ece3d13daee57f5e877c07b77d0309f0d2af7f9f53e2"
+  },
+  "host_independent": {
+    "qemu_and_all_helpers_exited_zero": true,
+    "helper_count": 15,
+    "vm_limits_read_back": true,
+    "helper_limits_read_back": true,
+    "five_image_descriptors": true,
+    "three_final_qcow2_checks": true,
+    "unchanged_backing_assets": true,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0
+  },
+  "independent_audit_sha256": "80717a575fd145da4ed9bfa36026384862ae65479303dffc169e564473e3af05"
+}

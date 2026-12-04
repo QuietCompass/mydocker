@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "scenario": "Dedicated single-guest bounded prepared-rootfs lifecycle correctness",
+  "run": "r2",
+  "candidate": "06d4272b9b2436ddc126825b3e55255651f0c5ba",
+  "vm_uuid": "3490fedd-037f-46c3-b6f8-9e2e2ed12de2",
+  "boot_id": "fe9c81da-9629-464e-ac82-61fadf34f13e",
+  "run_id": "m5-stress100-3490fedd037f46c3",
+  "test": "TestRootfulM5LifecycleStress100Acceptance",
+  "statuses": {
+    "driver.status": 1,
+    "archive.status": 0,
+    "postflight.status": 0,
+    "test.status": 1
+  },
+  "native_elapsed_seconds": 218.42,
+  "passed": false,
+  "archive_sha256": "0903364f43d7fce7ded282e6089fb47d4191ac3799fda0c423ad6907f4a4d143",
+  "locations": {
+    "lifecycle-stress-100": {
+      "directory": "lifecycle-stress-100/r2",
+      "files": 15,
+      "sha256sums": "6a1a1aea952808c6d26de25367d8056b3c9510c720e6a9ee2b6775764941f9e8"
+    },
+    "lifecycle-stress-100-inputs": {
+      "directory": "lifecycle-stress-100-inputs/r2",
+      "files": 26,
+      "sha256sums": "8fb8907a76668f3812d5318e5440e526dc94613e6bc33cb83b56431d07f808da"
+    },
+    "resource-limits/lifecycle-stress-100": {
+      "directory": "resource-limits/lifecycle-stress-100/r2",
+      "files": 1,
+      "sha256sums": "fbba5ba4f1b3d5aafbe0ad7a382573cddd8bec969a77c049abbf83cada523c46"
+    },
+    "failure_reference": {
+      "directory": "lifecycle-stress-100-correctness/r2",
+      "files": 1,
+      "sha256sums": "92a7a44d56ac9f0f3c1a30e9a6bb9e3b6d0cf896611464f90eb4c2e0a31f3fc1"
+    }
+  },
+  "evidence": {
+    "whole_attempts_with_exact_replay_and_verified_cleanup": 48,
+    "first_ordinal": 0,
+    "last_verified_ordinal": 47,
+    "emitted_exit_code": 23,
+    "fixed_output": "M5_STRESS_<ordinal> followed by LF",
+    "ordinary_sequence": "Create, Start, natural exit, same-operation Start replay, Delete; original PID/mount namespace links, process and cgroup absent before next Create.",
+    "attempt_records_sorted_member_and_sha256_index_sha256": "f4b9f847ae425000408d8cad53d3e811b7f9878d1467f943ad43c383ba1f906b",
+    "expected_total_checkpoints": 14,
+    "observed_checkpoints": [
+      {
+        "completed_attempts": 4,
+        "retained_owners": 5,
+        "retained_owner_bytes": 86530,
+        "retained_owner_files": 18,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "7abfaee1e0befccf67dece6659c1fa116fb0197672fc2cdb96fc9a58d2529815"
+      },
+      {
+        "completed_attempts": 8,
+        "retained_owners": 9,
+        "retained_owner_bytes": 171700,
+        "retained_owner_files": 34,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "37b5ce03dcc7f8c9a2969fcf728cfe9c9ed2154112126633325665c6ff6a3455"
+      },
+      {
+        "completed_attempts": 16,
+        "retained_owners": 17,
+        "retained_owner_bytes": 342049,
+        "retained_owner_files": 66,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "1a77e2d3dcfd700112aa12258005c5b9840dcf15dc075846a253d5c809645f85"
+      },
+      {
+        "completed_attempts": 24,
+        "retained_owners": 25,
+        "retained_owner_bytes": 512405,
+        "retained_owner_files": 98,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "8949d486b1827a16a09a7b0681ecb2556a567d39350801ddb098cf81b7b32073"
+      },
+      {
+        "completed_attempts": 32,
+        "retained_owners": 33,
+        "retained_owner_bytes": 682757,
+        "retained_owner_files": 130,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "b8625f9ff26ac6e73710e280b25b7a855d231b63fe0898df57c06683b564cc50"
+      },
+      {
+        "completed_attempts": 40,
+        "retained_owners": 41,
+        "retained_owner_bytes": 853115,
+        "retained_owner_files": 162,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "7d425ed794a46fc9e7b2df25f2aa113f366f0b5b8d23d32db48a2c97d6c2d86c"
+      },
+      {
+        "completed_attempts": 48,
+        "retained_owners": 49,
+        "retained_owner_bytes": 1023473,
+        "retained_owner_files": 194,
+        "test_process_fds": 13,
+        "test_process_goroutines": 12,
+        "raw_sha256": "201b3e5853a2c3da661da8c0aee54fb700dc7c83a70adecb165b66a1a2765992"
+      }
+    ],
+    "guest_postflight_readonly": {
+      "passed": true,
+      "sha256": "87c39ddb179be43b126efecbde96a3a3d8147f0054bebfd800dc970c95147e57",
+      "owned_processes": [],
+      "workspace_mounts": [],
+      "cgroup_children": []
+    }
+  },
+  "closed_host": {
+    "helper_count": 5,
+    "limits_readbacks": 6,
+    "max_observed_memory_peak": 1115443200,
+    "max_observed_pids_peak": 43,
+    "all_containers_exit_zero": true,
+    "backing_and_qcow_checked": true,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0
+  },
+  "host_audit_sha256": "6b9a6c3ccfc5bbb2b703d9aa95ae45d7888fed91685de0960bbeba1d519c5add",
+  "limits_scope": "Host peaks are sampled observations under the single-VM profile. Checkpoint runtime counts belong to the guest test process containing its daemon. No latency, memory-leak or long-duration performance inference.",
+  "failure": {
+    "stage": "index 48 after Delete, before writing attempt-48.json",
+    "original_assertion": "rootful_m5_stress_test.go:64: M5 namespace remains referenced: /proc/7018/task/7018/ns/mnt -> mnt:[4026532297]",
+    "current_attempt": "attempt-m5stress100-48",
+    "its_persisted_operation_results": [
+      {
+        "id": "op-rootful-m5stress100-48-create-container",
+        "stage": "complete",
+        "result": "succeeded"
+      },
+      {
+        "id": "op-rootful-m5stress100-48-delete-container",
+        "stage": "complete",
+        "result": "succeeded"
+      },
+      {
+        "id": "op-rootful-m5stress100-48-start-container",
+        "stage": "complete",
+        "result": "succeeded"
+      }
+    ],
+    "original_launch_identity": {
+      "pid": 7002,
+      "boot_id": "fe9c81da-9629-464e-ac82-61fadf34f13e",
+      "start_time_ticks": 54273,
+      "cgroup_path": "/mydocker-rootful-test-m5/sandbox-7cf12b09b4f502ce511a8476eb3b2f60e268184a92c2457396fc6ae461111638/attempt-465f260efbbf1abb84f3532fb377811da2bfdfdf75d68dec8ee9e3f1fdfc9305",
+      "executable": "/mrt/bin/mydocker-shim"
+    },
+    "immutable_terminal_exit_code": 23,
+    "original_file_sha256": {
+      "state_sha256": "1016c47dd73390f978d64bbcd1250189cdbb4e5bb6a044c8a8329476c60516e6",
+      "original_owner_config_sha256": "53ba84ff076ef2e73f0cc1f7cbe3c946c69810b2926d3dd36c76f00f0c841b54",
+      "launch_sha256": "d0879d51bf997e9058c9b7e08dba06a4140e04f3bd2874621b981180048025db",
+      "terminal_sha256": "fc7a784f01ee9aa62a78db355cb20f4b37157ff386442528f71aa7e4b5c7f70f"
+    },
+    "exact_instantaneous_observer_identity_recorded": false,
+    "postflight_pid_match": false,
+    "interpretation": "48 complete Attempt records are present. The next Create, Start and Delete were persisted as succeeded before the task namespace assertion. The holder identity was absent from the failure record; the later clean postflight cannot classify the earlier holder."
+  }
+}

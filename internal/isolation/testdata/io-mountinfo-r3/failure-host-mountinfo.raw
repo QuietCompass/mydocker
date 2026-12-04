@@ -1,0 +1,28 @@
+24 29 0:22 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw
+25 29 0:23 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw
+26 29 0:5 / /dev rw,nosuid,relatime shared:2 - devtmpfs udev rw,size=472816k,nr_inodes=118204,mode=755,inode64
+27 26 0:24 / /dev/pts rw,nosuid,noexec,relatime shared:3 - devpts devpts rw,gid=5,mode=620,ptmxmode=000
+28 29 0:25 / /run rw,nosuid,nodev,noexec,relatime shared:5 - tmpfs tmpfs rw,size=98456k,mode=755,inode64
+29 1 253:1 / / rw,relatime shared:1 - ext4 /dev/vda1 rw,discard,errors=remount-ro,commit=30
+30 24 0:6 / /sys/kernel/security rw,nosuid,nodev,noexec,relatime shared:8 - securityfs securityfs rw
+31 26 0:26 / /dev/shm rw,nosuid,nodev shared:4 - tmpfs tmpfs rw,inode64
+32 28 0:27 / /run/lock rw,nosuid,nodev,noexec,relatime shared:6 - tmpfs tmpfs rw,size=5120k,inode64
+33 24 0:28 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:9 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot
+34 24 0:29 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:10 - pstore pstore rw
+35 24 0:30 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:11 - bpf bpf rw,mode=700
+36 25 0:31 / /proc/sys/fs/binfmt_misc rw,relatime shared:13 - autofs systemd-1 rw,fd=32,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=2207
+37 26 0:32 / /dev/hugepages rw,nosuid,nodev,relatime shared:14 - hugetlbfs hugetlbfs rw,pagesize=2M
+38 26 0:20 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:15 - mqueue mqueue rw
+39 24 0:7 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:16 - debugfs debugfs rw
+40 24 0:12 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:17 - tracefs tracefs rw
+41 24 0:33 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:18 - fusectl fusectl rw
+42 24 0:21 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:19 - configfs configfs rw
+44 29 259:0 / /boot rw,relatime shared:29 - ext4 /dev/vda16 rw
+46 44 253:15 / /boot/efi rw,relatime shared:44 - vfat /dev/vda15 rw,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro
+48 36 0:34 / /proc/sys/fs/binfmt_misc rw,nosuid,nodev,noexec,relatime shared:46 - binfmt_misc binfmt_misc rw
+55 28 0:43 / /run/user/1000 rw,nosuid,nodev,relatime shared:243 - tmpfs tmpfs rw,size=98452k,nr_inodes=24613,mode=700,uid=1000,gid=1000,inode64
+52 29 253:17 / /m5-io-a rw,nosuid,nodev,relatime - ext4 /dev/vdb1 rw,dax=never
+93 29 253:32 / /m5-io-b rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,dax=never
+132 93 253:32 /p /m5-io-b/p rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,dax=never
+136 93 0:45 / /m5-io-b/r/mounts/targets/916859776e1bf9fa1b871eddc48e238ee82f33226319d0b8f875030de5e3a652 rw,nosuid,nodev,relatime - overlay overlay rw,lowerdir=/m5-io-a/i/unpacked/chains/cc9579357ad1127e7928973ce39cdb33695fa957c49ff177bb880f7a72b477a6/rootfs,upperdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/upper,workdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/work,uuid=on,nouserxattr
+327 132 0:4 mnt:[4026532353] /m5-io-b/p/workspace-pin-f83a7b61be93c5dc9d698472c3a984608e36ddb143ef0f52ad9eb238d3ffba26 rw,nosuid,nodev,noexec - nsfs nsfs rw

@@ -1,0 +1,569 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "basis": "既有全仓普通与 race 执行的原始 Go JSON 和同版冻结源码。逐项计数按独立顶层测试函数，另列命名子测试；普通和 race 是对同一组断言的两次验证。",
+  "original_archive": "ordinary/final-327915b-full-r1/results.tar.gz",
+  "original_archive_sha256": "83072bb71fa7cb704104ad817bf7c53851d606ed8e856231fdc2a1f44272d8bb",
+  "source_archive": "ordinary/final-327915b-full-r1/source.tar.gz",
+  "source_archive_sha256": "ba293484e8ba6474d6914c3eb4ff2f9741f424730d5133d75eac995b534992b8",
+  "source_map": "ordinary/final-327915b-full-r1/freeze.json",
+  "source_map_sha256": "e503a2886279da150c2ffc10f6adfd34d551d3a31af6eac7579f6a706ea8a498",
+  "source_count": 1553,
+  "checks": {
+    "ordinary": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "exit": 0,
+      "member": "ordinary.stdout",
+      "raw_stdout_sha256": "a095c31518699ae3b711fa302eafded134e4185e48ad97214913648884b829ba",
+      "selected_top_level_pass": 24,
+      "selected_named_subtest_pass": 53,
+      "selected_fail": 0,
+      "selected_skip": 0
+    },
+    "race": {
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "exit": 0,
+      "member": "race.stdout",
+      "raw_stdout_sha256": "430c0adac9597d3b5e854e37ad8684562488d895eb74742de09aa68bfaafd50a",
+      "selected_top_level_pass": 24,
+      "selected_named_subtest_pass": 53,
+      "selected_fail": 0,
+      "selected_skip": 0
+    }
+  },
+  "selected_tests": [
+    {
+      "group": "Workspace 公开身份与路径",
+      "package": "mydocker/internal/server",
+      "name": "TestWorkspaceRoutesThroughPublicUDS",
+      "source": "internal/server/workspace_contract_test.go",
+      "line": 76,
+      "assertions": "本地 HTTP/UDS 上创建、获取、列举和删除 Workspace，资源与 operation 归属正确。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 22850,
+          "sha256_line_including_newline": "39b64e6fca1fc6c1b79837bb76ec4136586782ce74bd7bd536ea72bcae9c3cc6"
+        },
+        "race": {
+          "line": 22850,
+          "sha256_line_including_newline": "2273195234e9642851738dddd63a91996e274878eabb77c4364baebc55b9229d"
+        }
+      }
+    },
+    {
+      "group": "Workspace 公开身份与路径",
+      "package": "mydocker/internal/server",
+      "name": "TestWorkspaceRoutesRejectUnsafeBodiesBeforeService",
+      "source": "internal/server/workspace_contract_test.go",
+      "line": 99,
+      "assertions": "表内 16 例含调用方 path、target、路径查询及额外路径段；分别返回预期 400/404/405，服务调用及伪后端写入均为零。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 22854,
+          "sha256_line_including_newline": "2cb22e56517409e13d98ef5dd9774c22d6f919f05f2f209e64184e4b874628ad"
+        },
+        "race": {
+          "line": 22854,
+          "sha256_line_including_newline": "9da332323b6bdffa3e8b42ac04a73ad35650aa07f4a446eafaec7734eff0708f"
+        }
+      }
+    },
+    {
+      "group": "Workspace 公开身份与路径",
+      "package": "mydocker/api/runtime/v1",
+      "name": "TestWorkspaceAttachmentStrictPolicyAndLegacyNil",
+      "source": "api/runtime/v1/workspace_contract_test.go",
+      "line": 71,
+      "assertions": "请求及响应的 attachment 契约覆盖固定目标、RW/RO、非 root restricted 身份与历史 nil。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 953,
+          "sha256_line_including_newline": "7984351d58f3fc55e1e387694655131aafd1fc4bf26ca137ab7ba41b77e66e6d"
+        },
+        "race": {
+          "line": 953,
+          "sha256_line_including_newline": "e82e9bb19ae8a4fd0c8d005e47336c1a71f3ef841564fca36a20e6528f31dd24"
+        }
+      }
+    },
+    {
+      "group": "Workspace 公开身份与路径",
+      "package": "mydocker/internal/daemon",
+      "name": "TestWorkspaceAdapterFailureIsDurableAndPrivate",
+      "source": "internal/daemon/workspace_contract_test.go",
+      "line": 325,
+      "assertions": "受注入后端故障影响的 Create 在本地 UDS 上保留失败/回滚信息并隐藏夹具的私有宿主路径。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 6103,
+          "sha256_line_including_newline": "959af72ba0f9e2f862476a63c7436033335864b501cb51e3234d35edb0a6fda8"
+        },
+        "race": {
+          "line": 6103,
+          "sha256_line_including_newline": "fe15f43d27715a7936dddf0384b25e02b8cde9dcbf78b82e500ef40ba2260395"
+        }
+      }
+    },
+    {
+      "group": "Workspace 公开身份与路径",
+      "package": "mydocker/cmd/mydockerd",
+      "name": "TestWorkspaceConfigRequiresDisjointExplicitRoots",
+      "source": "cmd/mydockerd/workspace_test.go",
+      "line": 19,
+      "assertions": "操作方配置的受管 Workspace 源与 pin 目录必须独立且明确，不得与 runtime、image、state、socket、shim 等目录重叠。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 2535,
+          "sha256_line_including_newline": "f9e304165359dc517edee814e97853edca3ce9a66f3020c332420fc83d1fa03c"
+        },
+        "race": {
+          "line": 2535,
+          "sha256_line_including_newline": "52a38a98553cfd11dac0c8db209f64715d570883d0fcbd7144ba0aa1919ee354"
+        }
+      }
+    },
+    {
+      "group": "Workspace 固定文件与身份",
+      "package": "mydocker/internal/isolation",
+      "name": "TestWorkspaceRootfsRejectsUnsafeImageTargetOrKernelInventory",
+      "source": "internal/isolation/rootfs_workspace_test.go",
+      "line": 189,
+      "assertions": "使用注入的 mount/目录读取，模拟符号链接、受覆盖目标、错误所有者或模式、namespace 漂移等；每种都拒绝并不给出挂载证据。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 10991,
+          "sha256_line_including_newline": "1fb4af906b4959494043b967d5ca79a1fbdc4d2ac0b4df6c3faf24a5e501aaa1"
+        },
+        "race": {
+          "line": 10991,
+          "sha256_line_including_newline": "1b5fa3f64dc6dc7c62dc06103fb82ebb7238bd9f52bdff2164c97f0adb52b095"
+        }
+      }
+    },
+    {
+      "group": "Workspace 固定文件与身份",
+      "package": "mydocker/internal/workspace",
+      "name": "TestWorkspaceRemoveRejectsNestedMountIdentity",
+      "source": "internal/workspace/remove_linux_test.go",
+      "line": 476,
+      "assertions": "在临时目录注入外来挂载身份，拒绝删除并保留内容。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 44567,
+          "sha256_line_including_newline": "55d61ea93285709d842d44b49646674a678c67730b0aabc0c96d5606109bb0d1"
+        },
+        "race": {
+          "line": 44567,
+          "sha256_line_including_newline": "36bd7239874f4f34ac47f542973eb9c77300f2119b26e18563a938f856eecd5c"
+        }
+      }
+    },
+    {
+      "group": "Workspace 固定文件与身份",
+      "package": "mydocker/internal/workspace",
+      "name": "TestWorkspaceRemoveUnknownStoragePreservesBytes",
+      "source": "internal/workspace/remove_linux_test.go",
+      "line": 394,
+      "assertions": "替换或未知的父目录、数据或控制记录使清理失败，临时目录原字节保持。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 44563,
+          "sha256_line_including_newline": "91fcc7e6c2c20c9244d5a48bf90a1e857cc00619fbbc751ddc7e267d3a6ae1bf"
+        },
+        "race": {
+          "line": 44563,
+          "sha256_line_including_newline": "5397ffadcc8ac9ca934817120aadea04eed99fbe7e9025751482e2327bf050e8"
+        }
+      }
+    },
+    {
+      "group": "Workspace 固定文件与身份",
+      "package": "mydocker/integration/testdata/trusted-executor",
+      "name": "TestWorkspaceIOFileOriginalReadback",
+      "source": "integration/testdata/trusted-executor/workspace_file_linux_test.go",
+      "line": 13,
+      "assertions": "固定普通文件写入、读取，第二次执行不能覆盖第一次内容。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 46464,
+          "sha256_line_including_newline": "bdc4609413901fe38516aa48536355c0c10d21db99666c1971b83b68805bf783"
+        },
+        "race": {
+          "line": 46464,
+          "sha256_line_including_newline": "8390158eaecb2b7c4b65edfac4af0be848291019d84b479d675e3561ad0db3f8"
+        }
+      }
+    },
+    {
+      "group": "Workspace 固定文件与身份",
+      "package": "mydocker/integration/testdata/trusted-executor",
+      "name": "TestWorkspaceRetryFixture",
+      "source": "integration/testdata/trusted-executor/workspace_retry_linux_test.go",
+      "line": 18,
+      "assertions": "两角色和两个临时 upper 共用模拟 Workspace。旧 FD 保留已取消链接的原字节，新路径和第二角色读取替换 inode；内容和 owner 漂移被拒绝。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 46468,
+          "sha256_line_including_newline": "8b23effcac638fbdf86cf14083491d81ef72d5d2f3bb9ddb80b9fb62dd307d37"
+        },
+        "race": {
+          "line": 46468,
+          "sha256_line_including_newline": "e66cd7da6f8f46dd03718085a2a8f76ba1ff70cabbb43908fef18beec2077cde"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/image",
+      "name": "TestStaticCatalogUsesOpaqueIDsAndNoFollow",
+      "source": "internal/image/oci_test.go",
+      "line": 100,
+      "assertions": "镜像注册目录通过 opaque ID 选择，正常 fd-relative 读取，替换为符号链接的 blob 被拒绝。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 8767,
+          "sha256_line_including_newline": "fd61bef5bb2ef5241da2f9971bbb125083fb9bcad7c90a8e3c2bca30f0386f41"
+        },
+        "race": {
+          "line": 8767,
+          "sha256_line_including_newline": "c845701ebfb8bd6a0e59ddee9be308cfe5f218817facef2aa9fed9891ef41ca4"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/image",
+      "name": "TestStaticCatalogRejectsParentSymlink",
+      "source": "internal/image/oci_test.go",
+      "line": 149,
+      "assertions": "镜像目录注册时拒绝带符号链接的祖先组件。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 8771,
+          "sha256_line_including_newline": "b8dc4ec84840520f882799136e4c7b30ff7dd7403426ab5f703f4e9ef0936752"
+        },
+        "race": {
+          "line": 8771,
+          "sha256_line_including_newline": "d54aecbefed65bec9977a82ac141ba315aaf9093d3dac8b94a91ae5d415420e2"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/image",
+      "name": "TestLayoutSourceRejectsParentSymlinkAfterCatalogCreation",
+      "source": "internal/image/oci_test.go",
+      "line": 167,
+      "assertions": "注册后父目录被替换为符号链接时，重新校验与 OpenBlob 均失败。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 8775,
+          "sha256_line_including_newline": "3aada9eb43d0f5aa01f9996a17b01baed678f6cfc5522b50882bfa23ec98ff06"
+        },
+        "race": {
+          "line": 8775,
+          "sha256_line_including_newline": "10dbd16a1f7e0288ef4666f5272ea10410160a9d03e3efc2031b4679bea5fc26"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/image",
+      "name": "TestServiceRejectsDigestDiffIDAndUnsafeTar",
+      "source": "internal/image/service_test.go",
+      "line": 309,
+      "assertions": "manifest digest、DiffID 和非法归档路径三类输入在临时目录导入失败；未发布 Image 元数据。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 8903,
+          "sha256_line_including_newline": "05b22de6332c1e0691956e88c6f5845460cbbbf4aa61d7da441c8bb6c78ca6bf"
+        },
+        "race": {
+          "line": 8903,
+          "sha256_line_including_newline": "709b7e149d59b0bccf2f9d289febad454559a23251e697e33a5c5b728eda8f4b"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/unpack",
+      "name": "TestUnpackRejectsEscapingSymlink",
+      "source": "internal/unpack/unpacker_test.go",
+      "line": 306,
+      "assertions": "既有归档中超出根目录的符号链接被拒绝，未发布任何 unpack chain。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 43215,
+          "sha256_line_including_newline": "3252e517cdbad84a10257dc1c72bed19ba8f31ee0fe1cdc62513a2cebc7664d8"
+        },
+        "race": {
+          "line": 43215,
+          "sha256_line_including_newline": "072fc557d04b58a37d935051ed0ce5efb1e3bff7984dd5d7ad0973178d22606c"
+        }
+      }
+    },
+    {
+      "group": "镜像目录与归档输入",
+      "package": "mydocker/internal/unpack",
+      "name": "TestUnpackMaterializesParentWhiteoutsAndHardlinks",
+      "source": "internal/unpack/unpacker_test.go",
+      "line": 173,
+      "assertions": "在合法 OCI 层上校验父层、whiteout 与层内 hard link 的正常展开。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 43199,
+          "sha256_line_including_newline": "a4d30bf095fd8ceaac943dddd21b65acbf83f087d596c48ed60d019991481bd1"
+        },
+        "race": {
+          "line": 43199,
+          "sha256_line_including_newline": "dce4a3d15bcbd277700838ebbc300cd7d2dac15aea3225bf3bfcb27e960e50d6"
+        }
+      }
+    },
+    {
+      "group": "管理套接字与命令策略",
+      "package": "mydocker/internal/server",
+      "name": "TestUDSSocketModeAndIdempotentReplay",
+      "source": "internal/server/server_test.go",
+      "line": 208,
+      "assertions": "临时目录下实际监听的 daemon UDS 读回配置的 0660，同一 operation 两次 Create 只产生一次后端效果。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 22524,
+          "sha256_line_including_newline": "8b11a23c93e5c880e0cf084f2248f1e1a2542c2e3d06a71da550a2c1b6aed407"
+        },
+        "race": {
+          "line": 22524,
+          "sha256_line_including_newline": "31e85ad8fbae9efdd5fdc816b53ce829dcee1f43d1b3a287b861fab24f087ac6"
+        }
+      }
+    },
+    {
+      "group": "管理套接字与命令策略",
+      "package": "mydocker/internal/server",
+      "name": "TestPublishedListenerNeverUnlinksReplacement",
+      "source": "internal/server/socket_test.go",
+      "line": 70,
+      "assertions": "监听器关闭时保留后来替换了原始 socket 名称的对象。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 22629,
+          "sha256_line_including_newline": "fac5cbe168dc60dd3064bfe217ac7ba44ee45ec02f99f453d96ea2f8789be1f0"
+        },
+        "race": {
+          "line": 22629,
+          "sha256_line_including_newline": "cc839309705743c55950368ce3943fe6996e7328b509ce2769dfa28dfbf4707c"
+        }
+      }
+    },
+    {
+      "group": "管理套接字与命令策略",
+      "package": "mydocker/internal/security",
+      "name": "TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs",
+      "source": "internal/security/executor_policy_v2_linux_amd64_test.go",
+      "line": 94,
+      "assertions": "对实际生成的 seccomp 程序执行用户态解释；新建外部 Unix socket 受拒，允许清单内的本地 pair 和互联网 address family 保持设定行为。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 20656,
+          "sha256_line_including_newline": "b44b0e2ad807096e88b3f89ad90d0342536498def811abaa1be020e132fff0cc"
+        },
+        "race": {
+          "line": 20656,
+          "sha256_line_including_newline": "7198b15fc0d648305ee44af194079d0fd7fb11f57f7a95cf9f852a9a42fd8492"
+        }
+      }
+    },
+    {
+      "group": "固定环境与数据读取边界",
+      "package": "mydocker/integration/testdata/trusted-executor",
+      "name": "TestEnvironmentIsExplicit",
+      "source": "integration/testdata/trusted-executor/service_linux_test.go",
+      "line": 257,
+      "assertions": "reference Executor 的子程序读取显式环境和 cwd，验证 base、替换、删除及父进程注入的测试 secret 不继承。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 46424,
+          "sha256_line_including_newline": "37eb7ca7faf4cbe3332f15c808bce710d85ea019f2e233b4b87d4d6e35ec2067"
+        },
+        "race": {
+          "line": 46424,
+          "sha256_line_including_newline": "299c3b6103fac872be9a48dc2bffe7a1698eed2b1dfa56ac6673c1cd88d092d1"
+        }
+      }
+    },
+    {
+      "group": "固定环境与数据读取边界",
+      "package": "mydocker/internal/shim",
+      "name": "TestFixedCommandEnvironmentPinsSecureRuntimeValue",
+      "source": "internal/shim/fixed_command_environment_linux_amd64_test.go",
+      "line": 13,
+      "assertions": "引导/命令角色使用固定控制环境，返回切片互不污染。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 25591,
+          "sha256_line_including_newline": "7a6bddd7c9a39e2acf16001da77cde4523987742b76d5a0c8b0f5128bcebde1a"
+        },
+        "race": {
+          "line": 25591,
+          "sha256_line_including_newline": "1005d1f921f895499e260dd1067a2bd4ee1ebeb3b27bd10cb1b3252c30808b11"
+        }
+      }
+    },
+    {
+      "group": "固定环境与数据读取边界",
+      "package": "mydocker/internal/shim",
+      "name": "TestFixedCommandRoleRejectsNoncanonicalInput",
+      "source": "internal/shim/fixed_command_environment_linux_amd64_test.go",
+      "line": 43,
+      "assertions": "固定角色输入拒绝额外测试 secret、重复、顺序和其他漂移，返回错误未包含注入字段名/值。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 25631,
+          "sha256_line_including_newline": "e6c1d8e7518404fdd2150567614b10a3be4b6c04e6016cda40b1a719681d3ac4"
+        },
+        "race": {
+          "line": 25631,
+          "sha256_line_including_newline": "96db76f9c1fd5dd644c0605a18c5a8099db9aa600f794dbc9ae50c9d97c081fc"
+        }
+      }
+    },
+    {
+      "group": "固定环境与数据读取边界",
+      "package": "mydocker/internal/daemon",
+      "name": "TestQuotaReadExecutorFinalizedOutput",
+      "source": "internal/daemon/quota_logs_executor_test.go",
+      "line": 96,
+      "assertions": "重新打开日志注册表，读取原绑定下的一帧 stdout 样本；未密封及最终完成两种状态与 completion 查询均一致。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 5631,
+          "sha256_line_including_newline": "1dd3f3b309822ac096d42f3773ac3e23fc1fbdc6ac458d86eb3ecdf024b123d5"
+        },
+        "race": {
+          "line": 5631,
+          "sha256_line_including_newline": "d06ffe84d969dff701dafff76407ee7257f92ec2907bf1f7dea3b7e5c56cfaa3"
+        }
+      }
+    },
+    {
+      "group": "固定环境与数据读取边界",
+      "package": "mydocker/internal/daemon",
+      "name": "TestQuotaReadExecutorRefusesChangedAuthority",
+      "source": "internal/daemon/quota_logs_executor_test.go",
+      "line": 131,
+      "assertions": "原绑定文件、lease、最终 stage 或 resource receipt 漂移时拒绝配额输出读取。",
+      "original_pass_events": {
+        "ordinary": {
+          "line": 5667,
+          "sha256_line_including_newline": "bbb876c748f29b9ea1be8c09c1ea7f7279a625c3c76797810c8113ff64a24664"
+        },
+        "race": {
+          "line": 5667,
+          "sha256_line_including_newline": "faa3aaf6657b2576e0b2432b6959ea2ccec618956b89e92e26873820ed4b3e3e"
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "internal/server/workspace_contract_test.go": "f965210d118e90fa542d00ef22c2fed819bb56e79d332111b003671e95513cfd",
+    "api/runtime/v1/workspace_contract_test.go": "019e07a4f9d7df388169ab3bba6a6e13c60e4acda447edad0df9238c1c14c8a8",
+    "internal/daemon/workspace_contract_test.go": "93b69ac86ce7d15206ca0bbb22b2357c8cf38839e5a90cdd2019058082ed4998",
+    "cmd/mydockerd/workspace_test.go": "d54b2488f69802e88f9e5d15599553fe237e8460f03f1fc6b7ac3e9c55a6569f",
+    "internal/isolation/rootfs_workspace_test.go": "1d7ec3ed4cd06cd527751bed9d2e0865c82568982a183d89287a982a7e7f7986",
+    "internal/workspace/remove_linux_test.go": "58efee483d58c9914f1ce42120c0ef2962cb6d10048f3bd56fef096e053220d1",
+    "integration/testdata/trusted-executor/workspace_file_linux_test.go": "e0e1561f0af92e0b67da429df2ec15be97bb049b26272dda97e36611de977054",
+    "integration/testdata/trusted-executor/workspace_retry_linux_test.go": "2ad854a1c751b6df27c089008d3ea88e0cd36d605818bbdb65a92898b2d38615",
+    "internal/image/oci_test.go": "e6c89c2fdbdfd22b736548005f8adf9836bba0d6fdbd608ddb943fbe37e07a44",
+    "internal/image/service_test.go": "42f0da65b9f03f5cf38055f8302e31fbae94c28d53a0f2e49ee21c3b89f5bd3c",
+    "internal/unpack/unpacker_test.go": "e760f0967fc0f32fe1a2c8a22f5d682c7bf8e79727cd1b7ac0986420618284ec",
+    "internal/server/server_test.go": "6d32c3d392e09751fd955cd71ef1ebfb111e354192b4c1d10591c742077f8f0e",
+    "internal/server/socket_test.go": "3b42de8f75676228e06b6e4cad8db178673b9ff3c395f2a88d74939aa72681c2",
+    "internal/security/executor_policy_v2_linux_amd64_test.go": "b4a741d48eae27ca8e81d5f4ad6526242fe520cc99e6395ff7b215c0b260150b",
+    "integration/testdata/trusted-executor/service_linux_test.go": "738558525d8a48f32a20ee448052d780b41d4d18054a5f1719d7b259eb133d92",
+    "internal/shim/fixed_command_environment_linux_amd64_test.go": "4ad7823f54fc19d77b5f00615bf336fb9b8d168a42a833c7cc2cc6f1b40fccbe",
+    "internal/daemon/quota_logs_executor_test.go": "d4ca4546a8a6c869bd6c5634da7cb60d634c5c6976f46b5fa57baa71044f1356",
+    "internal/server/handler.go": "e9bd831143a0e243df3fdda9e69e555156f255fdae49554402bce404ac0c67cf",
+    "internal/server/workspace.go": "0f09e70c1356e368e13ce8e966494fecb18ac636a7d06050930396a2640bd02b",
+    "pkg/client/workspace.go": "a999b88bf0a69ffbe2ff9e5565a067d5e5620ea352df005548e6ac4cd18b73e7",
+    "integration/testdata/trusted-executor/http.go": "da9aa6918f9f1a49862fbd635de8574b5e67413850724ed3c82ef20bc3eb8577",
+    "integration/testdata/trusted-executor/protocol.go": "46303c37184a48a084827401ca6553c202afd2e28b5d9d5813ce31ec7f4b8add",
+    "docs/features/image-filesystem.md": "7e1fed018545bf7216a1da1ec55d58907c96f482f1fb21d3075eb9ddc6b6880a",
+    "docs/features/coding-agent-workloads.md": "89f028301573449ae03962ed032f7892410e4083760de97cc42c6ef62784eb24",
+    "docs/architecture.md": "5f40a85ba74e13ed144cb48117b61e587c1e9739b13d2596a49d9176d98bee53"
+  },
+  "verification_and_scope": [
+    {
+      "component": "受管 Workspace 文件与对外导出",
+      "finding": "现有 v1 Workspace API 支持创建、获取、列举、删除。公开参考 Executor 路由提供 info/control 以及命令/流协议。固定 Workspace 文件可由指定夹具创建并读回，受管配额日志能按绑定读取。该候选的上述接口没有通用 Workspace 文件上传、下载、目录归档或 artifact 导出操作。应用可在 stdout 显式输出字节；这项能力本身不提供受控文件导出协议。"
+    },
+    {
+      "component": "Gateway / Executor / runtime",
+      "finding": "设计将 artifact/diff 索引、审批、域名/L7、凭证代理与输出脱敏分配给 Gateway；若提供受限 Workspace 文件 API，设计建议由 Sandbox Executor 实现。节点负责受管挂载、owner 收据、资源限制、清退及 Attempt 原始流。应用级 artifact export 仍是 Coding Agent readiness 清单明列的未覆盖项。"
+    },
+    {
+      "component": "验证层次",
+      "finding": "归档条目测试覆盖 OCI 输入。注入的 mount 读数和用户态 seccomp 解释只覆盖各自的防御契约。测试 secret 的不继承只覆盖已测试的环境传递路径；此记录没有运行 hostile workload、实测管理 socket 访问，或证明所有应用/日志/state 均无 secret。"
+    }
+  ],
+  "interface_and_architecture_lines": {
+    "internal/server/handler.go": [
+      51,
+      454
+    ],
+    "internal/server/workspace.go": [
+      29,
+      93
+    ],
+    "pkg/client/workspace.go": [
+      12,
+      35,
+      51,
+      69
+    ],
+    "integration/testdata/trusted-executor/http.go": [
+      108,
+      131
+    ],
+    "integration/testdata/trusted-executor/protocol.go": [
+      185,
+      187
+    ],
+    "docs/features/image-filesystem.md": [
+      458,
+      461,
+      465,
+      475
+    ],
+    "docs/features/coding-agent-workloads.md": [
+      90,
+      93,
+      308,
+      329,
+      339,
+      421,
+      427,
+      430
+    ],
+    "docs/architecture.md": [
+      577,
+      581
+    ]
+  }
+}

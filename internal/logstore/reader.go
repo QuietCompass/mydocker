@@ -13,10 +13,24 @@ type Reader struct {
 	files    FilePrimitives
 	path     string
 	identity Identity
+	quota    *QuotaBinding
 }
 
 // OpenReader validates one internally resolved private log location and returns a descriptor-free source suitable for daemon requests.
 func OpenReader(path string, identity Identity, options ...Option) (*Reader, error) {
+	reader, err := newReader(path, identity, options...)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := reader.snapshot(0, 0, false); err != nil {
+		return nil, err
+	}
+	return reader, nil
+}
+
+// newReader validates caller-supplied authority and dependencies without opening
+// files; each public constructor chooses its own initial snapshot semantics.
+func newReader(path string, identity Identity, options ...Option) (*Reader, error) {
 	if err := identity.Validate(); err != nil {
 		return nil, err
 	}
@@ -29,11 +43,10 @@ func OpenReader(path string, identity Identity, options ...Option) (*Reader, err
 			return nil, fmt.Errorf("apply workload log reader option %d: %w", index, err)
 		}
 	}
-	reader := &Reader{files: config.files, path: path, identity: identity}
-	if _, err := reader.snapshot(0, 0, false); err != nil {
-		return nil, err
+	if config.quota != nil && config.quota.Identity != identity {
+		return nil, ErrIdentityMismatch
 	}
-	return reader, nil
+	return &Reader{files: config.files, path: path, identity: identity, quota: config.quota}, nil
 }
 
 // Identity returns the immutable Container Attempt binding supplied by the trusted locator.
@@ -91,6 +104,13 @@ func (reader *Reader) snapshot(after Cursor, limit int, collect bool) (_ []Frame
 	}
 	if err := releaseCommitLock(file); err != nil {
 		return nil, fmt.Errorf("unlock workload log committed boundary: %w", err)
+	}
+	if reader.quota != nil {
+		scan, err := scanQuotaPage(file, *reader.quota, info.Size(), after, limit, collect)
+		if err != nil {
+			return nil, err
+		}
+		return scan.frames, nil
 	}
 	scan, err := scanFramePage(file, reader.identity, info.Size(), after, limit, collect, false)
 	if err != nil {

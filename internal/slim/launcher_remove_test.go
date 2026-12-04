@@ -2,8 +2,10 @@ package slim
 
 import (
 	"context"
+	"errors"
 	"net"
 	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 
@@ -11,6 +13,41 @@ import (
 	"mydocker/internal/ownership"
 	"mydocker/internal/provider"
 )
+
+// TestLinuxShimLauncherRemoveAcceptsStrongAbsenceAfterRuntimeRootLoss proves
+// that a host reboot or transient-root loss cannot strand a durable receipt
+// once the exact persisted ProcessEvidence is independently absent.
+func TestLinuxShimLauncherRemoveAcceptsStrongAbsenceAfterRuntimeRootLoss(t *testing.T) {
+	fixture := newKeeperLauncherFixture(t)
+	config, _ := ensureKeeperIntent(t, fixture)
+	digest, err := ownership.EvidenceDigest(fixture.evidence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reference := ResourceReference{
+		Owner: fixture.request.Owner, Kind: ownership.KindKeeperProcess, LocalID: localIDFor(ownership.KindKeeperProcess),
+		ReceiptEvidenceSHA256: digest, LauncherEvidenceSHA256: digest, WrapperEvidenceSHA256: config.WrapperEvidence,
+		ProcessEvidence: fixture.evidence, SandboxID: fixture.request.SandboxID, Paths: fixture.request.Paths,
+	}
+	fixture.runtime.present = false
+	if err := os.RemoveAll(filepath.Dir(fixture.request.Paths.OwnerRoot)); err != nil {
+		t.Fatalf("remove test-only transient launcher root: %v", err)
+	}
+	if _, err := os.Lstat(fixture.request.Paths.OwnerRoot); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("transient owner root still exists: %v", err)
+	}
+
+	observation, err := fixture.launcher.Remove(context.Background(), reference)
+	if err != nil {
+		t.Fatalf("Remove() after transient-root loss: %v", err)
+	}
+	if observation.Disposition != provider.CleanupAlreadyAbsent {
+		t.Fatalf("Remove() disposition = %q, want %q", observation.Disposition, provider.CleanupAlreadyAbsent)
+	}
+	if fixture.runtime.restoreCalls != 0 {
+		t.Fatalf("Remove() restored an absent process %d times", fixture.runtime.restoreCalls)
+	}
+}
 
 // TestLinuxShimLauncherSerializesStaleRemoveWithRelaunch uses a barrier inside
 // P2 launch to verify concurrent stale Remove(P1) waits for Ensure, then cannot

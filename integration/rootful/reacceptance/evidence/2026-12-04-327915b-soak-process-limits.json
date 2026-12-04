@@ -1,0 +1,195 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "vm_uuid": "f648eb74-78b7-4691-b517-918c184835da",
+  "boot_id": "822ee8cb-4748-45b4-84a9-83aadbac394c",
+  "archive": "/home/steven/Documents/mydocker-acceptance/m5-20261201/public-executor-stream-soak/r4/evidence.tar.gz",
+  "archive_sha256": "37c65e9ee5ec10e54bfda79a9c59c34cd034c28a5e7a7afb7183e7d8d9c5cb20",
+  "independent_audit_sha256": "f6ad67668f3e5003bd861be4c9fe0f31dc66b39ef06f2d4ef1d5c8108ac28f16",
+  "member_sha256": {
+    "result.json": "dfb844bcacf652a60dee618a79e3df399086b1e280dc61d9e540d31b2856f2d9",
+    "environment.json": "e36d6c9d3ec4be021f19e8c8308e87d90b784145bf3bdaee2c8003613938a10c",
+    "sandbox.json": "ce5a1606922d42abb41bc1bf4520615bba6d98943596353083f5e08298c8213a",
+    "created.json": "3aa82f4dd5e15e54f84ac8107a7e9d5e1ddc18d688bd91edb2bf5ef885c4140b",
+    "created-state.json": "4c32c9d71cb5007e4a771e32accedd37168bcd53d67166ec96f4ecdc25215843",
+    "stream-stress-live-state.json": "90a9f093a0cb9a9701173f37657b63d09c55e6c597a6f885a41d9f7e2a92bfb6",
+    "present.json": "cee8689d43cbdf87d008cba953ba5f754f2855669d35e52b17641ccc05405a03",
+    "stream-stress-live-present.json": "cee8689d43cbdf87d008cba953ba5f754f2855669d35e52b17641ccc05405a03",
+    "stream-stress-live-summary.json": "1fbb72210161afee8a772f40f1c7d8528c7dd5210c459f32980895ae5bf6b78f",
+    "command-security-readback.json": "a54ba3753f6a6faab7ededf37f8db7b243b6a2d2051c3d00016d1826b1953bf5",
+    "security-readback.json": "b201220373c3f4023ff3b7921f91da68900b18fdf91058091ba1723404a691a1",
+    "pressure-01-paused.json": "c1dd86a9a6d8c384e89697ca7879fb6ac1d31cad62c1422d034d73b19a278948",
+    "pressure-01-clean.json": "f67f6953e1cfbb8d2f6bf81eacbf2d2aec7fcccc285011761286691cb78b39a4"
+  },
+  "public": {
+    "sandbox_id": "smoke-sandbox",
+    "container_id": "smoke-container",
+    "attempt_id": "smoke-attempt",
+    "create_operation": "op-smoke-create",
+    "sandbox_requested_pids": null,
+    "resolved_container_pids": 1024,
+    "v19_payloads": [
+      "c6f1999da10338a268b65c5eb47f1f9038dfab1559cbafcddbf8293233b91652",
+      "f476e88e01ea2572f161b9460b6355d1e1a574bf4e5aa651df483466a0ca484b"
+    ],
+    "original_cgroup_receipt_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+    "receipt_owner": {
+      "operation_id": "op-smoke-create",
+      "target": {
+        "kind": "container",
+        "id": "smoke-container"
+      },
+      "generation": 1,
+      "token": "31ec098dc9cb114c30bff2c72763e47b22b35d76a213dd36139585bc55a6ae0f"
+    }
+  },
+  "attempt_samples": {
+    "paused": {
+      "cgroup": {
+        "dev": 28,
+        "inode": 4995
+      },
+      "pids.max": 1024,
+      "pids.current": 24,
+      "pids.events": null,
+      "child_groups": {
+        "command-ce18f5cdbad8cb146015ec4d686d50f91930995151e5fe7aacc14e4668b8562e": [
+          3099
+        ]
+      }
+    },
+    "clean": {
+      "cgroup": {
+        "dev": 28,
+        "inode": 4995
+      },
+      "pids.max": 1024,
+      "pids.current": 13,
+      "pids.events": null,
+      "child_groups": {}
+    }
+  },
+  "first_command_group": {
+    "dev": 28,
+    "inode": 5044
+  },
+  "command_id": "paused-reader-01",
+  "command_args": [
+    "/bin/trusted-executor",
+    "-fixture-stream-burst"
+  ],
+  "command_readbacks": [
+    {
+      "label": "before",
+      "pid": 3099,
+      "parent_pid": 3088,
+      "namespace_pid": 32,
+      "start_ticks": 20853,
+      "pid_namespace": {
+        "dev": 4,
+        "inode": 4026532335
+      },
+      "executable": {
+        "dev": 50,
+        "inode": 66
+      },
+      "limits": {
+        "Max open files": [
+          1024,
+          1024
+        ],
+        "Max core file size": [
+          0,
+          0
+        ],
+        "Max file size": [
+          1073741824,
+          1073741824
+        ]
+      },
+      "cgroup_raw": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-ce18f5cdbad8cb146015ec4d686d50f91930995151e5fe7aacc14e4668b8562e",
+      "fd_count": 3,
+      "fd_objects": [
+        {
+          "number": 0,
+          "device": 14,
+          "inode": 12481,
+          "mode": 4480,
+          "kind": "pipe"
+        },
+        {
+          "number": 1,
+          "device": 14,
+          "inode": 12482,
+          "mode": 4480,
+          "kind": "pipe"
+        },
+        {
+          "number": 2,
+          "device": 14,
+          "inode": 12483,
+          "mode": 4480,
+          "kind": "pipe"
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "pid": 3099,
+      "parent_pid": 3088,
+      "namespace_pid": 32,
+      "start_ticks": 20853,
+      "pid_namespace": {
+        "dev": 4,
+        "inode": 4026532335
+      },
+      "executable": {
+        "dev": 50,
+        "inode": 66
+      },
+      "limits": {
+        "Max open files": [
+          1024,
+          1024
+        ],
+        "Max core file size": [
+          0,
+          0
+        ],
+        "Max file size": [
+          1073741824,
+          1073741824
+        ]
+      },
+      "cgroup_raw": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-ce18f5cdbad8cb146015ec4d686d50f91930995151e5fe7aacc14e4668b8562e",
+      "fd_count": 3,
+      "fd_objects": [
+        {
+          "number": 0,
+          "device": 14,
+          "inode": 12481,
+          "mode": 4480,
+          "kind": "pipe"
+        },
+        {
+          "number": 1,
+          "device": 14,
+          "inode": 12482,
+          "mode": 4480,
+          "kind": "pipe"
+        },
+        {
+          "number": 2,
+          "device": 14,
+          "inode": 12483,
+          "mode": 4480,
+          "kind": "pipe"
+        }
+      ]
+    }
+  ],
+  "denial_observed": {
+    "fd_limit": false,
+    "pids_limit": false
+  },
+  "inference": "Default pids ceiling resolves from the public Sandbox into the Container spec and durable original cgroup receipt. Both original kernel pids.max values are from that same Attempt. The original C belongs to its command subgroup and its /proc/limits and descriptors were read twice. pids.current counts tasks in the Attempt subtree, not the number of command PIDs or FDs. No deliberate FD/PID exhaustion or associated error/denial was observed."
+}

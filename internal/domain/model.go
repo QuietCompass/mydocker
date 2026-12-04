@@ -3,8 +3,10 @@ package domain
 import (
 	"fmt"
 	"net"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -12,36 +14,322 @@ const (
 	// SchemaVersion is the only domain-record schema understood by M1.
 	SchemaVersion uint32 = 1
 	// InitialGeneration is the immutable create-spec generation used by M1 resources.
-	InitialGeneration       Generation = 1
-	maxSandboxHostnameBytes            = 64
-	maxSandboxDNSServers               = 3
+	InitialGeneration         Generation = 1
+	maxSandboxHostnameBytes              = 64
+	maxSandboxDNSServers                 = 3
+	maxSandboxPortMappings               = 128
+	maxSandboxEgressEndpoints            = 128
+)
+
+const (
+	// NetworkModeNone creates an isolated Sandbox network namespace with loopback kept down.
+	NetworkModeNone = "none"
+	// NetworkModeLoopback creates an isolated Sandbox network namespace with loopback configured up.
+	NetworkModeLoopback = "loopback"
+	// NetworkModeBridge connects one Sandbox attachment to an opaque daemon-managed local network.
+	NetworkModeBridge = "bridge"
 )
 
 // Generation identifies an accepted desired-spec revision, never a store CAS revision.
 type Generation uint64
 
-// NetworkIntent preserves the caller's node-local networking intent for later providers.
-type NetworkIntent struct {
-	Mode        string   `json:"mode,omitempty"`
-	Attachments []string `json:"attachments,omitempty"`
+// PortMapping preserves one bounded transport mapping without encoding firewall or host interface details.
+type PortMapping struct {
+	Protocol      string `json:"protocol"`
+	HostAddress   string `json:"host_address,omitempty"`
+	HostPort      uint32 `json:"host_port"`
+	ContainerPort uint32 `json:"container_port"`
 }
 
-// Clone returns networking intent with an independent attachments slice.
+// Validate rejects a mapping that cannot be represented by the M4C IPv4 TCP/UDP firewall contract.
+func (mapping PortMapping) Validate(field string) error {
+	if mapping.Protocol != "tcp" && mapping.Protocol != "udp" {
+		return NewError(CodeInvalidArgument, field+".protocol", "must be tcp or udp")
+	}
+	if err := validateCanonicalIPv4(field+".host_address", mapping.HostAddress, true); err != nil {
+		return err
+	}
+	if mapping.HostPort == 0 || mapping.HostPort > 65535 {
+		return NewError(CodeInvalidArgument, field+".host_port", "must be between 1 and 65535")
+	}
+	if mapping.ContainerPort == 0 || mapping.ContainerPort > 65535 {
+		return NewError(CodeInvalidArgument, field+".container_port", "must be between 1 and 65535")
+	}
+	return nil
+}
+
+// EgressEndpoint identifies one exact IPv4 transport destination admitted by
+// bridge policy. The zero-length allowlist means outbound traffic is denied by
+// default; providers must not reinterpret it as unrestricted egress.
+type EgressEndpoint struct {
+	IPv4Address string `json:"ipv4_address"`
+	Protocol    string `json:"protocol"`
+	Port        uint32 `json:"port"`
+}
+
+// networkPortBinding is the host-wide collision key shared by control and preview mappings.
+type networkPortBinding struct {
+	protocol string
+	port     uint32
+}
+
+// Validate rejects an endpoint that is not one exact canonical IPv4 TCP/UDP destination.
+func (endpoint EgressEndpoint) Validate(field string) error {
+	if err := validateCanonicalIPv4(field+".ipv4_address", endpoint.IPv4Address, false); err != nil {
+		return err
+	}
+	if endpoint.IPv4Address == "0.0.0.0" || endpoint.IPv4Address == "255.255.255.255" {
+		return NewError(CodeInvalidArgument, field+".ipv4_address", "must identify one unicast destination")
+	}
+	parsed := net.ParseIP(endpoint.IPv4Address)
+	if parsed != nil && parsed.IsMulticast() {
+		return NewError(CodeInvalidArgument, field+".ipv4_address", "must identify one unicast destination")
+	}
+	if endpoint.Protocol != "tcp" && endpoint.Protocol != "udp" {
+		return NewError(CodeInvalidArgument, field+".protocol", "must be tcp or udp")
+	}
+	if endpoint.Port == 0 || endpoint.Port > 65535 {
+		return NewError(CodeInvalidArgument, field+".port", "must be between 1 and 65535")
+	}
+	return nil
+}
+
+// NetworkIntent preserves the caller's node-local networking and policy
+// intent for later providers without conflating control and preview exposure.
+type NetworkIntent struct {
+	Mode                string           `json:"mode,omitempty"`
+	Attachments         []string         `json:"attachments,omitempty"`
+	RequestedAddress    string           `json:"requested_address,omitempty"`
+	ControlPortMappings []PortMapping    `json:"control_port_mappings,omitempty"`
+	PreviewPortMappings []PortMapping    `json:"preview_port_mappings,omitempty"`
+	EgressAllowlist     []EgressEndpoint `json:"egress_allowlist,omitempty"`
+}
+
+// Clone returns networking intent with independent topology and policy slices.
 func (n NetworkIntent) Clone() NetworkIntent {
 	clone := n
 	clone.Attachments = append([]string(nil), n.Attachments...)
+	clone.ControlPortMappings = append([]PortMapping(nil), n.ControlPortMappings...)
+	clone.PreviewPortMappings = append([]PortMapping(nil), n.PreviewPortMappings...)
+	clone.EgressAllowlist = append([]EgressEndpoint(nil), n.EgressAllowlist...)
 	return clone
 }
 
-// Validate rejects intent text that cannot be safely persisted for a later network provider.
+// Validate rejects unsupported topology, ambiguous attachments, and unsafe address or port intent.
 func (n NetworkIntent) Validate() error {
-	if strings.ContainsRune(n.Mode, '\x00') {
-		return NewError(CodeInvalidArgument, "network.mode", "must not contain NUL")
+	mode := n.Mode
+	if mode == "" {
+		// Historical internal records used the empty value for the none default.
+		mode = NetworkModeNone
 	}
-	for index, attachment := range n.Attachments {
-		if strings.TrimSpace(attachment) == "" || strings.ContainsRune(attachment, '\x00') {
-			return NewError(CodeInvalidArgument, fmt.Sprintf("network.attachments[%d]", index), "must be non-empty and contain no NUL")
+	switch mode {
+	case NetworkModeNone, NetworkModeLoopback:
+		if len(n.Attachments) != 0 || n.RequestedAddress != "" || len(n.ControlPortMappings) != 0 ||
+			len(n.PreviewPortMappings) != 0 || len(n.EgressAllowlist) != 0 {
+			return NewError(CodeInvalidArgument, "network", "none and loopback forbid attachments, requested address, port mappings, and egress allowlist")
 		}
+		return nil
+	case NetworkModeBridge:
+		if len(n.Attachments) != 1 {
+			return NewError(CodeInvalidArgument, "network.attachments", "bridge requires exactly one network ID")
+		}
+		if err := validateOpaqueNetworkID("network.attachments[0]", n.Attachments[0]); err != nil {
+			return err
+		}
+		if err := validateCanonicalIPv4("network.requested_address", n.RequestedAddress, true); err != nil {
+			return err
+		}
+		if err := validateNetworkPortMappings(
+			"network", "network.control_port_mappings", n.ControlPortMappings,
+			"network.preview_port_mappings", n.PreviewPortMappings,
+		); err != nil {
+			return err
+		}
+		return validateEgressAllowlist("network.egress_allowlist", n.EgressAllowlist)
+	default:
+		return NewError(CodeInvalidArgument, "network.mode", "must be none, loopback, or bridge")
+	}
+}
+
+// NetworkAttachmentStatus projects one Sandbox attachment without revealing host bridge, link, CIDR, or path identities.
+type NetworkAttachmentStatus struct {
+	NetworkID           string           `json:"network_id"`
+	Address             string           `json:"address"`
+	Gateway             string           `json:"gateway"`
+	ControlPortMappings []PortMapping    `json:"control_port_mappings,omitempty"`
+	PreviewPortMappings []PortMapping    `json:"preview_port_mappings,omitempty"`
+	EgressAllowlist     []EgressEndpoint `json:"egress_allowlist,omitempty"`
+	Ready               bool             `json:"ready"`
+}
+
+// Clone returns an attachment projection whose policy slices do not alias the source.
+func (status NetworkAttachmentStatus) Clone() NetworkAttachmentStatus {
+	clone := status
+	clone.ControlPortMappings = append([]PortMapping(nil), status.ControlPortMappings...)
+	clone.PreviewPortMappings = append([]PortMapping(nil), status.PreviewPortMappings...)
+	clone.EgressAllowlist = append([]EgressEndpoint(nil), status.EgressAllowlist...)
+	return clone
+}
+
+// Validate rejects incomplete or non-canonical public attachment facts.
+func (status NetworkAttachmentStatus) Validate(field string) error {
+	if err := validateOpaqueNetworkID(field+".network_id", status.NetworkID); err != nil {
+		return err
+	}
+	if err := validateCanonicalIPv4(field+".address", status.Address, false); err != nil {
+		return err
+	}
+	if err := validateCanonicalIPv4(field+".gateway", status.Gateway, false); err != nil {
+		return err
+	}
+	if err := validateNetworkPortMappings(
+		field, field+".control_port_mappings", status.ControlPortMappings,
+		field+".preview_port_mappings", status.PreviewPortMappings,
+	); err != nil {
+		return err
+	}
+	return validateEgressAllowlist(field+".egress_allowlist", status.EgressAllowlist)
+}
+
+// NetworkStatus projects the bounded Sandbox network result and deliberately omits host topology identities.
+type NetworkStatus struct {
+	Mode        string                    `json:"mode,omitempty"`
+	Attachments []NetworkAttachmentStatus `json:"attachments,omitempty"`
+	Ready       bool                      `json:"ready"`
+}
+
+// Clone returns network status with independent attachment and port-mapping slices.
+func (status NetworkStatus) Clone() NetworkStatus {
+	clone := status
+	clone.Attachments = make([]NetworkAttachmentStatus, len(status.Attachments))
+	for index := range status.Attachments {
+		clone.Attachments[index] = status.Attachments[index].Clone()
+	}
+	return clone
+}
+
+// Validate checks the self-contained status shape before an aggregate compares it with immutable intent.
+func (status NetworkStatus) Validate() error {
+	if status.empty() {
+		return nil
+	}
+	switch status.Mode {
+	case NetworkModeNone, NetworkModeLoopback:
+		if len(status.Attachments) != 0 {
+			return NewError(CodeInvalidArgument, "sandbox.network.attachments", "none and loopback must not report attachments")
+		}
+	case NetworkModeBridge:
+		if len(status.Attachments) > 1 {
+			return NewError(CodeInvalidArgument, "sandbox.network.attachments", "bridge supports at most one attachment")
+		}
+	default:
+		return NewError(CodeInvalidArgument, "sandbox.network.mode", "must be none, loopback, or bridge")
+	}
+	for index, attachment := range status.Attachments {
+		if err := attachment.Validate(fmt.Sprintf("sandbox.network.attachments[%d]", index)); err != nil {
+			return err
+		}
+		if attachment.Ready && !status.Ready {
+			return NewError(CodeInvalidArgument, "sandbox.network.ready", "must be true when an attachment is ready")
+		}
+	}
+	if status.Ready && status.Mode == NetworkModeBridge && (len(status.Attachments) != 1 || !status.Attachments[0].Ready) {
+		return NewError(CodeInvalidArgument, "sandbox.network", "ready bridge status requires one ready attachment")
+	}
+	return nil
+}
+
+// empty reports the backward-compatible absence of a projected network result.
+func (status NetworkStatus) empty() bool {
+	return status.Mode == "" && len(status.Attachments) == 0 && !status.Ready
+}
+
+// validateNetworkPortMappings validates both publication roles against one
+// shared host-binding namespace. Control mappings require an explicit host
+// address; preview wildcard admission remains a provider configuration choice.
+func validateNetworkPortMappings(rootField, controlField string, control []PortMapping, previewField string, preview []PortMapping) error {
+	if len(control)+len(preview) > maxSandboxPortMappings {
+		return NewError(CodeInvalidArgument, rootField, fmt.Sprintf("control and preview port mappings must contain at most %d entries in total", maxSandboxPortMappings))
+	}
+	seen := make(map[networkPortBinding]map[string]struct{}, len(control)+len(preview))
+	if err := addPortMappings(controlField, control, false, seen); err != nil {
+		return err
+	}
+	return addPortMappings(previewField, preview, true, seen)
+}
+
+// addPortMappings adds one role to the shared collision index after enforcing
+// its wildcard policy and the common canonical transport shape.
+func addPortMappings(field string, mappings []PortMapping, allowWildcard bool, seen map[networkPortBinding]map[string]struct{}) error {
+	for index, mapping := range mappings {
+		mappingField := field + "[" + strconv.Itoa(index) + "]"
+		if err := mapping.Validate(mappingField); err != nil {
+			return err
+		}
+		address := mapping.HostAddress
+		if address == "0.0.0.0" {
+			address = ""
+		}
+		if address == "" && !allowWildcard {
+			return NewError(CodeInvalidArgument, mappingField+".host_address", "control mappings require an explicit non-wildcard IPv4 address")
+		}
+		key := networkPortBinding{protocol: mapping.Protocol, port: mapping.HostPort}
+		addresses := seen[key]
+		_, hasWildcard := addresses[""]
+		_, hasAddress := addresses[address]
+		if hasAddress || hasWildcard || (address == "" && len(addresses) != 0) {
+			return NewError(CodeInvalidArgument, mappingField, "conflicts with an existing protocol, host address, and host port binding")
+		}
+		if addresses == nil {
+			addresses = make(map[string]struct{})
+			seen[key] = addresses
+		}
+		addresses[address] = struct{}{}
+	}
+	return nil
+}
+
+// validateEgressAllowlist requires a bounded set of unique exact endpoints;
+// an empty set is valid and carries the default-deny policy meaning.
+func validateEgressAllowlist(field string, endpoints []EgressEndpoint) error {
+	if len(endpoints) > maxSandboxEgressEndpoints {
+		return NewError(CodeInvalidArgument, field, fmt.Sprintf("must contain at most %d entries", maxSandboxEgressEndpoints))
+	}
+	seen := make(map[EgressEndpoint]struct{}, len(endpoints))
+	for index, endpoint := range endpoints {
+		endpointField := field + "[" + strconv.Itoa(index) + "]"
+		if err := endpoint.Validate(endpointField); err != nil {
+			return err
+		}
+		if _, duplicate := seen[endpoint]; duplicate {
+			return NewError(CodeInvalidArgument, endpointField, "duplicates an existing egress endpoint")
+		}
+		seen[endpoint] = struct{}{}
+	}
+	return nil
+}
+
+// validateOpaqueNetworkID rejects host paths and unbounded values at the daemon-managed network boundary.
+func validateOpaqueNetworkID(field, value string) error {
+	if value == "" || len(value) > 128 || strings.TrimSpace(value) != value || !utf8.ValidString(value) || strings.ContainsAny(value, `/\:`) {
+		return NewError(CodeInvalidArgument, field, "must be a non-empty bounded opaque network ID")
+	}
+	for _, character := range value {
+		if unicode.IsSpace(character) || unicode.IsControl(character) {
+			return NewError(CodeInvalidArgument, field, "must contain no whitespace or control characters")
+		}
+	}
+	return nil
+}
+
+// validateCanonicalIPv4 accepts an optional empty value or requires canonical dotted-decimal IPv4 spelling.
+func validateCanonicalIPv4(field, value string, allowEmpty bool) error {
+	if value == "" && allowEmpty {
+		return nil
+	}
+	parsed := net.ParseIP(value)
+	if parsed == nil || parsed.To4() == nil || parsed.To4().String() != value {
+		return NewError(CodeInvalidArgument, field, "must be a canonical IPv4 address literal")
 	}
 	return nil
 }
@@ -222,6 +510,7 @@ type Outcome struct {
 	StartedAt       *time.Time      `json:"started_at,omitempty"`
 	FinishedAt      *time.Time      `json:"finished_at,omitempty"`
 	RunningDuration *time.Duration  `json:"running_duration,omitempty"`
+	WallTime        *WallTimeResult `json:"wall_time,omitempty"`
 }
 
 // PendingOutcome constructs the only valid outcome for a non-terminal Attempt.
@@ -255,11 +544,23 @@ func (o Outcome) Clone() Outcome {
 	clone.StartedAt = cloneTime(o.StartedAt)
 	clone.FinishedAt = cloneTime(o.FinishedAt)
 	clone.RunningDuration = cloneDuration(o.RunningDuration)
+	if o.WallTime != nil {
+		value := o.WallTime.Clone()
+		clone.WallTime = &value
+	}
 	return clone
 }
 
-// Validate enforces presence, mutually exclusive exit facts, independent OOM state, and monotonic duration semantics.
+// Validate enforces presence, mutually exclusive exit facts, independent OOM and wall-time results, and monotonic duration semantics.
 func (o Outcome) Validate() error {
+	if o.WallTime != nil {
+		if o.Presence == OutcomePending {
+			return NewError(CodeInvalidArgument, "outcome.wall_time", "pending outcome cannot contain a final result")
+		}
+		if err := o.WallTime.Validate(); err != nil {
+			return err
+		}
+	}
 	if !o.OOM.Valid() {
 		return NewError(CodeInvalidArgument, "outcome.oom", "must explicitly be unknown, false, or true")
 	}
@@ -348,6 +649,7 @@ type SandboxStatus struct {
 	Conditions         []Condition          `json:"conditions,omitempty"`
 	CurrentContainerID *ContainerID         `json:"current_container_id,omitempty"`
 	CurrentAttemptID   *AttemptID           `json:"current_attempt_id,omitempty"`
+	Network            NetworkStatus        `json:"network"`
 	LastObservation    LifecycleObservation `json:"last_observation"`
 }
 
@@ -357,6 +659,7 @@ func (s SandboxStatus) Clone() SandboxStatus {
 	clone.Conditions = append([]Condition(nil), s.Conditions...)
 	clone.CurrentContainerID = cloneContainerID(s.CurrentContainerID)
 	clone.CurrentAttemptID = cloneAttemptID(s.CurrentAttemptID)
+	clone.Network = s.Network.Clone()
 	return clone
 }
 
@@ -423,10 +726,85 @@ func (s Sandbox) Validate() error {
 			return err
 		}
 	}
+	if err := validateSandboxNetworkStatus(s.Spec.Network, s.Status.Network, s.Status.Phase); err != nil {
+		return err
+	}
 	if err := s.Status.LastObservation.Validate(); err != nil {
 		return err
 	}
 	return validateConditions(s.Status.Conditions)
+}
+
+// validateSandboxNetworkStatus binds public network facts to immutable intent without exposing provider identities.
+func validateSandboxNetworkStatus(intent NetworkIntent, status NetworkStatus, phase SandboxPhase) error {
+	if err := status.Validate(); err != nil {
+		return err
+	}
+	mode := intent.Mode
+	if mode == "" {
+		mode = NetworkModeNone
+	}
+	if status.empty() {
+		if mode == NetworkModeBridge && phase == SandboxReady {
+			return NewError(CodeInvalidArgument, "sandbox.network", "Ready bridge Sandbox requires a network result")
+		}
+		return nil
+	}
+	if status.Mode != mode {
+		return NewError(CodeInvalidArgument, "sandbox.network.mode", "must match immutable network intent")
+	}
+	if phase == SandboxReady && !status.Ready {
+		return NewError(CodeInvalidArgument, "sandbox.network.ready", "must be true for a Ready Sandbox")
+	}
+	if mode != NetworkModeBridge || len(status.Attachments) == 0 {
+		return nil
+	}
+	attachment := status.Attachments[0]
+	if attachment.NetworkID != intent.Attachments[0] {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].network_id", "must match immutable network intent")
+	}
+	if intent.RequestedAddress != "" && attachment.Address != intent.RequestedAddress {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].address", "must match the requested address")
+	}
+	if !equalPortMappings(attachment.ControlPortMappings, intent.ControlPortMappings) {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].control_port_mappings", "must match immutable network intent")
+	}
+	if !equalPortMappings(attachment.PreviewPortMappings, intent.PreviewPortMappings) {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].preview_port_mappings", "must match immutable network intent")
+	}
+	if !equalEgressEndpoints(attachment.EgressAllowlist, intent.EgressAllowlist) {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].egress_allowlist", "must match immutable network intent")
+	}
+	if phase == SandboxReady && !attachment.Ready {
+		return NewError(CodeInvalidArgument, "sandbox.network.attachments[0].ready", "must be true for a Ready bridge Sandbox")
+	}
+	return nil
+}
+
+// equalPortMappings compares already validated, ordered public mappings without firewall implementation details.
+func equalPortMappings(left, right []PortMapping) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
+}
+
+// equalEgressEndpoints compares the ordered immutable allowlist without normalizing caller intent.
+func equalEgressEndpoints(left, right []EgressEndpoint) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
 }
 
 // Transition applies a legal Sandbox edge and observes generation only after explicit Ready confirmation.
@@ -448,6 +826,48 @@ func (s *Sandbox) Transition(next SandboxPhase) error {
 		return err
 	}
 	return nil
+}
+
+// SetNetworkStatus projects network facts during Creating and permits only exact idempotent replay after publication.
+func (s *Sandbox) SetNetworkStatus(status NetworkStatus) error {
+	if s == nil {
+		return NewError(CodeInvalidArgument, "sandbox", "must not be nil")
+	}
+	candidate := status.Clone()
+	if s.Status.Phase != SandboxCreating {
+		if !equalNetworkStatus(s.Status.Network, candidate) {
+			return NewError(CodeFailedPrecondition, "sandbox.network", "published network status is immutable outside Creating")
+		}
+		return s.Validate()
+	}
+	previous := s.Status.Network.Clone()
+	s.Status.Network = candidate
+	if err := s.Validate(); err != nil {
+		s.Status.Network = previous
+		return err
+	}
+	return nil
+}
+
+// equalNetworkStatus compares the complete bounded projection while treating nil and empty slices equivalently.
+func equalNetworkStatus(left, right NetworkStatus) bool {
+	if left.Mode != right.Mode || left.Ready != right.Ready || len(left.Attachments) != len(right.Attachments) {
+		return false
+	}
+	for index := range left.Attachments {
+		leftAttachment := left.Attachments[index]
+		rightAttachment := right.Attachments[index]
+		if leftAttachment.NetworkID != rightAttachment.NetworkID ||
+			leftAttachment.Address != rightAttachment.Address ||
+			leftAttachment.Gateway != rightAttachment.Gateway ||
+			leftAttachment.Ready != rightAttachment.Ready ||
+			!equalPortMappings(leftAttachment.ControlPortMappings, rightAttachment.ControlPortMappings) ||
+			!equalPortMappings(leftAttachment.PreviewPortMappings, rightAttachment.PreviewPortMappings) ||
+			!equalEgressEndpoints(leftAttachment.EgressAllowlist, rightAttachment.EgressAllowlist) {
+			return false
+		}
+	}
+	return true
 }
 
 // SetCurrentPair atomically advances the Sandbox's current execution references after pair creation.
@@ -537,27 +957,53 @@ func (s *Sandbox) ClearCondition(conditionType string) error {
 
 // ContainerSpec is immutable execution input with resolved enforcement limits from its Sandbox.
 type ContainerSpec struct {
-	Process     ProcessSpec            `json:"process"`
-	ImageDigest string                 `json:"image_digest,omitempty"`
-	RootFS      string                 `json:"rootfs,omitempty"`
-	Limits      ResolvedResourceLimits `json:"limits"`
+	Process     ProcessSpec              `json:"process"`
+	ImageDigest string                   `json:"image_digest,omitempty"`
+	RootFS      string                   `json:"rootfs,omitempty"`
+	RootfsView  *AttemptRootfsViewSpec   `json:"rootfs_view,omitempty"`
+	Workspace   *WorkspaceAttachmentSpec `json:"workspace,omitempty"`
+	Limits      ResolvedResourceLimits   `json:"limits"`
 }
 
-// Clone returns Container input whose process slices and optional limits are independent.
+// Clone returns Container input whose process, optional rootfs view and Workspace, and limits are independent.
 func (s ContainerSpec) Clone() ContainerSpec {
 	clone := s
 	clone.Process = s.Process.Clone()
+	clone.RootfsView = s.RootfsView.Clone()
+	clone.Workspace = s.Workspace.Clone()
 	clone.Limits = s.Limits.Clone()
 	return clone
 }
 
-// Validate checks structured process input, persistence-safe future image/rootfs identifiers, and explicit resolved limits.
+// Validate checks structured process input, exactly one canonical Image digest
+// or prepared-rootfs identifier, compatible immutable view, and explicit resolved limits.
 func (s ContainerSpec) Validate() error {
-	if err := s.Process.Validate(); err != nil {
+	if (s.Limits.Storage != nil || s.Limits.WorkspaceStorage != nil) && s.Process.Executor == nil {
+		return NewError(CodeInvalidArgument, "container.spec.limits.storage", "requires the dedicated Executor actor")
+	}
+	if err := ValidateWallTimeProcess(s.Limits.WallTimeLimitMilliseconds, s.Process); err != nil {
 		return err
 	}
-	if strings.ContainsRune(s.ImageDigest, '\x00') || strings.ContainsRune(s.RootFS, '\x00') {
-		return NewError(CodeInvalidArgument, "container.spec", "image digest and rootfs must contain no NUL")
+	if err := s.Workspace.ValidateFor(s.ImageDigest, s.RootFS, s.Process); err != nil {
+		return err
+	}
+	if err := s.RootfsView.ValidateFor(s.ImageDigest, s.RootFS, s.Process); err != nil {
+		return err
+	}
+	if (s.ImageDigest == "") == (s.RootFS == "") {
+		return NewError(CodeInvalidArgument, "container.spec", "exactly one image digest or prepared rootfs must be supplied")
+	}
+	if s.ImageDigest != "" {
+		if err := ValidateSHA256Digest("container.spec.image_digest", s.ImageDigest); err != nil {
+			return err
+		}
+		if err := s.Process.ValidateImageOverride(); err != nil {
+			return err
+		}
+	} else if strings.TrimSpace(s.RootFS) == "" || strings.ContainsRune(s.RootFS, '\x00') {
+		return NewError(CodeInvalidArgument, "container.spec.rootfs", "must identify a prepared rootfs and contain no NUL")
+	} else if err := s.Process.Validate(); err != nil {
+		return err
 	}
 	return s.Limits.Validate()
 }
@@ -717,6 +1163,9 @@ func (p ContainerAttempt) Validate() error {
 		}
 	}
 	if err := p.Attempt.Outcome.Validate(); err != nil {
+		return err
+	}
+	if err := ValidateWallTimeOutcome(p.Container.Spec.Limits.WallTimeLimitMilliseconds, p.Attempt.Outcome); err != nil {
 		return err
 	}
 	if err := p.Attempt.Streams.Validate(); err != nil {
@@ -1045,7 +1494,7 @@ func processIdentitiesEqual(left, right *ProcessIdentity) bool {
 
 // outcomesEqual compares explicit outcome presence and optional facts without pointer identity.
 func outcomesEqual(left, right Outcome) bool {
-	if left.Presence != right.Presence || left.Signal != right.Signal || left.OOM != right.OOM {
+	if left.Presence != right.Presence || left.Signal != right.Signal || left.OOM != right.OOM || !wallTimeResultsEqual(left.WallTime, right.WallTime) {
 		return false
 	}
 	return int32PointersEqual(left.ExitCode, right.ExitCode) &&

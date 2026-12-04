@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "kind": "image_lifecycle",
+  "name": "oci-image-lifecycle-cold",
+  "version": "v1",
+  "classification": "cold",
+  "samples": 1,
+  "concurrency": 1,
+  "image_digest": "replace-with-sha256-manifest-digest",
+  "sandbox": {
+    "labels": {
+      "evaluation.myDocker/scenario": "oci-image-lifecycle-cold-v1"
+    },
+    "network": {
+      "mode": "loopback"
+    },
+    "resources": {
+      "requests": {},
+      "limits": {}
+    }
+  },
+  "process": {
+    "argv": [
+      "/bin/sleep",
+      "30"
+    ]
+  },
+  "kill_policy": {
+    "signal": "SIGTERM",
+    "grace_period_ns": 2000000000,
+    "escalation_signal": "SIGKILL"
+  },
+  "environment": {
+    "id": "replace-with-environment-id",
+    "cache": {
+      "content": "present-verified-before-run",
+      "unpacked_chain": "present-verified-before-run",
+      "snapshot": "new-per-attempt-no-reuse",
+      "page_cache": "dropped-verified-before-run",
+      "immutable_layers": "present-verified-before-run"
+    },
+    "background_noise": "none",
+    "warmup": "none",
+    "labels": {
+      "privilege_profile": "replace-before-run",
+      "managed_storage_root": "replace-before-run",
+      "result_kind": "raw-debug-evidence"
+    }
+  }
+}

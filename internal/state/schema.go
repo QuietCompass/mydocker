@@ -22,7 +22,8 @@ type Revision uint64
 // Values start at one and aborted transactions do not consume a value.
 type EventSequence = operation.Sequence
 
-// HostProfile identifies whether an operation is a pure M1 contract exercise or must own the complete Linux M2 resource set.
+// HostProfile identifies whether an operation is a pure M1 contract exercise,
+// owns the complete Linux M2 resource set, or performs isolated M4A storage work.
 type HostProfile string
 
 const (
@@ -30,9 +31,13 @@ const (
 	HostProfileAbstractM1 HostProfile = "abstract_m1"
 	// HostProfileLinuxM2 requires the complete ordered cgroup/process/namespace/rootfs receipt profile for successful create.
 	HostProfileLinuxM2 HostProfile = "linux_m2"
+	// HostProfileStorageM4A permits image import and delete operations without host ownership, rollback, OOM, or deadline journals.
+	HostProfileStorageM4A HostProfile = "storage_m4a"
+	// HostProfileWorkspaceC1 uses the independent data/lease journal rather than the legacy Attempt receipt profile.
+	HostProfileWorkspaceC1 HostProfile = "workspace_c1"
 )
 
 // Valid reports whether a host profile belongs to the version-one persistence vocabulary.
 func (p HostProfile) Valid() bool {
-	return p == HostProfileAbstractM1 || p == HostProfileLinuxM2
+	return p == HostProfileWorkspaceC1 || p == HostProfileAbstractM1 || p == HostProfileLinuxM2 || p == HostProfileStorageM4A
 }

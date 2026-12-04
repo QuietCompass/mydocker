@@ -13,8 +13,9 @@ import (
 	"mydocker/internal/provider"
 )
 
-// CreateSandbox persists intent, checkpoints the canonical M2 Sandbox receipt
-// profile one acquisition at a time, and confirms Ready only after full evidence.
+// CreateSandbox persists intent, checkpoints either the six-resource isolated
+// profile or eleven-resource M4C bridge profile one acquisition at a time, and
+// confirms Ready only after complete provider readback.
 func (engine *Engine) CreateSandbox(ctx context.Context, request lifecycle.SandboxCreateRequest) (lifecycle.SandboxResult, error) {
 	operationStartedAt := engine.beginMeasurement()
 	target := operation.Target{Kind: operation.TargetSandbox, ID: string(request.SandboxID)}
@@ -34,23 +35,49 @@ func (engine *Engine) CreateSandbox(ctx context.Context, request lifecycle.Sandb
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
-	canonicalNetworkMode, err := provider.SandboxNetworkMode(retained.Spec.Network.Mode).Canonical()
-	if err != nil {
-		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
+	canonicalNetworkMode := retained.Spec.Network.Mode
+	if canonicalNetworkMode == "" {
+		canonicalNetworkMode = domain.NetworkModeNone
 	}
-	retained.Spec.Network.Mode = string(canonicalNetworkMode)
-	preflightStartedAt := engine.beginMeasurement()
-	capabilities, err := engine.preflight(ctx)
-	preflightMeasurement := engine.finishMeasurement(preflightStartedAt)
-	if err != nil {
-		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
-	}
+	retained.Spec.Network.Mode = canonicalNetworkMode
 	progress, err := engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
 	if err != nil {
 		return result, err
 	}
+	preflightStartedAt := engine.beginMeasurement()
+	var networkPlan *bridgeNetworkPlan
+	if canonicalNetworkMode == domain.NetworkModeBridge {
+		networkPlan, err = engine.prepareBridgeNetwork(ctx, request.SandboxID, retained.Spec.Network)
+		if err != nil {
+			// On a resumed call, or once any receipt exists, an uncheckpointed
+			// Ensure response may also exist. Preserve the active intent rather
+			// than guessing that its rollback journal covers every possible effect.
+			if result.Resolution != operation.ResolutionNew || len(progress.Receipts) != 0 {
+				return result, err
+			}
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
+		}
+	}
+	capabilities, err := engine.preflight(ctx)
+	preflightMeasurement := engine.finishMeasurement(preflightStartedAt)
+	if err != nil {
+		if networkPlan != nil && (result.Resolution != operation.ResolutionNew || len(progress.Receipts) != 0) {
+			return result, err
+		}
+		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
+	}
+	progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
+	if err != nil {
+		return result, err
+	}
 	if len(progress.Receipts) == 0 && progress.Operation.Stage == operation.StagePersistIntent {
-		if _, err = engine.checkpointProgress(ctx, request.OperationID, target, result.Fingerprint, operation.StageHostPreflight, capabilities, preflightMeasurement); err != nil {
+		var details any = capabilities
+		if networkPlan != nil {
+			details = sandboxPreflightEvidence{
+				Host: capabilities, Network: &networkPlan.capabilities, Resolved: &networkPlan.resolved,
+			}
+		}
+		if _, err = engine.checkpointProgress(ctx, request.OperationID, target, result.Fingerprint, operation.StageHostPreflight, details, preflightMeasurement); err != nil {
 			return result, err
 		}
 	}
@@ -79,6 +106,52 @@ func (engine *Engine) CreateSandbox(ctx context.Context, request lifecycle.Sandb
 			return result, err
 		}
 	}
+	var networkStatus *domain.NetworkStatus
+	if networkPlan != nil {
+		for {
+			progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
+			if err != nil {
+				return result, err
+			}
+			if len(progress.Receipts) >= bridgeSandboxReceiptCount {
+				break
+			}
+			acquireStartedAt := engine.beginMeasurement()
+			receipt, stage, acquireErr := engine.acquireBridgeNetworkReceipt(ctx, owner, request.SandboxID, retained.Spec.Network, networkPlan.resolved, progress.Receipts)
+			acquireMeasurement := engine.finishMeasurement(acquireStartedAt)
+			if acquireErr != nil {
+				if provider.IsNoEffect(acquireErr) || provider.IsRollbackRequired(acquireErr) {
+					return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, sandboxNetworkAcquisitionFailureReason(acquireErr), acquireErr)
+				}
+				return result, acquireErr
+			}
+			if _, err = engine.checkpointReceipt(ctx, request.OperationID, target, result.Fingerprint, stage, receipt, acquireMeasurement); err != nil {
+				return result, err
+			}
+		}
+		progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
+		if err != nil {
+			return result, err
+		}
+		verificationRequest, requestErr := bridgeNetworkVerificationRequest(owner, request.SandboxID, retained.Spec.Network, networkPlan.resolved, progress.Receipts)
+		if requestErr != nil {
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, requestErr)
+		}
+		verifyStartedAt := engine.beginMeasurement()
+		verified, verifyErr := engine.providers.Network.VerifyNetwork(ctx, verificationRequest)
+		verifyMeasurement := engine.finishMeasurement(verifyStartedAt)
+		if verifyErr != nil {
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, verifyErr)
+		}
+		if verifyErr = verificationRequest.ValidateStatus(verified); verifyErr != nil {
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, verifyErr)
+		}
+		if progress, err = engine.checkpointProgress(ctx, request.OperationID, target, result.Fingerprint, operation.StageVerifyNetwork, verified, verifyMeasurement); err != nil {
+			return result, err
+		}
+		status := verified.Clone()
+		networkStatus = &status
+	}
 	if err := ownership.ValidateReceiptJournalProfile(target.Kind, progress.Receipts); err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
@@ -89,6 +162,7 @@ func (engine *Engine) CreateSandbox(ctx context.Context, request lifecycle.Sandb
 	completion := engine.finishOperationMeasurement(operationStartedAt, result.Resolution)
 	return engine.lifecycle.ConfirmSandboxCreate(ctx, lifecycle.SandboxConfirmRequest{
 		OperationID: request.OperationID, SandboxID: request.SandboxID, Fingerprint: result.Fingerprint,
+		NetworkStatus: networkStatus,
 		Verification: lifecycle.Verification{
 			Kind: lifecycle.VerificationSandboxReady, Verified: true, Evidence: evidence,
 			ObservedAt: completion.occurredAt, Duration: completion.duration,
@@ -173,11 +247,7 @@ func (engine *Engine) RemoveSandbox(ctx context.Context, request lifecycle.Sandb
 		}
 		return result, inventoryErr
 	}
-	order := []ownership.Kind{
-		ownership.KindKeeperProcess,
-		ownership.KindNetworkNamespace, ownership.KindIPCNamespace, ownership.KindUTSNamespace,
-		ownership.KindKeeperCgroup, ownership.KindSandboxCgroup,
-	}
+	order := sandboxCleanupOrder(inventory)
 	for _, kind := range order {
 		receipt, receiptErr := receiptByKind(inventory, kind)
 		if receiptErr != nil {
@@ -191,7 +261,7 @@ func (engine *Engine) RemoveSandbox(ctx context.Context, request lifecycle.Sandb
 			continue
 		}
 		cleanupStartedAt := engine.beginMeasurement()
-		observation, cleanupErr := engine.cleanupReceipt(ctx, receipt)
+		observation, cleanupErr := engine.cleanupReceipt(ctx, receipt, request.OperationID, nil)
 		cleanupMeasurement := engine.finishMeasurement(cleanupStartedAt)
 		if cleanupErr != nil {
 			return result, cleanupErr
@@ -246,7 +316,7 @@ func (engine *Engine) acquireSandboxReceipt(
 			namespaceRequest.Hostname = spec.Hostname
 		}
 		if namespace == isolation.NamespaceNetwork {
-			mode, err := provider.SandboxNetworkMode(spec.Network.Mode).Canonical()
+			mode, err := sandboxNamespaceNetworkMode(spec.Network.Mode)
 			if err != nil {
 				return ownership.Receipt{}, operation.StagePrepareNamespaces, err
 			}

@@ -151,6 +151,23 @@ func TestProcessSpecFidelity(t *testing.T) {
 	}
 }
 
+// TestProcessSpecImageOverrideDistinguishesAbsentAndEmptyArgv verifies only a
+// nil argv may defer executable selection to immutable Image config; an
+// explicitly empty argv remains an invalid override.
+func TestProcessSpecImageOverrideDistinguishesAbsentAndEmptyArgv(t *testing.T) {
+	absent := ProcessSpec{WorkingDirectory: "/work"}
+	if err := absent.ValidateImageOverride(); err != nil {
+		t.Fatalf("ValidateImageOverride(absent argv) error = %v", err)
+	}
+	if err := absent.Validate(); err == nil {
+		t.Fatal("Validate() accepted a complete process without argv")
+	}
+	explicitEmpty := ProcessSpec{Argv: []string{}}
+	if err := explicitEmpty.ValidateImageOverride(); err == nil {
+		t.Fatal("ValidateImageOverride() accepted explicitly empty argv")
+	}
+}
+
 // TestTerminationPolicyRequiresExplicitPair verifies M1 does not invent signal defaults.
 func TestTerminationPolicyRequiresExplicitPair(t *testing.T) {
 	if err := (TerminationPolicy{}).Validate(); err != nil {

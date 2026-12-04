@@ -22,6 +22,12 @@ func WaitLaunchRelease(fd int) error {
 	if file == nil {
 		return errors.New("launch release descriptor is invalid")
 	}
+	return consumeLaunchRelease(file)
+}
+
+// consumeLaunchRelease owns exactly one already-authorized gate object and
+// closes it once even when reads fail. Callers retain their distinct FD contracts.
+func consumeLaunchRelease(file io.ReadCloser) error {
 	payload, readErr := io.ReadAll(io.LimitReader(file, 2))
 	closeErr := file.Close()
 	if readErr != nil {

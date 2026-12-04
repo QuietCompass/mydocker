@@ -291,10 +291,12 @@ type namespaceSession struct {
 	closed    bool
 }
 
-// sessionNamespace retains the original namespace descriptor and inode for verified restore.
+// sessionNamespace retains the original nsfs descriptor, device and inode for
+// verified restore, including sessions entered through an externally owned FD.
 type sessionNamespace struct {
-	fd    int
-	inode uint64
+	fd     int
+	inode  uint64
+	device uint64
 }
 
 // RunNamespaceSession joins verified namespaces and runs action on the same dedicated LockedHelper thread.
@@ -365,7 +367,8 @@ func (h *LockedHelper) JoinNamespaces(ctx context.Context, handles ...*Namespace
 	return nil
 }
 
-// beginNamespaceSession snapshots requested originals after verifying the LockedHelper thread capability.
+// beginNamespaceSession captures original nsfs device/inode identities after
+// verifying the dedicated LockedHelper thread capability.
 func beginNamespaceSession(ctx context.Context, helper *LockedHelper, namespaceTypes ...NamespaceType) (*namespaceSession, error) {
 	if err := validateContext(ctx); err != nil {
 		return nil, err
@@ -384,28 +387,23 @@ func beginNamespaceSession(ctx context.Context, helper *LockedHelper, namespaceT
 	}
 	for _, namespaceType := range namespaceTypes {
 		if !namespaceType.Valid() {
-			_ = session.closeWithoutRestore()
-			return nil, fmt.Errorf("unsupported namespace %q", namespaceType)
+			return nil, errors.Join(fmt.Errorf("unsupported namespace %q", namespaceType), session.closeWithoutRestore())
 		}
 		if _, duplicate := session.originals[namespaceType]; duplicate {
-			_ = session.closeWithoutRestore()
-			return nil, fmt.Errorf("duplicate namespace %q", namespaceType)
+			return nil, errors.Join(fmt.Errorf("duplicate namespace %q", namespaceType), session.closeWithoutRestore())
 		}
 		fd, err := ops.OpenNamespace(fmt.Sprintf("/proc/thread-self/ns/%s", namespaceType.threadProcName()))
 		if err != nil {
-			_ = session.closeWithoutRestore()
-			return nil, fmt.Errorf("open original %s namespace: %w", namespaceType, err)
+			return nil, errors.Join(fmt.Errorf("open original %s namespace: %w", namespaceType, err), session.closeWithoutRestore())
 		}
 		stat, statErr := ops.Fstat(fd)
 		if statErr == nil {
 			statErr = validateNamespaceFD(ops, fd, namespaceType, stat.Ino)
 		}
 		if statErr != nil {
-			_ = ops.Close(fd)
-			_ = session.closeWithoutRestore()
-			return nil, fmt.Errorf("verify original %s namespace: %w", namespaceType, statErr)
+			return nil, errors.Join(fmt.Errorf("verify original %s namespace: %w", namespaceType, statErr), ops.Close(fd), session.closeWithoutRestore())
 		}
-		session.originals[namespaceType] = sessionNamespace{fd: fd, inode: stat.Ino}
+		session.originals[namespaceType] = sessionNamespace{fd: fd, inode: stat.Ino, device: stat.Dev}
 	}
 	return session, nil
 }
@@ -464,7 +462,8 @@ func (s *namespaceSession) join(ctx context.Context, handle *NamespaceHandle) er
 	})
 }
 
-// restoreLocked restores one tracked namespace and removes it from the joined stack.
+// restoreLocked removes a tracked namespace only after its restored nsfs type,
+// device and inode match the original descriptor captured on this thread.
 func (s *namespaceSession) restoreLocked(namespaceType NamespaceType) error {
 	index := -1
 	for candidate := len(s.joined) - 1; candidate >= 0; candidate-- {
@@ -477,6 +476,13 @@ func (s *namespaceSession) restoreLocked(namespaceType NamespaceType) error {
 		return nil
 	}
 	original := s.originals[namespaceType]
+	if err := validateNamespaceFD(s.ops, original.fd, namespaceType, original.inode); err != nil {
+		return fmt.Errorf("verify original %s namespace before restore: %w", namespaceType, err)
+	}
+	stat, err := s.ops.Fstat(original.fd)
+	if err != nil || stat.Dev != original.device {
+		return errors.Join(err, fmt.Errorf("%w: original %s namespace device changed before restore", ErrUnsafeIdentity, namespaceType))
+	}
 	flag, err := namespaceCloneFlag(namespaceType)
 	if err != nil {
 		return err
@@ -489,6 +495,13 @@ func (s *namespaceSession) restoreLocked(namespaceType NamespaceType) error {
 		return fmt.Errorf("open restored %s namespace: %w", namespaceType, err)
 	}
 	verifyErr := validateNamespaceFD(s.ops, fd, namespaceType, original.inode)
+	if verifyErr == nil {
+		stat, statErr := s.ops.Fstat(fd)
+		verifyErr = statErr
+		if statErr == nil && stat.Dev != original.device {
+			verifyErr = fmt.Errorf("%w: restored namespace device differs", ErrUnsafeIdentity)
+		}
+	}
 	closeErr := s.ops.Close(fd)
 	if err := closeError(verifyErr, closeErr); err != nil {
 		return fmt.Errorf("verify restored %s namespace: %w", namespaceType, err)

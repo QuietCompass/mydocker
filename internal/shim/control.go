@@ -27,6 +27,8 @@ type ControlAction string
 const (
 	// ActionInspect returns prepared, running, or terminal owner-scoped evidence without mutation.
 	ActionInspect ControlAction = "inspect"
+	// ActionSealIO binds a completed rootfs and owner-verified I/O effect without releasing the gate.
+	ActionSealIO ControlAction = "seal_io"
 	// ActionRelease consumes the closed one-shot gate and starts the child at most once.
 	ActionRelease ControlAction = "release"
 	// ActionSignal asks the live Child to perform action-time verified signal delivery.
@@ -35,13 +37,14 @@ const (
 	ActionPrepareRootfs ControlAction = "prepare_rootfs"
 )
 
-// Valid reports whether the action belongs to the M3 wrapper protocol.
+// Valid reports whether the action belongs to the fixed private wrapper protocol.
 func (action ControlAction) Valid() bool {
-	return action == ActionInspect || action == ActionRelease || action == ActionSignal || action == ActionPrepareRootfs
+	return action == ActionSealIO || action == ActionInspect || action == ActionRelease || action == ActionSignal || action == ActionPrepareRootfs
 }
 
 // ControlRequest is one owner-authenticated wrapper request whose exact request ID replay is idempotent.
 type ControlRequest struct {
+	IOSeal        *IOSeal            `json:"io_seal,omitempty"`
 	SchemaVersion uint32             `json:"schema_version"`
 	RequestID     string             `json:"request_id"`
 	Owner         ownership.OwnerKey `json:"owner"`
@@ -52,7 +55,11 @@ type ControlRequest struct {
 
 // Validate rejects unsupported schemas, unsafe request IDs, invalid owner keys, and ambiguous action fields.
 func (request ControlRequest) Validate() error {
-	if request.SchemaVersion != SchemaVersion {
+	expectedVersion := SchemaVersion
+	if request.Action == ActionSealIO {
+		expectedVersion = IOControlSchemaVersion
+	}
+	if request.SchemaVersion != expectedVersion {
 		return newError(CodeInvalidArgument, "unsupported control schema version", nil)
 	}
 	if err := validateOpaque("control request ID", request.RequestID, 128); err != nil {
@@ -81,11 +88,22 @@ func (request ControlRequest) Validate() error {
 	} else if request.Rootfs != nil {
 		return newError(CodeInvalidArgument, "non-rootfs action must not carry a rootfs command", nil)
 	}
+	if request.Action == ActionSealIO {
+		if request.IOSeal == nil {
+			return newError(CodeInvalidArgument, "seal_io requires complete seal", nil)
+		}
+		if err := request.IOSeal.Validate(); err != nil {
+			return newError(CodeInvalidArgument, "invalid I/O seal", err)
+		}
+	} else if request.IOSeal != nil {
+		return newError(CodeInvalidArgument, "non-seal action must not carry I/O seal", nil)
+	}
 	return nil
 }
 
-// ControlResponse returns exactly one observation, signal-delivery fact, or typed error.
+// ControlResponse returns exactly one observation, delivery, rootfs/IO ACK or typed error.
 type ControlResponse struct {
+	IOSeal        *IOSeal            `json:"io_seal,omitempty"`
 	SchemaVersion uint32             `json:"schema_version"`
 	RequestID     string             `json:"request_id,omitempty"`
 	Observation   *Observation       `json:"observation,omitempty"`
@@ -96,10 +114,22 @@ type ControlResponse struct {
 
 // Validate checks response schema and the exactly-one result contract.
 func (response ControlResponse) Validate() error {
-	if response.SchemaVersion != SchemaVersion {
+	if response.SchemaVersion != SchemaVersion && response.SchemaVersion != IOControlSchemaVersion {
 		return errors.New("unsupported control response schema")
 	}
+	if response.SchemaVersion == SchemaVersion && response.IOSeal != nil {
+		return errors.New("legacy control response forbids I/O seal")
+	}
+	if response.SchemaVersion == IOControlSchemaVersion && (response.Observation != nil || response.Delivery != nil || response.Rootfs != nil) {
+		return errors.New("I/O control response permits only seal or error")
+	}
 	results := 0
+	if response.IOSeal != nil {
+		results++
+		if err := response.IOSeal.Validate(); err != nil {
+			return err
+		}
+	}
 	if response.Observation != nil {
 		results++
 		if err := response.Observation.Validate(); err != nil {
@@ -140,6 +170,9 @@ type controlEntry struct {
 // HandleControl authenticates, serializes, and exactly replays one request without repeating side effects.
 func (wrapper *Wrapper) HandleControl(request ControlRequest) ControlResponse {
 	response := ControlResponse{SchemaVersion: SchemaVersion, RequestID: request.RequestID}
+	if request.SchemaVersion == IOControlSchemaVersion {
+		response.SchemaVersion = IOControlSchemaVersion
+	}
 	if err := request.Validate(); err != nil {
 		response.Error = controlError(err)
 		return response
@@ -203,7 +236,17 @@ func controlRequestEvidence(request ControlRequest) (string, error) {
 // dispatchControl executes only the first occurrence of one validated owner-scoped control request.
 func (wrapper *Wrapper) dispatchControl(request ControlRequest) ControlResponse {
 	response := ControlResponse{SchemaVersion: SchemaVersion, RequestID: request.RequestID}
+	if request.SchemaVersion == IOControlSchemaVersion {
+		response.SchemaVersion = IOControlSchemaVersion
+	}
 	switch request.Action {
+	case ActionSealIO:
+		seal, err := wrapper.SealIO(*request.IOSeal)
+		if err != nil {
+			response.Error = controlError(err)
+		} else {
+			response.IOSeal = &seal
+		}
 	case ActionInspect:
 		observation, err := wrapper.Inspect()
 		if err != nil {
@@ -238,9 +281,14 @@ func (wrapper *Wrapper) dispatchControl(request ControlRequest) ControlResponse 
 	return response
 }
 
-// cloneControlResponse prevents callers from mutating cached observation, delivery, or error values.
+// cloneControlResponse prevents callers from mutating cached observations,
+// delivery/errors or the option slices inside actual rootfs-view evidence.
 func cloneControlResponse(response ControlResponse) ControlResponse {
 	clone := response
+	if response.IOSeal != nil {
+		value := response.IOSeal.Clone()
+		clone.IOSeal = &value
+	}
 	if response.Observation != nil {
 		observation := response.Observation.Clone()
 		clone.Observation = &observation
@@ -250,7 +298,7 @@ func cloneControlResponse(response ControlResponse) ControlResponse {
 		clone.Delivery = &delivery
 	}
 	if response.Rootfs != nil {
-		rootfs := *response.Rootfs
+		rootfs := response.Rootfs.Clone()
 		clone.Rootfs = &rootfs
 	}
 	if response.Error != nil {
@@ -489,6 +537,9 @@ func doControl(ctx context.Context, socketPath string, request ControlRequest, r
 	}
 	if err := response.Validate(); err != nil {
 		return ControlResponse{}, 0, newError(CodeUnavailable, "invalid wrapper control response", err)
+	}
+	if request.Action == ActionSealIO && (response.SchemaVersion != IOControlSchemaVersion || response.RequestID != request.RequestID || (response.IOSeal != nil && *response.IOSeal != *request.IOSeal)) {
+		return ControlResponse{}, 0, newError(CodeUnavailable, "I/O response differs from original request", nil)
 	}
 	return response, peerPID, nil
 }

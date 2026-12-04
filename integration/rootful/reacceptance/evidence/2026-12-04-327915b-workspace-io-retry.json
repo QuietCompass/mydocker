@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "production_candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "production_source_files": 1553,
+  "gates": [
+    {
+      "scope": "workspace-io",
+      "archive": {
+        "directory": "public-workspace-io/r8",
+        "native_exit": 0,
+        "driver_exit": 0,
+        "boot_id": "35e88f70-19f4-4655-9cb4-75f1b56a91db",
+        "archive_sha256": "daeba8a7e2f2c6648f43c0e116c0771a413bc6bb6b95a8a1459220ddeb5aacf9",
+        "manifest_sha256": "07a429b4e8048f73b0186753481fe34fc058e46c6c3488ff414b95afc578d7fe",
+        "host_audit_sha256": "3ddcfde2a38b0df1eb704031cc75118c4a5a8707cbff5054e8a88374f1fb8b98",
+        "vm_closed": true,
+        "helpers_closed": 15,
+        "active_acceptance_runners_after": 0,
+        "native_gate": "public-executor-workspace-io-v1",
+        "guest_passed": true,
+        "source_after_available": true,
+        "limits_manifest_sha256": "aff573f46b8e01551dde48fc4c3a6c800394023a0e880046119954e84962e20d",
+        "limits_readings_sha256": "04d616719e760a80875f188f264b04d641b73342be474ce140f5adc3e007b77b"
+      },
+      "proof": {
+        "workspace": "smoke-workspace",
+        "project_id": 50010,
+        "workspace_source": "d2e6ab72ee31031de10d7f086f05bc743196d30bd519bc035b73e54cd9867057",
+        "e_file_sha256": "8992467703e0ee46b2e0873ac0cec1a6463ba797aa39a62186d89cfd31747866",
+        "devices": [
+          "253:16",
+          "253:32"
+        ],
+        "roles": [
+          "executor",
+          "lower",
+          "runtime",
+          "spool",
+          "upper",
+          "work",
+          "workspace"
+        ],
+        "mounted_readbacks": [
+          "created",
+          "running",
+          "running-reopened"
+        ],
+        "original_cgroup": {
+          "device": 28,
+          "inode": 4998,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "released_lease": {
+          "operation_id": "op-smoke-delete",
+          "binding_sha256": "938ac91f13dd2da9adf9ca861f9d70e14ec96746de92fa6be259e9fd66901e77",
+          "mount_absent_sha256": "8fcf556f205ffcb0afebbad8131677bd71a60be1c0f0ce18322f80dc751e463c",
+          "pin_absent_sha256": "57dab63d6359fc2ec1c16841a0bb0705211483e16295384b900b3ebb23d35331"
+        },
+        "only_named_test_passed": true
+      },
+      "guest_member_sha256": {
+        "result.json": "544f01d05d8e980abd044f804d793f62bb96f60486af16630872f04cb7c65255",
+        "workspace-retired.json": "3293b407987bebeec2fa34aa5d043a0910e4817654b96717a5c84bebb268aa4f",
+        "workspace-released.json": "4af0c234b10965a8a87dc5fd9c1f856ab927d10b948a3f9318046b5fb6ee4625",
+        "terminal.json": "10743fa9c4e26ab6399d0e1339abeacaae3ae5ce2f7fb775307c8f4843d85004"
+      },
+      "vm_uuid": "cad488fe-386d-44ac-993f-f496f54d6497",
+      "host": {
+        "vm_samples": 7,
+        "helper_samples": 30,
+        "vm_peak_bytes": 1107030016,
+        "vm_peak_tasks": 38,
+        "vm_limits": {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+        }
+      }
+    },
+    {
+      "scope": "workspace-retry",
+      "archive": {
+        "directory": "public-executor-workspace-retry/r3",
+        "native_exit": 0,
+        "driver_exit": 0,
+        "boot_id": "725682ec-dd00-46ea-9faf-5d41873f9aa7",
+        "archive_sha256": "1fa205de6f2a3e703153e2bae28f46697c51bcbfce9fa5e81f43bcf35bc6a6e8",
+        "manifest_sha256": "4b112dde0ab37b2609ab961e2fc6034355c29c05ab546e9e94c24bdbb2fa79be",
+        "host_audit_sha256": "3eb5672cf2dbff90a28959a8fe06d40636c19ee830b9fafafd0ec9baf0670aa6",
+        "vm_closed": true,
+        "helpers_closed": 15,
+        "active_acceptance_runners_after": 0,
+        "native_gate": "public-executor-workspace-retry-v1",
+        "guest_passed": true,
+        "source_after_available": true,
+        "limits_manifest_sha256": "55ebea538f731dcd03c24dc252b9b917e99102daa817ef3b0b45328a43a70c54",
+        "limits_readings_sha256": "5e2acf449b2108d0cee67a07fbb6575e287f9c8d8336e2de4447ec74d072841f"
+      },
+      "proof": {
+        "verified": true,
+        "project_id": 50010,
+        "source": {
+          "schema_version": 2,
+          "workspace_id": "smoke-workspace",
+          "owner": {
+            "operation_id": "op-retry-workspace",
+            "target": {
+              "kind": "workspace",
+              "id": "smoke-workspace"
+            },
+            "generation": 1,
+            "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+          },
+          "uid": 26000,
+          "gid": 26000,
+          "storage_root": {
+            "inode": 32514,
+            "generation": 2080384871
+          },
+          "parent": {
+            "inode": 20,
+            "generation": 656276843
+          },
+          "data": {
+            "inode": 23,
+            "generation": 896095404
+          },
+          "filesystem_uuid": "d31117ece8134764b4ca0da1858ced15",
+          "filesystem_type": "ext4",
+          "quota_sha256": "495f38223dee984d326cddc73dfcd108865dc3a00b5335663de5af5a4b4b811d"
+        },
+        "attempts": [
+          {
+            "role": "writer",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "4872a1133fa7d887b579cfa63d9d16e93c1bc0aed35dab8b",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:f33fc6c67af01330b9088dff",
+              "evidence": "sha256:a6ea0723d419d50daf098d1c121658c827b6966bfbc7ad2987902df7574ae984"
+            },
+            "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+            "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-df17e846177fc7522e94e96e77bb5dff",
+            "pin_key": "workspace-pin-d53641399c44ce92edfc91cd914f2fb7d4f0b4297d41ebb6d88c0bfe4e21e515",
+            "source_sha256": "495f38223dee984d326cddc73dfcd108865dc3a00b5335663de5af5a4b4b811d",
+            "payload_sha256": "93073660af14fd96dd00552f2842d959f9e7f3e2979c8faa4df65f0f7f816d73",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AEhyoRM/p9iHtXnPpj2dFuk8G8Cu012riw=="
+            },
+            "replaced": {
+              "device": 64801,
+              "inode": 43,
+              "links": 0,
+              "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAEhyoRM/p9iHtXnPpj2dFuk8G8Cu012riw=="
+            },
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-writer-delete",
+              "binding_sha256": "d53641399c44ce92edfc91cd914f2fb7d4f0b4297d41ebb6d88c0bfe4e21e515",
+              "mount_absent_sha256": "f1f71d8e8adce2a276edb74ef7d4a664e7be4e8426704a569691db943543f024",
+              "pin_absent_sha256": "f23f2d1b621230707b3eccc3185c8424d5fe0cec197c26e572f43e7220a2e305"
+            }
+          },
+          {
+            "role": "reader",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "9b22d3469060cadadd6492881d55ccb06879fd80b96e3252",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:a8bd7d1ca90760fc3b303b8e",
+              "evidence": "sha256:551d8a758f944ce2432c1ee28e1ec39d8a112912d85b5366f3e23b92156eda57"
+            },
+            "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+            "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-48804e6e46c8852c374428dc959de195",
+            "pin_key": "workspace-pin-e0fafe8a3ed412ea2c82f6cfb093476d5097ba58dcfdfc61fadf00d921d43007",
+            "source_sha256": "495f38223dee984d326cddc73dfcd108865dc3a00b5335663de5af5a4b4b811d",
+            "payload_sha256": "93073660af14fd96dd00552f2842d959f9e7f3e2979c8faa4df65f0f7f816d73",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AEhyoRM/p9iHtXnPpj2dFuk8G8Cu012riw=="
+            },
+            "replaced": null,
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-reader-delete",
+              "binding_sha256": "e0fafe8a3ed412ea2c82f6cfb093476d5097ba58dcfdfc61fadf00d921d43007",
+              "mount_absent_sha256": "0f5c1cc24426f872e519129f2c82c6ed5cf9f94524ea8d4918280d7c878a2198",
+              "pin_absent_sha256": "dd395b01a06291a6b685647708eb95b6710828a5a0052e7eb3c8e9f4e308b3cb"
+            }
+          }
+        ],
+        "disposition": "released",
+        "retirement_sha256": "14de0b202471da9e84b1ffdbceac5ba0d13bfc9cf469c006d9bced8ea82ab55e"
+      },
+      "guest_member_sha256": {
+        "result.json": "e86e45e1f2151d022f71816327c91e1010636cb8f6e39923f497aafab0039a83",
+        "workspace-retired.json": "14de0b202471da9e84b1ffdbceac5ba0d13bfc9cf469c006d9bced8ea82ab55e",
+        "source-holder-release.json": "c7e8d44256aba651e4d1f3034835b3ee1b61fe1fce01f004eba75e69e709004a",
+        "writer-present.json": "75cda557b9c7bbd28ad907c5a18b53d31280bb5f4c78b56b6d0fce4f17842b13",
+        "reader-present.json": "b62913672a7bb386abc19dfc235cdae1898e2d904356e239b356aed479f78185",
+        "writer-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+        "reader-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+      },
+      "vm_uuid": "938c5640-b9a7-4c77-ac16-fc83f0693d96",
+      "host": {
+        "vm_samples": 7,
+        "helper_samples": 30,
+        "vm_peak_bytes": 1103642624,
+        "vm_peak_tasks": 34,
+        "vm_limits": {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+        }
+      }
+    }
+  ]
+}

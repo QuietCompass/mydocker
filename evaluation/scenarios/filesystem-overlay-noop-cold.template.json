@@ -1,0 +1,28 @@
+{
+  "schema_version": 4,
+  "kind": "filesystem_benchmark",
+  "name": "filesystem-overlay-noop-cold",
+  "version": "v1",
+  "classification": "cold",
+  "samples": 1,
+  "concurrency": 1,
+  "arm": "overlay",
+  "fixture": {
+    "schema_version": 1, "version": "filesystem-fixture-v1", "kind": "filesystem_fixture",
+    "layout_id": "mydocker-fsbench-v1", "reference": "evaluation.mydocker.invalid/fsbench:fixture-v1",
+    "source_tree": {"method": "mtree-sha256-v1", "sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111"},
+    "binary_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "config_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "layer_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "diff_id": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "manifest_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "workload": {"schema_version": 1, "kind": "noop", "sync_policy": "none"},
+  "sandbox": {"network": {"mode": "loopback"}, "resources": {"requests": {}, "limits": {}}},
+  "environment": {
+    "id": "replace-with-environment-id",
+    "page_cache_declaration": "operator-attested-cold-before-run",
+    "background_noise": "none",
+    "warmup": "none"
+  }
+}

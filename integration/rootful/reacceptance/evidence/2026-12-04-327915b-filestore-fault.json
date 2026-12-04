@@ -1,0 +1,179 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "gate": {
+    "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "gate": "public-executor-filestore-retry-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "d7aa10c7-fbdb-437c-a8ad-187f2dd4ecb1"
+  },
+  "archive_sha256": "c0261e67e6925abf02df0249539a21cf3e67b00e64b19a813ae8fb4a7bfccd72",
+  "original_joins": {
+    "gate": "public-executor-filestore-retry-v1",
+    "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+    "prepublication_errno": "EROFS",
+    "unpublished_state_sha256": "cff7e7e7914f1a0ea404e55c9e704644fadb93b0b63f6857014701deffc81dfd",
+    "published_operation": "op-smoke-stop",
+    "withheld_body_sha256": "56482769f4828b968eaf1a36706cbe55d16a3136be75c5a2b6cbceb49034d222",
+    "delivered_stop_events": 1,
+    "replay_event_sequence": [
+      37,
+      38,
+      39,
+      40
+    ],
+    "daemon_crash_signal": 9,
+    "original_resources_before": 11,
+    "original_resources_after_fault": 11,
+    "original_resources_absent": 11,
+    "graceful_exit": 0
+  },
+  "host": {
+    "directory": "public-executor-filestore-retry/r3",
+    "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+    "manifest_sha256": "dadb466c96dec9f5a4ea58f35c3a6de5673ab39cf908c5d171595e6cc89c5715",
+    "host_audit_sha256": "8f72a0deddb54f58c601c4b02d882b80022c9357ccea602bc8f90dd034f700dc",
+    "limits_manifest_sha256": "c2fc097993b050a9d6edd92efe706a11657c6836c95e825891bad5d7a1404b86",
+    "native_exit": 0,
+    "driver_exit": 0,
+    "vm_closed": true,
+    "helpers_closed": 10,
+    "active_acceptance_runners_after": 0
+  },
+  "overlay": {
+    "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+    "test_revision": "d1b5800de0a7f0431a97725033249c94efbc0bbe",
+    "declaration_sha256": "0914d8f9ee7ab119f6d9bf1134c32721eb795034fa7e7e4e0b0b1763fb1afbf7",
+    "binary_sha256": {
+      "mydockerd": "9be7bad1bcf353ac971b70973b0653daa95730004f49c111f7edfe0184cdfee9",
+      "mydocker-shim": "e3073a7d6fa48b2924778706f63fa5cb6332bc11bde84ca347b987ec0d13cc15",
+      "trusted-executor": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a"
+    },
+    "test_binary_sha256": "7fdd8e13471e7d165691f93ff741b9c568e37539c37f4889f8a8de16375f8aaa",
+    "files": {
+      "cmd/mydockerd/public_executor_filestore_retry_native_linux_amd64_test.go": {
+        "original_sha256": null,
+        "test_sha256": "5f4a6caafc3dfe9ed0c2b239b966ce04ae3578c748ead03798553ee46b719026"
+      },
+      "cmd/mydockerd/public_executor_native_linux_amd64_test.go": {
+        "original_sha256": "612687e4290da63b3f1bdde91dc0f059cac500c21121a859c7aafb5ae9b9d64c",
+        "test_sha256": "7bceaf22859451d03c5c774953dcae0ace0d5cb0fd29be5ea20500af1d50d94b"
+      }
+    }
+  },
+  "prepublication": {
+    "state_member_sha256": "cff7e7e7914f1a0ea404e55c9e704644fadb93b0b63f6857014701deffc81dfd",
+    "identical_unpublished_bytes": true,
+    "original_errno": "EROFS",
+    "public_status": 500,
+    "subsequent_get_status": 404,
+    "original_receipts_verified_per_observation": 11
+  },
+  "published_before_client_confirmation": {
+    "wire_status": 200,
+    "reply_body_sha256": "56482769f4828b968eaf1a36706cbe55d16a3136be75c5a2b6cbceb49034d222",
+    "forwarded_responses": 0,
+    "original_client_completion": "EOF",
+    "same_replayed_operation": "op-smoke-stop",
+    "fingerprint": {
+      "version": 1,
+      "sha256": "f401cdeb9cb5c06d3d3e67b52deb52e3945800f4ee4739339c14f9aa899f5709"
+    },
+    "stop_events": [
+      {
+        "sequence": 37,
+        "stage": "persist_intent"
+      },
+      {
+        "sequence": 38,
+        "stage": "signal_process"
+      },
+      {
+        "sequence": 39,
+        "stage": "observe_process"
+      },
+      {
+        "sequence": 40,
+        "stage": "complete"
+      }
+    ],
+    "delivered_event_count": 1,
+    "delivered_signal": "SIGTERM",
+    "identity_evidence_sha256": "ff627090c7b9015f6f57a14e702b82dd19265e59737db28c5f4b0be6e5316e19",
+    "initial_durable_state_sha256": "3e057b296b854f846701413ad8b95ae2468706e6cd6d8223d87f1c221c46bb1f",
+    "replay_state_sha256": "3e057b296b854f846701413ad8b95ae2468706e6cd6d8223d87f1c221c46bb1f"
+  },
+  "stopped_outcome_across_recovery": {
+    "presence": "captured",
+    "exit_code": 0,
+    "oom": "false",
+    "started_at": "2026-12-04T03:03:31.039110464Z",
+    "finished_at": "2026-12-04T03:03:34.352541966Z",
+    "running_duration_ns": 3313431618
+  },
+  "oom_create_baseline": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "evidence_sha256": "273350218a6a3203060f748f7437430f18654352da53207efeba850031f4bb02",
+    "cgroup_evidence_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7"
+  },
+  "real_daemon_processes": [
+    {
+      "pid": 3073,
+      "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+      "start_time_ticks": 21490,
+      "clone_time_pidfd": true,
+      "consuming_wait": {
+        "pid": 3073,
+        "requested_signal": 9,
+        "wait_confirmed": true,
+        "signaled": true,
+        "signal": 9,
+        "exit_code": -1,
+        "error": "signal: killed"
+      }
+    },
+    {
+      "pid": 3142,
+      "boot_id": "ee67edf9-8bad-4d27-a967-79ba9d038c0a",
+      "start_time_ticks": 22844,
+      "clone_time_pidfd": true,
+      "consuming_wait": {
+        "pid": 3142,
+        "requested_signal": 15,
+        "wait_confirmed": true,
+        "signaled": false,
+        "signal": -1,
+        "exit_code": 0
+      }
+    }
+  ],
+  "delete": {
+    "public_operation_result": "succeeded",
+    "original_resources_absent": 11
+  },
+  "member_sha256": {
+    "m5e/evidence/fault-prewrite-state.json": "cff7e7e7914f1a0ea404e55c9e704644fadb93b0b63f6857014701deffc81dfd",
+    "m5e/evidence/fault-unpublished-state.json": "cff7e7e7914f1a0ea404e55c9e704644fadb93b0b63f6857014701deffc81dfd",
+    "m5e/evidence/fault-committed-state.json": "136dd8f7fcaa42e8669f6fafdd3822609114315922779a567b6968e94d995256",
+    "m5e/evidence/fault-replayed-state.json": "136dd8f7fcaa42e8669f6fafdd3822609114315922779a567b6968e94d995256",
+    "m5e/evidence/fault-withheld-stop.json": "68604198efbdbe8c901616721d85ea178d7a6706c2e2c27b9caf1cdb3de1870a",
+    "m5e/evidence/fault-withheld-response.json": "56482769f4828b968eaf1a36706cbe55d16a3136be75c5a2b6cbceb49034d222",
+    "m5e/evidence/fault-transport.json": "8c0b06a649d27d35f667410c201c10e48ab56d5e966b61513c7ef304b7b316f8",
+    "m5e/evidence/public-wait.json": "1c155cf77b552a370c17216a3a10b3896a8a8f88d2b0ae54d5a0451f6556fcc9",
+    "m5e/evidence/terminal.json": "1c155cf77b552a370c17216a3a10b3896a8a8f88d2b0ae54d5a0451f6556fcc9",
+    "m5e/evidence/fault-replayed-stop.json": "eb907057ab295edd45f6bf9578c9179acff82cf3627f67bd17ae345f552a670d",
+    "m5e/evidence/daemon-1-start.json": "489c40924b765cb95aca8d0cce4876c5fd624d3602a35eb78d5be41afe61ed2b",
+    "m5e/evidence/daemon-2-start.json": "258f87657173675255d812942a640b608a84bd6cfbcb8b1c0791ca78a54cb3f6",
+    "m5e/evidence/daemon-1-wait.json": "2b1ade85cbb23c3ad9a866144877aa0ad82e69c7860d6d0572ccdc10179da864",
+    "m5e/evidence/daemon-2-wait.json": "50b57e588030f01e28824166fc0bfed726c8fa529e320d09e223bebb644ebbab",
+    "opt/m5-public-executor/evidence/filestore-retry-builds.json": "ed28f435e742f0b66e476a934c219d227d62caa5dceff85e1f3ccf8d132914a1",
+    "m5e/evidence/fault-wire-error.json": "4d25b5bc22877735a620092cdf2d2c73611bf1ea0d932be718f6db0bf0a018e5",
+    "m5e/evidence/fault-unpublished-operation.json": "908cfb3f631737063ba1b2cb1ee1eec2c36927036663ce4e78f08fa33abc6add",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+  }
+}

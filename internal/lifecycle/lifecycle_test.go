@@ -191,7 +191,7 @@ func TestContainerLifecycleStructuredInputKillAndDelete(t *testing.T) {
 	}
 	createRequest := ContainerCreateRequest{
 		OperationID: "op-container-create", SandboxID: sandbox.ID, ContainerID: "container-1", AttemptID: "attempt-1",
-		Process: process, ImageDigest: "sha256:verified", RootFS: "snapshot-1",
+		Process: process, RootFS: "prepared-rootfs-1",
 	}
 	creating, err := coordinator.BeginContainerCreate(context.Background(), createRequest)
 	if err != nil {
@@ -490,7 +490,7 @@ func TestSequentialAttemptHistoryAdvancesCurrentRefs(t *testing.T) {
 	}
 	secondRequest := ContainerCreateRequest{
 		OperationID: "op-create-sequential-2", SandboxID: sandbox.ID,
-		ContainerID: "container-sequential-2", AttemptID: "attempt-sequential-2", Process: testProcessSpec(),
+		ContainerID: "container-sequential-2", AttemptID: "attempt-sequential-2", Process: testProcessSpec(), RootFS: "prepared-rootfs-sequential-2",
 	}
 	secondBegin, err := coordinator.BeginContainerCreate(context.Background(), secondRequest)
 	if err != nil {
@@ -505,7 +505,7 @@ func TestSequentialAttemptHistoryAdvancesCurrentRefs(t *testing.T) {
 	}
 	if _, err := coordinator.BeginContainerCreate(context.Background(), ContainerCreateRequest{
 		OperationID: "op-create-sequential-blocked", SandboxID: sandbox.ID,
-		ContainerID: "container-sequential-3", AttemptID: "attempt-sequential-3", Process: testProcessSpec(),
+		ContainerID: "container-sequential-3", AttemptID: "attempt-sequential-3", Process: testProcessSpec(), RootFS: "prepared-rootfs-sequential-3",
 	}); !domain.IsCode(err, domain.CodeFailedPrecondition) {
 		t.Fatalf("BeginContainerCreate(while second active) error = %v, want failed precondition", err)
 	}
@@ -528,7 +528,7 @@ func TestContainerDeleteBeforeStartAndSandboxRemoveGuards(t *testing.T) {
 	sandbox := createReadySandbox(t, coordinator, "sandbox-guard")
 	createRequest := ContainerCreateRequest{
 		OperationID: "op-guard-create", SandboxID: sandbox.ID, ContainerID: "container-guard", AttemptID: "attempt-guard",
-		Process: testProcessSpec(),
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-guard",
 	}
 	creating, err := coordinator.BeginContainerCreate(context.Background(), createRequest)
 	if err != nil {
@@ -658,7 +658,7 @@ func testCoordinator(t *testing.T) (*Coordinator, *state.MemoryStore) {
 }
 
 // testCoordinatorForStoreProfile constructs a deterministic coordinator over an existing store and explicit host contract.
-func testCoordinatorForStoreProfile(t *testing.T, store *state.MemoryStore, profile state.HostProfile) *Coordinator {
+func testCoordinatorForStoreProfile(t *testing.T, store state.Store, profile state.HostProfile) *Coordinator {
 	t.Helper()
 	coordinator, err := NewCoordinatorWithClockForProfile(store, fixedClock{now: testWallTime()}, profile, &acceptingVerifier{})
 	if err != nil {
@@ -690,7 +690,8 @@ func createRunningContainer(t *testing.T, coordinator *Coordinator, sandboxID do
 	t.Helper()
 	createID := operation.OperationID("op-create-container-" + suffix)
 	begin, err := coordinator.BeginContainerCreate(context.Background(), ContainerCreateRequest{
-		OperationID: createID, SandboxID: sandboxID, ContainerID: containerID, AttemptID: attemptID, Process: testProcessSpec(),
+		OperationID: createID, SandboxID: sandboxID, ContainerID: containerID, AttemptID: attemptID,
+		Process: testProcessSpec(), RootFS: "prepared-rootfs-" + suffix,
 	})
 	if err != nil {
 		t.Fatalf("BeginContainerCreate(%s) error = %v", containerID, err)

@@ -7,6 +7,7 @@ import (
 
 	"mydocker/internal/domain"
 	"mydocker/internal/operation"
+	"mydocker/internal/ownership"
 	"mydocker/internal/state"
 )
 
@@ -107,7 +108,7 @@ func (c *Coordinator) ConfirmSandboxCreate(ctx context.Context, request SandboxC
 	if err != nil {
 		return SandboxResult{}, err
 	}
-	return c.confirmSandboxTransition(ctx, binding, request.Verification, domain.SandboxCreating, domain.SandboxReady)
+	return c.confirmSandboxTransition(ctx, binding, request.Verification, cloneSandboxNetworkStatus(request.NetworkStatus), domain.SandboxCreating, domain.SandboxReady)
 }
 
 // BeginSandboxStop atomically records stop intent and moves a Ready Sandbox to stopping without host action.
@@ -176,6 +177,9 @@ func (c *Coordinator) BeginSandboxStop(ctx context.Context, request SandboxActio
 
 // ConfirmSandboxStop marks a stopping Sandbox Stopped only after explicit stopped verification.
 func (c *Coordinator) ConfirmSandboxStop(ctx context.Context, request SandboxConfirmRequest) (SandboxResult, error) {
+	if request.NetworkStatus != nil {
+		return SandboxResult{}, domain.NewError(domain.CodeInvalidArgument, "network_status", "is accepted only by Sandbox create confirmation")
+	}
 	if err := request.Verification.validateFor(VerificationSandboxStopped); err != nil {
 		return SandboxResult{}, err
 	}
@@ -183,7 +187,7 @@ func (c *Coordinator) ConfirmSandboxStop(ctx context.Context, request SandboxCon
 	if err != nil {
 		return SandboxResult{}, err
 	}
-	return c.confirmSandboxTransition(ctx, binding, request.Verification, domain.SandboxStopping, domain.SandboxStopped)
+	return c.confirmSandboxTransition(ctx, binding, request.Verification, nil, domain.SandboxStopping, domain.SandboxStopped)
 }
 
 // BeginSandboxRemove persists two-phase remove intent even when metadata is absent, so a provider must still confirm host absence.
@@ -201,6 +205,13 @@ func (c *Coordinator) BeginSandboxRemove(ctx context.Context, request SandboxAct
 		if resolved.Resolution == operation.ResolutionReplay {
 			result, resolveErr = sandboxResultFromRecord(resolved.Resolution, *resolved.Record)
 			return resolveErr
+		}
+		workspaces, workspaceErr := tx.ListWorkspaces(request.SandboxID)
+		if workspaceErr != nil {
+			return workspaceErr
+		}
+		if len(workspaces) != 0 {
+			return domain.NewError(domain.CodeFailedPrecondition, "workspace", "must be explicitly deleted before removing its Sandbox")
 		}
 		record, getErr := tx.GetSandbox(request.SandboxID)
 		if errors.Is(getErr, state.ErrNotFound) {
@@ -255,6 +266,9 @@ func (c *Coordinator) BeginSandboxRemove(ctx context.Context, request SandboxAct
 
 // ConfirmSandboxRemove deletes Sandbox metadata only after explicit absence verification.
 func (c *Coordinator) ConfirmSandboxRemove(ctx context.Context, request SandboxConfirmRequest) (SandboxResult, error) {
+	if request.NetworkStatus != nil {
+		return SandboxResult{}, domain.NewError(domain.CodeInvalidArgument, "network_status", "is accepted only by Sandbox create confirmation")
+	}
 	if err := request.Verification.validateFor(VerificationSandboxAbsent); err != nil {
 		return SandboxResult{}, err
 	}
@@ -341,7 +355,8 @@ func (c *Coordinator) ConfirmSandboxRemove(ctx context.Context, request SandboxC
 }
 
 // confirmSandboxTransition applies one verified Sandbox transition and completes its original operation atomically.
-func (c *Coordinator) confirmSandboxTransition(ctx context.Context, binding operation.Binding, verification Verification, from, to domain.SandboxPhase) (SandboxResult, error) {
+// Create confirmation publishes the cloned network result before Ready validation and receipt adoption.
+func (c *Coordinator) confirmSandboxTransition(ctx context.Context, binding operation.Binding, verification Verification, networkStatus *domain.NetworkStatus, from, to domain.SandboxPhase) (SandboxResult, error) {
 	var result SandboxResult
 	err := c.store.Update(ctx, func(tx state.Tx) error {
 		resolved, resolveErr := c.resolveOperation(tx, binding)
@@ -355,19 +370,30 @@ func (c *Coordinator) confirmSandboxTransition(ctx context.Context, binding oper
 			result, resolveErr = sandboxResultFromRecord(resolved.Resolution, *resolved.Record)
 			return resolveErr
 		}
-		minimumStage := operation.StageObserveProcess
-		if binding.Type == operation.TypeCreate {
-			minimumStage = operation.StagePrepareNamespaces
-		}
-		if stageErr := requireLinuxStage(*resolved.Record, minimumStage); stageErr != nil {
-			return stageErr
-		}
 		record, getErr := tx.GetSandbox(domain.SandboxID(binding.Target.ID))
 		if getErr != nil {
 			return getErr
 		}
 		if record.Sandbox.Status.Phase != from {
 			return domain.NewError(domain.CodeFailedPrecondition, "sandbox.phase", fmt.Sprintf("must be %s before confirmation", from))
+		}
+		minimumStage := operation.StageObserveProcess
+		if binding.Type == operation.TypeCreate {
+			minimumStage = operation.StagePrepareNamespaces
+			if record.Sandbox.Spec.Network.Mode == domain.NetworkModeBridge {
+				minimumStage = operation.StageVerifyNetwork
+			}
+			if receiptErr := requireSandboxCreateNetworkReceipts(*resolved.Record, record.Sandbox); receiptErr != nil {
+				return receiptErr
+			}
+		}
+		if stageErr := requireLinuxStage(*resolved.Record, minimumStage); stageErr != nil {
+			return stageErr
+		}
+		if from == domain.SandboxCreating && to == domain.SandboxReady && networkStatus != nil {
+			if statusErr := record.Sandbox.SetNetworkStatus(*networkStatus); statusErr != nil {
+				return statusErr
+			}
 		}
 		if transitionErr := record.Sandbox.Transition(to); transitionErr != nil {
 			return transitionErr
@@ -408,6 +434,36 @@ func (c *Coordinator) confirmSandboxTransition(ctx context.Context, binding oper
 		return putErr
 	})
 	return finishSandboxResult(result, err)
+}
+
+// cloneSandboxNetworkStatus copies optional provider verification output before it enters a state transaction.
+func cloneSandboxNetworkStatus(status *domain.NetworkStatus) *domain.NetworkStatus {
+	if status == nil {
+		return nil
+	}
+	clone := status.Clone()
+	return &clone
+}
+
+// requireSandboxCreateNetworkReceipts binds the complete receipt-profile branch
+// bidirectionally to immutable network intent before Ready publication.
+func requireSandboxCreateNetworkReceipts(record state.OperationRecord, sandbox domain.Sandbox) error {
+	if record.HostProfile != state.HostProfileLinuxM2 {
+		return nil
+	}
+	if err := ownership.ValidateReceiptJournalProfile(operation.TargetSandbox, record.Receipts); err != nil {
+		return domain.NewError(domain.CodeFailedPrecondition, "sandbox.host_resources", fmt.Sprintf("Sandbox create requires a complete receipt profile: %v", err))
+	}
+	if sandbox.Spec.Network.Mode != domain.NetworkModeBridge {
+		if len(record.Receipts) != 6 {
+			return domain.NewError(domain.CodeFailedPrecondition, "sandbox.host_resources", "none/loopback create requires the six-resource isolated profile")
+		}
+		return nil
+	}
+	if len(record.Receipts) != 11 {
+		return domain.NewError(domain.CodeFailedPrecondition, "sandbox.host_resources", "bridge create requires the complete network receipt profile")
+	}
+	return nil
 }
 
 // persistSandboxNoop stores a replayable no-op operation after confirming the target phase already exists.

@@ -1,0 +1,30 @@
+{
+  "candidate": "bac6377c96739ac409f98fbac28a68ba8233c9ce",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "public_gate": {
+    "boot_id": "571cc493-3273-41a3-87ac-2d9f23071511",
+    "candidate": "bac6377c96739ac409f98fbac28a68ba8233c9ce",
+    "gate": "public-quota-workspace-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "06380c49-d621-43d5-8f3b-58baf8269368"
+  },
+  "held_workspace": {
+    "workspace": "stable-quota-data",
+    "project_id": 50010,
+    "source_sha256": "e039adeb22dd5293065dd18ffb95c1ad05e805e4256ac7830ebb9c8735448843",
+    "create_operation": "op-stable-create",
+    "delete_operation": "op-stable-delete",
+    "same_retired_project": true,
+    "only_named_test_passed": true
+  },
+  "helper_count": 10,
+  "qemu_and_all_helpers_exited_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "guest_archive_sha256": "5bd891a3b078cab7b3b8aac7acbb206d747457eda85d81e0ccc4a8076f93b797",
+  "independent_audit_sha256": "87fa215b6cdd3dd232156f89a75a6129d914cbc87baa58cf93e23719568d0807",
+  "raw_manifest_sha256": "7044086e1bb035306ba086784fa3f5a735ea96aa9ba146e2660d1e82aeba722f"
+}

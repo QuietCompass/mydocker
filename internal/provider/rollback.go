@@ -97,8 +97,24 @@ func validProviderAction(provider ownership.Provider, action ownership.Action) b
 		return action == ownership.ActionRemoveCgroup
 	case ownership.ProviderLinux:
 		switch action {
-		case ownership.ActionStopProcess, ownership.ActionUnmountRoot,
+		case ownership.ActionReleaseIO, ownership.ActionStopProcess, ownership.ActionUnmountRoot, ownership.ActionUnpinMountNamespace,
 			ownership.ActionCloseGate, ownership.ActionCloseStreams:
+			return true
+		default:
+			return false
+		}
+	case ownership.ProviderFilesystem:
+		switch action {
+		case ownership.ActionRemoveSnapshot, ownership.ActionUnmountOverlay, ownership.ActionRemoveBundle:
+			return true
+		default:
+			return false
+		}
+	case ownership.ProviderNetwork:
+		switch action {
+		case ownership.ActionReleaseNetworkAllocation, ownership.ActionDeleteNetworkLink,
+			ownership.ActionDetachBridge, ownership.ActionRemoveNetworkConfiguration,
+			ownership.ActionRemoveFirewallRules:
 			return true
 		default:
 			return false

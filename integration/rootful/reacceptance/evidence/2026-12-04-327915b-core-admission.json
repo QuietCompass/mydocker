@@ -1,0 +1,138 @@
+{
+  "base_candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "probe": "Pure command core-environment admission; no sysctl writes, socket connection or crash.",
+  "source_sha256": {
+    "internal/shim/executor_tree_environment_linux_amd64.go": "a42e75c063079cdb7ea66ee43e34c97e9f348f6c5d1183431a510973ce080db3",
+    "internal/shim/executor_tree_test.go": "c9a4f774fbabc14cbc886c3f2d380bef9a5465c4d12ba6c5a729da8a29bd0991"
+  },
+  "baseline_source_sha256": "c2272c14c37e5869891dfdb6fcf603aae6eff3bd410cd02fd8f71e7f22e8bd9e",
+  "runner_sha256": "9839db1d25278bbb0b3e78bcb74ca9e3eafc11943075b5452f9e03db6e46c6d8",
+  "checks": {
+    "before": {
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-count=1",
+            "-run",
+            "^TestExecutorTreeCoreEnvironment",
+            "-overlay=/audit/baseline-overlay.json",
+            "./internal/shim"
+          ],
+          "pass": 1,
+          "skip": 0,
+          "fail": 1,
+          "exit": 1
+        }
+      ],
+      "cgroup_before_after": [
+        {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+          "memory.peak": "8650752",
+          "pids.peak": "6",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+          "memory.peak": "480276480",
+          "pids.peak": "12",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        }
+      ],
+      "argv_sha256": "475f217813e07e106c9ceffea1ca09445ada5289f2b860fa3e1f4e6193faba95",
+      "stdout_sha256": "ee71570aa43cbc07c335b13c8edf6ddac02971b1a7f2c7cd54fd5e25ba0f7b4b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after": {
+      "commands": [
+        {
+          "argv": [
+            "gofmt",
+            "-l",
+            "internal/shim/executor_tree_environment_linux_amd64.go",
+            "internal/shim/executor_tree_test.go"
+          ],
+          "pass": 0,
+          "skip": 0,
+          "fail": 0,
+          "exit": 0
+        },
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-count=1",
+            "./internal/shim"
+          ],
+          "pass": 1388,
+          "skip": 0,
+          "fail": 0,
+          "exit": 0
+        },
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-json",
+            "-count=1",
+            "./internal/shim"
+          ],
+          "pass": 1388,
+          "skip": 0,
+          "fail": 0,
+          "exit": 0
+        },
+        {
+          "argv": [
+            "go",
+            "vet",
+            "./internal/shim"
+          ],
+          "pass": 0,
+          "skip": 0,
+          "fail": 0,
+          "exit": 0
+        }
+      ],
+      "cgroup_before_after": [
+        {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+          "memory.peak": "8605696",
+          "pids.peak": "6",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        },
+        {
+          "cpu.max": "100000 100000",
+          "memory.max": "1610612736",
+          "memory.swap.max": "0",
+          "pids.max": "128",
+          "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256",
+          "memory.peak": "491884544",
+          "pids.peak": "13",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        }
+      ],
+      "argv_sha256": "6dcedf22a9d619005ef2eaac4aad2eed8e9173badada91db551166bf7a3d44bd",
+      "stdout_sha256": "ca0ec769581f658ff2fcbbbc3ea3359290c8b09299f9b5182ca0069e046f79bf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "same_version_native_rerun": false
+}

@@ -1,0 +1,180 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "vm_uuid": "c90e5947-a3d5-4728-8462-ebe1230893fe",
+  "boot_id": "c0eb860f-c5e4-4aad-80b5-3542aa5298c2",
+  "trace_sha256": "c94d2ac4c3f83f9a61dcb77cae163e27a33dc30989f05b7e5c9ea25705ff9ba8",
+  "syscall_caller_audit_sha256": "c5f63022821513e38af5f0ee1ba387138e88c7232c3d6d187b1a27d07e0e0fb1",
+  "frozen_source_sha256": {
+    "executor_session_linux_amd64.go": "fc63098f23506146979c73dd2a44965d61505048db481bb05608b6195356b346",
+    "executor_session_original_linux_amd64.go": "048d35c0b561120a9a38dfc05177f0d8e6b1983045f3aab97f508eefd265cc9d",
+    "executor_external_passive_linux_amd64.go": "9c98d967169467d22202dcf4c03deb1e1fd65e86c2154fdb0b238997cc627bcb",
+    "executor_external_termination_linux_amd64.go": "9145b20ce4551b6825502637bf0ff02de963c09fa87947d8cbe21a32528bb860"
+  },
+  "ordered_getfd_entries": [
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "47",
+        "fd": "14",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "original guard pidfd",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "47",
+        "fd": "b",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "guard control pipe write",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "47",
+        "fd": "c",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "guard observations pipe read",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "47",
+        "fd": "e",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "guard diagnostic pipe read",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "3e",
+        "fd": "11",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "original command pidfd",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "3e",
+        "fd": "8",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "passive stdout pipe read",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    },
+    {
+      "tid": 127,
+      "nearest_recorded_exec_pid": 115,
+      "nearest_recorded_exec_filename": "/proc/self/fd/9",
+      "interface": "pidfd_getfd",
+      "syscall_args_hex": {
+        "pidfd": "3e",
+        "fd": "a",
+        "flags": "0"
+      },
+      "normal_protocol_role_inferred_from_frozen_order": "passive stderr pipe read",
+      "kernel_fd_return_recorded": false,
+      "kernel_fd_close_recorded": false
+    }
+  ],
+  "code_edges": {
+    "guard": "executor_session_linux_amd64.go:435 verifies offered A via original E pidfd; original pidfd and three direction-checked control pipes are copied in fixed order and checked under the A binding.",
+    "command": "executor_session_linux_amd64.go:421 accepts original C pidfd using previously retained guard; :425 and executor_external_passive_linux_amd64.go:87 check and retain original stdout and stderr read ends.",
+    "closure": "executor_session_linux_amd64.go:750 verifies both command-stream EOF, original C parent reap and pidfd, releases control input, verifies A EOF and parent reap, releases the two retained A control files and both passive output files; external_termination holds up normal teardown on unfinished source records."
+  },
+  "public_originals_sha256": {
+    "stream-proof.json": "5225110d18eaa3e5811a8af222b30322fa09a40487952b27723834f5ffb30786",
+    "public-wait.json": "f993fb71c07e9846fd1a67fa10302daec5386e23f6f05c8d33f8ed24da689d68",
+    "absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af"
+  },
+  "public_result": {
+    "owner": {
+      "sandbox_id": "smoke-sandbox",
+      "attempt_id": "smoke-attempt",
+      "incarnation": "bce89b4726fe829ae3d288136cbe2eb00cf63e1e754ddcc0"
+    },
+    "terminal": {
+      "command_id": "paused-reader",
+      "state": "exited",
+      "signal": 9,
+      "stdout": {
+        "sequence": 125,
+        "observed_bytes": 1048582,
+        "retained_bytes": 11850,
+        "dropped_bytes": 1036732,
+        "eof": true
+      },
+      "stderr": {
+        "sequence": 124,
+        "observed_bytes": 1048576,
+        "retained_bytes": 0,
+        "dropped_bytes": 1048576,
+        "eof": true
+      },
+      "pty": {
+        "sequence": 0,
+        "observed_bytes": 0,
+        "retained_bytes": 0,
+        "dropped_bytes": 0,
+        "eof": false
+      },
+      "io_mode": "pipe",
+      "background": true,
+      "final_cursor": 2,
+      "observed_cursor": 249,
+      "spool_bytes": 16384,
+      "truncated": true,
+      "output_complete": false,
+      "raw_sha256": "779735e2ee623cb4bc1b5893d62c5404ede167f0473c86a00c840f8b40600185",
+      "input_queued_bytes": 1,
+      "input_written_bytes": 1,
+      "input_lost_bytes": 0,
+      "input_closed": true,
+      "cancel_sequence": 3,
+      "cancel_delivered": true
+    },
+    "clean_state": "cleaned",
+    "gone_code": "gone",
+    "gap_code": "resume_gap",
+    "retained_frames": 2
+  },
+  "raw_limits": [
+    "Trace contains entry arguments for pidfd_getfd without syscall exit or close records; it does not identify the resulting local descriptor or inode for any of the seven calls.",
+    "Protocol/order binding uses the immutable runtime/admission checks, original public normal results and scheduler exec lineage, not an independent kernel reconstruction of each open-file description.",
+    "No general kernel reference graph, all-host property, or complete-output assertion follows from this run."
+  ]
+}

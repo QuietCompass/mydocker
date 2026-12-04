@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "scope": "m5-running-prepared-supervisor-loss-v1",
+  "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "vm_uuid": "9779bfa0-e5ed-4e01-a44e-9952cf4ddb7a",
+  "boot_id": "2361d076-6576-4aa0-b91b-edbaf178593b",
+  "native_exit": 0,
+  "native_elapsed_seconds": 2.81,
+  "test": "TestRootfulM5SupervisorLossAcceptance",
+  "archive_sha256": "9c3c5c0b74ec5fc6a1fef2a2e7e2dd8d1e8b52218904b5871c39e6e86cd4888c",
+  "guest_member_sha256": {
+    "opt/m5-acceptance/evidence/native-invocation.json": "1b3a441d83bbc138c1eca8e546062a5be3a2f1f5b18231b20c2de21e761ebb23",
+    "opt/m5-acceptance/evidence/test.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "opt/m5-acceptance/evidence/test.jsonl": "06312af01c6d88545a03dd49356d442bd21aa17041a339bc84bdd609acdb68e8",
+    "opt/m5-acceptance/evidence/source-before.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4",
+    "opt/m5-acceptance/evidence/source-after.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4",
+    "opt/m5-acceptance/evidence/guest-resource-environment.json": "a14d08016c6a616b7d38d3db0fd276af1008dcaba358d48e4bd312343e23496f",
+    "mrt/m5super/result.json": "328ed4625f45fbd5d2dd8062180418e3268487e8d6b0e55843076d8df7349d43",
+    "mrt/m5super/running-before.json": "1854f0603839b346c767ba6a0aee4f222b589aa5b917d7528fc1734f121e7490",
+    "mrt/m5super/supervisor-measurements.json": "c3c56fbbaba9521849a1dc77f46e577cb92a3584122dec53bbdb972e512721b0",
+    "mrt/m5super/fault-sent.json": "94478f95319ea561ba1ead2b32ae3bd4bbf2dcc1dd4e36ea704319f966213917",
+    "mrt/m5super/observed-loss.json": "857e0b1351f08c49faa05e3ed9f3b26136658d281d3e3d8dce24cbd88220e3ef",
+    "mrt/m5super/serving-before-fault.json": "c411bde2fb6c6052410804f2b02f563db481b207e0038c58742c224e9efddd29",
+    "mrt/m5super/serving-after-fault.json": "c411bde2fb6c6052410804f2b02f563db481b207e0038c58742c224e9efddd29",
+    "mrt/m5super/recovered-wait.json": "7ff720b97b3b6d30c149a7075be8cc603f8112e6964d06625985e62b8e540ec4",
+    "mrt/m5super/before-reopen-terminal.json": "bbfcb24d02ea9cb73edf36fe41cd89c7c412113cf25117be505830cb5e4b2ec2",
+    "mrt/m5super/after-refused-delete-terminal.json": "bbfcb24d02ea9cb73edf36fe41cd89c7c412113cf25117be505830cb5e4b2ec2",
+    "mrt/m5super/before-fault-state.json": "e8986bf9e50037409f385ba954bac1efc08d0bcc13b27a8952455cb64753d024",
+    "mrt/m5super/after-refused-delete-state.json": "cf42f91b30b767b5006e0979669882d219db42e89b5bd175f3e545a8295efb9c",
+    "mrt/m5super/retained.json": "5d85355599cca807cb461c6f8ab8ea321fe17fba29ea61c2903a21f72e19d799",
+    "opt/m5-acceptance/evidence/postflight.json": "d6c735565b47f32671956ec4fb2ed0411e332c62457d197497342f005fe13de4"
+  },
+  "m5_complete": false,
+  "result": {
+    "last_stage": "complete",
+    "passed": true,
+    "scope": "m5-running-prepared-supervisor-loss-v1"
+  },
+  "inputs_manifest_sha256": "28dd5db4fa41749c3933a3a16b77a17e6fa984720e2e2ef09eee042bb93fdc9b",
+  "readback_verifier_sha256": "2378fdcb8581a803aa8cc45aac2c8acf6920e06930bc574124bafcefd8660986",
+  "postflight_inventory": {
+    "scope": "m5-running-prepared-supervisor-loss-v1",
+    "measurements": {
+      "process_samples": [
+        {
+          "phase": "before-fault",
+          "role": "sandbox-keeper",
+          "pid": 6172,
+          "rss_kib": 6976,
+          "threads": 6,
+          "fds": 7
+        },
+        {
+          "phase": "before-fault",
+          "role": "attempt-pid1",
+          "pid": 6183,
+          "rss_kib": 12036,
+          "threads": 7,
+          "fds": 13
+        },
+        {
+          "phase": "retained",
+          "role": "sandbox-keeper",
+          "pid": 6172,
+          "rss_kib": 6996,
+          "threads": 6,
+          "fds": 7
+        }
+      ],
+      "observer_pid": 6164,
+      "clock": "go-monotonic-since-signal-request",
+      "adjacent_observer_intervals_ns": {
+        "signal-returned": 443337,
+        "supervisor-exit-observed": 791823,
+        "child-gone-keeper-verified": 36863,
+        "serving-wait-validated": 4814501,
+        "daemon-stop-request": 844,
+        "daemon-stop-returned": 190137,
+        "daemon-start-request": 60,
+        "public-list-ready": 76021386,
+        "recovered-wait-validated": 2390317,
+        "retention-verified": 56944497
+      },
+      "fault_to_validated_public_wait_ns": 84689268
+    },
+    "keeper_live": 1,
+    "original_supervisor_gone": true,
+    "original_child_gone": true,
+    "terminal_absent": true,
+    "attempt_receipts": 7,
+    "sandbox_receipts": 6,
+    "delete_code": "failed_precondition"
+  },
+  "reopened_wait": {
+    "satisfied": false,
+    "phase": "running",
+    "outcome": {
+      "presence": "pending",
+      "oom": "unknown"
+    },
+    "conditions": [
+      {
+        "type": "ProcessIdentityUnknown",
+        "reason": "DaemonRecoveryEvidenceMissing"
+      }
+    ]
+  },
+  "original_cgroup": {
+    "device": 28,
+    "inode": 5723,
+    "members": ""
+  },
+  "signal_namespace_pids": [
+    "6183",
+    "1"
+  ],
+  "original_processes": {
+    "keeper": {
+      "pid": 6172,
+      "start_time_ticks": 34318,
+      "boot_id": "2361d076-6576-4aa0-b91b-edbaf178593b",
+      "executable": "/mrt/bin/mydocker-shim"
+    },
+    "supervisor": {
+      "pid": 6183,
+      "start_time_ticks": 34399,
+      "boot_id": "2361d076-6576-4aa0-b91b-edbaf178593b",
+      "executable": "/mrt/bin/mydocker-shim"
+    },
+    "child": {
+      "pid": 6194,
+      "start_time_ticks": 34473,
+      "boot_id": "2361d076-6576-4aa0-b91b-edbaf178593b",
+      "executable": "/bin/sleep"
+    }
+  },
+  "retained_receipts": {
+    "sandboxes": {
+      "sandbox_cgroup": "14279c6a7eaa5869628b9eec717fba61dffb3dfa2f0388650a93186474a9556c",
+      "keeper_cgroup": "9c13212de21540a7da9a8fc5a83b86badba721954fcad84701fb8c33737ab62d",
+      "keeper_process": "c930e0b0e2d575cdcf3f58fa4b2c282b91fbb292cf7a03e582b8badece690957",
+      "uts_namespace": "c650a7f9504f77c4cf9bfd83352be91a2f7827513cf014b511aea4b474c23bc6",
+      "ipc_namespace": "f3bfb8924e62756cdadae128c67830596ba4e753050fc10da0d31399d264a909",
+      "network_namespace": "97ef51686070591575356e26b0acbde06e4f59e0fa1405ce30db705ea3da49c7"
+    },
+    "container_attempts": {
+      "attempt_cgroup": "d42f4d8cfda5001b36e7e62a3c70a1a0b046cfcbc040b6d9e9a58fd351494716",
+      "start_gate": "8b6e67913224e304eaeeee4ba1f1d879952a374814090839af0069c7f366cc35",
+      "streams": "31f5cb0b29036463cd1964b68b1cf09a6d6a2c3a85c23d0464f6801ac9ed58ed",
+      "init_process": "a6c753d7af66517c168e04ff82d19a2e4d4780cb0d9416baba630e686837365c",
+      "pid_namespace": "f01945b89f65772b1bc95b39bde75c9582b89c9c72715a11ab8cc82e35861c21",
+      "mount_namespace": "6c52c215519fbf25267766f13d2d53af05667bda9532238e5174713d7e68b7fb",
+      "rootfs_mount": "2c31f199b05349188bec43cb2857f21fd697b255b82b948906f9edd6f77f6f03"
+    }
+  },
+  "retained_operation": {
+    "id": "op-rootful-m5-live-start-container",
+    "state": "succeeded",
+    "result": "succeeded",
+    "stage": "complete"
+  },
+  "owner_file_count": 4,
+  "scope_limit": "Single prepared-rootfs Attempt and same guest boot; original supervisor lost, child gone, original Sandbox keeper live.",
+  "host": {
+    "directory": "supervisorloss/r6",
+    "file_count": 29,
+    "manifest_sha256": "e438150c36b58b03bfbe468f15fa3f849f50a4c4d1144c1694096459d80c62c1",
+    "audit_sha256": "7671c3544540144eb24880875f346ddf464eab2c4912d290ab06998874c181b1",
+    "driver_exit": 0,
+    "original_qemu_and_helpers_exit_zero": true,
+    "helpers": 5,
+    "original_lock_released": true,
+    "active_runners": 0,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_pids_max": 128,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_pids_max": 32,
+    "swap_max": 0,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom_kill": 0,
+    "vm_memory_peak": 1124433920,
+    "vm_tasks_peak": 40,
+    "vm_readings": 6,
+    "helper_readings": 10,
+    "resource_directory": "resource-limits/supervisorloss/r6",
+    "readings_sha256": "d7a8663754bc04b38f98206e6361ca5195bd7a415e9efbc4ac80246f57347d16",
+    "resource_manifest_sha256": "12af8208954147643c487e140bdaf8dfadf9baafb5cf9ec9f24f717101a1b194"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+  "boot_id": "112c3663-00f5-460f-9276-6774b0df29a0",
+  "vm_uuid": "4e270c94-878a-4367-a2dd-f7f190879940",
+  "role": "public-executor-stream-soak/r3",
+  "archive_sha256": "af7b9f0271fd27f51afb103fd12ee512a54fa115616b534d25f70bfdf682c388",
+  "executor_stdio_dev_inode": [
+    [
+      14,
+      12145
+    ],
+    [
+      14,
+      12146
+    ],
+    [
+      14,
+      12147
+    ]
+  ],
+  "first_command_stdio_dev_inode": [
+    [
+      14,
+      12468
+    ],
+    [
+      14,
+      12470
+    ],
+    [
+      14,
+      12471
+    ]
+  ],
+  "executor_wrapper_samples": 89,
+  "first_command_active_samples": 10,
+  "cleanup_checkpoints": 8,
+  "claim": "The original Executor and wrapper held the same three distinct control/log pipe objects in every sample. The first command used separate stdio, with stdout/stderr held by the wrapper and none of its stdio held by the Executor in its ten active samples. After its cleanup neither process held its stdio.",
+  "scope": "These inventories cover the two named processes and the first command's three numbered descriptors. They do not enumerate every kernel reference or every peer."
+}

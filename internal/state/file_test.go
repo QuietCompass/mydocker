@@ -513,8 +513,8 @@ func TestFileStoreRejectsChecksummedV3RetentionTamper(t *testing.T) {
 		t.Fatalf("ReadFile(v3 fixture) error = %v", err)
 	}
 	mutated := mutateFileEnvelope(t, encoded, func(envelope *fileEnvelope) {
-		if envelope.SchemaVersion != fileSchemaVersionV3 || len(envelope.Payload.RetiredOperations) != 1 {
-			t.Fatalf("v3 fixture schema/retired count = %d/%d, want 3/1", envelope.SchemaVersion, len(envelope.Payload.RetiredOperations))
+		if envelope.SchemaVersion != currentFileSchemaVersion || len(envelope.Payload.RetiredOperations) != 1 {
+			t.Fatalf("current fixture schema/retired count = %d/%d, want %d/1", envelope.SchemaVersion, len(envelope.Payload.RetiredOperations), currentFileSchemaVersion)
 		}
 		envelope.Payload.RetiredOperations[0].Target.ID = "sandbox-valid-but-wrong"
 		envelope.PayloadSHA256 = digestFilePayloadForTest(t, *envelope.Payload)
@@ -547,8 +547,8 @@ func TestFileStoreRejectsChecksummedV3MissingTombstone(t *testing.T) {
 		t.Fatalf("ReadFile(v3 tombstone fixture) error = %v", err)
 	}
 	mutated := mutateFileEnvelope(t, encoded, func(envelope *fileEnvelope) {
-		if envelope.SchemaVersion != fileSchemaVersionV3 || len(envelope.Payload.RetiredOperations) != 2 {
-			t.Fatalf("v3 fixture schema/retired count = %d/%d, want 3/2", envelope.SchemaVersion, len(envelope.Payload.RetiredOperations))
+		if envelope.SchemaVersion != currentFileSchemaVersion || len(envelope.Payload.RetiredOperations) != 2 {
+			t.Fatalf("current fixture schema/retired count = %d/%d, want %d/2", envelope.SchemaVersion, len(envelope.Payload.RetiredOperations), currentFileSchemaVersion)
 		}
 		envelope.Payload.RetiredOperations = envelope.Payload.RetiredOperations[1:]
 		envelope.PayloadSHA256 = digestFilePayloadForTest(t, *envelope.Payload)
@@ -577,10 +577,15 @@ func TestFileStoreMigratesV1Envelope(t *testing.T) {
 	payload.TerminalOperationSequences = nil
 	payload.LastTerminalOperationSequence = 0
 	payload.RetiredOperations = nil
-	envelope := fileEnvelope{
+	legacyPayload := legacyFilePayloadFromCurrent(payload)
+	envelope := struct {
+		SchemaVersion uint32             `json:"schema_version"`
+		Payload       *legacyFilePayload `json:"payload"`
+		PayloadSHA256 string             `json:"payload_sha256"`
+	}{
 		SchemaVersion: fileSchemaVersionV1,
-		Payload:       &payload,
-		PayloadSHA256: digestFilePayloadForTest(t, payload),
+		Payload:       &legacyPayload,
+		PayloadSHA256: digestFilePayloadForSchemaForTest(t, payload, fileSchemaVersionV1),
 	}
 	encoded, err := json.Marshal(envelope)
 	if err != nil {
@@ -603,8 +608,8 @@ func TestFileStoreMigratesV1Envelope(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decodeFileEnvelope(migrated) error = %v", err)
 	}
-	if decoded.SchemaVersion != fileSchemaVersionV3 || decoded.Payload.FirstEventSequence != 1 {
-		t.Fatalf("migrated schema/first event = %d/%d, want 3/1", decoded.SchemaVersion, decoded.Payload.FirstEventSequence)
+	if decoded.SchemaVersion != currentFileSchemaVersion || decoded.Payload.FirstEventSequence != 1 {
+		t.Fatalf("migrated schema/first event = %d/%d, want %d/1", decoded.SchemaVersion, decoded.Payload.FirstEventSequence, currentFileSchemaVersion)
 	}
 }
 
@@ -641,8 +646,8 @@ func TestFileStoreMigratesLegacyZeroDuration(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decodeFileEnvelope(migrated legacy envelope) error = %v", err)
 			}
-			if decoded.SchemaVersion != fileSchemaVersionV3 || decoded.Payload.Events[0].Duration != nil {
-				t.Fatalf("migrated envelope schema/duration = %d/%#v, want 3/nil", decoded.SchemaVersion, decoded.Payload.Events[0].Duration)
+			if decoded.SchemaVersion != currentFileSchemaVersion || decoded.Payload.Events[0].Duration != nil {
+				t.Fatalf("migrated envelope schema/duration = %d/%#v, want %d/nil", decoded.SchemaVersion, decoded.Payload.Events[0].Duration, currentFileSchemaVersion)
 			}
 		})
 	}
@@ -662,18 +667,23 @@ func TestFileStoreRejectsLegacyEventSchemaInV3(t *testing.T) {
 		t.Fatalf("AppendEvent(current fixture) error = %v", err)
 	}
 	view.close()
-	encoded, err := encodeFileData(data)
+	payload := filePayloadFromMemory(data)
+	payload.Events[0].SchemaVersion = legacyEventSchemaVersionV1
+	legacyPayload, err := json.Marshal(legacyFilePayloadFromCurrent(payload))
 	if err != nil {
-		t.Fatalf("encodeFileData(current fixture) error = %v", err)
+		t.Fatalf("Marshal(v3 legacy-event payload) error = %v", err)
 	}
-	mutated := mutateFileEnvelope(t, encoded, func(envelope *fileEnvelope) {
-		if envelope.SchemaVersion != fileSchemaVersionV3 || len(envelope.Payload.Events) != 1 {
-			t.Fatalf("current fixture schema/events = %d/%d, want 3/1", envelope.SchemaVersion, len(envelope.Payload.Events))
-		}
-		envelope.Payload.Events[0].SchemaVersion = legacyEventSchemaVersionV1
-		envelope.PayloadSHA256 = digestFilePayloadForTest(t, *envelope.Payload)
-	})
-	if err := os.WriteFile(path, mutated, filePermission); err != nil {
+	digest := sha256.Sum256(legacyPayload)
+	envelope := struct {
+		SchemaVersion uint32          `json:"schema_version"`
+		Payload       json.RawMessage `json:"payload"`
+		PayloadSHA256 string          `json:"payload_sha256"`
+	}{SchemaVersion: fileSchemaVersionV3, Payload: legacyPayload, PayloadSHA256: fmt.Sprintf("%x", digest[:])}
+	encoded, err := json.Marshal(envelope)
+	if err != nil {
+		t.Fatalf("Marshal(v3 legacy-event envelope) error = %v", err)
+	}
+	if err := os.WriteFile(path, encoded, filePermission); err != nil {
 		t.Fatalf("WriteFile(current legacy-event fixture) error = %v", err)
 	}
 	if _, err := NewFileStore(path); !errors.Is(err, ErrUnsupportedSchema) {
@@ -705,7 +715,7 @@ func writeLegacyZeroDurationEnvelope(t *testing.T, path string, fileSchema uint3
 	legacyZero := operation.Duration(0)
 	payload.Events[0].SchemaVersion = legacyEventSchemaVersionV1
 	payload.Events[0].Duration = &legacyZero
-	legacyPayload, err := json.Marshal(payload)
+	legacyPayload, err := json.Marshal(legacyFilePayloadFromCurrent(payload))
 	if err != nil {
 		t.Fatalf("Marshal(legacy payload) error = %v", err)
 	}
@@ -1372,6 +1382,17 @@ func digestFilePayloadForTest(t *testing.T, payload filePayload) string {
 	return digest
 }
 
+// digestFilePayloadForSchemaForTest refreshes a checksum with the exact legacy
+// or current field vocabulary selected by a migration fixture.
+func digestFilePayloadForSchemaForTest(t *testing.T, payload filePayload, fileSchema uint32) string {
+	t.Helper()
+	digest, err := filePayloadDigestForSchema(payload, fileSchema)
+	if err != nil {
+		t.Fatalf("filePayloadDigestForSchema(%d) error = %v", fileSchema, err)
+	}
+	return digest
+}
+
 // appendUnknownEnvelopeField adds a top-level key while preserving all valid
 // data so the strict unknown-field decoder is the only expected rejection.
 func appendUnknownEnvelopeField(t *testing.T, encoded []byte) []byte {
@@ -1405,10 +1426,15 @@ func duplicateOperationEnvelope(t *testing.T) []byte {
 	payload.TerminalOperationSequences = nil
 	payload.LastTerminalOperationSequence = 0
 	payload.RetiredOperations = nil
-	envelope := fileEnvelope{
+	legacyPayload := legacyFilePayloadFromCurrent(payload)
+	envelope := struct {
+		SchemaVersion uint32             `json:"schema_version"`
+		Payload       *legacyFilePayload `json:"payload"`
+		PayloadSHA256 string             `json:"payload_sha256"`
+	}{
 		SchemaVersion: fileSchemaVersionV1,
-		Payload:       &payload,
-		PayloadSHA256: digestFilePayloadForTest(t, payload),
+		Payload:       &legacyPayload,
+		PayloadSHA256: digestFilePayloadForSchemaForTest(t, payload, fileSchemaVersionV1),
 	}
 	encoded, err := json.Marshal(envelope)
 	if err != nil {

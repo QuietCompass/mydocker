@@ -1,0 +1,414 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "source_count": 1553,
+  "archive_role": "ordinary/final-327915b-full-r1",
+  "raw_sha256": "83072bb71fa7cb704104ad817bf7c53851d606ed8e856231fdc2a1f44272d8bb",
+  "manifest_sha256": "966dfb2ce342cd300f70ee7deab9fac43cdbf43a97f16e8f0bc463d88136a808",
+  "source_tar_sha256": "ba293484e8ba6474d6914c3eb4ff2f9741f424730d5133d75eac995b534992b8",
+  "checks": {
+    "gofmt": {
+      "exit": 0,
+      "argv": [
+        "gofmt",
+        "-l",
+        "<all frozen .go files>"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "go-version": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "version"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "65593ce58a2f4d22e9222d43a2c8330d6e6d2f6257da2f06b80949958c14a4ec"
+    },
+    "core-receivers": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^TestExecutorTreeCore",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 2,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "d9e17d072f29bcc53b0733e838b98127f45590b6791c68df213fa4dcb2cd97ed"
+    },
+    "core-receivers-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^TestExecutorTreeCore",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 2,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "a174e53054cfbe11fcfdd62e806e4cebe955df809d3825a77fe22f66e30695e4"
+    },
+    "configured-recovery": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "599d00d0d11b13c6f5b2f6167b59b5b2ee26681fa98d62bddfd5ba33e368d7c2"
+    },
+    "configured-recovery-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "06edfcfa32692fc109adec7f8683baafd22e2dc4e2f8d0e17097648222600493"
+    },
+    "policy-contracts": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "8bbb0cae30e58f5bef8e96328cb6aef266bdd8bfd23dd088b5f87cd05b8c8488"
+    },
+    "policy-contracts-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "96eed910373c9727666cb1f046e1929101ea0797945ec0b882fbe2d0e825565a"
+    },
+    "guard-admission": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e4da51f42242e0f91395da47bb400d068d345e894b7d139d4dbc676477ddc01c"
+    },
+    "guard-admission-race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "c1d8f880ecd8555fc3a89234ecfa3def68d83ec7981cc4bd15ad4751eec7535b"
+    },
+    "build": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vet": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "vet",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tag-compile": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-tags=mydocker_rootful",
+        "-run=^$",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "8abd9ac5729bf31097658916b8331f7149f5ed2390cc98f70eec36cccff8618b"
+    },
+    "ordinary": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 11653,
+        "skip": 12,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "a095c31518699ae3b711fa302eafded134e4185e48ad97214913648884b829ba",
+      "skips": [
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixPreservesSetgidParentGroup",
+          "message": "socket_test.go:36: process has no supplementary group distinct from its effective GID"
+        },
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixWideUmaskHelper",
+          "message": "socket_test.go:186: subprocess helper"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+          "message": "anchor_bootstrap_linux_amd64_test.go:157: kernel lacks non-executable memfd seals: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapMemfdSealsAreEffective",
+          "message": "workload_bootstrap_linux_amd64_test.go:146: kernel lacks non-executable memfd sealing: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsStoresActualHostUpper",
+          "message": "quota_namespace_actor_rootfs_test.go:67: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsUnknownCannotRetry",
+          "message": "quota_namespace_actor_rootfs_test.go:115: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsDurabilityUnknown",
+          "message": "quota_namespace_actor_rootfs_test.go:325: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/integration/testdata/trusted-executor",
+          "test": "TestCommandAnchorReference",
+          "message": "command_anchor_linux_amd64_test.go:64: ordinary anchor reference requires explicit opt-in"
+        }
+      ]
+    },
+    "race": {
+      "exit": 0,
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "counts": {
+        "pass": 11653,
+        "skip": 12,
+        "fail": 0
+      },
+      "raw_stdout_sha256": "430c0adac9597d3b5e854e37ad8684562488d895eb74742de09aa68bfaafd50a",
+      "skips": [
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixPreservesSetgidParentGroup",
+          "message": "socket_test.go:36: process has no supplementary group distinct from its effective GID"
+        },
+        {
+          "package": "mydocker/internal/server",
+          "test": "TestListenUnixWideUmaskHelper",
+          "message": "socket_test.go:186: subprocess helper"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+          "message": "anchor_bootstrap_linux_amd64_test.go:157: kernel lacks non-executable memfd seals: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapMemfdSealsAreEffective",
+          "message": "workload_bootstrap_linux_amd64_test.go:146: kernel lacks non-executable memfd sealing: create non-executable workload config memfd: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/shim",
+          "test": "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+          "message": "workload_bootstrap_linux_amd64_test.go:202: kernel lacks executable-mode seals: invalid argument"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsStoresActualHostUpper",
+          "message": "quota_namespace_actor_rootfs_test.go:67: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsUnknownCannotRetry",
+          "message": "quota_namespace_actor_rootfs_test.go:115: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/internal/snapshot",
+          "test": "TestQuotaActorRootfsDurabilityUnknown",
+          "message": "quota_namespace_actor_rootfs_test.go:325: complete actor metadata creator requires actual root UID/GID; reserved for dedicated disposable VM"
+        },
+        {
+          "package": "mydocker/integration/testdata/trusted-executor",
+          "test": "TestCommandAnchorReference",
+          "message": "command_anchor_linux_amd64_test.go:64: ordinary anchor reference requires explicit opt-in"
+        }
+      ]
+    }
+  },
+  "fault_contracts": {
+    "original": "final-327915b9cf/ordinary-fault-contracts.json",
+    "sha256": "86ef7a73d39b52e970121490ea5e6d309cde39b856b5c40c9c1fac71eb949a02",
+    "counts": {
+      "ordinary": 145,
+      "race": 145
+    }
+  },
+  "core_fix_regression": {
+    "relative_path": "core-sink-admission-20261204/fix-verification.json",
+    "sha256": "22ae8c5501e836930cf2027093784f1248c5eb655c037d7cb1d1d1e441992584",
+    "manifest_sha256": "daaeb41ee52b1d821f721e3d58781501148899941adb2b91a44a609a420a1950"
+  }
+}

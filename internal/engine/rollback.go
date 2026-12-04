@@ -36,8 +36,9 @@ func (engine *Engine) RollbackCreate(ctx context.Context, operationID operation.
 	return engine.rollbackCreateLocked(ctx, operationID, failure)
 }
 
-// rollbackCreateLocked performs the persisted LIFO rollback while the caller owns the operation target lock.
-// Create paths use it to close a definite failure without recursively acquiring the same lock.
+// rollbackCreateLocked cancels any receipt-free snapshot acquisition after the
+// durable rollback fence, then performs persisted LIFO cleanup under the target
+// lock. Create paths use it without recursively acquiring that same lock.
 func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID operation.OperationID, failure lifecycle.Failure) (operation.Operation, error) {
 	if err := failure.Validate(); err != nil {
 		return operation.Operation{}, err
@@ -69,8 +70,25 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 	if err := engine.checkpointRollback(ctx, progress, cause, records, failure, rollbackCondition(cause, nil), engine.unmeasuredCheckpoint()); err != nil {
 		return operation.Operation{}, err
 	}
+	var pendingSnapshot *pendingSnapshotCleanup
+	var pendingExecutor *pendingExecutorCleanup
+	if target.Kind == operation.TargetContainer {
+		pendingExecutor, err = engine.cancelPendingExecutorAcquisition(ctx, operationID)
+		if err != nil {
+			return operation.Operation{}, err
+		}
+		if pendingExecutor == nil {
+			if err := engine.cleanupWorkspaceAttachment(ctx, operationID, domain.ContainerID(target.ID), nil); err != nil {
+				return operation.Operation{}, err
+			}
+			pendingSnapshot, err = engine.cancelPendingSnapshotAcquisition(ctx, operationID)
+			if err != nil {
+				return operation.Operation{}, err
+			}
+		}
+	}
 	var resolver rollback.Resolver
-	if len(records) > 0 {
+	if len(records) > 0 && pendingExecutor == nil {
 		owner, ownerErr := rollbackOwner(progress.Receipts)
 		if ownerErr != nil {
 			return operation.Operation{}, ownerErr
@@ -81,11 +99,56 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 		}
 	}
 	report := rollback.Report{Primary: errors.New(failure.Message)}
-	for index := len(records) - 1; index >= 0; index-- {
+	order := ioSafeRollbackOrder(records)
+	if pendingExecutor != nil {
+		order, err = executorRollbackOrder(records)
+		if err != nil {
+			return operation.Operation{}, err
+		}
+	}
+	for _, index := range order {
 		if records[index].Succeeded {
 			continue
 		}
-		inverse, resolveErr := resolver(records[index].Descriptor.Clone())
+		var inverse rollback.Inverse
+		var resolveErr error
+		if pendingExecutor != nil {
+			original, _, err := ownership.ReceiptFromDescriptor(records[index].Descriptor.Clone())
+			if err != nil {
+				resolveErr = err
+			} else {
+				inverse = func(ctx context.Context) error {
+					if _, err := engine.cleanupReceipt(ctx, original, operationID, &pendingExecutor.Observation.Reference); err != nil {
+						return err
+					}
+					if original.Kind == ownership.KindInitProcess {
+						return engine.cleanupWorkspaceAttachment(ctx, operationID, domain.ContainerID(target.ID), &pendingExecutor.Observation.Reference)
+					}
+					return nil
+				}
+			}
+		} else if records[index].Descriptor.Action == string(ownership.ActionReleaseIO) {
+			original, action, err := ownership.ReceiptFromDescriptor(records[index].Descriptor.Clone())
+			if err != nil || action != ownership.ActionReleaseIO {
+				resolveErr = errors.Join(err, errors.New("invalid I/O release inverse"))
+			} else {
+				inverse = func(ctx context.Context) error { _, err := engine.cleanupIOReceipt(ctx, original); return err }
+			}
+		} else if records[index].Descriptor.Action == string(ownership.ActionRemoveCgroup) {
+			original, _, parseErr := ownership.ReceiptFromDescriptor(records[index].Descriptor.Clone())
+			if parseErr != nil {
+				resolveErr = parseErr
+			} else if original.Kind == ownership.KindAttemptCgroup {
+				inverse = func(ctx context.Context) error {
+					_, err := engine.removeAttemptCgroup(ctx, original, operationID, nil)
+					return err
+				}
+			} else {
+				inverse, resolveErr = resolver(records[index].Descriptor.Clone())
+			}
+		} else {
+			inverse, resolveErr = resolver(records[index].Descriptor.Clone())
+		}
 		if resolveErr != nil {
 			updated, recordErr := records[index].RecordFailure(resolveErr)
 			if recordErr != nil {
@@ -100,10 +163,23 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 			if err := engine.checkpointRollback(ctx, progress, cause, records, map[string]string{"failed_inverse": records[index].Descriptor.Name}, rollbackCondition(cause, &report.Failures[len(report.Failures)-1]), engine.unmeasuredCheckpoint()); err != nil {
 				return operation.Operation{}, err
 			}
-			continue
+			// Preserve strict reverse-dependency safety across retries. The next
+			// retry resumes this exact failed inverse before earlier resources.
+			return operation.Operation{}, report.Err()
 		}
 		inverseStartedAt := engine.beginMeasurement()
-		inverseErr := inverse(ctx)
+		var inverseErr error
+		_, guardedSnapshot := engine.providers.Filesystem.(provider.FencedSnapshotCleaner)
+		if pendingExecutor == nil && guardedSnapshot && records[index].Descriptor.Action == string(ownership.ActionRemoveSnapshot) {
+			receipt, receiptErr := receiptByKind(progress.Receipts, ownership.KindSnapshot)
+			if receiptErr != nil {
+				inverseErr = receiptErr
+			} else {
+				_, inverseErr = engine.removeSnapshotRollbackLocked(ctx, operationID, receipt)
+			}
+		} else {
+			inverseErr = inverse(ctx)
+		}
 		inverseMeasurement := engine.finishMeasurement(inverseStartedAt)
 		if inverseErr != nil {
 			updated, recordErr := records[index].RecordFailure(inverseErr)
@@ -119,7 +195,9 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 			if err := engine.checkpointRollback(ctx, progress, cause, records, map[string]string{"failed_inverse": records[index].Descriptor.Name}, rollbackCondition(cause, &report.Failures[len(report.Failures)-1]), inverseMeasurement); err != nil {
 				return operation.Operation{}, err
 			}
-			continue
+			// Preserve strict reverse-dependency safety across retries. The next
+			// retry resumes this exact failed inverse before earlier resources.
+			return operation.Operation{}, report.Err()
 		}
 		records[index].Succeeded = true
 		progress, err = engine.lifecycle.GetOperationProgress(ctx, operationID)
@@ -148,9 +226,11 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 		observations = append(observations, observation)
 	}
 	evidence, err := ownership.EvidenceDigest(struct {
-		Failure      lifecycle.Failure              `json:"failure"`
-		Observations []provider.ResourceObservation `json:"observations"`
-	}{failure, observations})
+		Failure         lifecycle.Failure              `json:"failure"`
+		Observations    []provider.ResourceObservation `json:"observations"`
+		PendingSnapshot *pendingSnapshotCleanup        `json:"pending_snapshot,omitempty"`
+		PendingExecutor *pendingExecutorCleanup        `json:"pending_executor,omitempty"`
+	}{failure, observations, pendingSnapshot, pendingExecutor})
 	if err != nil {
 		return operation.Operation{}, err
 	}
@@ -184,9 +264,20 @@ func (engine *Engine) rollbackCreateLocked(ctx context.Context, operationID oper
 // failDefiniteCreateLocked closes one create after a failure is known terminal
 // and every possible effect is covered by already-checkpointed owner inverses.
 // It preserves the primary diagnostic while joining any persisted cleanup failure.
+// An existing I/O effect intent instead remains unknown until explicit rollback.
 func (engine *Engine) failDefiniteCreateLocked(ctx context.Context, operationID operation.OperationID, reason operation.ReasonClass, primary error) error {
 	if primary == nil {
 		primary = errors.New("create failed before the next host effect")
+	}
+	progress, err := engine.lifecycle.GetOperationProgress(ctx, operationID)
+	if err != nil {
+		return errors.Join(primary, err)
+	}
+	if progress.IOIntent != nil {
+		// Once an I/O write might have happened, an observation/preflight error
+		// is not a new no-effect failure. Only explicit RollbackCreate may
+		// choose cleanup, using the original-cgroup absence protocol.
+		return primary
 	}
 	failed, rollbackErr := engine.rollbackCreateLocked(ctx, operationID, lifecycle.Failure{Reason: reason, Message: primary.Error()})
 	if rollbackErr != nil {

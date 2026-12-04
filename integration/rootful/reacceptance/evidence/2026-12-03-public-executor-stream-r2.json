@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "7f1104b5-748d-4296-a57d-39da4be30b0f",
+    "candidate": "9865a8b0cba23d876fbf6b7d5001e981acc647ff",
+    "gate": "public-executor-stream-v1",
+    "last_stage": "command-stream",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "c432bfe1-c9c7-44fd-ae84-2b707a98fb9b"
+  },
+  "native_exit": 1,
+  "native_elapsed_seconds": 14.25,
+  "results_directory": "public-executor-stream/r2",
+  "archive_sha256": "e84e92e39bfbc822a58d77c928d1bb2ad236f9d8321d12cf0673441c9c5aa0a5",
+  "configuration_manifest_sha256": "63bc871f682c66cf29cce23c583196bfdb0c52d40754efdd2c3484593d679fbd",
+  "frozen_core_checker_sha256": "6b57db8b83a5f5565a2cf745eaf1442ba21ab5eef71dcf5a31b7b01df800b28d",
+  "guest_json_evidence": [
+    "application-ready.json",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "present.json",
+    "result.json",
+    "sandbox.json",
+    "started.json",
+    "stream-present.json",
+    "stream-state.json"
+  ],
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "6457519c6151e69d1c774d5d745bf664f999c9e3b3422466d4c3780a3b31dab7",
+    "opt/m5-public-executor/evidence/core-preparation-intent.json": "530a82294c0fd8b0513b6d8ef441109a9d8af6b8fd4ef823a422d091baad71f0",
+    "opt/m5-public-executor/evidence/core-preparation-result.json": "40d2a24db6f0d48597c31cb6f818dd0d2cebd52958784ee97a95514885911634",
+    "opt/m5-public-executor/evidence/core-pattern-before-native.json": "b6b984d791f669bcb432da299207472553be2c6b1494c65c88cf36898de8e89d",
+    "opt/m5-public-executor/evidence/core-pattern-after-native.json": "b6b984d791f669bcb432da299207472553be2c6b1494c65c88cf36898de8e89d",
+    "opt/m5-public-executor/evidence/native-invocation.json": "327abe9a7a1ba396151f4b579d960cc3cb5af01932ca5a14dea03039cf436bdd",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "m5e/evidence/application-ready.json": "09fb113631d1bf8dd30a3f16bc00986e864a8d2938371c0ee211e68d81b75b4c",
+    "m5e/evidence/created-state.json": "c2e173297c1b349bc55c6048e16f75e99382cba8d64160eea24dc24e2580ed6c",
+    "m5e/evidence/stream-state.json": "3fdb916e87f3c108ddca9ad09e0fe6ca69b5570b8df6efda89c44708e1cf4711",
+    "m5e/evidence/present.json": "1a96b7c7a1edec4bca60f2ab4b0c536d0b5d87521f26541727240dee9fda9c2a",
+    "m5e/evidence/stream-present.json": "1a96b7c7a1edec4bca60f2ab4b0c536d0b5d87521f26541727240dee9fda9c2a",
+    "m5e/evidence/started.json": "074ad48e4e0c5c39fb1aee7055e46e2dd1445b157789e72ac0a857f89847eb77",
+    "m5e/evidence/created.json": "06d5cf9985165b6bffd9e9605e735d1a4550252d4bfe990fda93bb37615caa48",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stdout": "14213c9f92ae464474c32991436398ad40ba6f0258315301509e956162303e93",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stderr": "37e760894eb1db09e2bc7a46cc7332914eef41268bf456832bcfc7f3dc721f15",
+    "m5e/evidence/failure-stages.json": "0f5f5394ad65828b8ca21553d795157e281ad6a5c1adb8dba83aea919f7045c7"
+  },
+  "guest_core_pattern": {
+    "uuid": "c432bfe1-c9c7-44fd-ae84-2b707a98fb9b",
+    "boot_id": "7f1104b5-748d-4296-a57d-39da4be30b0f",
+    "original_core_pattern": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+    "read_back": "core\n",
+    "unchanged_through_native": true,
+    "one_write_bytes": 5,
+    "all_originals_closed": true
+  },
+  "command_stream": {
+    "application_owner": {
+      "sandbox_id": "smoke-sandbox",
+      "attempt_id": "smoke-attempt",
+      "incarnation": "8d51d9135b6698b56de4387bbfdb4cd563cc8d3157300561"
+    },
+    "original_attempt_running": true,
+    "unchanged_adopted_receipts": 11,
+    "adopted_resources_present": 11,
+    "first_command": "paused-reader",
+    "sequence": 1,
+    "response_code": "start_unknown",
+    "command_state": "unknown",
+    "original_error": "operation not permitted",
+    "source_stdout": "opt/m5-public-executor/evidence/046-public-executor-stream.stdout",
+    "source_stdout_sha256": "14213c9f92ae464474c32991436398ad40ba6f0258315301509e956162303e93",
+    "response_excerpt_truncated": true,
+    "syscall_identified": false,
+    "journal_last_record": {
+      "index": 29,
+      "phase": "finalize-ready",
+      "checksum": "aa2481f4a9d2ff914f13db1c157257c18c3cc34be3308567190f33419cde8d1e"
+    },
+    "slow_consumer_exercised": false,
+    "verified_command_output_or_retirement": false
+  },
+  "stream": null,
+  "m5_complete": false,
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "exclusive_lock_released": true,
+    "samples": 7,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "swap_max": 0,
+    "pids_max": 128,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_pids_max": 32,
+    "storage_device": "259:4",
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1111048192,
+    "tasks_peak": 37,
+    "oom": 0,
+    "cgroup_record": "resource-limits/public-executor-stream/r2/readings.json",
+    "cgroup_record_sha256": "a69940bcff2a685a0920f2e651a96f08a810d6d4b7af14ed73a10b0a97a6dd92",
+    "cgroup_manifest_sha256": "2a952736b2d68e5b16b9722de19314c2e8877cc84e856960d0556625b9e28462"
+  },
+  "driver_exit": 1,
+  "result_manifest_sha256": "c1bec918f967bf140eabdef3432e5dcbf424cc3a915ec791a71a31d847cf032d",
+  "result_file_count": 12,
+  "audit_sha256": "97b8c7784b63078571a9b866c7b730009fa4c360c72bebe7ed3808f30e4ac48c",
+  "inputs_directory": "public-executor-stream-inputs/r2",
+  "inputs_manifest_sha256": "e1bc8623e7cccde57a08f2df356d1ffa6cb2af7b329e8e560beba1ae1ab11079",
+  "offline_diagnostics": {
+    "evidence_manifests": {
+      "public-executor-stream-r2-diagnostic": "9dce13930602a1c3d78a54b5e874b37d06133313c990bbcf740465ecc46a53fe",
+      "public-executor-stream-r2-kernel-rows": "8f105b47b84b09f30455b0e7f927227688ed015eeb0e695ec202677fc026b507"
+    },
+    "diagnostic_file_sha256": "bea0e3d23caa8808883bb436e1b7e44ef00231c794bbe38ef5c5b46d866a2015",
+    "native_stdout_sha256": "14213c9f92ae464474c32991436398ad40ba6f0258315301509e956162303e93",
+    "archive_sha256": "e84e92e39bfbc822a58d77c928d1bb2ad236f9d8321d12cf0673441c9c5aa0a5",
+    "vm_uuid": "c432bfe1-c9c7-44fd-ae84-2b707a98fb9b",
+    "boot_id": "7f1104b5-748d-4296-a57d-39da4be30b0f",
+    "root_filesystem_uuid": "9d238549-a2c4-41a5-97de-f89c4c45ec32",
+    "spool_leaf": "application/paused-reader/output.jsonl",
+    "spool_bytes": 0,
+    "kernel_source": "kern-denials.raw",
+    "kernel_source_sha256": "e086081b520a0ed25cf81631be3b264d6d9eaf5c2efbb9915d861ab6831ef486",
+    "guest_time_window_epoch": [
+      1796245187.531457,
+      1796245203.229311
+    ],
+    "guest_pid": 3021,
+    "comm": "trusted-executo",
+    "kernel_audit": [
+      {
+        "operation": "open",
+        "class": "file",
+        "requested_mask": "r",
+        "denied_mask": "r",
+        "audit_sequence": 123
+      },
+      {
+        "operation": "ptrace",
+        "class": "ptrace",
+        "requested_mask": "read",
+        "denied_mask": "read",
+        "audit_sequence": 124
+      },
+      {
+        "operation": "ptrace",
+        "class": "ptrace",
+        "requested_mask": "readby",
+        "denied_mask": "readby",
+        "audit_sequence": 125
+      }
+    ],
+    "applicable_evidence": "Same-boot observations within the native test window. The command reply did not identify a failing syscall or link it to a particular audit event."
+  }
+}

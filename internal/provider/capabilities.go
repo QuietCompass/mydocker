@@ -8,7 +8,7 @@ import (
 	"mydocker/internal/isolation"
 )
 
-// SchemaVersion is the only provider contract schema understood by M2 and M3.
+// SchemaVersion is the base cgroup and isolation provider schema understood through M4C.
 const SchemaVersion uint32 = 1
 
 // CgroupController identifies one cgroup v2 controller required by a workload.

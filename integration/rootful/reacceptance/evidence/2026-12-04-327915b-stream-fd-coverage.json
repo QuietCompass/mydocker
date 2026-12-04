@@ -1,0 +1,33 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "archive_sha256": "37c65e9ee5ec10e54bfda79a9c59c34cd034c28a5e7a7afb7183e7d8d9c5cb20",
+  "first_analyzer": {
+    "exit": 1,
+    "analyzer": "59adf36a66c31c57b91b6236749d4adcd7290d0fe9651c55df24f506eb1c79fe",
+    "archive": "37c65e9ee5ec10e54bfda79a9c59c34cd034c28a5e7a7afb7183e7d8d9c5cb20",
+    "stderr_sha256": "d73ea9ad008e45e7c7bb338b4acd92f389af6a769a870c4ea2f683743ca7b208"
+  },
+  "revised_analyzer_sha256": "6bb22f4e02708825f0c19bf7065ed7433acdcd0c2f41a4483cbb10114afcdcf9",
+  "revised_exit": 0,
+  "checked_source_file": "cmd/mydockerd/public_executor_stream_stress_linux_amd64_test.go",
+  "complete_process_inventories": 177,
+  "partial_process_inventories": [
+    {
+      "member": "soak-04-07",
+      "process": "wrapper",
+      "guest_pid": 3059,
+      "enumerated_fds": 73,
+      "identified_fds": 72,
+      "observed_original_pipe_counts": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "complete_first_command_active_samples": 10,
+  "complete_cleanup_checkpoints": 8,
+  "pure_regression_tests": 3,
+  "previous_soak_complete_inventories": 178,
+  "conclusion": "The named control/log pipe identities were observed in both processes at all 89 checkpoints. Only the fourth-round wrapper inventory omits one unidentified slot. No absence claim is derived from that partial inventory."
+}

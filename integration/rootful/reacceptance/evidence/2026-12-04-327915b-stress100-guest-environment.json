@@ -1,0 +1,323 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "formal": "lifecycle-stress-100/r7",
+  "uuid": "4fda53be-fd1e-4df1-a224-fabd921518dd",
+  "boot_id": "6d7abf33-2be9-42e4-ba39-ea8cb4c7f91c",
+  "failed_original_report_sha256": "66ebfa210193565e291f9f91dae8be4ddf4c13ff4629bc4d26a197c08c757121",
+  "retry_input_registry_sha256": "5569477777b2989a0a689977c64b0b47e5043faa2413efa96bc34a450d6ecec3",
+  "guest_archive_sha256": "f4ec5056ad2b47de70be316b3c9c339b428f47365b9dbb591e31a228ea14c458",
+  "guest_preflight_source_sha256": "ef60fa4c92ca5f4779410186e2d2fe16f16435b2376b1a57bcd1cc4d3e64cbfd",
+  "readbacks": {
+    "configure": {
+      "after": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "before": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/usr/lib/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "fwupd-refresh.timer",
+            "Triggers": "",
+            "UnitFileState": "static"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "active",
+            "FragmentPath": "/usr/lib/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "loaded",
+            "NextElapseUSecMonotonic": "0",
+            "NextElapseUSecRealtime": "Fri 2026-12-04 09:34:41 UTC",
+            "SubState": "waiting",
+            "TriggeredBy": "",
+            "Triggers": "fwupd-refresh.service",
+            "UnitFileState": "enabled"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/usr/lib/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "loaded",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "static"
+          }
+        }
+      },
+      "boot_id": "6d7abf33-2be9-42e4-ba39-ea8cb4c7f91c",
+      "boottime": 294.101616986,
+      "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+      "guest_uuid": "4fda53be-fd1e-4df1-a224-fabd921518dd",
+      "masked_before_reset": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "failed",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "failed",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "mode": "configure",
+      "utc": "2026-12-04T08:40:04.222286+00:00"
+    },
+    "verify": {
+      "after": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "before": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "boot_id": "6d7abf33-2be9-42e4-ba39-ea8cb4c7f91c",
+      "boottime": 294.719437287,
+      "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+      "guest_uuid": "4fda53be-fd1e-4df1-a224-fabd921518dd",
+      "masked_before_reset": null,
+      "mode": "verify",
+      "utc": "2026-12-04T08:40:04.840105+00:00"
+    },
+    "after": {
+      "after": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "before": {
+        "firmware_processes": {},
+        "pending_unit_jobs": [],
+        "units": {
+          "fwupd-refresh.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.service",
+            "Id": "fwupd-refresh.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd-refresh.timer": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd-refresh.timer",
+            "Id": "fwupd-refresh.timer",
+            "LoadState": "masked",
+            "NextElapseUSecMonotonic": "infinity",
+            "NextElapseUSecRealtime": "",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          },
+          "fwupd.service": {
+            "ActiveState": "inactive",
+            "FragmentPath": "/run/systemd/system/fwupd.service",
+            "Id": "fwupd.service",
+            "LoadState": "masked",
+            "MainPID": "0",
+            "SubState": "dead",
+            "TriggeredBy": "",
+            "Triggers": "",
+            "UnitFileState": "masked-runtime"
+          }
+        }
+      },
+      "boot_id": "6d7abf33-2be9-42e4-ba39-ea8cb4c7f91c",
+      "boottime": 1197.007493827,
+      "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+      "guest_uuid": "4fda53be-fd1e-4df1-a224-fabd921518dd",
+      "masked_before_reset": null,
+      "mode": "after",
+      "utc": "2026-12-04T08:55:07.128155+00:00"
+    }
+  },
+  "raw_response_sha256": {
+    "configure": "9d751628b80d7e433f85f392c04e77bcc0b84ccea42cc71588c5d7cdedac27f6",
+    "verify": "eab6dc87c210ae55b6e619c51ebc004e2c185d939a475eb81e86a659a13de60f",
+    "after": "a1e812c28537498076df1095ea51713e413dafcd0f0eb32dcc248ff48d178edb"
+  }
+}

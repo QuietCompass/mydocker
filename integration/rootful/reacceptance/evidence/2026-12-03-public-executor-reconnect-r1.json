@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-running-reconnect",
+  "archive_sha256": "545cb3b34a8ced83a495e7b4c5b0944ea1f1401b43b5500a7f9161535b41a7e6",
+  "m5_complete": false,
+  "boot_id": "48593d30-2bf8-4c5d-8ed6-d73a272bc237",
+  "candidate": "3302a04e1c110ceafbff9a8235d092474192ef1f",
+  "gate": "public-executor-running-reconnect-v1",
+  "last_stage": "running-application-reconnect",
+  "passed": false,
+  "schema": 1,
+  "vm_uuid": "04c3739c-2d61-4ca7-9926-c2873486ca4c",
+  "before": {
+    "phase": "running",
+    "resources": {
+      "attempt_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+      "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+      "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+      "init_process": "c633d86c50a9df0fd1d242543f44d10793fefeb230b3371f54cd4a0f61247f1f",
+      "pid_namespace": "c35b1864da382dbc78650120a422b3a32deabd05ca6ebc6a406a5a3affaf2cbc",
+      "mount_namespace": "8cc93968229ab4dcbd783b92b94cee4c05fd1077071e0fd42fcbb82d78eb020d",
+      "mount_namespace_pin": "3c44a25fb0669984ef95034a517dfc0508388ced1323c11398cf291060c646cb",
+      "snapshot": "93d9d62fb6742743630445fc172128a0554bad52f473197eff3f26d3c9b692b7",
+      "overlay_mount": "d60d3dc843809989b31472759e42d9efb828d6e6e0b8ebe496ca510a112951b5",
+      "bundle": "950af66d013b4c1ed3bc5dee3e9efea91f58288166374b68e2820a2215d3085b",
+      "rootfs_mount": "65fde47925a33a6581ccf15aee60c68a6f14b0a4c5067e06f3b3b360cab7a8e4"
+    },
+    "original_create_receipts": 11,
+    "unused_create_rollback_descriptors": [
+      "attempt_cgroup",
+      "start_gate",
+      "streams",
+      "init_process",
+      "mount_namespace_pin",
+      "snapshot",
+      "overlay_mount",
+      "bundle",
+      "rootfs_mount"
+    ],
+    "completed_container_operations": [
+      "op-smoke-create",
+      "op-smoke-start"
+    ]
+  },
+  "kernel_boot": "48593d30-2bf8-4c5d-8ed6-d73a272bc237",
+  "daemon_error": "capture original Executor actor recovery graph: incomplete or ambiguous Executor operation during recovery",
+  "after_restart_uds_ready": false,
+  "absent_evidence": [
+    "reconnect-after-summary",
+    "reconnect-after-state",
+    "reconnect-after-present",
+    "stop",
+    "terminal",
+    "deleted",
+    "absent"
+  ],
+  "member_sha256": {
+    "m5e/evidence/result.json": "f7e90de702facf1bf38221b053a7285fa6e635586da4e1f4b6a6ab430cbbae3a",
+    "opt/m5-public-executor/evidence/native-invocation.json": "8597ad1ff0f2c0920ffecb14097f045c516578d8ae712207f0205bf8d9557a8d",
+    "m5e/evidence/reconnect-before-state.json": "7524b583343e4631ad393655e773fd200c3a8febd3f0652a68326ce8ad57274d",
+    "m5e/evidence/reconnect-before-present.json": "473c6fb671df2a8566381c2d833c1ef640927393e4b40166904403e6707c4206",
+    "m5e/evidence/reconnect-before-summary.json": "130707f751d84fc82184553a6be9ca44a25cae6f913ce3876b32e6869a704d2b",
+    "m5e/evidence/application-ready.json": "625ef8daffaa9b47eefab778d8958a00db0bb4d3570758154da9935fe19900dc",
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stderr": "d5d94692f4feee4399b0196aeb7f0d2998495ebccfe519af7f5cf0c3a881a094",
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stdout": "2a67c3af3429ccc5682ee44d9ac2d74a437afbb6099ff4f173a4d6ca6d95dba1"
+  },
+  "driver_exit": 1,
+  "native_exit": 1,
+  "host_audit_sha256": "e93242b613dfba2f6605b820f659ccc61f94ed043121ab0b3ebc68cfa4b36fee",
+  "host_closure": {
+    "verified": true,
+    "helpers": 10
+  },
+  "stable_results": {
+    "directory": "mydocker-acceptance/m5-20261201/public-executor-reconnect/r1",
+    "files": 13,
+    "manifest_sha256": "a10fe8625269867c7f1bb843d6f79b5881bf45056f0666dbe34db117c26ab155"
+  }
+}

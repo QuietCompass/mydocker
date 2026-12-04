@@ -131,6 +131,162 @@ func TestReceiptJournalProfilesRequireCompleteDependencyOrder(t *testing.T) {
 	}
 }
 
+// TestBridgeSandboxReceiptProfileSelectsAtSeventhEntry verifies the legacy
+// six-resource profile remains valid while a seventh allocation receipt
+// irreversibly selects the ordered eleven-resource M4C bridge profile.
+func TestBridgeSandboxReceiptProfileSelectsAtSeventhEntry(t *testing.T) {
+	base := testReceipt(t)
+	base.Owner, _ = NewOwnerKey("op-bridge-profile", operation.Target{Kind: operation.TargetSandbox, ID: "sandbox-bridge-profile"}, domain.InitialGeneration)
+	entries := []struct {
+		provider Provider
+		kind     Kind
+	}{
+		{ProviderCgroupV2, KindSandboxCgroup},
+		{ProviderCgroupV2, KindKeeperCgroup},
+		{ProviderLinux, KindKeeperProcess},
+		{ProviderLinux, KindUTSNamespace},
+		{ProviderLinux, KindIPCNamespace},
+		{ProviderLinux, KindNetworkNamespace},
+		{ProviderNetwork, KindNetworkAllocation},
+		{ProviderNetwork, KindNetworkLink},
+		{ProviderNetwork, KindBridgeAttachment},
+		{ProviderNetwork, KindNetworkConfiguration},
+		{ProviderNetwork, KindFirewallRules},
+	}
+	receipts := make([]Receipt, 0, len(entries))
+	for index, entry := range entries {
+		receipt := base.Clone()
+		receipt.Provider = entry.provider
+		receipt.Kind = entry.kind
+		receipt.LocalID = fmt.Sprintf("bridge-profile-%d", index)
+		receipts = append(receipts, receipt)
+	}
+
+	if err := ValidateReceiptJournalProfile(operation.TargetSandbox, receipts[:6]); err != nil {
+		t.Fatalf("ValidateReceiptJournalProfile(legacy six) error = %v", err)
+	}
+	for length := 0; length <= len(receipts); length++ {
+		if err := ValidateReceiptJournalPrefix(operation.TargetSandbox, receipts[:length]); err != nil {
+			t.Fatalf("ValidateReceiptJournalPrefix(bridge length %d) error = %v", length, err)
+		}
+	}
+	if err := ValidateReceiptJournalProfile(operation.TargetSandbox, receipts); err != nil {
+		t.Fatalf("ValidateReceiptJournalProfile(bridge eleven) error = %v", err)
+	}
+
+	wrongBranch := append([]Receipt(nil), receipts[:7]...)
+	wrongBranch[6] = receipts[7]
+	if err := ValidateReceiptJournalPrefix(operation.TargetSandbox, wrongBranch); err == nil {
+		t.Fatal("ValidateReceiptJournalPrefix() accepted a seventh link receipt without allocation")
+	}
+	partialComplete := receipts[:10]
+	if err := ValidateReceiptJournalProfile(operation.TargetSandbox, partialComplete); err == nil {
+		t.Fatal("ValidateReceiptJournalProfile() accepted a partial bridge profile")
+	}
+	mixedAdoption := append([]Receipt(nil), receipts...)
+	mixedAdoption[0].Adopted = true
+	if err := ValidateReceiptJournalPrefix(operation.TargetSandbox, mixedAdoption); err == nil {
+		t.Fatal("ValidateReceiptJournalPrefix() accepted mixed pending and adopted receipts")
+	}
+	adopted := make([]Receipt, len(receipts))
+	for index, receipt := range receipts {
+		var err error
+		adopted[index], err = receipt.Adopt()
+		if err != nil {
+			t.Fatalf("Receipt.Adopt(%d) error = %v", index, err)
+		}
+	}
+	if err := ValidateReceiptJournalProfile(operation.TargetSandbox, adopted); err != nil {
+		t.Fatalf("ValidateReceiptJournalProfile(adopted bridge) error = %v", err)
+	}
+}
+
+// TestNetworkProviderKindsRequireTheirExactInverseActions verifies durable
+// network cleanup descriptors cannot cross resource roles or providers.
+func TestNetworkProviderKindsRequireTheirExactInverseActions(t *testing.T) {
+	base := testReceipt(t)
+	base.Owner, _ = NewOwnerKey("op-network-actions", operation.Target{Kind: operation.TargetSandbox, ID: "sandbox-network-actions"}, domain.InitialGeneration)
+	routes := []struct {
+		kind   Kind
+		action Action
+	}{
+		{kind: KindNetworkAllocation, action: ActionReleaseNetworkAllocation},
+		{kind: KindNetworkLink, action: ActionDeleteNetworkLink},
+		{kind: KindBridgeAttachment, action: ActionDetachBridge},
+		{kind: KindNetworkConfiguration, action: ActionRemoveNetworkConfiguration},
+		{kind: KindFirewallRules, action: ActionRemoveFirewallRules},
+	}
+	for index, route := range routes {
+		receipt := base.Clone()
+		receipt.Provider = ProviderNetwork
+		receipt.Kind = route.kind
+		receipt.LocalID = fmt.Sprintf("network-action-%d", index)
+		if !route.action.Valid() || !route.action.ValidFor(receipt.Provider, receipt.Kind) {
+			t.Fatalf("action %q is not valid for %s/%s", route.action, receipt.Provider, receipt.Kind)
+		}
+		descriptor, err := InverseDescriptor(receipt, route.action)
+		if err != nil {
+			t.Fatalf("InverseDescriptor(%s) error = %v", route.action, err)
+		}
+		restored, action, err := ReceiptFromDescriptor(descriptor)
+		if err != nil || action != route.action || !reflect.DeepEqual(restored, receipt) {
+			t.Fatalf("ReceiptFromDescriptor(%s) = (%#v, %q, %v)", route.action, restored, action, err)
+		}
+		wrongAction := routes[(index+1)%len(routes)].action
+		if _, err := InverseDescriptor(receipt, wrongAction); err == nil {
+			t.Fatalf("InverseDescriptor(%s/%s) accepted wrong action %s", receipt.Provider, receipt.Kind, wrongAction)
+		}
+	}
+}
+
+// TestImageContainerReceiptProfileRequiresFinalBundleAfterNamespaces verifies
+// the M4B journal cannot publish a bundle with placeholder Attempt namespace
+// identities or move rootfs preparation ahead of that bundle.
+func TestImageContainerReceiptProfileRequiresFinalBundleAfterNamespaces(t *testing.T) {
+	owner, err := NewOwnerKey("op-image-profile", operation.Target{Kind: operation.TargetContainer, ID: "container-image-profile"}, domain.InitialGeneration)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := []Kind{
+		KindAttemptCgroup, KindStartGate, KindStreams, KindSnapshot, KindOverlayMount,
+		KindInitProcess, KindPIDNamespace, KindMountNamespace, KindBundle, KindRootfsMount,
+	}
+	receipts := make([]Receipt, 0, len(kinds))
+	for index, kind := range kinds {
+		provider := ProviderLinux
+		switch kind {
+		case KindAttemptCgroup:
+			provider = ProviderCgroupV2
+		case KindSnapshot, KindOverlayMount, KindBundle:
+			provider = ProviderFilesystem
+		}
+		evidence, digestErr := EvidenceDigest(struct {
+			Index int  `json:"index"`
+			Kind  Kind `json:"kind"`
+		}{index, kind})
+		if digestErr != nil {
+			t.Fatal(digestErr)
+		}
+		receipts = append(receipts, Receipt{
+			SchemaVersion: SchemaVersion, Provider: provider, Kind: kind,
+			LocalID: fmt.Sprintf("image-profile-%d", index), Owner: owner, EvidenceSHA256: evidence,
+		})
+	}
+	if err := ValidateReceiptJournalProfile(operation.TargetContainer, receipts); err != nil {
+		t.Fatalf("ValidateReceiptJournalProfile(image) error = %v", err)
+	}
+	for length := 0; length <= len(receipts); length++ {
+		if err := ValidateReceiptJournalPrefix(operation.TargetContainer, receipts[:length]); err != nil {
+			t.Fatalf("ValidateReceiptJournalPrefix(image length %d) error = %v", length, err)
+		}
+	}
+	reordered := append([]Receipt(nil), receipts...)
+	reordered[5], reordered[8] = reordered[8], reordered[5]
+	if err := ValidateReceiptJournalProfile(operation.TargetContainer, reordered); err == nil {
+		t.Fatal("image profile accepted bundle publication before init namespace capture")
+	}
+}
+
 // TestInverseDescriptorRoundTrip verifies rollback metadata cannot change action, target, or receipt identity unnoticed.
 func TestInverseDescriptorRoundTrip(t *testing.T) {
 	receipt := testReceipt(t)

@@ -1,5 +1,5 @@
-// Package engine coordinates M1 lifecycle facts with individually
-// checkpointed M2 host-provider effects.
+// Package engine coordinates lifecycle facts with individually checkpointed
+// M2-through-M4C host-provider effects.
 package engine
 
 import (
@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"mydocker/internal/domain"
+	executorpkg "mydocker/internal/executor"
 	"mydocker/internal/lifecycle"
 	"mydocker/internal/operation"
 	"mydocker/internal/ownership"
@@ -85,12 +86,23 @@ type Supervisor interface {
 	ObserveAttempt(context.Context, provider.OwnedReceiptRequest) (AttemptObservation, error)
 }
 
-// Providers is the complete host boundary used by the M3 engine.
+// Providers is the complete host boundary used by the M3 engine plus the
+// optional image-filesystem, bridge-network and Workspace attachment paths. Prepared-rootfs
+// workloads do not require Filesystem, and none/loopback Sandboxes do not
+// require Network.
 type Providers struct {
-	Cgroup     provider.CgroupProvider
-	Isolation  provider.IsolationProvider
-	Supervisor Supervisor
-	Rollback   *provider.RollbackRegistry
+	// Executor is a complete authenticated actor, never a legacy runtime fallback.
+	Executor             ExecutorActor
+	Images               provider.ImageResolver
+	IO                   provider.IOAdmission
+	Cgroup               provider.CgroupProvider
+	Isolation            provider.IsolationProvider
+	Filesystem           provider.FilesystemProvider
+	Network              provider.NetworkProvider
+	WorkspaceAttachments provider.WorkspaceAttachmentProvider
+	WorkspaceSources     WorkspaceSourceRecovery
+	Supervisor           Supervisor
+	Rollback             *provider.RollbackRegistry
 }
 
 // Validate rejects incomplete production wiring before any lifecycle intent is accepted.
@@ -104,34 +116,54 @@ func (providers Providers) Validate() error {
 // Engine serializes side effects per primary target while durable operation
 // conflict and replay semantics remain enforced by the lifecycle coordinator.
 type Engine struct {
-	store       state.Store
-	lifecycle   *lifecycle.Coordinator
-	providers   Providers
-	clock       Clock
-	targetLocks *targetLocks
-	identityMu  sync.RWMutex
-	identities  map[string]ownership.Receipt
-	identityRev uint64
+	store           state.Store
+	executorCatalog *executorpkg.Catalog
+	lifecycle       *lifecycle.Coordinator
+	providers       Providers
+	clock           Clock
+	targetLocks     *targetLocks
+	identityMu      sync.RWMutex
+	identities      map[string]ownership.Receipt
+	identityRev     uint64
 }
 
-// New constructs a Linux-M2-profile engine over durable state and explicit host providers.
+// New constructs a Linux host-profile engine over durable state and explicit M2-through-M4C providers.
 func New(store state.Store, providers Providers) (*Engine, error) {
 	return NewWithClock(store, providers, wallClock{})
 }
 
 // NewWithClock constructs a deterministic engine for recovery and fault tests.
 func NewWithClock(store state.Store, providers Providers, clock Clock) (*Engine, error) {
+	return newWithExecutorCatalog(context.Background(), store, providers, clock, nil)
+}
+
+// NewWithExecutorCatalog constructs a dedicated-node engine after metadata-only
+// startup validation. Valid Executor requests remain blocked until the real
+// actor dispatcher is wired; no compatibility execution path is selected.
+func NewWithExecutorCatalog(ctx context.Context, store state.Store, providers Providers, catalog *executorpkg.Catalog) (*Engine, error) {
+	return newWithExecutorCatalog(ctx, store, providers, wallClock{}, catalog)
+}
+
+// newWithExecutorCatalog keeps deterministic legacy clocks and administrator
+// approval in one construction path without introducing a bypass switch.
+func newWithExecutorCatalog(ctx context.Context, store state.Store, providers Providers, clock Clock, catalog *executorpkg.Catalog) (*Engine, error) {
 	if store == nil {
 		return nil, errors.New("engine store must not be nil")
 	}
 	if err := providers.Validate(); err != nil {
 		return nil, err
 	}
+	if providers.Executor != nil && catalog == nil {
+		return nil, errors.New("Executor actor requires the dedicated node catalog")
+	}
 	if clock == nil {
 		return nil, errors.New("engine clock must not be nil")
 	}
+	if err := ValidateExecutorActorStartup(ctx, store, catalog, providers.Executor); err != nil {
+		return nil, err
+	}
 	engine := &Engine{
-		store: store, providers: providers, clock: clock, targetLocks: newTargetLocks(),
+		store: store, executorCatalog: catalog, providers: providers, clock: clock, targetLocks: newTargetLocks(),
 		identities: make(map[string]ownership.Receipt),
 	}
 	coordinator, err := lifecycle.NewCoordinatorForProfile(store, state.HostProfileLinuxM2, engine)
@@ -143,8 +175,9 @@ func NewWithClock(store state.Store, providers Providers, clock Clock) (*Engine,
 }
 
 // Verify implements lifecycle.ProcessIdentityVerifier by comparing the status
-// projection with adopted init receipt evidence and then asking the provider to
-// revalidate that exact owner-scoped process.
+// projection with the registered original init receipt and then asking its
+// actual owner to revalidate that process. Lifecycle calls this inside its
+// existing Store transaction: this path must never open another Store view.
 func (engine *Engine) Verify(ctx context.Context, target operation.Target, identity domain.ProcessIdentity) error {
 	if target.Kind != operation.TargetContainer {
 		return fmt.Errorf("engine process verification requires a Container target, got %q", target.Kind)
@@ -158,7 +191,7 @@ func (engine *Engine) Verify(ctx context.Context, target operation.Target, ident
 	if identity.Handle != processIdentityHandle(process) || identity.Evidence != process.EvidenceSHA256 || !process.Owner.Target.Equal(target) {
 		return errors.New("persisted process identity does not match adopted init receipt")
 	}
-	observation, err := engine.providers.Isolation.InspectProcess(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+	observation, err := engine.inspectRegisteredProcess(ctx, process)
 	if err != nil {
 		return err
 	}
@@ -167,6 +200,9 @@ func (engine *Engine) Verify(ctx context.Context, target operation.Target, ident
 	}
 	if observation.Presence != provider.PresencePresent {
 		return errors.New("init process is not currently verified present")
+	}
+	if observation.EvidenceSHA256 != process.EvidenceSHA256 {
+		return errors.New("live init process differs from its registered original receipt")
 	}
 	return nil
 }
@@ -184,7 +220,9 @@ func (engine *Engine) registerProcessIdentity(receipt ownership.Receipt) error {
 	defer engine.identityMu.Unlock()
 	handle := processIdentityHandle(receipt)
 	if existing, found := engine.identities[handle]; found {
-		if existing.EvidenceSHA256 != receipt.EvidenceSHA256 || existing.Owner != receipt.Owner {
+		want, wantErr := ownership.OriginalReceiptDigest(receipt)
+		got, gotErr := ownership.OriginalReceiptDigest(existing)
+		if wantErr != nil || gotErr != nil || want != got {
 			return errors.New("init-process local identity collides with different evidence")
 		}
 		return nil

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"time"
 
 	"mydocker/internal/domain"
@@ -12,6 +13,7 @@ import (
 	"mydocker/internal/operation"
 	"mydocker/internal/ownership"
 	"mydocker/internal/provider"
+	"mydocker/internal/state"
 )
 
 const escalationObservationTimeout = 5 * time.Second
@@ -23,6 +25,14 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 	target := operation.Target{Kind: operation.TargetContainer, ID: string(request.ContainerID)}
 	release := engine.targetLocks.lock(target)
 	defer release()
+	if request.ImageDigest != "" && request.Process.Executor == nil && engine.providers.Filesystem == nil {
+		return lifecycle.ContainerResult{}, domain.NewError(domain.CodeFailedPrecondition, "container.image_digest", "image-backed Container creation requires the M4B filesystem provider")
+	}
+	admitted, err := engine.admitContainerRequest(ctx, request)
+	if err != nil {
+		return lifecycle.ContainerResult{}, err
+	}
+	request = admitted
 	result, err := engine.lifecycle.BeginContainerCreate(ctx, request)
 	if err != nil || result.Operation.State.Terminal() {
 		return result, err
@@ -52,6 +62,14 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
+	if pair.Container.Spec.Limits.IO != nil {
+		if _, ioErr := engine.ioProviderFor(pair); ioErr != nil {
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, errors.New("managed I/O requires the final admission provider"))
+		}
+		if err := provider.ValidateIOWorkload(pair.Container.Spec.Limits.IO, pair.Container.Spec.ImageDigest, pair.Container.Spec.Process, pair.Container.Spec.RootfsView); err != nil {
+			return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
+		}
+	}
 	retainedSandbox, err := engine.lifecycle.GetSandbox(ctx, pair.Container.SandboxID)
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
@@ -68,16 +86,40 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonPrecondition, err)
 	}
+	expectedReceipts := 7
+	if pair.Container.Spec.ImageDigest != "" {
+		expectedReceipts = 10
+	}
+	if pair.Container.Spec.Process.Executor != nil {
+		expectedReceipts = 11
+	}
 	for {
-		progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
-		if err != nil {
-			return result, err
+		var executorOriginal *executorCreateOriginals
+		if request.Process.Executor != nil {
+			current, readErr := engine.executorStageSnapshot(ctx, owner, pair, result.Fingerprint, request.ExecutorBinding)
+			if readErr != nil {
+				return result, readErr
+			}
+			pair, progress = current.Pair.ContainerAttempt.Clone(), current.progress()
+			executorOriginal = &current
+		} else {
+			progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
+			if err != nil {
+				return result, err
+			}
 		}
-		if len(progress.Receipts) >= 7 {
+		if len(progress.Receipts) >= expectedReceipts {
 			break
 		}
 		acquireStartedAt := engine.beginMeasurement()
-		receipt, stage, acquireErr := engine.acquireContainerReceipt(ctx, owner, pair, sandboxNamespaces, retainedSandbox.Spec.DNS, progress.Receipts)
+		var receipt ownership.Receipt
+		var stage operation.Stage
+		var acquireErr error
+		if executorOriginal != nil {
+			receipt, stage, acquireErr = engine.acquireExecutorStage(ctx, owner, *executorOriginal)
+		} else {
+			receipt, stage, acquireErr = engine.acquireContainerReceipt(ctx, owner, pair, sandboxNamespaces, retainedSandbox.Spec.DNS, progress.Receipts)
+		}
 		acquireMeasurement := engine.finishMeasurement(acquireStartedAt)
 		if acquireErr != nil {
 			if provider.IsNoEffect(acquireErr) || provider.IsRollbackRequired(acquireErr) {
@@ -89,16 +131,34 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 			return result, err
 		}
 	}
+	if progress.IOIntent == nil {
+		if err := engine.verifyWorkspaceRootfsBoundary(ctx, owner, pair, retainedSandbox.Spec.DNS, progress.Receipts); err != nil {
+			if provider.IsNoEffect(err) || provider.IsRollbackRequired(err) {
+				return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
+			}
+			return result, err
+		}
+	}
+	// Existing I/O intents reached this boundary with the complete original
+	// Workspace mount already owned. completeIOCreate verifies it read-only;
+	// neither a ten- nor eleven-receipt replay may enter ensureWorkspaceMount.
+
 	if err := ownership.ValidateReceiptJournalProfile(target.Kind, progress.Receipts); err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
-	cgroup := progress.Receipts[0]
-	process := progress.Receipts[3]
+	cgroup, err := receiptByKind(progress.Receipts, ownership.KindAttemptCgroup)
+	if err != nil {
+		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
+	}
+	process, err := receiptByKind(progress.Receipts, ownership.KindInitProcess)
+	if err != nil {
+		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
+	}
 	if err := engine.registerProcessIdentity(process); err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
 	attachmentStartedAt := engine.beginMeasurement()
-	attachment, err := engine.providers.Cgroup.AttachAttemptProcess(ctx, provider.AttachProcessRequest{Owner: owner, Cgroup: cgroup, Process: process})
+	attachment, err := engine.confirmAttemptCgroup(ctx, provider.AttachProcessRequest{Owner: owner, Cgroup: cgroup, Process: process})
 	attachmentMeasurement := engine.finishMeasurement(attachmentStartedAt)
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
@@ -106,8 +166,10 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 	if err := attachment.ValidateFor(provider.AttachProcessRequest{Owner: owner, Cgroup: cgroup, Process: process}); err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
-	if _, err = engine.checkpointProgress(ctx, request.OperationID, target, result.Fingerprint, operation.StageAttachCgroup, attachment, attachmentMeasurement); err != nil {
-		return result, err
+	if progress.Operation.Stage != operation.StageAdmitIO {
+		if _, err = engine.checkpointProgress(ctx, request.OperationID, target, result.Fingerprint, operation.StageAttachCgroup, attachment, attachmentMeasurement); err != nil {
+			return result, err
+		}
 	}
 	progress, err = engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
 	if err != nil {
@@ -124,7 +186,7 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 			return result, err
 		}
 	}
-	prepared, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: owner, Receipt: process})
+	prepared, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: owner, Receipt: process})
 	if err != nil {
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
 	}
@@ -135,7 +197,15 @@ func (engine *Engine) CreateContainer(ctx context.Context, request lifecycle.Con
 		prepareErr := errors.New("init wrapper is not verified prepared behind its start gate")
 		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, prepareErr)
 	}
-	streams := streamReferences(progress.Receipts[2])
+	progress, err = engine.completeIOCreate(ctx, pair, progress)
+	if err != nil {
+		return result, err
+	}
+	streamsReceipt, err := receiptByKind(progress.Receipts, ownership.KindStreams)
+	if err != nil {
+		return result, engine.failDefiniteCreateLocked(ctx, request.OperationID, operation.ReasonInternal, err)
+	}
+	streams := streamReferences(streamsReceipt)
 	identity := domain.ProcessIdentity{Verified: true, Handle: processIdentityHandle(process), Evidence: process.EvidenceSHA256}
 	evidence, err := ownership.EvidenceDigest(struct {
 		Receipts   []ownership.Receipt            `json:"receipts"`
@@ -178,14 +248,70 @@ func (engine *Engine) DeleteContainer(ctx context.Context, request lifecycle.Con
 		}
 		return result, inventoryErr
 	}
+	executorProfile := ownership.IsExecutorReceiptJournal(inventory)
+	if !executorProfile {
+		if err := engine.cleanupWorkspaceAttachment(ctx, request.OperationID, request.ContainerID, nil); err != nil {
+			return result, err
+		}
+	}
+	if len(inventory) == 0 {
+		proof, proofErr := engine.completeContainerCreateRollback(ctx, request.ContainerID)
+		if proofErr != nil {
+			return result, errors.Join(
+				domain.NewError(domain.CodeFailedPrecondition, "attempt.host_resources", "empty Attempt inventory requires a complete failed-create rollback proof"),
+				proofErr,
+			)
+		}
+		if _, checkpointErr := engine.checkpointProgress(
+			ctx, request.OperationID, target, result.Fingerprint, operation.StageTeardown,
+			map[string]any{"create_operation_id": proof.Operation.ID, "rollback_records": len(proof.Rollback)},
+			engine.unmeasuredCheckpoint(),
+		); checkpointErr != nil {
+			return result, checkpointErr
+		}
+		evidence, evidenceErr := ownership.EvidenceDigest(struct {
+			CreateOperationID operation.OperationID `json:"create_operation_id"`
+			Receipts          int                   `json:"receipts"`
+			RollbackRecords   int                   `json:"rollback_records"`
+		}{proof.Operation.ID, len(proof.Receipts), len(proof.Rollback)})
+		if evidenceErr != nil {
+			return result, evidenceErr
+		}
+		completion := engine.finishOperationMeasurement(operationStartedAt, result.Resolution)
+		return engine.lifecycle.ConfirmContainerDelete(ctx, lifecycle.ContainerConfirmRequest{
+			OperationID: request.OperationID, ContainerID: request.ContainerID, Fingerprint: result.Fingerprint,
+			Verification: lifecycle.Verification{Kind: lifecycle.VerificationAttemptAbsent, Verified: true, Evidence: evidence,
+				ObservedAt: completion.occurredAt, Duration: completion.duration},
+		})
+	}
 	order := []ownership.Kind{
 		ownership.KindRootfsMount,
-		ownership.KindInitProcess,
-		ownership.KindMountNamespace, ownership.KindPIDNamespace,
-		ownership.KindStreams, ownership.KindStartGate,
-		ownership.KindAttemptCgroup,
+	}
+	if _, imageProfileErr := receiptByKind(inventory, ownership.KindSnapshot); imageProfileErr == nil {
+		order = append(order, ownership.KindBundle)
+	}
+	order = append(order, ownership.KindMountNamespace, ownership.KindPIDNamespace, ownership.KindInitProcess)
+	if _, imageProfileErr := receiptByKind(inventory, ownership.KindSnapshot); imageProfileErr == nil {
+		order = append(order, ownership.KindOverlayMount, ownership.KindSnapshot)
+	}
+	order = append(order, ownership.KindStreams, ownership.KindStartGate, ownership.KindAttemptCgroup)
+	if _, ioErr := receiptByKind(inventory, ownership.KindIOAdmission); ioErr == nil {
+		order = append(order, ownership.KindIOAdmission)
+	}
+	if executorProfile {
+		order = executorCleanupKinds()
+		if _, ioErr := receiptByKind(inventory, ownership.KindIOAdmission); ioErr != nil {
+			order = order[:len(order)-1]
+		}
 	}
 	for _, kind := range order {
+		if executorProfile && kind == ownership.KindRootfsMount {
+			// The preceding actual Init retirement has closed workload references
+			// and runtime projections. Only now can the Workspace lease retire.
+			if err := engine.cleanupWorkspaceAttachment(ctx, request.OperationID, request.ContainerID, nil); err != nil {
+				return result, err
+			}
+		}
 		receipt, receiptErr := receiptByKind(inventory, kind)
 		if receiptErr != nil {
 			return result, receiptErr
@@ -198,7 +324,7 @@ func (engine *Engine) DeleteContainer(ctx context.Context, request lifecycle.Con
 			continue
 		}
 		cleanupStartedAt := engine.beginMeasurement()
-		observation, cleanupErr := engine.cleanupReceipt(ctx, receipt)
+		observation, cleanupErr := engine.cleanupReceipt(ctx, receipt, request.OperationID, nil)
 		cleanupMeasurement := engine.finishMeasurement(cleanupStartedAt)
 		if cleanupErr != nil {
 			return result, cleanupErr
@@ -228,6 +354,19 @@ func (engine *Engine) DeleteContainer(ctx context.Context, request lifecycle.Con
 		Verification: lifecycle.Verification{Kind: lifecycle.VerificationAttemptAbsent, Verified: true, Evidence: evidence,
 			ObservedAt: completion.occurredAt, Duration: completion.duration},
 	})
+}
+
+// completeContainerCreateRollback asks the authoritative store to resolve the
+// exact create incarnation pinned before acquisition and revalidate its full
+// LIFO absence proof before Delete may skip normal provider inspection.
+func (engine *Engine) completeContainerCreateRollback(ctx context.Context, containerID domain.ContainerID) (state.OperationRecord, error) {
+	var proof state.OperationRecord
+	err := engine.store.View(ctx, func(reader state.Reader) error {
+		var err error
+		proof, err = reader.GetCompleteContainerCreateRollback(containerID)
+		return err
+	})
+	return proof, err
 }
 
 // KillContainer executes a side-effect-free lifecycle plan through the verified wrapper provider, persists a delivery-anchored absolute grace deadline, and records only a supervisor terminal fact.
@@ -266,7 +405,7 @@ func (engine *Engine) KillContainer(ctx context.Context, request lifecycle.KillR
 			return result, signalErr
 		}
 		signalStartedAt := engine.beginMeasurement()
-		delivery, signalErr := engine.providers.Isolation.SignalVerified(ctx, provider.SignalRequest{
+		delivery, signalErr := engine.signalAttempt(ctx, provider.SignalRequest{
 			Owner: process.Owner, Process: process, ActionOperationID: request.OperationID,
 			Step: provider.SignalStepInitial, Signal: initialSignal,
 		})
@@ -290,7 +429,7 @@ func (engine *Engine) KillContainer(ctx context.Context, request lifecycle.KillR
 		observationStartedAt = engine.beginMeasurement()
 	case operation.StageObserveProcess:
 		observationStartedAt = engine.beginMeasurement()
-		observation, err = engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+		observation, err = engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 		if err != nil {
 			return result, err
 		}
@@ -319,7 +458,7 @@ func (engine *Engine) KillContainer(ctx context.Context, request lifecycle.KillR
 		if signalErr != nil {
 			return result, signalErr
 		}
-		if _, signalErr = engine.providers.Isolation.SignalVerified(ctx, provider.SignalRequest{
+		if _, signalErr = engine.signalAttempt(ctx, provider.SignalRequest{
 			Owner: process.Owner, Process: process, ActionOperationID: request.OperationID,
 			Step: provider.SignalStepEscalation, Signal: escalation,
 		}); signalErr != nil {
@@ -355,7 +494,7 @@ func (engine *Engine) KillContainer(ctx context.Context, request lifecycle.KillR
 // observeAfterSignalError resolves the natural-exit race by accepting only a
 // subsequently verified terminal fact; a still-live or unavailable wrapper preserves the original signal error.
 func (engine *Engine) observeAfterSignalError(ctx context.Context, process ownership.Receipt, signalErr error) (AttemptObservation, error) {
-	observation, observeErr := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+	observation, observeErr := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 	if observeErr != nil {
 		return AttemptObservation{}, errors.Join(signalErr, observeErr)
 	}
@@ -378,7 +517,7 @@ func (engine *Engine) waitForConfirmedTerminal(ctx context.Context, process owne
 	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
 	for {
-		observation, err := engine.providers.Supervisor.ObserveAttempt(waitContext, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+		observation, err := engine.observeAttempt(waitContext, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 		if err != nil {
 			return AttemptObservation{}, err
 		}
@@ -429,7 +568,7 @@ func (engine *Engine) observeRetainedAttemptLocked(ctx context.Context, containe
 	if err != nil {
 		return AttemptObservation{}, err
 	}
-	observation, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+	observation, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
 	if err != nil {
 		return AttemptObservation{}, err
 	}
@@ -522,24 +661,40 @@ func (engine *Engine) attributeTerminalOOM(ctx context.Context, cgroup ownership
 	return observation, nil
 }
 
-// waitForTerminalUntil observes immediately and polls only until the immutable operation deadline, so caller timeouts and daemon restarts cannot reset grace.
+// waitForTerminalUntil observes the same owner after the original signal checkpoint.
+// A temporary read failure may be retried within the remaining grace period.
+// Unavailable at expiry returns the error, so only a verified observation can
+// authorize the caller to proceed to terminal publication or escalation.
 func (engine *Engine) waitForTerminalUntil(ctx context.Context, process ownership.Receipt, deadline time.Time) (AttemptObservation, error) {
 	if deadline.IsZero() {
 		return AttemptObservation{}, errors.New("terminal observation deadline must be non-zero")
 	}
+	remaining := deadline.Sub(engine.diagnosticNow())
+	localDeadline := time.Now().Add(remaining)
 	for {
-		observation, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+		observation, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: process.Owner, Receipt: process})
+		if err != nil && !provider.IsObservationUnavailable(err) {
+			return AttemptObservation{}, err
+		}
+		if err == nil {
+			if err := observation.Validate(); err != nil {
+				return AttemptObservation{}, err
+			}
+			if observation.Terminal {
+				return observation, nil
+			}
+		}
+		wait := deadline.Sub(engine.diagnosticNow())
 		if err != nil {
-			return AttemptObservation{}, err
-		}
-		if err := observation.Validate(); err != nil {
-			return AttemptObservation{}, err
-		}
-		now := engine.diagnosticNow()
-		if observation.Terminal || !now.Before(deadline) {
+			// The local budget bounds unavailable reads even if the wall
+			// clock moves. It grants no authority to escalate a live child.
+			wait = min(wait, time.Until(localDeadline))
+			if wait <= 0 {
+				return AttemptObservation{}, err
+			}
+		} else if wait <= 0 {
 			return observation, nil
 		}
-		wait := deadline.Sub(now)
 		if wait > 10*time.Millisecond {
 			wait = 10 * time.Millisecond
 		}
@@ -581,6 +736,16 @@ func (engine *Engine) acquireContainerReceipt(
 	sandboxDNS []string,
 	receipts []ownership.Receipt,
 ) (ownership.Receipt, operation.Stage, error) {
+	if pair.Container.Spec.Process.Executor != nil {
+		return engine.acquireExecutorReceipt(ctx, owner, pair, receipts)
+	}
+	if err := pair.Container.Spec.RootfsView.ValidateFor(pair.Container.Spec.ImageDigest, pair.Container.Spec.RootFS, pair.Container.Spec.Process); err != nil {
+		return ownership.Receipt{}, operation.StagePrepareCgroup, provider.MarkNoEffect(err)
+	}
+	workspaceBinding, err := engine.workspaceBindingFor(ctx, owner, pair)
+	if err != nil {
+		return ownership.Receipt{}, operation.StagePrepareRootfs, err
+	}
 	switch len(receipts) {
 	case 0:
 		receipt, err := engine.providers.Cgroup.EnsureAttemptCgroup(ctx, provider.AttemptCgroupRequest{
@@ -594,27 +759,150 @@ func (engine *Engine) acquireContainerReceipt(
 		receipt, err := engine.providers.Isolation.EnsureStreams(ctx, provider.AttemptResourceRequest{Owner: owner, AttemptID: pair.Attempt.ID})
 		return receipt, operation.StagePrepareStreams, err
 	case 3:
+		if pair.Container.Spec.ImageDigest != "" {
+			request, err := engine.snapshotRequestForAcquisition(ctx, owner, pair, receipts)
+			if err != nil {
+				return ownership.Receipt{}, operation.StageSnapshotPrepare, err
+			}
+			receipt, err := engine.providers.Filesystem.EnsureSnapshot(ctx, request)
+			return receipt, operation.StageSnapshotPrepare, err
+		}
 		receipt, err := engine.providers.Isolation.EnsureInitProcess(ctx, provider.InitProcessRequest{
-			Owner: owner, SandboxID: pair.Container.SandboxID, AttemptID: pair.Attempt.ID,
+			IO: pair.Container.Spec.Limits.IO.Clone(), WallTimeLimitMilliseconds: pair.Container.Spec.Limits.Clone().WallTimeLimitMilliseconds,
+			OutputSpoolLimitBytes: pair.Container.Spec.Limits.Clone().OutputSpoolLimitBytes,
+			Owner:                 owner, SandboxID: pair.Container.SandboxID, AttemptID: pair.Attempt.ID,
 			Cgroup: receipts[0], Gate: receipts[1], Streams: receipts[2], SandboxNamespaces: sandboxNamespaces,
 			Process: pair.Container.Spec.Process,
 		})
 		return receipt, operation.StageCreateProcess, err
 	case 4:
+		if pair.Container.Spec.ImageDigest != "" {
+			if admission, ok := engine.providers.Filesystem.(provider.SnapshotRuntimeAdmission); ok {
+				if err := admission.AdmitSnapshotRuntime(ctx, provider.OwnedReceiptRequest{Owner: owner, Receipt: receipts[3]}); err != nil {
+					return ownership.Receipt{}, operation.StageOverlayMount, provider.MarkNoEffect(err)
+				}
+			}
+			receipt, err := engine.providers.Filesystem.EnsureOverlayMount(ctx, provider.OverlayMountRequest{
+				Owner: owner, AttemptID: pair.Attempt.ID, Snapshot: receipts[3],
+			})
+			return receipt, operation.StageOverlayMount, err
+		}
 		receipt, err := engine.providers.Isolation.EnsureNamespace(ctx, provider.NamespaceRequest{Owner: owner, Process: receipts[3], Namespace: isolation.NamespacePID})
 		return receipt, operation.StagePrepareNamespaces, err
 	case 5:
+		if pair.Container.Spec.ImageDigest != "" {
+			if admission, ok := engine.providers.Filesystem.(provider.SnapshotRuntimeAdmission); ok {
+				if err := admission.AdmitSnapshotRuntime(ctx, provider.OwnedReceiptRequest{Owner: owner, Receipt: receipts[3]}); err != nil {
+					return ownership.Receipt{}, operation.StageCreateProcess, provider.MarkNoEffect(err)
+				}
+			}
+			process, err := engine.providers.Filesystem.ResolveProcess(ctx, provider.ImageProcessRequest{
+				ImageDigest: pair.Container.Spec.ImageDigest, Process: pair.Container.Spec.Process.Clone(), RootfsView: pair.Container.Spec.RootfsView.Clone(),
+			})
+			if err != nil {
+				return ownership.Receipt{}, operation.StageCreateProcess, err
+			}
+			initRequest := provider.InitProcessRequest{
+				IO: pair.Container.Spec.Limits.IO.Clone(), WallTimeLimitMilliseconds: pair.Container.Spec.Limits.Clone().WallTimeLimitMilliseconds,
+				OutputSpoolLimitBytes: pair.Container.Spec.Limits.Clone().OutputSpoolLimitBytes,
+				Owner:                 owner, SandboxID: pair.Container.SandboxID, AttemptID: pair.Attempt.ID,
+				Cgroup: receipts[0], Gate: receipts[1], Streams: receipts[2], SandboxNamespaces: sandboxNamespaces,
+				Process: process.Clone(), RootfsView: pair.Container.Spec.RootfsView.Clone(), Workspace: workspaceBinding.Clone(),
+			}
+			if initRequest.RootfsView != nil || initRequest.Workspace != nil {
+				initRequest.ImageDigest = pair.Container.Spec.ImageDigest
+			}
+			receipt, err := engine.providers.Isolation.EnsureInitProcess(ctx, initRequest)
+			return receipt, operation.StageCreateProcess, err
+		}
 		receipt, err := engine.providers.Isolation.EnsureNamespace(ctx, provider.NamespaceRequest{Owner: owner, Process: receipts[3], Namespace: isolation.NamespaceMount})
 		return receipt, operation.StagePrepareNamespaces, err
 	case 6:
+		if pair.Container.Spec.ImageDigest != "" {
+			receipt, err := engine.providers.Isolation.EnsureNamespace(ctx, provider.NamespaceRequest{Owner: owner, Process: receipts[5], Namespace: isolation.NamespacePID})
+			return receipt, operation.StagePrepareNamespaces, err
+		}
 		receipt, err := engine.providers.Isolation.EnsureRootfs(ctx, provider.RootfsRequest{
 			Owner: owner, AttemptID: pair.Attempt.ID, Process: receipts[3], PID: receipts[4], Mount: receipts[5],
 			SourceID: provider.OpaqueID(pair.Container.Spec.RootFS), DNS: append([]string(nil), sandboxDNS...),
 		})
 		return receipt, operation.StagePrepareRootfs, err
+	case 7:
+		if pair.Container.Spec.ImageDigest == "" {
+			return ownership.Receipt{}, "", fmt.Errorf("prepared-rootfs Container receipt prefix length %d exceeds its canonical profile", len(receipts))
+		}
+		receipt, err := engine.providers.Isolation.EnsureNamespace(ctx, provider.NamespaceRequest{Owner: owner, Process: receipts[5], Namespace: isolation.NamespaceMount})
+		return receipt, operation.StagePrepareNamespaces, err
+	case 8:
+		if pair.Container.Spec.ImageDigest == "" {
+			return ownership.Receipt{}, "", fmt.Errorf("prepared-rootfs Container receipt prefix length %d exceeds its canonical profile", len(receipts))
+		}
+		receipt, err := engine.providers.Filesystem.EnsureBundle(ctx, provider.BundleRequest{
+			Owner: owner, SandboxID: pair.Container.SandboxID, AttemptID: pair.Attempt.ID,
+			ImageDigest: pair.Container.Spec.ImageDigest, Snapshot: receipts[3], Overlay: receipts[4],
+			Cgroup: receipts[0], PID: receipts[6], Mount: receipts[7], SandboxNamespaces: sandboxNamespaces,
+			Process: pair.Container.Spec.Process.Clone(), Limits: pair.Container.Spec.Limits.Clone(), RootfsView: pair.Container.Spec.RootfsView.Clone(), Workspace: workspaceBinding.Clone(),
+		})
+		return receipt, operation.StageBundlePrepare, err
+	case 9:
+		if pair.Container.Spec.ImageDigest == "" {
+			return ownership.Receipt{}, "", fmt.Errorf("prepared-rootfs Container receipt prefix length %d exceeds its canonical profile", len(receipts))
+		}
+		if err := engine.requireWorkspacePinBeforeRootfs(ctx, pair); err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, err
+		}
+		bundleScope := provider.OwnedReceiptRequest{Owner: owner, Receipt: receipts[8]}
+		resolved, err := engine.providers.Filesystem.ResolveBundle(ctx, bundleScope)
+		if err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, err
+		}
+		if err := resolved.ValidateFor(bundleScope); err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, err
+		}
+		if !reflect.DeepEqual(workspaceBinding, resolved.Workspace) {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, provider.MarkNoEffect(errors.New("runtime bundle Workspace differs from durable lease"))
+		}
+		if !sameRootfsView(pair.Container.Spec.RootfsView, resolved.RootfsView) {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, provider.MarkNoEffect(errors.New("runtime bundle rootfs view differs from the immutable Attempt intent"))
+		}
+		launchProcess, err := engine.providers.Filesystem.ResolveProcess(ctx, provider.ImageProcessRequest{
+			ImageDigest: pair.Container.Spec.ImageDigest, Process: pair.Container.Spec.Process.Clone(), RootfsView: pair.Container.Spec.RootfsView.Clone(),
+		})
+		if err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, err
+		}
+		launchEvidence, err := ownership.EvidenceDigest(launchProcess)
+		if err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, provider.MarkNoEffect(fmt.Errorf("hash resolved launch process: %w", err))
+		}
+		bundleEvidence, err := ownership.EvidenceDigest(resolved.Process)
+		if err != nil {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, provider.MarkNoEffect(fmt.Errorf("hash resolved bundle process: %w", err))
+		}
+		if launchEvidence != bundleEvidence {
+			return ownership.Receipt{}, operation.StagePrepareRootfs, provider.MarkNoEffect(errors.New("runtime bundle process differs from the immutable Image launch intent"))
+		}
+		rootfsRequest := provider.RootfsRequest{
+			Owner: owner, AttemptID: pair.Attempt.ID, Process: receipts[5], PID: receipts[6], Mount: receipts[7],
+			SourceID: resolved.RootfsSourceID, DNS: append([]string(nil), sandboxDNS...), RootfsView: resolved.RootfsView.Clone(), Workspace: workspaceBinding.Clone(),
+		}
+		if rootfsRequest.RootfsView != nil || rootfsRequest.Workspace != nil {
+			bundleReceipt := receipts[8].Clone()
+			rootfsRequest.Bundle = &bundleReceipt
+		}
+		receipt, err := engine.providers.Isolation.EnsureRootfs(ctx, rootfsRequest)
+		return receipt, operation.StagePrepareRootfs, err
 	default:
 		return ownership.Receipt{}, "", fmt.Errorf("Container receipt prefix length %d exceeds the canonical profile", len(receipts))
 	}
+}
+
+// sameRootfsView compares immutable view intent while preserving the legacy nil distinction.
+func sameRootfsView(left, right *domain.AttemptRootfsViewSpec) bool {
+	if left == nil || right == nil {
+		return left == nil && right == nil
+	}
+	return *left == *right
 }
 
 // sandboxNamespaces extracts and validates the stable namespace subset required by one Attempt launcher.
@@ -653,6 +941,9 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 	if err != nil {
 		return result, err
 	}
+	if err := engine.verifyWorkspaceStart(ctx, request.ContainerID); err != nil {
+		return result, err
+	}
 	if err := ownership.ValidateReceiptJournalProfile(target.Kind, inventory); err != nil {
 		return result, err
 	}
@@ -662,17 +953,29 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 		}
 	}
 	resourceOwner := inventory[0].Owner
-	cgroup := inventory[0]
-	gate := inventory[1]
-	process := inventory[3]
-	rootfs := inventory[6]
+	cgroup, err := receiptByKind(inventory, ownership.KindAttemptCgroup)
+	if err != nil {
+		return result, err
+	}
+	gate, err := receiptByKind(inventory, ownership.KindStartGate)
+	if err != nil {
+		return result, err
+	}
+	process, err := receiptByKind(inventory, ownership.KindInitProcess)
+	if err != nil {
+		return result, err
+	}
+	rootfs, err := receiptByKind(inventory, ownership.KindRootfsMount)
+	if err != nil {
+		return result, err
+	}
 	progress, err := engine.lifecycle.GetOperationProgress(ctx, request.OperationID)
 	if err != nil {
 		return result, err
 	}
 	if progress.Operation.Stage == operation.StagePersistIntent {
 		attachmentStartedAt := engine.beginMeasurement()
-		attachment, attachErr := engine.providers.Cgroup.AttachAttemptProcess(ctx, provider.AttachProcessRequest{Owner: resourceOwner, Cgroup: cgroup, Process: process})
+		attachment, attachErr := engine.confirmAttemptCgroup(ctx, provider.AttachProcessRequest{Owner: resourceOwner, Cgroup: cgroup, Process: process})
 		attachmentMeasurement := engine.finishMeasurement(attachmentStartedAt)
 		if attachErr != nil {
 			return result, attachErr
@@ -686,12 +989,15 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 		}
 	}
 	if progress.Operation.Stage == operation.StageAttachCgroup {
+		if err := engine.verifyContainerIO(ctx, request.ContainerID); err != nil {
+			return result, err
+		}
 		releaseStartedAt := engine.beginMeasurement()
-		attachment, attachErr := engine.providers.Cgroup.AttachAttemptProcess(ctx, provider.AttachProcessRequest{Owner: resourceOwner, Cgroup: cgroup, Process: process})
+		attachment, attachErr := engine.confirmAttemptCgroup(ctx, provider.AttachProcessRequest{Owner: resourceOwner, Cgroup: cgroup, Process: process})
 		if attachErr != nil {
 			return result, attachErr
 		}
-		beforeRelease, observeErr := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
+		beforeRelease, observeErr := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
 		if observeErr != nil {
 			return result, observeErr
 		}
@@ -700,7 +1006,7 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 		}
 		releaseEvidence := any(beforeRelease)
 		if beforeRelease.Prepared {
-			gateObservation, releaseErr := engine.providers.Isolation.ReleaseStartGate(ctx, provider.ReleaseGateRequest{
+			gateObservation, releaseErr := engine.releaseAttemptGate(ctx, provider.ReleaseGateRequest{
 				Owner: resourceOwner, Gate: gate, Process: process, Cgroup: cgroup, Rootfs: rootfs, Attachment: attachment,
 			})
 			if releaseErr == nil {
@@ -709,7 +1015,7 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 				}
 				releaseEvidence = gateObservation
 			} else {
-				afterRelease, recoveryErr := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
+				afterRelease, recoveryErr := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
 				if recoveryErr != nil {
 					return result, errors.Join(releaseErr, recoveryErr)
 				}
@@ -728,7 +1034,7 @@ func (engine *Engine) StartContainer(ctx context.Context, request lifecycle.Cont
 		}
 	}
 	observationStartedAt := engine.beginMeasurement()
-	workload, err := engine.providers.Supervisor.ObserveAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
+	workload, err := engine.observeAttempt(ctx, provider.OwnedReceiptRequest{Owner: resourceOwner, Receipt: process})
 	if err != nil {
 		return result, err
 	}

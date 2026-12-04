@@ -9,6 +9,7 @@ import (
 
 	v1 "mydocker/api/runtime/v1"
 	"mydocker/internal/domain"
+	imageapi "mydocker/internal/image"
 	"mydocker/internal/lifecycle"
 	"mydocker/internal/operation"
 	"mydocker/internal/provider"
@@ -27,35 +28,88 @@ func sandboxSpecToDomain(spec v1.SandboxSpec) domain.SandboxSpec {
 		Hostname: spec.Hostname,
 		DNS:      append([]string(nil), spec.DNS...),
 		Labels:   labels,
-		Network: domain.NetworkIntent{
-			Mode:        spec.Network.Mode,
-			Attachments: append([]string(nil), spec.Network.Attachments...),
-		},
+		Network:  networkIntentToDomain(spec.Network),
 		Resources: domain.Resources{
 			Requests: domain.ResourceRequests{
 				CPURequestMilli:    cloneInt64(spec.Resources.Requests.CPURequestMilli),
 				MemoryRequestBytes: cloneInt64(spec.Resources.Requests.MemoryRequestBytes),
 			},
 			Limits: domain.ResourceLimits{
-				CPULimitMilli:    cloneInt64(spec.Resources.Limits.CPULimitMilli),
-				MemoryLimitBytes: cloneInt64(spec.Resources.Limits.MemoryLimitBytes),
-				PidsLimit:        cloneInt64(spec.Resources.Limits.PidsLimit),
+				Storage:                   storageLimitsToDomain(spec.Resources.Limits.Storage),
+				WorkspaceStorage:          storageLimitsToDomain(spec.Resources.Limits.WorkspaceStorage),
+				IO:                        ioPolicyToDomain(spec.Resources.Limits.IO),
+				WallTimeLimitMilliseconds: cloneInt64(spec.Resources.Limits.WallTimeLimitMilliseconds),
+				OutputSpoolLimitBytes:     cloneInt64(spec.Resources.Limits.OutputSpoolLimitBytes),
+				CPULimitMilli:             cloneInt64(spec.Resources.Limits.CPULimitMilli),
+				MemoryLimitBytes:          cloneInt64(spec.Resources.Limits.MemoryLimitBytes),
+				PidsLimit:                 cloneInt64(spec.Resources.Limits.PidsLimit),
 			},
 		},
 	}
 }
 
-// processSpecToDomain preserves argv/environment order and converts nanoseconds without shell serialization.
+// networkIntentToDomain preserves the complete public M4C policy without
+// sharing caller-owned attachment, publication, or egress slices.
+func networkIntentToDomain(intent v1.NetworkIntent) domain.NetworkIntent {
+	return domain.NetworkIntent{
+		Mode:                intent.Mode,
+		Attachments:         append([]string(nil), intent.Attachments...),
+		RequestedAddress:    intent.RequestedAddress,
+		ControlPortMappings: portMappingsToDomain(intent.ControlPortMappings),
+		PreviewPortMappings: portMappingsToDomain(intent.PreviewPortMappings),
+		EgressAllowlist:     egressEndpointsToDomain(intent.EgressAllowlist),
+	}
+}
+
+// portMappingsToDomain copies one role-specific public mapping slice without aliasing caller memory.
+func portMappingsToDomain(mappings []v1.PortMapping) []domain.PortMapping {
+	converted := make([]domain.PortMapping, len(mappings))
+	for index, mapping := range mappings {
+		converted[index] = domain.PortMapping{
+			Protocol:      mapping.Protocol,
+			HostAddress:   mapping.HostAddress,
+			HostPort:      mapping.HostPort,
+			ContainerPort: mapping.ContainerPort,
+		}
+	}
+	return converted
+}
+
+// egressEndpointsToDomain copies the exact public destination allowlist into domain values.
+func egressEndpointsToDomain(endpoints []v1.EgressEndpoint) []domain.EgressEndpoint {
+	converted := make([]domain.EgressEndpoint, len(endpoints))
+	for index, endpoint := range endpoints {
+		converted[index] = domain.EgressEndpoint{
+			IPv4Address: endpoint.IPv4Address,
+			Protocol:    endpoint.Protocol,
+			Port:        endpoint.Port,
+		}
+	}
+	return converted
+}
+
+// processSpecToDomain copies optional security and catalog selection without defaulting legacy nil
+// and preserves argv/environment order while converting structured durations.
 func processSpecToDomain(spec v1.ProcessSpec) domain.ProcessSpec {
 	environment := make([]domain.EnvVar, len(spec.Environment))
 	for index, variable := range spec.Environment {
 		environment[index] = domain.EnvVar{Name: variable.Name, Value: variable.Value}
 	}
+	var security *domain.ExecutionSecuritySpec
+	if spec.Security != nil {
+		security = &domain.ExecutionSecuritySpec{Profile: spec.Security.Profile, UID: spec.Security.UID, GID: spec.Security.GID}
+	}
+	var executor *domain.ExecutorSpec
+	if spec.Executor != nil {
+		executor = &domain.ExecutorSpec{ArtifactID: spec.Executor.ArtifactID}
+	}
 	return domain.ProcessSpec{
+		Executor:         executor,
 		Argv:             append([]string(nil), spec.Argv...),
 		Environment:      environment,
 		WorkingDirectory: spec.WorkingDirectory,
 		Termination:      terminationPolicyToDomain(spec.Termination),
+		Security:         security,
 	}
 }
 
@@ -99,17 +153,12 @@ func projectSandbox(sandbox domain.Sandbox) (v1.Sandbox, error) {
 	if err := v1.ValidateResourceID("sandbox_id", string(sandbox.ID)); err != nil {
 		return v1.Sandbox{}, fmt.Errorf("persisted Sandbox has no public identity: %v", err)
 	}
-	if sandbox.Spec.Network.Mode != "none" && sandbox.Spec.Network.Mode != "loopback" {
-		return v1.Sandbox{}, errors.New("persisted Sandbox uses a network mode outside the M3 API")
-	}
-	if len(sandbox.Spec.Network.Attachments) != 0 {
-		return v1.Sandbox{}, errors.New("persisted Sandbox contains network attachments outside the M3 API")
-	}
 	status := v1.SandboxStatus{
 		Phase:              string(sandbox.Status.Phase),
 		Generation:         uint64(sandbox.Status.Generation),
 		ObservedGeneration: uint64(sandbox.Status.ObservedGeneration),
 		Conditions:         projectConditions(sandbox.Status.Conditions),
+		Network:            projectNetworkStatus(sandbox.Status.Network),
 		LastObservation:    projectObservation(sandbox.Status.LastObservation),
 	}
 	if sandbox.Status.CurrentContainerID != nil {
@@ -126,23 +175,91 @@ func projectSandbox(sandbox domain.Sandbox) (v1.Sandbox, error) {
 		}
 		status.CurrentAttemptID = &value
 	}
-	return v1.Sandbox{
+	projected := v1.Sandbox{
 		ID: string(sandbox.ID),
 		Spec: v1.SandboxSpec{
-			Hostname: sandbox.Spec.Hostname,
-			DNS:      append([]string(nil), sandbox.Spec.DNS...),
-			Labels:   cloneLabels(sandbox.Spec.Labels),
-			Network: v1.NetworkIntent{
-				Mode:        sandbox.Spec.Network.Mode,
-				Attachments: append([]string(nil), sandbox.Spec.Network.Attachments...),
-			},
+			Hostname:  sandbox.Spec.Hostname,
+			DNS:       append([]string(nil), sandbox.Spec.DNS...),
+			Labels:    cloneLabels(sandbox.Spec.Labels),
+			Network:   projectNetworkIntent(sandbox.Spec.Network),
 			Resources: projectResources(sandbox.Spec.Resources),
 		},
 		Status: status,
-	}, nil
+	}
+	if err := projected.Validate(); err != nil {
+		return v1.Sandbox{}, fmt.Errorf("persisted Sandbox is not publicly representable: %v", err)
+	}
+	return projected, nil
 }
 
-// projectContainer converts the canonical pair and replaces provider stream and process handles with public opaque references.
+// projectNetworkIntent converts immutable domain intent to the bounded public
+// schema while canonicalizing the historical empty internal mode to none.
+func projectNetworkIntent(intent domain.NetworkIntent) v1.NetworkIntent {
+	mode := intent.Mode
+	if mode == "" {
+		mode = v1.NetworkModeNone
+	}
+	return v1.NetworkIntent{
+		Mode:                mode,
+		Attachments:         append([]string(nil), intent.Attachments...),
+		RequestedAddress:    intent.RequestedAddress,
+		ControlPortMappings: projectPortMappings(intent.ControlPortMappings),
+		PreviewPortMappings: projectPortMappings(intent.PreviewPortMappings),
+		EgressAllowlist:     projectEgressEndpoints(intent.EgressAllowlist),
+	}
+}
+
+// projectNetworkStatus converts the path-free domain result to the public v1
+// schema and deep-copies every attachment and mapping slice.
+func projectNetworkStatus(status domain.NetworkStatus) v1.NetworkStatus {
+	attachments := make([]v1.NetworkAttachmentStatus, len(status.Attachments))
+	for index, attachment := range status.Attachments {
+		attachments[index] = v1.NetworkAttachmentStatus{
+			NetworkID:           attachment.NetworkID,
+			Address:             attachment.Address,
+			Gateway:             attachment.Gateway,
+			ControlPortMappings: projectPortMappings(attachment.ControlPortMappings),
+			PreviewPortMappings: projectPortMappings(attachment.PreviewPortMappings),
+			EgressAllowlist:     projectEgressEndpoints(attachment.EgressAllowlist),
+			Ready:               attachment.Ready,
+		}
+	}
+	return v1.NetworkStatus{
+		Mode:        status.Mode,
+		Attachments: attachments,
+		Ready:       status.Ready,
+	}
+}
+
+// projectEgressEndpoints copies exact domain destinations into the public schema without topology metadata.
+func projectEgressEndpoints(endpoints []domain.EgressEndpoint) []v1.EgressEndpoint {
+	projected := make([]v1.EgressEndpoint, len(endpoints))
+	for index, endpoint := range endpoints {
+		projected[index] = v1.EgressEndpoint{
+			IPv4Address: endpoint.IPv4Address,
+			Protocol:    endpoint.Protocol,
+			Port:        endpoint.Port,
+		}
+	}
+	return projected
+}
+
+// projectPortMappings copies domain transport mappings into the public schema
+// without introducing firewall, link, bridge, CIDR, or host-path identities.
+func projectPortMappings(mappings []domain.PortMapping) []v1.PortMapping {
+	projected := make([]v1.PortMapping, len(mappings))
+	for index, mapping := range mappings {
+		projected[index] = v1.PortMapping{
+			Protocol:      mapping.Protocol,
+			HostAddress:   mapping.HostAddress,
+			HostPort:      mapping.HostPort,
+			ContainerPort: mapping.ContainerPort,
+		}
+	}
+	return projected
+}
+
+// projectContainer preserves immutable process/view intent and replaces provider stream and process handles with public opaque references.
 func projectContainer(pair domain.ContainerAttempt) (v1.Container, error) {
 	if err := pair.Validate(); err != nil {
 		return v1.Container{}, fmt.Errorf("persisted Container Attempt cannot be projected: %v", err)
@@ -160,7 +277,11 @@ func projectContainer(pair domain.ContainerAttempt) (v1.Container, error) {
 			return v1.Container{}, fmt.Errorf("persisted Container Attempt has no public identity: %v", err)
 		}
 	}
-	if err := provider.OpaqueID(pair.Container.Spec.RootFS).Validate(); err != nil {
+	if pair.Container.Spec.ImageDigest != "" {
+		if err := v1.ValidateImageDigest("image_digest", pair.Container.Spec.ImageDigest); err != nil {
+			return v1.Container{}, fmt.Errorf("persisted Container image digest is not publicly representable: %v", err)
+		}
+	} else if err := provider.OpaqueID(pair.Container.Spec.RootFS).Validate(); err != nil {
 		return v1.Container{}, fmt.Errorf("persisted Container rootfs is not an opaque provider identifier: %v", err)
 	}
 	status := v1.ContainerStatus{
@@ -181,12 +302,80 @@ func projectContainer(pair domain.ContainerAttempt) (v1.Container, error) {
 		SandboxID: string(pair.Container.SandboxID),
 		AttemptID: string(pair.Attempt.ID),
 		Spec: v1.ContainerSpec{
-			Process: projectProcessSpec(pair.Container.Spec.Process),
-			RootFS:  pair.Container.Spec.RootFS,
-			Limits:  projectResolvedLimits(pair.Container.Spec.Limits),
+			Process:     projectProcessSpec(pair.Container.Spec.Process),
+			ImageDigest: pair.Container.Spec.ImageDigest,
+			RootFS:      pair.Container.Spec.RootFS,
+			RootfsView:  projectRootfsView(pair.Container.Spec.RootfsView),
+			Workspace:   projectWorkspaceAttachment(pair.Container.Spec.Workspace),
+			Limits:      projectResolvedLimits(pair.Container.Spec.Limits),
 		},
 		Status: status,
 	}, nil
+}
+
+// projectImageResult requires an atomically published Image and attaches the
+// durable import operation without exposing its private replay payload.
+func projectImageResult(result imageapi.Result) (v1.ImageResponse, error) {
+	if result.Image == nil {
+		return v1.ImageResponse{}, v1.NewError(v1.CodeInternal, "image", "mutation completed without a published Image")
+	}
+	imageValue, err := projectImage(*result.Image)
+	if err != nil {
+		return v1.ImageResponse{}, MapError(err)
+	}
+	operationValue, err := projectOperation(result.Operation)
+	if err != nil {
+		return v1.ImageResponse{}, MapError(err)
+	}
+	response := v1.ImageResponse{Image: imageValue, Operation: &operationValue}
+	if err := response.Validate(); err != nil {
+		return v1.ImageResponse{}, v1.WrapError(v1.CodeInternal, "image", "mutation returned an inconsistent Image result", false, err)
+	}
+	return response, nil
+}
+
+// projectImage converts one validated available Image into a deeply copied v1
+// representation and deliberately omits persistence metadata and host paths.
+func projectImage(value domain.Image) (v1.Image, error) {
+	if err := value.Validate(); err != nil {
+		return v1.Image{}, fmt.Errorf("persisted Image cannot be projected: %v", err)
+	}
+	layers := make([]v1.ImageDescriptor, len(value.Layers))
+	for index, descriptor := range value.Layers {
+		layers[index] = projectImageDescriptor(descriptor)
+	}
+	projected := v1.Image{
+		Digest:       value.Digest(),
+		Manifest:     projectImageDescriptor(value.Manifest),
+		Config:       projectImageDescriptor(value.Config),
+		Layers:       layers,
+		DiffIDs:      append([]string(nil), value.DiffIDs...),
+		ChainID:      value.ChainID,
+		References:   append([]string(nil), value.References...),
+		OS:           value.OS,
+		Architecture: value.Architecture,
+		Availability: string(value.Availability),
+		CreatedAt:    value.CreatedAt,
+	}
+	if err := projected.Validate(); err != nil {
+		return v1.Image{}, fmt.Errorf("persisted Image has no valid public projection: %v", err)
+	}
+	return projected, nil
+}
+
+// projectImageDescriptor copies one immutable content identity into its v1 DTO.
+func projectImageDescriptor(descriptor domain.ImageDescriptor) v1.ImageDescriptor {
+	return v1.ImageDescriptor{MediaType: descriptor.MediaType, Digest: descriptor.Digest, Size: descriptor.Size}
+}
+
+// projectImageInventory copies bounded storage accounting without exposing any
+// content, unpack, mount, or host filesystem path.
+func projectImageInventory(inventory imageapi.Inventory) v1.ImageInventory {
+	return v1.ImageInventory{
+		ContentLogicalBytes: inventory.ContentLogicalBytes, ContentUniqueBytes: inventory.ContentUniqueBytes,
+		UnpackedApparentBytes: inventory.UnpackedApparentBytes, UnpackedAllocatedBytes: inventory.UnpackedAllocatedBytes,
+		UnpackedInodes: inventory.UnpackedInodes,
+	}
 }
 
 // projectOperation exposes bounded progress and identity fields but never the internal lifecycle replay JSON encoding.
@@ -256,22 +445,34 @@ func projectResourceRef(target operation.Target) (v1.ResourceRef, error) {
 	if err := target.Validate(); err != nil {
 		return v1.ResourceRef{}, fmt.Errorf("invalid persisted resource reference: %v", err)
 	}
-	if err := v1.ValidateResourceID(string(target.Kind)+"_id", target.ID); err != nil {
+	projected := v1.ResourceRef{Kind: string(target.Kind), ID: target.ID}
+	if err := projected.Validate(); err != nil {
 		return v1.ResourceRef{}, fmt.Errorf("persisted resource reference has no public identity: %v", err)
 	}
-	return v1.ResourceRef{Kind: string(target.Kind), ID: target.ID}, nil
+	return projected, nil
 }
 
-// projectProcessSpec preserves public structured execution data and converts domain duration to nanoseconds.
+// projectProcessSpec copies public security and catalog selection without
+// aliasing stored intent, preserves legacy nil, and converts domain durations.
 func projectProcessSpec(spec domain.ProcessSpec) v1.ProcessSpec {
 	environment := make([]v1.EnvVar, len(spec.Environment))
 	for index, variable := range spec.Environment {
 		environment[index] = v1.EnvVar{Name: variable.Name, Value: variable.Value}
 	}
+	var security *v1.ExecutionSecuritySpec
+	if spec.Security != nil {
+		security = &v1.ExecutionSecuritySpec{Profile: spec.Security.Profile, UID: spec.Security.UID, GID: spec.Security.GID}
+	}
+	var executor *v1.ExecutorSpec
+	if spec.Executor != nil {
+		executor = &v1.ExecutorSpec{ArtifactID: spec.Executor.ArtifactID}
+	}
 	return v1.ProcessSpec{
+		Executor:         executor,
 		Argv:             append([]string(nil), spec.Argv...),
 		Environment:      environment,
 		WorkingDirectory: spec.WorkingDirectory,
+		Security:         security,
 		Termination: v1.TerminationPolicy{
 			Signal:                 spec.Termination.Signal,
 			GracePeriodNanoseconds: int64(spec.Termination.GracePeriod),
@@ -288,9 +489,14 @@ func projectResources(resources domain.Resources) v1.Resources {
 			MemoryRequestBytes: cloneInt64(resources.Requests.MemoryRequestBytes),
 		},
 		Limits: v1.ResourceLimits{
-			CPULimitMilli:    cloneInt64(resources.Limits.CPULimitMilli),
-			MemoryLimitBytes: cloneInt64(resources.Limits.MemoryLimitBytes),
-			PidsLimit:        cloneInt64(resources.Limits.PidsLimit),
+			Storage:                   projectStorageLimits(resources.Limits.Storage),
+			WorkspaceStorage:          projectStorageLimits(resources.Limits.WorkspaceStorage),
+			IO:                        projectIOPolicy(resources.Limits.IO),
+			WallTimeLimitMilliseconds: cloneInt64(resources.Limits.WallTimeLimitMilliseconds),
+			OutputSpoolLimitBytes:     cloneInt64(resources.Limits.OutputSpoolLimitBytes),
+			CPULimitMilli:             cloneInt64(resources.Limits.CPULimitMilli),
+			MemoryLimitBytes:          cloneInt64(resources.Limits.MemoryLimitBytes),
+			PidsLimit:                 cloneInt64(resources.Limits.PidsLimit),
 		},
 	}
 }
@@ -298,11 +504,16 @@ func projectResources(resources domain.Resources) v1.Resources {
 // projectResolvedLimits copies immutable effective limit values without borrowing domain pointers.
 func projectResolvedLimits(limits domain.ResolvedResourceLimits) v1.ResolvedResourceLimits {
 	return v1.ResolvedResourceLimits{
-		CPUUnlimited:     limits.CPUUnlimited,
-		CPULimitMilli:    cloneInt64(limits.CPULimitMilli),
-		MemoryUnlimited:  limits.MemoryUnlimited,
-		MemoryLimitBytes: cloneInt64(limits.MemoryLimitBytes),
-		PidsLimit:        limits.PidsLimit,
+		Storage:                   projectStoragePolicy(limits.Storage),
+		WorkspaceStorage:          projectWorkspaceStoragePolicy(limits.WorkspaceStorage),
+		IO:                        projectIOPolicy(limits.IO),
+		WallTimeLimitMilliseconds: cloneInt64(limits.WallTimeLimitMilliseconds),
+		OutputSpoolLimitBytes:     cloneInt64(limits.OutputSpoolLimitBytes),
+		CPUUnlimited:              limits.CPUUnlimited,
+		CPULimitMilli:             cloneInt64(limits.CPULimitMilli),
+		MemoryUnlimited:           limits.MemoryUnlimited,
+		MemoryLimitBytes:          cloneInt64(limits.MemoryLimitBytes),
+		PidsLimit:                 limits.PidsLimit,
 	}
 }
 
@@ -336,6 +547,9 @@ func projectOutcome(outcome domain.Outcome) v1.Outcome {
 		OOM:        string(outcome.OOM),
 		StartedAt:  cloneTime(outcome.StartedAt),
 		FinishedAt: cloneTime(outcome.FinishedAt),
+	}
+	if result := outcome.WallTime; result != nil {
+		projected.WallTime = &v1.WallTimeResult{SchemaVersion: result.SchemaVersion, LimitMilliseconds: result.LimitMilliseconds, State: result.State}
 	}
 	if outcome.RunningDuration != nil {
 		value := int64(*outcome.RunningDuration)

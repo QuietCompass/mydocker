@@ -1,5 +1,10 @@
 package domain
 
+import (
+	"mydocker/internal/outputquota"
+	"mydocker/internal/storagepolicy"
+)
+
 const (
 	// MinimumCPULimitMilli is the smallest quota representable by M2's fixed 100000-microsecond cpu.max period and the kernel's 1000-microsecond quota floor.
 	MinimumCPULimitMilli int64 = 10
@@ -13,21 +18,33 @@ type ResourceRequests struct {
 	MemoryRequestBytes *int64 `json:"memory_request_bytes,omitempty"`
 }
 
-// ResourceLimits describes values a later cgroup provider will enforce.
+// ResourceLimits separates cgroup enforcement, encoded output and fixed Attempt
+// and persistent Workspace storage intent; the Sandbox owns each separate budget.
 type ResourceLimits struct {
-	CPULimitMilli    *int64 `json:"cpu_limit_milli,omitempty"`
-	MemoryLimitBytes *int64 `json:"memory_limit_bytes,omitempty"`
-	PidsLimit        *int64 `json:"pids_limit,omitempty"`
+	Storage                   *storagepolicy.Limits `json:"storage,omitempty"`
+	WorkspaceStorage          *storagepolicy.Limits `json:"workspace_storage,omitempty"`
+	IO                        *IOPolicy             `json:"io,omitempty"`
+	WallTimeLimitMilliseconds *int64                `json:"wall_time_limit_ms,omitempty"`
+	OutputSpoolLimitBytes     *int64                `json:"output_spool_limit_bytes,omitempty"`
+	CPULimitMilli             *int64                `json:"cpu_limit_milli,omitempty"`
+	MemoryLimitBytes          *int64                `json:"memory_limit_bytes,omitempty"`
+	PidsLimit                 *int64                `json:"pids_limit,omitempty"`
 }
 
-// ResolvedResourceLimits is immutable Container execution policy with explicit unlimited CPU/memory semantics and a concrete pids limit.
+// ResolvedResourceLimits is immutable Container policy, including copied fixed
+// Attempt and Workspace storage semantics, CPU/memory omission and pids limits.
 // Nil CPU or memory values are valid only when their matching Unlimited field is true, so JSON persistence never hides a default.
 type ResolvedResourceLimits struct {
-	CPUUnlimited     bool   `json:"cpu_unlimited"`
-	CPULimitMilli    *int64 `json:"cpu_limit_milli"`
-	MemoryUnlimited  bool   `json:"memory_unlimited"`
-	MemoryLimitBytes *int64 `json:"memory_limit_bytes"`
-	PidsLimit        int64  `json:"pids_limit"`
+	Storage                   *storagepolicy.Policy `json:"storage,omitempty"`
+	WorkspaceStorage          *storagepolicy.Policy `json:"workspace_storage,omitempty"`
+	IO                        *IOPolicy             `json:"io,omitempty"`
+	WallTimeLimitMilliseconds *int64                `json:"wall_time_limit_ms,omitempty"`
+	OutputSpoolLimitBytes     *int64                `json:"output_spool_limit_bytes,omitempty"`
+	CPUUnlimited              bool                  `json:"cpu_unlimited"`
+	CPULimitMilli             *int64                `json:"cpu_limit_milli"`
+	MemoryUnlimited           bool                  `json:"memory_unlimited"`
+	MemoryLimitBytes          *int64                `json:"memory_limit_bytes"`
+	PidsLimit                 int64                 `json:"pids_limit"`
 }
 
 // Resources keeps scheduling requests and enforcement limits in separate fields.
@@ -38,6 +55,27 @@ type Resources struct {
 
 // Validate enforces positive optional values, the M2 CPU quota floor, and request-not-greater-than-limit rules before persistence or provider work.
 func (r Resources) Validate() error {
+	if r.Limits.WorkspaceStorage != nil {
+		if err := r.Limits.WorkspaceStorage.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "workspace_storage", err.Error())
+		}
+	}
+	if r.Limits.Storage != nil {
+		if err := r.Limits.Storage.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "storage", err.Error())
+		}
+	}
+	if r.Limits.IO != nil {
+		if err := r.Limits.IO.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "io", err.Error())
+		}
+	}
+	if err := validateWallTimeLimit(r.Limits.WallTimeLimitMilliseconds); err != nil {
+		return err
+	}
+	if err := validateOutputSpoolLimit(r.Limits.OutputSpoolLimitBytes); err != nil {
+		return err
+	}
 	fields := []struct {
 		name  string
 		value *int64
@@ -70,12 +108,33 @@ func ResolveResourceLimits(resources Resources) (ResolvedResourceLimits, error) 
 	if err := resources.Validate(); err != nil {
 		return ResolvedResourceLimits{}, err
 	}
+	var storage *storagepolicy.Policy
+	if resources.Limits.Storage != nil {
+		value, err := storagepolicy.Resolve(storagepolicy.AttemptUpperWork, *resources.Limits.Storage)
+		if err != nil {
+			return ResolvedResourceLimits{}, err
+		}
+		storage = &value
+	}
+	var workspaceStorage *storagepolicy.Policy
+	if resources.Limits.WorkspaceStorage != nil {
+		value, err := storagepolicy.Resolve(storagepolicy.WorkspaceData, *resources.Limits.WorkspaceStorage)
+		if err != nil {
+			return ResolvedResourceLimits{}, err
+		}
+		workspaceStorage = &value
+	}
 	resolved := ResolvedResourceLimits{
-		CPUUnlimited:     resources.Limits.CPULimitMilli == nil,
-		CPULimitMilli:    cloneInt64(resources.Limits.CPULimitMilli),
-		MemoryUnlimited:  resources.Limits.MemoryLimitBytes == nil,
-		MemoryLimitBytes: cloneInt64(resources.Limits.MemoryLimitBytes),
-		PidsLimit:        DefaultPidsLimit,
+		WorkspaceStorage:          workspaceStorage,
+		Storage:                   storage,
+		IO:                        resources.Limits.IO.Clone(),
+		WallTimeLimitMilliseconds: cloneInt64(resources.Limits.WallTimeLimitMilliseconds),
+		OutputSpoolLimitBytes:     cloneInt64(resources.Limits.OutputSpoolLimitBytes),
+		CPUUnlimited:              resources.Limits.CPULimitMilli == nil,
+		CPULimitMilli:             cloneInt64(resources.Limits.CPULimitMilli),
+		MemoryUnlimited:           resources.Limits.MemoryLimitBytes == nil,
+		MemoryLimitBytes:          cloneInt64(resources.Limits.MemoryLimitBytes),
+		PidsLimit:                 DefaultPidsLimit,
 	}
 	if resources.Limits.PidsLimit != nil {
 		resolved.PidsLimit = *resources.Limits.PidsLimit
@@ -88,6 +147,33 @@ func ResolveResourceLimits(resources Resources) (ResolvedResourceLimits, error) 
 
 // Validate rejects ambiguous unlimited/value combinations and resolved values that a provider cannot enforce safely.
 func (r ResolvedResourceLimits) Validate() error {
+	if r.WorkspaceStorage != nil {
+		if err := r.WorkspaceStorage.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "resolved_limits.workspace_storage", err.Error())
+		}
+		if r.WorkspaceStorage.Scope != storagepolicy.WorkspaceData {
+			return NewError(CodeInvalidArgument, "resolved_limits.workspace_storage.scope", "must be workspace_data")
+		}
+	}
+	if r.Storage != nil {
+		if err := r.Storage.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "resolved_limits.storage", err.Error())
+		}
+		if r.Storage.Scope != storagepolicy.AttemptUpperWork {
+			return NewError(CodeInvalidArgument, "resolved_limits.storage.scope", "must be attempt_upper_work")
+		}
+	}
+	if r.IO != nil {
+		if err := r.IO.Validate(); err != nil {
+			return NewError(CodeInvalidArgument, "resolved_limits.io", err.Error())
+		}
+	}
+	if err := validateWallTimeLimit(r.WallTimeLimitMilliseconds); err != nil {
+		return err
+	}
+	if err := validateOutputSpoolLimit(r.OutputSpoolLimitBytes); err != nil {
+		return err
+	}
 	if r.CPUUnlimited {
 		if r.CPULimitMilli != nil {
 			return NewError(CodeInvalidArgument, "resolved_limits.cpu", "unlimited CPU must not also contain a numeric limit")
@@ -111,6 +197,11 @@ func (r ResolvedResourceLimits) Validate() error {
 // Clone copies finite optional values so a persisted ContainerSpec cannot alias Sandbox or caller memory.
 func (r ResolvedResourceLimits) Clone() ResolvedResourceLimits {
 	clone := r
+	clone.Storage = storagepolicy.ClonePolicy(r.Storage)
+	clone.WorkspaceStorage = storagepolicy.ClonePolicy(r.WorkspaceStorage)
+	clone.IO = r.IO.Clone()
+	clone.WallTimeLimitMilliseconds = cloneInt64(r.WallTimeLimitMilliseconds)
+	clone.OutputSpoolLimitBytes = cloneInt64(r.OutputSpoolLimitBytes)
 	clone.CPULimitMilli = cloneInt64(r.CPULimitMilli)
 	clone.MemoryLimitBytes = cloneInt64(r.MemoryLimitBytes)
 	return clone
@@ -132,9 +223,14 @@ func (r ResourceRequests) Clone() ResourceRequests {
 // Clone returns enforcement limits with independent optional integer values.
 func (r ResourceLimits) Clone() ResourceLimits {
 	return ResourceLimits{
-		CPULimitMilli:    cloneInt64(r.CPULimitMilli),
-		MemoryLimitBytes: cloneInt64(r.MemoryLimitBytes),
-		PidsLimit:        cloneInt64(r.PidsLimit),
+		Storage:                   storagepolicy.CloneLimits(r.Storage),
+		WorkspaceStorage:          storagepolicy.CloneLimits(r.WorkspaceStorage),
+		IO:                        r.IO.Clone(),
+		WallTimeLimitMilliseconds: cloneInt64(r.WallTimeLimitMilliseconds),
+		OutputSpoolLimitBytes:     cloneInt64(r.OutputSpoolLimitBytes),
+		CPULimitMilli:             cloneInt64(r.CPULimitMilli),
+		MemoryLimitBytes:          cloneInt64(r.MemoryLimitBytes),
+		PidsLimit:                 cloneInt64(r.PidsLimit),
 	}
 }
 
@@ -150,4 +246,15 @@ func cloneInt64(value *int64) *int64 {
 	}
 	clone := *value
 	return &clone
+}
+
+// validateOutputSpoolLimit validates explicit runtime output policy without defaulting historical unlimited logs.
+func validateOutputSpoolLimit(value *int64) error {
+	if value == nil {
+		return nil
+	}
+	if _, err := outputquota.Resolve(*value); err != nil {
+		return NewError(CodeInvalidArgument, "output_spool_limit_bytes", err.Error())
+	}
+	return nil
 }

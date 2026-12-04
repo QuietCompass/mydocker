@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "366c62f5-12c5-4914-a48b-acd6711a83c2",
+    "candidate": "17494cfd5594b574903aaa36148084986e8b224f",
+    "gate": "public-executor-stream-v1",
+    "last_stage": "command-stream",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "6a9a9ae7-cfd6-4fd3-8551-3717583c579a"
+  },
+  "native_exit": 1,
+  "native_elapsed_seconds": 16.78,
+  "results_directory": "public-executor-stream/r3",
+  "archive_sha256": "250c8da6716a7ac52fd826a5603418e753199f2e038c17b904fd8a585f107477",
+  "configuration_manifest_sha256": "26ba87f5ab30bf9237ac4d48b6f751a306c1a7117809c4e03fa172505f16ccd7",
+  "guest_json_evidence": [
+    "application-ready.json",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "present.json",
+    "result.json",
+    "sandbox.json",
+    "started.json",
+    "stream-present.json",
+    "stream-state.json"
+  ],
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "90309f4117ceb27510897de538c2422d48cc228c26cf91d3d401fa681db92ad4",
+    "m5e/evidence/environment.json": "f1c41244bca9054e68ecf5e1d11b17aec0017c69210effcf3968a20d6a4ab3b0",
+    "m5e/evidence/created-state.json": "4e97cd511a77f4edb9341d908d78aa191816d8dd12c2d5023f91a8e6e8426857",
+    "m5e/evidence/stream-state.json": "7cbf8d4218e27139bc2c00aa2851d07e14a20c553b4432017aa37e4dd0270940",
+    "m5e/evidence/present.json": "56ba80015f2462b45048a777affffbfedd3d05f224179f37d2c29deb1b96608f",
+    "m5e/evidence/stream-present.json": "56ba80015f2462b45048a777affffbfedd3d05f224179f37d2c29deb1b96608f",
+    "m5e/evidence/created.json": "cc2c66d79b0ef0480c4c9f940e580cc07824127e47f919c5d2b654e29e16d542",
+    "m5e/evidence/started.json": "8e35879e17857c41ec5634987dff5247bbbe2a3a0bfaddefab3ea84404cf23d3",
+    "m5e/evidence/application-ready.json": "fc354883cb040949bd77a9ebdc8f6661b426d5cb10a4d6ddd20292a259574ae9",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stdout": "0508b5246c4160d2a95fb4d018e9c98543b65d9aeaff27e0d0740dd41199b036",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.stderr": "dcb34e5a271a9759d689adf3bbd3ea1eb423418615212cff42ee221b9af51a7d",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/046-public-executor-stream.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/native-invocation.json": "e138eee86d94e517d2bf34fc9521314899496aa32f56bb145cb020d32d86ae6a",
+    "m5e/evidence/failure-stages.json": "2797bec0910cdc1f2f4c31e5800f2c2873bb87c74198b820a19d5e878c7db23d",
+    "opt/m5-public-executor/evidence/core-preparation-intent.json": "9a90271c550c530880050275305aab77200cba0231c22db51a50fadcdaec37ef",
+    "opt/m5-public-executor/evidence/core-preparation-result.json": "10a8bd4da2359d101df844dbb431e1dd3b982b2ade375470ff0c90414aee5c93",
+    "opt/m5-public-executor/evidence/core-pattern-before-native.json": "010e1b0a4d4b9f433546b8885c7890e0519f34aaffc4333abe14519ae5ec3766",
+    "opt/m5-public-executor/evidence/core-pattern-after-native.json": "010e1b0a4d4b9f433546b8885c7890e0519f34aaffc4333abe14519ae5ec3766"
+  },
+  "guest_core_pattern": {
+    "uuid": "6a9a9ae7-cfd6-4fd3-8551-3717583c579a",
+    "boot_id": "366c62f5-12c5-4914-a48b-acd6711a83c2",
+    "original_core_pattern": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+    "read_back": "core\n",
+    "unchanged_through_native": true,
+    "one_write_bytes": 5,
+    "all_originals_closed": true
+  },
+  "command": {
+    "command_id": "paused-reader",
+    "command_state": "running",
+    "sequence": 3,
+    "code": "cancel_pending",
+    "message": "runtime cancellation outcome unknown",
+    "application": {
+      "sandbox_id": "smoke-sandbox",
+      "attempt_id": "smoke-attempt",
+      "incarnation": "96cb49c9e5cf89e3aa0c95dd3a2059ab71a0400ab321d869"
+    },
+    "application_reply_prefix_bytes": 500,
+    "stdout": {
+      "sequence": 125,
+      "observed_bytes": 1048582,
+      "retained_bytes": 11850,
+      "dropped_bytes": 1036732,
+      "eof": false
+    },
+    "stderr": {
+      "sequence": 124,
+      "observed_bytes": 1048576,
+      "retained_bytes": 0,
+      "dropped_bytes": 1048576
+    },
+    "observed_bytes": 2097158,
+    "verified_original_receipts": 11,
+    "public_operations": [
+      {
+        "id": "op-smoke-import",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-sandbox",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-create",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-start",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      }
+    ],
+    "last_actor_record": {
+      "index": 29,
+      "phase": "finalize-ready",
+      "checksum": "66589ff4b778c9eae82cadf8d426afbe0fdf85ad5c8b4bcb76c8d2947c591160"
+    },
+    "source_before_cancel": [
+      "start returned ok",
+      "first one-frame page checked",
+      "write_stdin sequence 2 returned ok",
+      "paused paging until Running and truncation matched both byte counts"
+    ],
+    "exact_cancel_failure_cause": null,
+    "termination_after_cancellation_verified": false,
+    "cancel_replay_verified": false,
+    "verified_terminal_spool": false,
+    "public_wait_delete_verified": false
+  },
+  "stream": null,
+  "m5_complete": false,
+  "driver_exit": 1,
+  "result_manifest_sha256": "107d7395a9c5b00e90ef4e47657eefeedca08c105633ec3ec0f598114a17eeaf",
+  "result_file_count": 12,
+  "audit_sha256": "97e2dfadaf5865bcdee32a716f5564c36d59e39f17772e76a342b2296034d40c",
+  "inputs_directory": "public-executor-stream-inputs/r3",
+  "inputs_manifest_sha256": "c9aa88d23dd6a863af09447a2602cae71e2b5784bb0c14a2bfd218f9b9826897",
+  "inputs_after_elf_sha256": "f348bb0d8aceb32588140e292d73057db5c49e5d0c5508b558e616e5bed7a4d1",
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "exclusive_lock_released": true,
+    "active_acceptance_runners": 0,
+    "samples": 7,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "swap_max": 0,
+    "pids_max": 128,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_pids_max": 32,
+    "storage_device": "259:4",
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1109434368,
+    "tasks_peak": 38,
+    "oom": 0,
+    "cgroup_record": "resource-limits/public-executor-stream/r3/readings.json",
+    "cgroup_record_sha256": "e15e6d00fc386d434125d978bc20183557dfd890a7b6fbbf446096a0cb706bc5",
+    "cgroup_manifest_sha256": "969dabaaee8e32b3d79dae6e1583f8fa5432db48797ac9c604129a8b3c14b118"
+  },
+  "closed_disk": {
+    "evidence_directory": "public-executor-stream-r3-diagnostic",
+    "manifest_sha256": "dda6cd99862b3d3b07c475d9b4646b4c975e15866bd71ec33bfa011068e93ac6",
+    "files_sha256": {
+      "guest-os-diagnostics.json": "6ffb91f04074cd6521bf5ab05a2d1123e1b5a8fa9e77f1acc744136b2ae1d79c",
+      "kern-denials.raw": "565d255634dea4af5ce48ecb5a59d41239f2b429c15591133cde3388010323ff",
+      "paused-reader-output.jsonl": "76e1705ace83272733d043e2d449f58f1dca58a2d3bafdbe00b5d26a9eaa82a8",
+      "stream-r3-cancel-disk.py": "b811087734090756e037cd0af3a558fdfe92b3be96d6354087be78aff5bf7b67"
+    },
+    "root_filesystem_uuid": "9d238549-a2c4-41a5-97de-f89c4c45ec32",
+    "command_file": {
+      "inode": 133,
+      "bytes": 16384,
+      "sha256": "76e1705ace83272733d043e2d449f58f1dca58a2d3bafdbe00b5d26a9eaa82a8",
+      "frames": [
+        {
+          "cursor": 1,
+          "sequence": 1,
+          "stream": "stdout",
+          "data_sha256": "ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b",
+          "bytes": 6
+        },
+        {
+          "cursor": 2,
+          "sequence": 2,
+          "stream": "stdout",
+          "data_sha256": "91b8a2cbb751530a6b5c71ce3c3516ca8c0ac77d0fb983546ad7861c5b0463e5",
+          "bytes": 11844
+        }
+      ]
+    },
+    "command_spool_only_file": "application/paused-reader/output.jsonl",
+    "workload_log_bytes": 1454,
+    "workload_log_sha256": "fcbcc469bcbdb5097dae2610f6d1ed29fb1a605511751283e1355e97501c8deb",
+    "matching_cancel_diagnostic": false,
+    "owner_terminal_present": false,
+    "controller_journal_tail": [
+      {
+        "index": 29,
+        "phase": "finalize-ready",
+        "sha256": "2f7b2f3661fd0e48a33749dc3a3f7d7399d94b416dded5031342678861bf477a"
+      },
+      {
+        "index": 30,
+        "phase": "actor-unknown",
+        "sha256": "49c2dfcdb23117b17560f32603bac0b5901030ff02c1dfb18744874cc413a899",
+        "reason": "actor service ended with original Attempt owners"
+      }
+    ],
+    "kernel_denial_rows": 5,
+    "specific_failed_cancel_operation_identified": false
+  }
+}

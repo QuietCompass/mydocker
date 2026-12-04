@@ -35,6 +35,11 @@ type runtimeClient interface {
 	DeleteContainer(context.Context, string, string) (v1.OperationResponse, error)
 	GetContainer(context.Context, string) (v1.ContainerResponse, error)
 	ListContainers(context.Context, string) (v1.ContainerListResponse, error)
+	ImportImage(context.Context, string, v1.ImportImageRequest) (v1.ImageResponse, error)
+	EnsureImage(context.Context, string) (v1.ImageResponse, error)
+	GetImage(context.Context, v1.GetImageRequest) (v1.ImageResponse, error)
+	ListImages(context.Context, string, int) (v1.ImageListResponse, error)
+	RemoveImage(context.Context, string, v1.RemoveImageRequest) (v1.OperationResponse, error)
 	GetOperation(context.Context, string) (v1.OperationResponse, error)
 	Events(context.Context, v1.ResumeToken, int) (v1.EventListResponse, error)
 	Logs(context.Context, string, string, v1.LogCursor, int) (v1.LogListResponse, error)
@@ -137,6 +142,8 @@ func executeCommand(ctx context.Context, apiClient runtimeClient, args []string,
 		return executeSandbox(ctx, apiClient, args[1:], explicitOperationID, stdin, idSource)
 	case "container":
 		return executeContainer(ctx, apiClient, args[1:], explicitOperationID, stdin, idSource)
+	case "image":
+		return executeImage(ctx, apiClient, args[1:], explicitOperationID, stdin, idSource)
 	case "operation":
 		return executeOperation(ctx, apiClient, args[1:])
 	case "events":
@@ -155,11 +162,132 @@ func isMutationCommand(args []string) bool {
 	}
 	switch args[0] + " " + args[1] {
 	case "sandbox create", "sandbox stop", "sandbox delete",
-		"container create", "container start", "container kill", "container delete":
+		"container create", "container start", "container kill", "container delete",
+		"image import", "image remove":
 		return true
 	default:
 		return false
 	}
+}
+
+// executeImage validates the explicit M4A acquisition, local verification, query, and removal vocabulary.
+func executeImage(ctx context.Context, apiClient runtimeClient, args []string, explicitOperationID string, stdin io.Reader, idSource func() (string, error)) commandOutcome {
+	if len(args) == 0 {
+		return commandOutcome{err: invalidArgument("image.action", "is required")}
+	}
+	switch args[0] {
+	case "import":
+		inputPath, err := parseInputAction("image import", args[1:])
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		var input v1.ImportImageRequest
+		if err := readJSONInput(inputPath, stdin, &input); err != nil {
+			return commandOutcome{err: err}
+		}
+		if err := input.Validate(); err != nil {
+			return commandOutcome{err: err}
+		}
+		operationID, err := mutationOperationID(explicitOperationID, idSource)
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		response, callErr := apiClient.ImportImage(ctx, operationID, input)
+		return commandOutcome{value: response, operationID: operationID, err: callErr}
+	case "ensure":
+		digest, err := parseSingleImageDigest("image ensure", args[1:])
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		response, callErr := apiClient.EnsureImage(ctx, digest)
+		return commandOutcome{value: response, err: callErr}
+	case "get":
+		selector, err := parseImageSelector("image get", args[1:])
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		response, callErr := apiClient.GetImage(ctx, v1.GetImageRequest(selector))
+		return commandOutcome{value: response, err: callErr}
+	case "list":
+		after, limit, err := parseImageList(args[1:])
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		response, callErr := apiClient.ListImages(ctx, after, limit)
+		return commandOutcome{value: response, err: callErr}
+	case "remove":
+		selector, err := parseImageSelector("image remove", args[1:])
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		operationID, err := mutationOperationID(explicitOperationID, idSource)
+		if err != nil {
+			return commandOutcome{err: err}
+		}
+		response, callErr := apiClient.RemoveImage(ctx, operationID, v1.RemoveImageRequest(selector))
+		return commandOutcome{value: response, operationID: operationID, err: callErr}
+	default:
+		return commandOutcome{err: invalidArgument("image.action", fmt.Sprintf("unsupported action %q", args[0]))}
+	}
+}
+
+// parseSingleImageDigest accepts exactly one canonical manifest digest argument.
+func parseSingleImageDigest(command string, args []string) (string, error) {
+	if len(args) != 1 {
+		return "", invalidArgument(command, "expected exactly one manifest digest")
+	}
+	if err := v1.ValidateImageDigest("digest", args[0]); err != nil {
+		return "", err
+	}
+	return args[0], nil
+}
+
+// parseImageSelector requires exactly one explicit immutable digest or mutable reference flag.
+func parseImageSelector(command string, args []string) (v1.RemoveImageRequest, error) {
+	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	digest := flags.String("digest", "", "immutable manifest digest")
+	reference := flags.String("reference", "", "mutable image reference")
+	if err := flags.Parse(args); err != nil || flags.NArg() != 0 {
+		if err == nil {
+			err = errors.New("unexpected positional arguments")
+		}
+		return v1.RemoveImageRequest{}, invalidArgument(command, err.Error())
+	}
+	if (*digest == "") == (*reference == "") {
+		return v1.RemoveImageRequest{}, invalidArgument("image_selector", "requires exactly one of --digest or --reference")
+	}
+	if *digest != "" {
+		if err := v1.ValidateImageDigest("digest", *digest); err != nil {
+			return v1.RemoveImageRequest{}, err
+		}
+	} else if err := v1.ValidateImageReference("reference", *reference); err != nil {
+		return v1.RemoveImageRequest{}, err
+	}
+	return v1.RemoveImageRequest{Digest: *digest, Reference: *reference}, nil
+}
+
+// parseImageList accepts deterministic digest pagination with the public API maximum.
+func parseImageList(args []string) (string, int, error) {
+	flags := flag.NewFlagSet("image list", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	after := flags.String("after", "", "exclusive manifest digest")
+	limit := flags.Int("limit", 50, "page size")
+	if err := flags.Parse(args); err != nil || flags.NArg() != 0 {
+		if err == nil {
+			err = errors.New("unexpected positional arguments")
+		}
+		return "", 0, invalidArgument("image list", err.Error())
+	}
+	if *after != "" {
+		if err := v1.ValidateImageDigest("after", *after); err != nil {
+			return "", 0, err
+		}
+	}
+	if *limit <= 0 || *limit > 100 {
+		return "", 0, invalidArgument("limit", "must be from 1 through 100")
+	}
+	return *after, *limit, nil
 }
 
 // executeSandbox validates one Sandbox action and creates an operation identity only for mutations.

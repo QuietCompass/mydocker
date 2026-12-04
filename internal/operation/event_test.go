@@ -42,11 +42,16 @@ func TestEventValidateAndSequence(t *testing.T) {
 	}
 }
 
-// TestHostLifecycleStagesRemainBounded verifies every M2/M3 host checkpoint is valid for durable operations and events.
+// TestHostLifecycleStagesRemainBounded verifies every M2/M3 host, M4A image,
+// M4B filesystem, and M4C network checkpoint is valid for durable operations and events.
 func TestHostLifecycleStagesRemainBounded(t *testing.T) {
 	stages := []Stage{
-		StageHostPreflight, StagePrepareCgroup, StagePrepareStartGate, StagePrepareStreams,
-		StageCreateProcess, StagePrepareNamespaces, StageJoinNamespaces, StagePrepareRootfs,
+		StageHostPreflight, StageImageImport, StageDigestVerification, StageLayerUnpack,
+		StagePrepareCgroup, StagePrepareStartGate, StagePrepareStreams,
+		StageCreateProcess, StagePrepareNamespaces, StageJoinNamespaces,
+		StageReserveIP, StageCreateLink, StageAttachBridge,
+		StageConfigureNetwork, StageConfigureFirewall, StageVerifyNetwork,
+		StageSnapshotPrepare, StageOverlayMount, StageBundlePrepare, StagePrepareRootfs,
 		StageAttachCgroup, StageReleaseStartGate, StageSignalProcess,
 		StageObserveProcess, StageTeardown,
 	}
@@ -58,6 +63,28 @@ func TestHostLifecycleStagesRemainBounded(t *testing.T) {
 		event.Stage = stage
 		if err := event.Validate(); err != nil {
 			t.Fatalf("Event.Validate(stage %q) error = %v", stage, err)
+		}
+	}
+}
+
+// TestNetworkLifecycleStageOrderDocumentsDependencies verifies the bounded M4C
+// spellings remain in allocation-to-readback order for engine checkpointing.
+func TestNetworkLifecycleStageOrderDocumentsDependencies(t *testing.T) {
+	stages := []Stage{
+		StageReserveIP,
+		StageCreateLink,
+		StageAttachBridge,
+		StageConfigureNetwork,
+		StageConfigureFirewall,
+		StageVerifyNetwork,
+	}
+	want := []string{"reserve_ip", "create_link", "attach_bridge", "configure_network", "configure_firewall", "verify_network"}
+	for index, stage := range stages {
+		if !stage.Valid() {
+			t.Fatalf("network stage %d (%q) is not valid", index, stage)
+		}
+		if string(stage) != want[index] {
+			t.Fatalf("network stage %d = %q, want %q", index, stage, want[index])
 		}
 	}
 }

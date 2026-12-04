@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -28,17 +29,34 @@ type stepClock struct {
 }
 
 type fakeEvaluationClient struct {
-	calls              []string
-	info               v1.InfoResponse
-	infoErr            error
-	events             []v1.Event
-	failPhase          string
-	failures           map[string]v1.ErrorCode
-	omitEventDuration  bool
-	emitPending        bool
-	omitCompletePhase  string
-	nonSuccessComplete string
-	duplicateComplete  string
+	calls                  []string
+	info                   v1.InfoResponse
+	infoErr                error
+	storageInfo            v1.StorageInfoResponse
+	storageInfoErr         error
+	events                 []v1.Event
+	failPhase              string
+	failures               map[string]v1.ErrorCode
+	omitEventDuration      bool
+	emitPending            bool
+	omitCompletePhase      string
+	nonSuccessComplete     string
+	duplicateComplete      string
+	omitImageStage         string
+	omitImageDuration      string
+	omitImageInventory     bool
+	imageAPIResult         string
+	mutateImageEvent       func(string, *v1.Event)
+	omitFilesystemStage    string
+	omitFilesystemDuration string
+	mutateFilesystemEvent  func(string, *v1.Event)
+	omitNetworkStage       string
+	omitNetworkDuration    string
+	mutateNetworkEvent     func(string, *v1.Event)
+	imageImportCalls       int
+	operationResults       map[string]string
+	sandboxRequests        []v1.CreateSandboxRequest
+	containerRequests      []v1.CreateContainerRequest
 }
 
 // Info records the evaluator's mandatory preflight read and returns an immutable fake daemon identity.
@@ -51,9 +69,118 @@ func (fake *fakeEvaluationClient) Info(context.Context) (v1.InfoResponse, error)
 		return fake.info, nil
 	}
 	modified := false
-	return v1.InfoResponse{DaemonBuild: v1.DaemonBuildIdentity{
-		Source: v1.DaemonBuildIdentitySource, GoVersion: "go-test", VCSRevision: "fake-commit", VCSModified: &modified,
+	return v1.InfoResponse{
+		DaemonBuild: v1.DaemonBuildIdentity{
+			Source: v1.DaemonBuildIdentitySource, GoVersion: "go-test", VCSRevision: "fake-commit", VCSModified: &modified,
+		},
+	}, nil
+}
+
+// StorageInfo records the M4-only provenance preflight and returns immutable fake managed-storage facts.
+func (fake *fakeEvaluationClient) StorageInfo(context.Context) (v1.StorageInfoResponse, error) {
+	fake.calls = append(fake.calls, "storage.info")
+	if fake.storageInfoErr != nil {
+		return v1.StorageInfoResponse{}, fake.storageInfoErr
+	}
+	if fake.storageInfo.ManagedStorage.Source != "" {
+		return fake.storageInfo, nil
+	}
+	return v1.StorageInfoResponse{ManagedStorage: v1.ManagedStorageIdentity{
+		Source: v1.ManagedStorageIdentitySource, Unavailable: true, UnavailableReason: v1.ManagedStorageUnavailableNotConfigured,
 	}}, nil
+}
+
+// validManagedStorageInfo returns complete path-free storage facts for baseline-gate tests.
+func validManagedStorageInfo(layoutIDs ...string) v1.StorageInfoResponse {
+	location := v1.ManagedStorageLocationIdentity{
+		Filesystem:         "ext4",
+		MountOptions:       []string{"relatime", "rw"},
+		SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+		Device: v1.ManagedStorageDeviceIdentity{
+			Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: v1.ManagedStorageModelSourceSysfs,
+		},
+	}
+	var layouts []v1.OCIManagedStorageIdentity
+	if len(layoutIDs) > 0 {
+		layouts = make([]v1.OCIManagedStorageIdentity, len(layoutIDs))
+	}
+	for index, layoutID := range layoutIDs {
+		layouts[index] = v1.OCIManagedStorageIdentity{LayoutID: layoutID, Storage: location}
+	}
+	return v1.StorageInfoResponse{
+		ManagedStorage: v1.ManagedStorageIdentity{
+			Source: v1.ManagedStorageIdentitySource, ImageRoot: &location, OCILayouts: layouts,
+		},
+	}
+}
+
+// ImportImage records one fake public M4A acquisition and emits the three
+// bounded daemon phase events before its terminal operation event.
+func (fake *fakeEvaluationClient) ImportImage(_ context.Context, operationID string, request v1.ImportImageRequest) (v1.ImageResponse, error) {
+	fake.imageImportCalls++
+	for _, stage := range []string{"persist_intent", "image_import", "digest_verification", "layer_unpack"} {
+		if fake.omitImageStage == stage {
+			continue
+		}
+		var duration *int64
+		if fake.omitImageDuration != stage && !fake.omitEventDuration {
+			measured := int64(time.Millisecond)
+			duration = &measured
+		}
+		target := v1.ResourceRef{Kind: "image", ID: request.ManifestDigest}
+		event := v1.Event{
+			Sequence: uint64(len(fake.events) + 1), OperationID: operationID, Type: "import",
+			Target: target, Resources: []v1.ResourceRef{target}, Stage: stage, Result: "pending",
+			Reason: "none", OccurredAt: time.Unix(1700000000, 0).UTC(), DurationNanoseconds: duration,
+		}
+		if fake.mutateImageEvent != nil {
+			fake.mutateImageEvent(stage, &event)
+		}
+		fake.events = append(fake.events, event)
+	}
+	err := fake.complete("image.import", operationID)
+	result := fake.operationResults[operationID]
+	if fake.imageAPIResult != "" {
+		result = fake.imageAPIResult
+	}
+	response := fakeImageResponse(request.ManifestDigest)
+	response.Operation = &v1.Operation{
+		ID: operationID, Type: "import", Target: v1.ResourceRef{Kind: "image", ID: request.ManifestDigest},
+		Fingerprint: v1.RequestFingerprint{Version: 1, SHA256: strings.Repeat("1", 64)},
+		State:       "succeeded", Stage: "complete", Result: result, Reason: "none",
+	}
+	return response, err
+}
+
+// EnsureImage records the read-only local completeness check without creating
+// an operation or daemon mutation event.
+func (fake *fakeEvaluationClient) EnsureImage(_ context.Context, digest string) (v1.ImageResponse, error) {
+	fake.calls = append(fake.calls, "image.ensure")
+	if code := fake.failures["image.ensure"]; code != "" {
+		return v1.ImageResponse{}, v1.NewError(code, "image.ensure", "injected fake image availability failure")
+	}
+	response := fakeImageResponse(digest)
+	if !fake.omitImageInventory {
+		response.Inventory = &v1.ImageInventory{
+			ContentLogicalBytes: 190, ContentUniqueBytes: 190,
+			UnpackedApparentBytes: 64, UnpackedAllocatedBytes: 4096, UnpackedInodes: 2,
+		}
+	}
+	return response, nil
+}
+
+// fakeImageResponse constructs one schema-valid single-layer Linux Image used
+// by the evaluator's public ImportImage and EnsureImage fake boundaries.
+func fakeImageResponse(digest string) v1.ImageResponse {
+	diffID := "sha256:" + strings.Repeat("e", 64)
+	return v1.ImageResponse{Image: v1.Image{
+		Digest:   digest,
+		Manifest: v1.ImageDescriptor{MediaType: "application/vnd.oci.image.manifest.v1+json", Digest: digest, Size: 100},
+		Config:   v1.ImageDescriptor{MediaType: "application/vnd.oci.image.config.v1+json", Digest: "sha256:" + strings.Repeat("c", 64), Size: 80},
+		Layers:   []v1.ImageDescriptor{{MediaType: "application/vnd.oci.image.layer.v1.tar", Digest: "sha256:" + strings.Repeat("d", 64), Size: 10}},
+		DiffIDs:  []string{diffID}, ChainID: diffID, References: []string{"evaluation.example/mydocker:test"},
+		OS: "linux", Architecture: "amd64", Availability: "available", CreatedAt: time.Unix(1, 0).UTC(),
+	}}
 }
 
 type sequentialIDs struct {
@@ -84,10 +211,64 @@ func (source *sequentialIDs) Next(prefix string) (string, error) {
 	return fmt.Sprintf("%s-%d", prefix, source.counts[prefix]), nil
 }
 
-// CreateSandbox records a fake public API call and one correlated stage event.
+// CreateSandbox records a fake public API call and emits the ordered M4C
+// setup stages only for a bridge-network request.
 func (fake *fakeEvaluationClient) CreateSandbox(_ context.Context, operationID string, request v1.CreateSandboxRequest) (v1.SandboxResponse, error) {
+	fake.sandboxRequests = append(fake.sandboxRequests, request)
+	if request.Spec.Network.Mode == v1.NetworkModeBridge {
+		for _, stage := range networkLifecycleEventStages {
+			if fake.omitNetworkStage == stage {
+				continue
+			}
+			var duration *int64
+			if fake.omitNetworkDuration != stage && !fake.omitEventDuration {
+				measured := int64(time.Millisecond)
+				duration = &measured
+			}
+			target := v1.ResourceRef{Kind: "sandbox", ID: request.SandboxID}
+			event := v1.Event{
+				Sequence: uint64(len(fake.events) + 1), OperationID: operationID, Type: "create",
+				Target: target, Resources: []v1.ResourceRef{target}, Stage: stage, Result: "pending",
+				Reason: "none", OccurredAt: time.Unix(1700000000, 0).UTC(), DurationNanoseconds: duration,
+			}
+			if fake.mutateNetworkEvent != nil {
+				fake.mutateNetworkEvent(stage, &event)
+			}
+			fake.events = append(fake.events, event)
+		}
+	}
 	err := fake.complete("sandbox.create", operationID)
-	return v1.SandboxResponse{Sandbox: v1.Sandbox{ID: request.SandboxID, Status: v1.SandboxStatus{Phase: "ready"}}}, err
+	if err != nil {
+		return v1.SandboxResponse{}, err
+	}
+	status := v1.NetworkStatus{}
+	if request.Spec.Network.Mode == v1.NetworkModeBridge {
+		status = v1.NetworkStatus{
+			Mode: v1.NetworkModeBridge, Ready: true,
+			Attachments: []v1.NetworkAttachmentStatus{{
+				NetworkID: request.Spec.Network.Attachments[0], Address: request.Spec.Network.RequestedAddress,
+				Gateway: "198.18.64.1", ControlPortMappings: append([]v1.PortMapping(nil), request.Spec.Network.ControlPortMappings...),
+				PreviewPortMappings: append([]v1.PortMapping(nil), request.Spec.Network.PreviewPortMappings...),
+				EgressAllowlist:     append([]v1.EgressEndpoint(nil), request.Spec.Network.EgressAllowlist...), Ready: true,
+			}},
+		}
+	}
+	result := fake.operationResults[operationID]
+	response := v1.SandboxResponse{
+		Sandbox: v1.Sandbox{
+			ID: request.SandboxID, Spec: request.Spec,
+			Status: v1.SandboxStatus{
+				Phase: "ready", Generation: 1, ObservedGeneration: 1, Network: status,
+				LastObservation: v1.LifecycleObservation{OperationID: operationID, EventSequence: uint64(len(fake.events)), Reason: "none"},
+			},
+		},
+		Operation: &v1.Operation{
+			ID: operationID, Type: "create", Target: v1.ResourceRef{Kind: "sandbox", ID: request.SandboxID},
+			Fingerprint: v1.RequestFingerprint{Version: 1, SHA256: strings.Repeat("1", 64)},
+			State:       "succeeded", Stage: "complete", Result: result, Reason: "none",
+		},
+	}
+	return response, nil
 }
 
 // StopSandbox records a fake public API call without changing host namespaces or cgroups.
@@ -102,10 +283,40 @@ func (fake *fakeEvaluationClient) DeleteSandbox(_ context.Context, operationID, 
 	return v1.OperationResponse{Operation: v1.Operation{ID: operationID}}, err
 }
 
-// CreateContainer records a prepared-rootfs Attempt request without starting a process.
+// CreateContainer records either public lifecycle source and emits M4B
+// filesystem stages only for an image-backed Attempt.
 func (fake *fakeEvaluationClient) CreateContainer(_ context.Context, operationID, sandboxID string, request v1.CreateContainerRequest) (v1.ContainerResponse, error) {
+	fake.containerRequests = append(fake.containerRequests, request)
+	if request.ImageDigest != "" {
+		for _, stage := range imageLifecycleEventStages {
+			if fake.omitFilesystemStage == stage {
+				continue
+			}
+			var duration *int64
+			if fake.omitFilesystemDuration != stage && !fake.omitEventDuration {
+				measured := int64(time.Millisecond)
+				duration = &measured
+			}
+			target := v1.ResourceRef{Kind: "container", ID: request.ContainerID}
+			event := v1.Event{
+				Sequence: uint64(len(fake.events) + 1), OperationID: operationID, Type: "create",
+				Target: target, Resources: []v1.ResourceRef{
+					{Kind: "sandbox", ID: sandboxID}, target, {Kind: "attempt", ID: request.AttemptID},
+				}, Stage: stage, Result: "pending",
+				Reason: "none", OccurredAt: time.Unix(1700000000, 0).UTC(), DurationNanoseconds: duration,
+			}
+			if fake.mutateFilesystemEvent != nil {
+				fake.mutateFilesystemEvent(stage, &event)
+			}
+			fake.events = append(fake.events, event)
+		}
+	}
 	err := fake.complete("container.create", operationID)
-	return v1.ContainerResponse{Container: v1.Container{ID: request.ContainerID, SandboxID: sandboxID, AttemptID: request.AttemptID, Status: v1.ContainerStatus{Phase: "created"}}}, err
+	return v1.ContainerResponse{Container: v1.Container{
+		ID: request.ContainerID, SandboxID: sandboxID, AttemptID: request.AttemptID,
+		Spec:   v1.ContainerSpec{Process: request.Process, ImageDigest: request.ImageDigest, RootFS: request.RootFS},
+		Status: v1.ContainerStatus{Phase: "created"},
+	}}, err
 }
 
 // StartContainer records a fake gate release while spawning no child process.
@@ -152,6 +363,9 @@ func (fake *fakeEvaluationClient) complete(phase, operationID string) error {
 	parts := strings.Split(phase, ".")
 	operationType := parts[len(parts)-1]
 	result := "succeeded"
+	if phase == "image.import" && fake.imageImportCalls > 1 {
+		result = "noop"
+	}
 	var err error
 	failureCode := fake.failures[phase]
 	if phase == fake.failPhase && failureCode == "" {
@@ -164,6 +378,10 @@ func (fake *fakeEvaluationClient) complete(phase, operationID string) error {
 	if fake.nonSuccessComplete == phase {
 		result = "failed"
 	}
+	if fake.operationResults == nil {
+		fake.operationResults = make(map[string]string)
+	}
+	fake.operationResults[operationID] = result
 	var duration *int64
 	if !fake.omitEventDuration {
 		measured := int64(time.Millisecond)
@@ -184,16 +402,41 @@ func (fake *fakeEvaluationClient) complete(phase, operationID string) error {
 	if fake.omitCompletePhase == phase {
 		return err
 	}
+	target := v1.ResourceRef{Kind: strings.Split(phase, ".")[0], ID: "fake-target"}
+	resources := []v1.ResourceRef{target}
+	if phase == "image.import" || phase == "container.create" || phase == "sandbox.create" {
+		for index := len(fake.events) - 1; index >= 0; index-- {
+			if fake.events[index].OperationID == operationID {
+				target = fake.events[index].Target
+				resources = append([]v1.ResourceRef(nil), fake.events[index].Resources...)
+				break
+			}
+		}
+	}
+	reason := "none"
+	if result == "failed" {
+		reason = "precondition"
+	}
 	completeEvent := v1.Event{
 		Sequence:            uint64(len(fake.events) + 1),
 		OperationID:         operationID,
 		Type:                operationType,
-		Target:              v1.ResourceRef{Kind: strings.Split(phase, ".")[0], ID: "fake-target"},
+		Target:              target,
+		Resources:           resources,
 		Stage:               "complete",
 		Result:              result,
-		Reason:              "fake",
+		Reason:              reason,
 		OccurredAt:          time.Unix(1700000000, 0).UTC(),
 		DurationNanoseconds: duration,
+	}
+	if phase == "image.import" && fake.mutateImageEvent != nil {
+		fake.mutateImageEvent("complete", &completeEvent)
+	}
+	if phase == "container.create" && fake.mutateFilesystemEvent != nil {
+		fake.mutateFilesystemEvent("complete", &completeEvent)
+	}
+	if phase == "sandbox.create" && fake.mutateNetworkEvent != nil {
+		fake.mutateNetworkEvent("complete", &completeEvent)
 	}
 	fake.events = append(fake.events, completeEvent)
 	if fake.duplicateComplete == phase {
@@ -239,16 +482,131 @@ func validScenario(classification string, samples int) scenario {
 	return input
 }
 
+// validImageImportScenario returns a deterministic schema-v2 M4A scenario
+// whose digest is only test input and is never presented as measured output.
+func validImageImportScenario(classification string, samples int) scenario {
+	cacheState := imageCacheCold
+	warmupAttempts := 0
+	warmup := "none"
+	if classification == "warm" {
+		cacheState = imageCacheWarm
+		warmupAttempts = 1
+		warmup = "one-complete-image-import-before-formal-samples"
+	}
+	return scenario{
+		SchemaVersion: imageScenarioVersion, Kind: imageImportScenarioKind,
+		Name: "oci-image-import", Version: "v1", Classification: classification,
+		Samples: samples, WarmupAttempts: warmupAttempts, Concurrency: 1,
+		ImageImport: &imageImportScenario{
+			LayoutID: "evaluation-layout", ManifestDigest: "sha256:" + strings.Repeat("a", 64),
+			Reference: "evaluation.example/mydocker:test",
+		},
+		Environment: scenarioEnvironment{
+			ID: "fake-linux-host", Labels: map[string]string{"purpose": "unit-test", "privilege": "none"},
+			Cache: scenarioCacheState{
+				Content: cacheState, UnpackedChain: cacheState, Snapshot: imageImportSnapshot,
+				PageCache: "dropped-verified", ImmutableLayers: cacheState,
+			},
+			Noise: "none", Warmup: warmup,
+		},
+	}
+}
+
+// validImageLifecycleScenario returns a deterministic schema-v3 M4B workload
+// whose explicit cache vocabulary requires a fresh snapshot for every Attempt.
+func validImageLifecycleScenario(classification string, samples int) scenario {
+	warmupAttempts := 0
+	warmup := "none"
+	pageCache := imageLifecyclePageCold
+	if classification == "warm" {
+		warmupAttempts = 1
+		warmup = "one-complete-image-attempt-before-formal-samples"
+		pageCache = imageLifecyclePageWarm
+	}
+	return scenario{
+		SchemaVersion: imageLifecycleVersion, Kind: imageLifecycleScenarioKind,
+		Name: "oci-image-lifecycle", Version: "v1", Classification: classification,
+		Samples: samples, WarmupAttempts: warmupAttempts, Concurrency: 1,
+		ImageDigest: "sha256:" + strings.Repeat("a", 64),
+		Sandbox: v1.SandboxSpec{
+			Network: v1.NetworkIntent{Mode: "loopback"}, Resources: v1.Resources{},
+		},
+		Process: v1.ProcessSpec{Argv: []string{"/bin/sleep", "30"}},
+		KillPolicy: v1.TerminationPolicy{
+			Signal: "SIGTERM", GracePeriodNanoseconds: int64(time.Second), EscalationSignal: "SIGKILL",
+		},
+		Environment: scenarioEnvironment{
+			ID: "fake-linux-host", Labels: map[string]string{"purpose": "unit-test", "privilege": "none"},
+			Cache: scenarioCacheState{
+				Content: imageLifecycleContent, UnpackedChain: imageLifecycleContent,
+				Snapshot: imageLifecycleSnapshot, PageCache: pageCache, ImmutableLayers: imageLifecycleContent,
+			},
+			Noise: "none", Warmup: warmup,
+		},
+	}
+}
+
+// validNetworkLifecycleScenario returns a deterministic schema-v5 M4C
+// prepared-rootfs workload with distinct control, preview, and egress policy.
+func validNetworkLifecycleScenario(classification string, samples int) scenario {
+	warmupAttempts := 0
+	warmup := "none"
+	if classification == "warm" {
+		warmupAttempts = 1
+		warmup = networkLifecycleWarmup
+	}
+	return scenario{
+		SchemaVersion: networkLifecycleVersion, Kind: networkLifecycleScenarioKind,
+		Name: "network-lifecycle-bridge", Version: "v1", Classification: classification,
+		Samples: samples, WarmupAttempts: warmupAttempts, Concurrency: 1,
+		RootFS: "prepared-rootfs-baseline-v1",
+		Sandbox: v1.SandboxSpec{
+			Network: v1.NetworkIntent{
+				Mode: v1.NetworkModeBridge, Attachments: []string{"network-blue"}, RequestedAddress: "198.18.64.10",
+				ControlPortMappings: []v1.PortMapping{{Protocol: "tcp", HostAddress: "127.0.0.1", HostPort: 18080, ContainerPort: 8080}},
+				PreviewPortMappings: []v1.PortMapping{{Protocol: "tcp", HostAddress: "127.0.0.1", HostPort: 18081, ContainerPort: 8081}},
+				EgressAllowlist:     []v1.EgressEndpoint{{IPv4Address: "192.0.2.53", Protocol: "udp", Port: 53}},
+			},
+			Resources: v1.Resources{},
+		},
+		Process: v1.ProcessSpec{Argv: []string{"/bin/sleep", "30"}},
+		KillPolicy: v1.TerminationPolicy{
+			Signal: "SIGTERM", GracePeriodNanoseconds: int64(time.Second), EscalationSignal: "SIGKILL",
+		},
+		Environment: scenarioEnvironment{
+			ID: "fake-linux-host", Labels: map[string]string{
+				"purpose": "unit-test", "privilege": "rootful-disposable-vm", "result_kind": "raw-debug-evidence",
+			},
+			Cache: scenarioCacheState{
+				Content: networkLifecycleContent, UnpackedChain: networkLifecycleContent,
+				Snapshot: preparedRootfsSnapshot, PageCache: networkLifecyclePageCache,
+				ImmutableLayers: networkLifecycleContent,
+			},
+			Noise: "none", Warmup: warmup,
+		},
+	}
+}
+
 // fakeRecordedEnvironment returns complete deterministic evidence without reading procfs or executing host inspection commands.
 func fakeRecordedEnvironment(input scenario, _ string, clock wallClock) recordedEnvironment {
 	startedAt := clock.Now()
+	filesystemProfile := "prepared-rootfs"
+	networkMode := input.Sandbox.Network.Mode
+	if input.Kind == imageImportScenarioKind {
+		filesystemProfile = "oci-image-import"
+		networkMode = "not-applicable"
+	} else if input.Kind == imageLifecycleScenarioKind {
+		filesystemProfile = "oci-image-lifecycle-overlay"
+	} else if input.Kind == networkLifecycleScenarioKind {
+		filesystemProfile = "prepared-rootfs-network-lifecycle"
+	}
 	return recordedEnvironment{
 		ID:                    input.Environment.ID,
 		Labels:                cloneLabels(input.Environment.Labels),
 		GOOS:                  "linux",
 		GOARCH:                "amd64",
-		FilesystemProfile:     "prepared-rootfs",
-		NetworkMode:           input.Sandbox.Network.Mode,
+		FilesystemProfile:     filesystemProfile,
+		NetworkMode:           networkMode,
 		ScenarioTag:           formatScenarioLabel(input),
 		EvaluatorBuildCommit:  "fake-commit",
 		EvaluatorBuild:        buildEnvironment{GoVersion: "go-test", MainModule: "mydocker", MainVersion: "devel", MainChecksum: unknownEvidence, BuildMode: "test", Compiler: "gc", CGOEnabled: "0", BuildTags: unknownEvidence, RaceEnabled: unknownEvidence, Profiling: "disabled", VCS: "git", VCSRevision: "fake-commit", VCSTime: "fake-time", VCSModified: "false"},
@@ -271,7 +629,7 @@ func fakeRecordedEnvironment(input scenario, _ string, clock wallClock) recorded
 // encodeScenario serializes a typed test scenario for the same strict loader used by the command.
 func encodeScenario(t *testing.T, input scenario) string {
 	t.Helper()
-	payload, err := json.Marshal(input)
+	payload, err := marshalScenarioDocument(input)
 	if err != nil {
 		t.Fatalf("marshal scenario: %v", err)
 	}
@@ -327,6 +685,72 @@ func TestEvaluatorReadsDaemonInfoBeforeLifecycleSideEffects(t *testing.T) {
 	}
 	if !reflect.DeepEqual(fake.calls, []string{"info"}) {
 		t.Fatalf("calls = %#v, want only the read-only info preflight", fake.calls)
+	}
+}
+
+// TestM3DoesNotQueryStorageInfo verifies the legacy prepared-rootfs evaluator contract remains independent of the additive M4 endpoint.
+func TestM3DoesNotQueryStorageInfo(t *testing.T) {
+	fake := &fakeEvaluationClient{storageInfoErr: v1.NewError(v1.CodeUnavailable, "storage_info", "must not be called")}
+	status, _, stderr := runFakeScenario(t, validScenario("cold", 1), fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	for _, call := range fake.calls {
+		if call == "storage.info" {
+			t.Fatalf("M3 unexpectedly queried storage info: calls=%#v", fake.calls)
+		}
+	}
+}
+
+// TestM4StorageInfoFailurePrecedesOutputCreation verifies missing or invalid provenance cannot publish a file or start lifecycle work.
+func TestM4StorageInfoFailurePrecedesOutputCreation(t *testing.T) {
+	scenarios := []struct {
+		name  string
+		input scenario
+	}{
+		{name: "image import", input: validImageImportScenario("cold", 1)},
+		{name: "image lifecycle", input: validImageLifecycleScenario("cold", 1)},
+	}
+	storageFailures := []struct {
+		name       string
+		configure  func(*fakeEvaluationClient)
+		wantStatus int
+	}{
+		{name: "missing endpoint", configure: func(fake *fakeEvaluationClient) {
+			fake.storageInfoErr = v1.NewError(v1.CodeUnavailable, "storage_info", "endpoint is unavailable")
+		}, wantStatus: v1.ExitStatus(v1.CodeUnavailable)},
+		{name: "invalid response", configure: func(fake *fakeEvaluationClient) {
+			fake.storageInfo = v1.StorageInfoResponse{ManagedStorage: v1.ManagedStorageIdentity{Source: "operator_claim"}}
+		}, wantStatus: v1.ExitStatus(v1.CodeInternal)},
+	}
+	for _, scenarioTest := range scenarios {
+		for _, failureTest := range storageFailures {
+			t.Run(scenarioTest.name+"/"+failureTest.name, func(t *testing.T) {
+				fake := &fakeEvaluationClient{}
+				failureTest.configure(fake)
+				outputPath := filepath.Join(t.TempDir(), "evidence.jsonl")
+				ids := &sequentialIDs{}
+				var stdout bytes.Buffer
+				var stderr bytes.Buffer
+				status := run(context.Background(), []string{
+					"--scenario", "-", "--experiment-id", "experiment-one", "--output", outputPath,
+				}, strings.NewReader(encodeScenario(t, scenarioTest.input)), &stdout, &stderr,
+					func(client.Config) (evaluationClient, error) { return fake, nil }, ids.Next,
+					&fakeClock{now: time.Unix(1700000000, 0).UTC()}, fakeRecordedEnvironment)
+				if status != failureTest.wantStatus {
+					t.Fatalf("status = %d, want %d; stderr = %s", status, failureTest.wantStatus, stderr.String())
+				}
+				if !reflect.DeepEqual(fake.calls, []string{"info", "storage.info"}) || fake.imageImportCalls != 0 || len(fake.containerRequests) != 0 {
+					t.Fatalf("preflight failure calls/effects = %#v imports=%d containers=%d", fake.calls, fake.imageImportCalls, len(fake.containerRequests))
+				}
+				if _, err := os.Stat(outputPath); !errors.Is(err, os.ErrNotExist) {
+					t.Fatalf("output was created before storage preflight completed: err=%v", err)
+				}
+				if stdout.Len() != 0 {
+					t.Fatalf("preflight failure wrote stdout: %q", stdout.String())
+				}
+			})
+		}
 	}
 }
 
@@ -432,6 +856,11 @@ func TestScenarioEnvironmentPlaceholderGateCoversAllDeclaredEvidence(t *testing.
 	warm.Environment.Warmup = "one-complete-unmeasured-attempt-before-formal-samples"
 	if scenarioEnvironmentHasPlaceholder(warm) {
 		t.Fatal("explicit one-attempt warmup vocabulary was classified as a placeholder")
+	}
+	network := validNetworkLifecycleScenario("cold", 1)
+	network.Sandbox.Network.Attachments[0] = "replace-with-network-id"
+	if !scenarioEnvironmentHasPlaceholder(network) {
+		t.Fatal("unresolved M4C network ID was accepted as baseline evidence")
 	}
 }
 
@@ -767,6 +1196,9 @@ func TestSuccessfulRunEndsWithV2Summary(t *testing.T) {
 		if record.SchemaVersion != rawRecordSchemaVersion || record.Scenario.DigestSHA256 != wantDigest {
 			t.Fatalf("raw v2 provenance = %#v", record)
 		}
+		if record.ImageInput != nil || record.ImageInventory != nil || record.NetworkInput != nil || record.NetworkStatus != nil || record.Environment.ManagedStorage != nil {
+			t.Fatalf("raw v2 record leaked additive M4 fields: %#v", record)
+		}
 		if record.RecordType == "run_summary" {
 			summaryCount++
 		}
@@ -784,6 +1216,16 @@ func TestSuccessfulRunEndsWithV2Summary(t *testing.T) {
 	}
 	if summary.BaselineEligible || summary.EvidenceQuality != "debug" || !reflect.DeepEqual(summary.IneligibilityReasons, []string{"scenario_environment_placeholder"}) {
 		t.Fatalf("summary baseline classification = %#v", summary)
+	}
+}
+
+// TestManagedStorageRawVersionsReserveLegacySchemas verifies provenance evidence uses new versions without redefining raw-v3/raw-v4.
+func TestManagedStorageRawVersionsReserveLegacySchemas(t *testing.T) {
+	if legacyImageRawVersion != 3 || legacyImageLifecycleRawVersion != 4 || imageRawSchemaVersion != 5 || imageLifecycleRawVersion != 6 {
+		t.Fatalf("raw schema allocation = legacy %d/%d, current %d/%d", legacyImageRawVersion, legacyImageLifecycleRawVersion, imageRawSchemaVersion, imageLifecycleRawVersion)
+	}
+	if filesystemRawSchemaVersion != 7 || networkLifecycleRawVersion != 8 {
+		t.Fatalf("additive raw schema allocation = filesystem %d, network %d", filesystemRawSchemaVersion, networkLifecycleRawVersion)
 	}
 }
 
@@ -992,6 +1434,115 @@ func TestStrictScenarioRejectsUnknownFields(t *testing.T) {
 	}
 }
 
+// TestScenarioVersionsRejectCrossSchemaFieldsAtDecodeTime verifies null and
+// zero-valued fields cannot cross the closed M3/M4A/M4B top-level schema boundary
+// and then disappear from the canonical scenario digest.
+func TestScenarioVersionsRejectCrossSchemaFieldsAtDecodeTime(t *testing.T) {
+	prepared := strings.TrimSuffix(encodeScenario(t, validScenario("cold", 1)), "}")
+	image := strings.TrimSuffix(encodeScenario(t, validImageImportScenario("cold", 1)), "}")
+	lifecycle := strings.TrimSuffix(encodeScenario(t, validImageLifecycleScenario("cold", 1)), "}")
+	network := strings.TrimSuffix(encodeScenario(t, validNetworkLifecycleScenario("cold", 1)), "}")
+	tests := []struct {
+		name    string
+		payload string
+	}{
+		{name: "v1 null image payload", payload: prepared + `,"image_import":null}`},
+		{name: "v1 empty image discriminator", payload: prepared + `,"kind":""}`},
+		{name: "v1 empty image digest", payload: prepared + `,"image_digest":""}`},
+		{name: "v2 null rootfs", payload: image + `,"rootfs":null}`},
+		{name: "v2 empty rootfs", payload: image + `,"rootfs":""}`},
+		{name: "v2 empty sandbox", payload: image + `,"sandbox":{}}`},
+		{name: "v2 empty process", payload: image + `,"process":{}}`},
+		{name: "v2 empty kill policy", payload: image + `,"kill_policy":{}}`},
+		{name: "v3 empty rootfs", payload: lifecycle + `,"rootfs":""}`},
+		{name: "v3 null image import", payload: lifecycle + `,"image_import":null}`},
+		{name: "v5 empty image digest", payload: network + `,"image_digest":""}`},
+		{name: "v5 null image import", payload: network + `,"image_import":null}`},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := loadScenario("-", strings.NewReader(test.payload)); err == nil {
+				t.Fatal("closed scenario schema accepted a cross-version field")
+			}
+		})
+	}
+}
+
+// TestImageImportTemplatesRenderIntoValidClosedScenarios verifies both shipped
+// operator templates still become executable schema-v2 inputs after every
+// explicitly documented placeholder is replaced.
+func TestImageImportTemplatesRenderIntoValidClosedScenarios(t *testing.T) {
+	for _, test := range []struct {
+		name           string
+		classification string
+	}{
+		{name: "oci-image-import-cold.template.json", classification: "cold"},
+		{name: "oci-image-import-warm.template.json", classification: "warm"},
+	} {
+		t.Run(test.classification, func(t *testing.T) {
+			payload, err := os.ReadFile(filepath.Join("..", "..", "scenarios", test.name))
+			if err != nil {
+				t.Fatalf("ReadFile(%s) error = %v", test.name, err)
+			}
+			rendered := strings.ReplaceAll(string(payload), "replace-with-daemon-layout-id", "fixture-layout")
+			rendered = strings.ReplaceAll(rendered, "replace-with-sha256-manifest-digest", "sha256:"+strings.Repeat("a", 64))
+			rendered = strings.ReplaceAll(rendered, "evaluation.example/mydocker:replace-before-run", "evaluation.example/mydocker:test")
+			rendered = strings.ReplaceAll(rendered, "replace-with-environment-id", "disposable-linux-vm")
+			rendered = strings.ReplaceAll(rendered, "replace-before-run", "rootful-disposable-vm")
+			loaded, err := loadScenario("-", strings.NewReader(rendered))
+			if err != nil {
+				t.Fatalf("loadScenario(rendered %s) error = %v", test.name, err)
+			}
+			if err := loaded.Validate(); err != nil {
+				t.Fatalf("Validate(rendered %s) error = %v", test.name, err)
+			}
+			if loaded.SchemaVersion != imageScenarioVersion || loaded.Kind != imageImportScenarioKind || loaded.Classification != test.classification {
+				t.Fatalf("rendered template identity = %#v", loaded)
+			}
+		})
+	}
+}
+
+// TestImageLifecycleTemplatesRenderIntoValidClosedScenarios verifies both
+// checked-in M4B templates become executable only after their explicit digest
+// and environment placeholders are resolved by an operator.
+func TestImageLifecycleTemplatesRenderIntoValidClosedScenarios(t *testing.T) {
+	for _, test := range []struct {
+		name           string
+		classification string
+	}{
+		{name: "oci-image-lifecycle-cold.template.json", classification: "cold"},
+		{name: "oci-image-lifecycle-warm.template.json", classification: "warm"},
+	} {
+		t.Run(test.classification, func(t *testing.T) {
+			payload, err := os.ReadFile(filepath.Join("..", "..", "scenarios", test.name))
+			if err != nil {
+				t.Fatalf("ReadFile(%s) error = %v", test.name, err)
+			}
+			template, err := loadScenario("-", strings.NewReader(string(payload)))
+			if err != nil {
+				t.Fatalf("loadScenario(template %s) error = %v", test.name, err)
+			}
+			if err := template.Validate(); err == nil {
+				t.Fatal("unresolved manifest digest placeholder unexpectedly became executable or baseline-eligible")
+			}
+			rendered := strings.ReplaceAll(string(payload), "replace-with-sha256-manifest-digest", "sha256:"+strings.Repeat("a", 64))
+			rendered = strings.ReplaceAll(rendered, "replace-with-environment-id", "disposable-linux-vm")
+			rendered = strings.ReplaceAll(rendered, "replace-before-run", "rootful-disposable-vm")
+			loaded, err := loadScenario("-", strings.NewReader(rendered))
+			if err != nil {
+				t.Fatalf("loadScenario(rendered %s) error = %v", test.name, err)
+			}
+			if err := loaded.Validate(); err != nil {
+				t.Fatalf("Validate(rendered %s) error = %v", test.name, err)
+			}
+			if loaded.SchemaVersion != imageLifecycleVersion || loaded.Kind != imageLifecycleScenarioKind || loaded.Classification != test.classification {
+				t.Fatalf("rendered M4B template identity = %#v", loaded)
+			}
+		})
+	}
+}
+
 // TestStrictScenarioRejectsAmbiguousDocuments verifies scenario evidence cannot
 // be reinterpreted through duplicate keys, case aliases, lossy UTF-8, or a second value.
 func TestStrictScenarioRejectsAmbiguousDocuments(t *testing.T) {
@@ -1048,6 +1599,900 @@ func TestRandomIdentitySatisfiesPublicContract(t *testing.T) {
 	}
 	if err := v1.ValidateResourceID("sandbox_id", first); err != nil {
 		t.Fatalf("generated resource identity: %v", err)
+	}
+}
+
+// TestImageImportScenarioRecordsPublicLatencyAndDaemonStages verifies the M4A
+// runner uses only public image APIs and retains the pinned input and all three
+// duration-bearing daemon phases in provenance-bearing raw-v5 evidence.
+func TestImageImportScenarioRecordsPublicLatencyAndDaemonStages(t *testing.T) {
+	input := validImageImportScenario("cold", 1)
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	wantCalls := []string{"info", "storage.info", "events", "image.import", "image.ensure", "events", "events"}
+	if !reflect.DeepEqual(fake.calls, wantCalls) {
+		t.Fatalf("calls = %#v, want public M4A sequence %#v", fake.calls, wantCalls)
+	}
+	callerPhases := make(map[string]bool)
+	stagePhases := make(map[string]bool)
+	inventoryRecorded := false
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.SchemaVersion != imageRawSchemaVersion || record.ImageInput == nil {
+			t.Fatalf("M4A raw provenance = %#v", record)
+		}
+		if record.ImageInput.ManifestDigest != input.ImageImport.ManifestDigest || record.ImageInput.LayoutID != input.ImageImport.LayoutID {
+			t.Fatalf("M4A input evidence = %#v", record.ImageInput)
+		}
+		if record.Environment.FilesystemProfile != "oci-image-import" || record.Environment.NetworkMode != "not-applicable" || record.Environment.Cache.Content != imageCacheCold || record.Environment.Cache.UnpackedChain != imageCacheCold {
+			t.Fatalf("M4A environment inventory = %#v", record.Environment)
+		}
+		if record.RecordType == "caller_span" && (record.Phase == "image_import_api_latency" || record.Phase == "image_ensure_api_latency") {
+			callerPhases[record.Phase] = record.DurationNanoseconds != nil && record.Success != nil && *record.Success
+		}
+		if record.RecordType == "stage_event" && (record.Phase == "image_import" || record.Phase == "digest_verification" || record.Phase == "layer_unpack") {
+			stagePhases[record.Phase] = record.Event != nil && record.Event.DurationNanoseconds != nil
+		}
+		if record.RecordType == "image_inventory" {
+			inventoryRecorded = record.ImageInventory != nil && record.ImageInventory.ContentLogicalBytes == 190 &&
+				record.ImageInventory.ContentUniqueBytes == 190 && record.ImageInventory.ContentDedupRatio == 0 &&
+				record.ImageInventory.UnpackedInodes == 2 && record.ImageInventory.ContentByteBasis == "compressed-descriptor-bytes" &&
+				record.ImageInventory.UnpackedScope == "final-chain-unique-inodes"
+		}
+	}
+	if !reflect.DeepEqual(callerPhases, map[string]bool{"image_import_api_latency": true, "image_ensure_api_latency": true}) {
+		t.Fatalf("caller metric evidence = %#v", callerPhases)
+	}
+	if !reflect.DeepEqual(stagePhases, map[string]bool{"image_import": true, "digest_verification": true, "layer_unpack": true}) {
+		t.Fatalf("daemon stage evidence = %#v", stagePhases)
+	}
+	if !inventoryRecorded {
+		t.Fatal("M4A run omitted authoritative image inventory evidence")
+	}
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.ExpectedOperations != 1 || last.Summary.CompletedOperations != 1 || last.Summary.FormalSamples != 1 {
+		t.Fatalf("M4A summary = %#v", last)
+	}
+	if last.Summary.BaselineEligible || last.Summary.EvidenceQuality != "debug" || !reflect.DeepEqual(last.Summary.IneligibilityReasons, []string{"managed_storage_environment_unavailable"}) {
+		t.Fatalf("M4A managed-storage baseline gate = %#v", last.Summary)
+	}
+}
+
+// TestImageImportBaselineRequiresTheSelectedLayoutProvenance verifies M4A unlocks only when StorageInfo covers both image-root and its opaque source ID.
+func TestImageImportBaselineRequiresTheSelectedLayoutProvenance(t *testing.T) {
+	input := validImageImportScenario("cold", 1)
+	for _, test := range []struct {
+		name        string
+		storageInfo v1.StorageInfoResponse
+		eligible    bool
+		wantReason  []string
+	}{
+		{name: "matching layout", storageInfo: validManagedStorageInfo(input.ImageImport.LayoutID), eligible: true},
+		{name: "different layout", storageInfo: validManagedStorageInfo("different-layout"), wantReason: []string{"managed_storage_environment_unavailable"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fake := &fakeEvaluationClient{storageInfo: test.storageInfo}
+			status, stdout, stderr := runFakeScenario(t, input, fake)
+			if status != 0 {
+				t.Fatalf("status = %d, stderr = %s", status, stderr)
+			}
+			records := decodeRecords(t, stdout)
+			for _, record := range records {
+				if record.Environment.ManagedStorage == nil || !reflect.DeepEqual(*record.Environment.ManagedStorage, test.storageInfo.ManagedStorage) {
+					t.Fatalf("raw record changed managed storage facts: got=%#v want=%#v", record.Environment.ManagedStorage, test.storageInfo.ManagedStorage)
+				}
+			}
+			summary := records[len(records)-1].Summary
+			if summary == nil || summary.BaselineEligible != test.eligible || !reflect.DeepEqual(summary.IneligibilityReasons, test.wantReason) {
+				t.Fatalf("M4A storage gate summary = %#v", summary)
+			}
+		})
+	}
+}
+
+// TestWarmImageImportRunsOneWarmupBeforeAFormalNoop verifies warm M4A evidence
+// retains the unmeasured import while requiring the formal operation to make no
+// durable Image/reference change.
+func TestWarmImageImportRunsOneWarmupBeforeAFormalNoop(t *testing.T) {
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, validImageImportScenario("warm", 1), fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	wantCalls := []string{
+		"info", "storage.info", "events",
+		"image.import", "image.ensure", "events",
+		"image.import", "image.ensure", "events", "events",
+	}
+	if !reflect.DeepEqual(fake.calls, wantCalls) {
+		t.Fatalf("warm image calls = %#v, want %#v", fake.calls, wantCalls)
+	}
+	completeResults := make(map[string]string)
+	inventories := make(map[string]int)
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.RecordType == "stage_event" && record.Phase == "complete" && record.Event != nil {
+			completeResults[record.Classification] = record.Event.Result
+		}
+		if record.RecordType == "image_inventory" {
+			inventories[record.Classification]++
+		}
+	}
+	if !reflect.DeepEqual(completeResults, map[string]string{"warmup": "succeeded", "warm": "noop"}) {
+		t.Fatalf("warmup/formal terminal results = %#v", completeResults)
+	}
+	if !reflect.DeepEqual(inventories, map[string]int{"warmup": 1, "warm": 1}) {
+		t.Fatalf("warmup/formal inventory records = %#v", inventories)
+	}
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.ExpectedOperations != 2 || last.Summary.CompletedOperations != 2 || last.Summary.FormalSamples != 1 {
+		t.Fatalf("warm M4A summary = %#v", last)
+	}
+}
+
+// TestWarmImageImportRejectsAStateChangingFormalSample verifies a warmup may
+// publish missing metadata, but the following formal import must be a no-op.
+func TestWarmImageImportRejectsAStateChangingFormalSample(t *testing.T) {
+	fake := &fakeEvaluationClient{imageAPIResult: "succeeded"}
+	fake.mutateImageEvent = func(stage string, event *v1.Event) {
+		if stage == "complete" {
+			event.Result = "succeeded"
+			event.Reason = "none"
+		}
+	}
+	status, stdout, stderr := runFakeScenario(t, validImageImportScenario("warm", 1), fake)
+	if status != v1.ExitStatus(v1.CodeFailedPrecondition) {
+		t.Fatalf("status = %d, want failed_precondition; stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.Summary == nil || last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.FormalSamples != 0 || last.Success == nil || *last.Success {
+		t.Fatalf("state-changing warm formal summary = %#v", last)
+	}
+}
+
+// TestImageImportEvidenceRejectsMissingOrderedStage verifies a successful API
+// result cannot qualify when one required daemon phase is absent.
+func TestImageImportEvidenceRejectsMissingOrderedStage(t *testing.T) {
+	fake := &fakeEvaluationClient{omitImageStage: "digest_verification"}
+	status, stdout, stderr := runFakeScenario(t, validImageImportScenario("cold", 1), fake)
+	if status == 0 {
+		t.Fatalf("missing stage unexpectedly succeeded; stderr = %s", stderr)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success {
+		t.Fatalf("missing ordered-stage summary = %#v", last)
+	}
+}
+
+// TestImageImportEvidenceRejectsWrongEventContracts verifies event type,
+// target, ordering, result, and API-result binding are all checked before an
+// M4A daemon duration can qualify as evidence.
+func TestImageImportEvidenceRejectsWrongEventContracts(t *testing.T) {
+	differentDigest := "sha256:" + strings.Repeat("b", 64)
+	tests := []struct {
+		name   string
+		mutate func(string, *v1.Event)
+	}{
+		{
+			name: "operation type",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "image_import" {
+					event.Type = "remove"
+				}
+			},
+		},
+		{
+			name: "manifest target",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "image_import" {
+					event.Target.ID = differentDigest
+					event.Resources = []v1.ResourceRef{event.Target}
+				}
+			},
+		},
+		{
+			name: "ordered phase",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "digest_verification" {
+					event.Stage = "layer_unpack"
+				}
+			},
+		},
+		{
+			name: "nonterminal result",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "image_import" {
+					event.Result = "noop"
+				}
+			},
+		},
+		{
+			name: "API terminal result",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "complete" {
+					event.Result = "noop"
+					event.Reason = "none"
+				}
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fake := &fakeEvaluationClient{mutateImageEvent: test.mutate}
+			status, stdout, stderr := runFakeScenario(t, validImageImportScenario("cold", 1), fake)
+			if status != v1.ExitStatus(v1.CodeInternal) {
+				t.Fatalf("status = %d, want internal evidence conflict; stderr = %s", status, stderr)
+			}
+			records := decodeRecords(t, stdout)
+			last := records[len(records)-1]
+			if last.Summary == nil || !last.Summary.LifecycleSuccess || last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success {
+				t.Fatalf("invalid image event summary = %#v", last)
+			}
+		})
+	}
+}
+
+// TestImageImportRejectsMissingInventory verifies a successful import is not a
+// complete sample unless the read-only EnsureImage result supplies validated,
+// path-free storage accounting.
+func TestImageImportRejectsMissingInventory(t *testing.T) {
+	fake := &fakeEvaluationClient{omitImageInventory: true}
+	status, stdout, stderr := runFakeScenario(t, validImageImportScenario("cold", 1), fake)
+	if status != v1.ExitStatus(v1.CodeInternal) {
+		t.Fatalf("status = %d, want internal inventory failure; stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.RecordType == "image_inventory" {
+			t.Fatalf("missing EnsureImage inventory produced a raw inventory record: %#v", record)
+		}
+	}
+	last := records[len(records)-1]
+	if last.Summary == nil || last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.FormalSamples != 0 || last.Success == nil || *last.Success {
+		t.Fatalf("missing inventory summary = %#v", last)
+	}
+}
+
+// TestImageImportEvidenceRejectsMissingStageDuration verifies a successful API
+// response cannot become complete benchmark evidence when one daemon phase has
+// no same-process monotonic duration.
+func TestImageImportEvidenceRejectsMissingStageDuration(t *testing.T) {
+	fake := &fakeEvaluationClient{omitImageDuration: "layer_unpack"}
+	status, stdout, stderr := runFakeScenario(t, validImageImportScenario("cold", 1), fake)
+	if status != v1.ExitStatus(v1.CodeUnavailable) {
+		t.Fatalf("status = %d, want unavailable stage evidence; stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.SchemaVersion != imageRawSchemaVersion || last.Summary == nil || !last.Summary.LifecycleSuccess || last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success {
+		t.Fatalf("missing M4A stage-duration summary = %#v", last)
+	}
+}
+
+// TestImageImportScenarioValidationBindsCacheState verifies cold and warm
+// classifications cannot silently contradict content/unpacked preconditions.
+func TestImageImportScenarioValidationBindsCacheState(t *testing.T) {
+	if err := validImageImportScenario("cold", 1).Validate(); err != nil {
+		t.Fatalf("valid cold image scenario: %v", err)
+	}
+	if err := validImageImportScenario("warm", 1).Validate(); err != nil {
+		t.Fatalf("valid warm image scenario: %v", err)
+	}
+	wrongCache := validImageImportScenario("cold", 1)
+	wrongCache.Environment.Cache.Content = imageCacheWarm
+	if err := wrongCache.Validate(); err == nil {
+		t.Fatal("cold image scenario accepted warm content evidence")
+	}
+	multipleCold := validImageImportScenario("cold", 2)
+	if err := multipleCold.Validate(); err == nil {
+		t.Fatal("cold image scenario accepted repeated samples in one mutated storage root")
+	}
+	mutableSelection := validImageImportScenario("cold", 1)
+	mutableSelection.ImageImport.ManifestDigest = ""
+	if err := mutableSelection.Validate(); err == nil {
+		t.Fatal("image scenario accepted a mutable layout-default selection")
+	}
+}
+
+// TestImageScenarioDigestBindsManifest verifies changing only the selected OCI
+// manifest changes the canonical scenario identity attached to every raw line.
+func TestImageScenarioDigestBindsManifest(t *testing.T) {
+	first := validImageImportScenario("cold", 1)
+	second := first
+	copyInput := *first.ImageImport
+	copyInput.ManifestDigest = "sha256:" + strings.Repeat("b", 64)
+	second.ImageImport = &copyInput
+	firstDigest, err := canonicalScenarioDigest(first)
+	if err != nil {
+		t.Fatalf("digest first image scenario: %v", err)
+	}
+	secondDigest, err := canonicalScenarioDigest(second)
+	if err != nil {
+		t.Fatalf("digest second image scenario: %v", err)
+	}
+	if firstDigest == secondDigest {
+		t.Fatal("manifest digest change did not change canonical scenario identity")
+	}
+}
+
+// TestImageLifecycleScenarioUsesPublicImageCreateAndRawV6Stages verifies one
+// cold M4B run sends image_digest without rootfs and preserves all filesystem
+// stage durations under the provenance-bearing raw-v6 schema.
+func TestImageLifecycleScenarioUsesPublicImageCreateAndRawV6Stages(t *testing.T) {
+	input := validImageLifecycleScenario("cold", 1)
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	if len(fake.containerRequests) != 1 {
+		t.Fatalf("CreateContainer requests = %d, want 1", len(fake.containerRequests))
+	}
+	if strings.Contains(stdout, `"layout_id"`) {
+		t.Fatal("M4B raw-v6 evidence invented an image-import layout source")
+	}
+	request := fake.containerRequests[0]
+	if request.ImageDigest != input.ImageDigest || request.RootFS != "" || request.AttemptID == "" {
+		t.Fatalf("image-backed public request = %#v", request)
+	}
+	wantDigest, err := canonicalScenarioDigest(input)
+	if err != nil {
+		t.Fatalf("canonicalScenarioDigest: %v", err)
+	}
+	stages := make(map[string]bool)
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.SchemaVersion != imageLifecycleRawVersion || record.Scenario.DigestSHA256 != wantDigest {
+			t.Fatalf("M4B raw provenance = %#v", record)
+		}
+		if record.ImageInput == nil || record.ImageInput.ManifestDigest != input.ImageDigest || record.ImageInput.LayoutID != "" {
+			t.Fatalf("M4B immutable image evidence = %#v", record.ImageInput)
+		}
+		if record.Environment.FilesystemProfile != "oci-image-lifecycle-overlay" || record.Environment.NetworkMode != "loopback" {
+			t.Fatalf("M4B environment profile = %#v", record.Environment)
+		}
+		if record.RecordType == "stage_event" {
+			for _, stage := range imageLifecycleEventStages {
+				if record.Phase == stage {
+					stages[stage] = record.Event != nil && record.Event.DurationNanoseconds != nil
+				}
+			}
+		}
+	}
+	if !reflect.DeepEqual(stages, map[string]bool{
+		"snapshot_prepare": true, "overlay_mount": true, "bundle_prepare": true,
+	}) {
+		t.Fatalf("M4B filesystem stage evidence = %#v", stages)
+	}
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.FormalSamples != 1 {
+		t.Fatalf("M4B summary = %#v", last)
+	}
+	if last.Summary.BaselineEligible || !reflect.DeepEqual(last.Summary.IneligibilityReasons, []string{"managed_storage_environment_unavailable"}) {
+		t.Fatalf("M4B managed-storage baseline gate = %#v", last.Summary)
+	}
+}
+
+// TestImageLifecycleBaselineRequiresImageRootProvenance verifies M4B does not require a layout once the immutable image is already managed.
+func TestImageLifecycleBaselineRequiresImageRootProvenance(t *testing.T) {
+	input := validImageLifecycleScenario("cold", 1)
+	storageInfo := validManagedStorageInfo()
+	fake := &fakeEvaluationClient{storageInfo: storageInfo}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.Environment.ManagedStorage == nil || !reflect.DeepEqual(*record.Environment.ManagedStorage, storageInfo.ManagedStorage) {
+			t.Fatalf("raw record changed M4B managed storage facts: got=%#v want=%#v", record.Environment.ManagedStorage, storageInfo.ManagedStorage)
+		}
+	}
+	summary := records[len(records)-1].Summary
+	if summary == nil || !summary.BaselineEligible || summary.EvidenceQuality != "baseline" || len(summary.IneligibilityReasons) != 0 {
+		t.Fatalf("M4B storage gate summary = %#v", summary)
+	}
+}
+
+// TestWarmImageLifecycleCreatesFreshAttemptPerSample verifies warm reuse is
+// limited to the stable Sandbox and declared immutable/page caches: both the
+// warmup and formal execution receive distinct Container and Attempt IDs.
+func TestWarmImageLifecycleCreatesFreshAttemptPerSample(t *testing.T) {
+	input := validImageLifecycleScenario("warm", 1)
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	if len(fake.containerRequests) != 2 {
+		t.Fatalf("warm CreateContainer requests = %d, want warmup plus formal", len(fake.containerRequests))
+	}
+	first := fake.containerRequests[0]
+	second := fake.containerRequests[1]
+	if first.ContainerID == second.ContainerID || first.AttemptID == second.AttemptID {
+		t.Fatalf("warm image lifecycle reused mutable Attempt identity: first=%#v second=%#v", first, second)
+	}
+	for _, request := range fake.containerRequests {
+		if request.ImageDigest != input.ImageDigest || request.RootFS != "" {
+			t.Fatalf("warm image request changed immutable source: %#v", request)
+		}
+	}
+	stageCounts := make(map[string]map[string]int)
+	for _, record := range decodeRecords(t, stdout) {
+		if record.RecordType != "stage_event" {
+			continue
+		}
+		for _, stage := range imageLifecycleEventStages {
+			if record.Phase == stage {
+				if stageCounts[record.Classification] == nil {
+					stageCounts[record.Classification] = make(map[string]int)
+				}
+				stageCounts[record.Classification][stage]++
+			}
+		}
+	}
+	wantStages := map[string]map[string]int{
+		"warmup": {"snapshot_prepare": 1, "overlay_mount": 1, "bundle_prepare": 1},
+		"warm":   {"snapshot_prepare": 1, "overlay_mount": 1, "bundle_prepare": 1},
+	}
+	if !reflect.DeepEqual(stageCounts, wantStages) {
+		t.Fatalf("per-Attempt M4B stages = %#v, want %#v", stageCounts, wantStages)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.FormalSamples != 1 || last.Summary.ExpectedOperations != 11 {
+		t.Fatalf("warm M4B summary = %#v", last)
+	}
+}
+
+// TestImageLifecycleEvidenceRejectsMissingFilesystemStage verifies a public
+// create success cannot qualify when the daemon omits one required M4B phase.
+func TestImageLifecycleEvidenceRejectsMissingFilesystemStage(t *testing.T) {
+	fake := &fakeEvaluationClient{omitFilesystemStage: "bundle_prepare"}
+	status, stdout, stderr := runFakeScenario(t, validImageLifecycleScenario("cold", 1), fake)
+	if status != v1.ExitStatus(v1.CodeUnavailable) {
+		t.Fatalf("status = %d, want unavailable; stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success {
+		t.Fatalf("missing M4B stage summary = %#v", last)
+	}
+}
+
+// TestImageLifecycleEvidenceRejectsMissingFilesystemDuration verifies a stage
+// without daemon same-process timing remains unavailable rather than zero.
+func TestImageLifecycleEvidenceRejectsMissingFilesystemDuration(t *testing.T) {
+	fake := &fakeEvaluationClient{omitFilesystemDuration: "bundle_prepare"}
+	status, stdout, stderr := runFakeScenario(t, validImageLifecycleScenario("cold", 1), fake)
+	if status != v1.ExitStatus(v1.CodeUnavailable) {
+		t.Fatalf("status = %d, want unavailable; stderr = %s", status, stderr)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.SchemaVersion != imageLifecycleRawVersion || last.Summary == nil || last.Summary.EventEvidenceComplete {
+		t.Fatalf("missing M4B duration summary = %#v", last)
+	}
+}
+
+// TestImageLifecycleEvidenceRejectsWrongFilesystemContracts verifies stage
+// target, Attempt identity, order, and pending-result semantics remain bound
+// to the public Container create operation.
+func TestImageLifecycleEvidenceRejectsWrongFilesystemContracts(t *testing.T) {
+	tests := []struct {
+		name   string
+		mutate func(string, *v1.Event)
+	}{
+		{
+			name: "container target",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "snapshot_prepare" {
+					event.Target.ID = "different-container"
+					event.Resources[1] = event.Target
+				}
+			},
+		},
+		{
+			name: "attempt identity",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "snapshot_prepare" {
+					event.Resources[2].ID = "different-attempt"
+				}
+			},
+		},
+		{
+			name: "stage order",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "overlay_mount" {
+					event.Stage = "bundle_prepare"
+				}
+			},
+		},
+		{
+			name: "stage result",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "snapshot_prepare" {
+					event.Result = "noop"
+				}
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fake := &fakeEvaluationClient{mutateFilesystemEvent: test.mutate}
+			status, stdout, stderr := runFakeScenario(t, validImageLifecycleScenario("cold", 1), fake)
+			if status != v1.ExitStatus(v1.CodeInternal) {
+				t.Fatalf("status = %d, want internal evidence conflict; stderr = %s", status, stderr)
+			}
+			records := decodeRecords(t, stdout)
+			last := records[len(records)-1]
+			if last.Summary == nil || !last.Summary.LifecycleSuccess || last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success {
+				t.Fatalf("invalid M4B event summary = %#v", last)
+			}
+		})
+	}
+}
+
+// TestImageLifecycleScenarioValidationClosesCacheSemantics verifies v3 binds
+// executable, kill, immutable-cache, snapshot, and page-cache declarations.
+func TestImageLifecycleScenarioValidationClosesCacheSemantics(t *testing.T) {
+	if err := validImageLifecycleScenario("cold", 1).Validate(); err != nil {
+		t.Fatalf("valid cold image lifecycle: %v", err)
+	}
+	if err := validImageLifecycleScenario("warm", 2).Validate(); err != nil {
+		t.Fatalf("valid warm image lifecycle: %v", err)
+	}
+	tests := []struct {
+		name   string
+		mutate func(*scenario)
+	}{
+		{name: "rootfs", mutate: func(input *scenario) { input.RootFS = "forbidden" }},
+		{name: "mutable digest", mutate: func(input *scenario) { input.ImageDigest = "latest" }},
+		{name: "missing executable", mutate: func(input *scenario) { input.Process.Argv = nil }},
+		{name: "missing kill policy", mutate: func(input *scenario) { input.KillPolicy = v1.TerminationPolicy{} }},
+		{name: "content absent", mutate: func(input *scenario) { input.Environment.Cache.Content = imageCacheCold }},
+		{name: "snapshot reused", mutate: func(input *scenario) { input.Environment.Cache.Snapshot = "present-reused" }},
+		{name: "warm page cache", mutate: func(input *scenario) { input.Environment.Cache.PageCache = imageLifecyclePageWarm }},
+		{name: "multiple cold samples", mutate: func(input *scenario) { input.Samples = 2 }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			input := validImageLifecycleScenario("cold", 1)
+			test.mutate(&input)
+			if err := input.Validate(); err == nil {
+				t.Fatal("closed M4B scenario accepted contradictory input")
+			}
+		})
+	}
+}
+
+// TestImageLifecycleScenarioDigestBindsManifest verifies changing only the
+// M4B manifest digest changes the canonical scenario identity.
+func TestImageLifecycleScenarioDigestBindsManifest(t *testing.T) {
+	first := validImageLifecycleScenario("cold", 1)
+	second := first
+	second.ImageDigest = "sha256:" + strings.Repeat("b", 64)
+	firstDigest, err := canonicalScenarioDigest(first)
+	if err != nil {
+		t.Fatalf("digest first lifecycle scenario: %v", err)
+	}
+	secondDigest, err := canonicalScenarioDigest(second)
+	if err != nil {
+		t.Fatalf("digest second lifecycle scenario: %v", err)
+	}
+	if firstDigest == secondDigest {
+		t.Fatal("M4B manifest digest change did not change canonical scenario identity")
+	}
+}
+
+// TestNetworkLifecycleScenarioUsesPublicBridgeAndRawV8Stages verifies one cold
+// M4C run preserves its immutable public intent, six setup stages, environment,
+// scenario digest, and summary without querying private managed storage.
+func TestNetworkLifecycleScenarioUsesPublicBridgeAndRawV8Stages(t *testing.T) {
+	input := validNetworkLifecycleScenario("cold", 1)
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	if len(fake.sandboxRequests) != 1 || !reflect.DeepEqual(fake.sandboxRequests[0].Spec.Network, input.Sandbox.Network) {
+		t.Fatalf("public bridge request = %#v, want %#v", fake.sandboxRequests, input.Sandbox.Network)
+	}
+	for _, call := range fake.calls {
+		if call == "storage.info" {
+			t.Fatalf("prepared-rootfs network lifecycle unexpectedly queried managed image storage: calls=%#v", fake.calls)
+		}
+	}
+	wantDigest, err := canonicalScenarioDigest(input)
+	if err != nil {
+		t.Fatalf("canonicalScenarioDigest: %v", err)
+	}
+	stages := make(map[string]bool)
+	networkObservation := false
+	records := decodeRecords(t, stdout)
+	for _, record := range records {
+		if record.SchemaVersion != networkLifecycleRawVersion || record.Scenario.DigestSHA256 != wantDigest {
+			t.Fatalf("M4C raw provenance = %#v", record)
+		}
+		if record.NetworkInput == nil || !reflect.DeepEqual(*record.NetworkInput, input.Sandbox.Network) || record.ImageInput != nil {
+			t.Fatalf("M4C immutable network input = %#v", record.NetworkInput)
+		}
+		if record.Environment.FilesystemProfile != "prepared-rootfs-network-lifecycle" || record.Environment.NetworkMode != v1.NetworkModeBridge ||
+			record.Environment.ScenarioTag != "prepared-rootfs+bridge-network/cold" || record.Environment.EvaluatorBuildCommit == "" {
+			t.Fatalf("M4C environment metadata = %#v", record.Environment)
+		}
+		if record.RecordType == "stage_event" {
+			for _, stage := range networkLifecycleEventStages {
+				if record.Phase == stage {
+					stages[stage] = record.Event != nil && record.Event.DurationNanoseconds != nil
+				}
+			}
+		}
+		if record.RecordType == "network_observation" {
+			networkObservation = record.NetworkStatus != nil && record.NetworkStatus.Ready &&
+				len(record.NetworkStatus.Attachments) == 1 && record.NetworkStatus.Attachments[0].Address == "198.18.64.10" &&
+				record.OperationID != "" && record.Success != nil && *record.Success
+		}
+	}
+	wantStages := map[string]bool{
+		"reserve_ip": true, "create_link": true, "attach_bridge": true,
+		"configure_network": true, "configure_firewall": true, "verify_network": true,
+	}
+	if !reflect.DeepEqual(stages, wantStages) || !networkObservation {
+		t.Fatalf("M4C network stage/Ready evidence = %#v/%v, want %#v/true", stages, networkObservation, wantStages)
+	}
+	last := records[len(records)-1]
+	if last.Summary == nil || !last.Summary.LifecycleSuccess || !last.Summary.EventEvidenceComplete || last.Summary.FormalSamples != 1 ||
+		last.Summary.BaselineEligible || !reflect.DeepEqual(last.Summary.IneligibilityReasons, []string{"scenario_declares_debug_evidence"}) {
+		t.Fatalf("M4C summary = %#v", last)
+	}
+}
+
+// TestWarmNetworkLifecycleKeepsSetupOutsideAttemptBoundary verifies warm M4C
+// evidence creates one stable Sandbox, records setup at index -1, and gives
+// warmup/formal Attempts fresh identities under the existing warm boundary.
+func TestWarmNetworkLifecycleKeepsSetupOutsideAttemptBoundary(t *testing.T) {
+	input := validNetworkLifecycleScenario("warm", 1)
+	fake := &fakeEvaluationClient{}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != 0 {
+		t.Fatalf("status = %d, stderr = %s", status, stderr)
+	}
+	if len(fake.sandboxRequests) != 1 || len(fake.containerRequests) != 2 {
+		t.Fatalf("warm M4C resources = sandboxes:%d containers:%d, want 1/2", len(fake.sandboxRequests), len(fake.containerRequests))
+	}
+	if fake.containerRequests[0].ContainerID == fake.containerRequests[1].ContainerID || fake.containerRequests[0].AttemptID == fake.containerRequests[1].AttemptID {
+		t.Fatalf("warm M4C reused mutable Attempt identity: %#v", fake.containerRequests)
+	}
+	networkStages := 0
+	formalBoundary := false
+	for _, record := range decodeRecords(t, stdout) {
+		if record.RecordType == "stage_event" {
+			for _, stage := range networkLifecycleEventStages {
+				if record.Phase == stage {
+					networkStages++
+					if record.Classification != "warm" || record.SampleIndex != -1 {
+						t.Fatalf("warm network setup leaked into an Attempt sample: %#v", record)
+					}
+				}
+			}
+		}
+		if record.RecordType == "caller_span" && record.Phase == "warm.create_container_to_running" && record.Classification == "warm" && record.SampleIndex == 0 {
+			formalBoundary = len(record.OperationIDs) == 2 && record.DurationNanoseconds != nil
+		}
+	}
+	if networkStages != len(networkLifecycleEventStages) || !formalBoundary {
+		t.Fatalf("warm M4C network stages/formal boundary = %d/%v", networkStages, formalBoundary)
+	}
+}
+
+// TestNetworkLifecycleEvidenceRejectsMissingStageOrDuration verifies successful
+// lifecycle calls remain separately visible when M4C event evidence is incomplete.
+func TestNetworkLifecycleEvidenceRejectsMissingStageOrDuration(t *testing.T) {
+	tests := []struct {
+		name      string
+		configure func(*fakeEvaluationClient)
+	}{
+		{name: "missing stage", configure: func(fake *fakeEvaluationClient) { fake.omitNetworkStage = "configure_firewall" }},
+		{name: "missing duration", configure: func(fake *fakeEvaluationClient) { fake.omitNetworkDuration = "configure_firewall" }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fake := &fakeEvaluationClient{}
+			test.configure(fake)
+			status, stdout, stderr := runFakeScenario(t, validNetworkLifecycleScenario("cold", 1), fake)
+			if status != v1.ExitStatus(v1.CodeUnavailable) {
+				t.Fatalf("status = %d, want unavailable; stderr = %s", status, stderr)
+			}
+			records := decodeRecords(t, stdout)
+			last := records[len(records)-1]
+			if last.SchemaVersion != networkLifecycleRawVersion || last.Summary == nil || !last.Summary.LifecycleSuccess ||
+				last.Summary.EventEvidenceComplete || last.Success == nil || *last.Success || last.Error == nil || last.Error.Code != v1.CodeUnavailable {
+				t.Fatalf("incomplete M4C evidence summary = %#v", last)
+			}
+		})
+	}
+}
+
+// TestNetworkLifecycleEvidenceRejectsIdentityAndOrderConflicts verifies M4C
+// raw evidence cannot be rebound to another Sandbox or reordered after capture.
+func TestNetworkLifecycleEvidenceRejectsIdentityAndOrderConflicts(t *testing.T) {
+	tests := []struct {
+		name   string
+		mutate func(string, *v1.Event)
+	}{
+		{
+			name: "sandbox target",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "reserve_ip" {
+					event.Target.ID = "different-sandbox"
+					event.Resources[0] = event.Target
+				}
+			},
+		},
+		{
+			name: "stage order",
+			mutate: func(stage string, event *v1.Event) {
+				if stage == "create_link" {
+					event.Stage = "attach_bridge"
+				}
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fake := &fakeEvaluationClient{mutateNetworkEvent: test.mutate}
+			status, stdout, stderr := runFakeScenario(t, validNetworkLifecycleScenario("cold", 1), fake)
+			if status != v1.ExitStatus(v1.CodeInternal) {
+				t.Fatalf("status = %d, want internal evidence conflict; stderr = %s", status, stderr)
+			}
+			last := decodeRecords(t, stdout)
+			summary := last[len(last)-1]
+			if summary.Summary == nil || !summary.Summary.LifecycleSuccess || summary.Summary.EventEvidenceComplete || summary.Error == nil || summary.Error.Code != v1.CodeInternal {
+				t.Fatalf("conflicting M4C evidence summary = %#v", summary)
+			}
+		})
+	}
+}
+
+// TestNetworkLifecycleFailureRetainsRawV8Metadata verifies a failed public
+// bridge create still seals its scenario, build/environment, policy, and typed
+// failure without counting a formal sample.
+func TestNetworkLifecycleFailureRetainsRawV8Metadata(t *testing.T) {
+	input := validNetworkLifecycleScenario("cold", 1)
+	fake := &fakeEvaluationClient{failPhase: "sandbox.create"}
+	status, stdout, stderr := runFakeScenario(t, input, fake)
+	if status != v1.ExitStatus(v1.CodeFailedPrecondition) {
+		t.Fatalf("status = %d, want failed precondition; stderr = %s", status, stderr)
+	}
+	wantDigest, err := canonicalScenarioDigest(input)
+	if err != nil {
+		t.Fatalf("canonicalScenarioDigest: %v", err)
+	}
+	records := decodeRecords(t, stdout)
+	last := records[len(records)-1]
+	if last.SchemaVersion != networkLifecycleRawVersion || last.Scenario.DigestSHA256 != wantDigest || last.NetworkInput == nil ||
+		last.Environment.EvaluatorBuildCommit == "" || last.Error == nil || last.Error.Code != v1.CodeFailedPrecondition ||
+		last.Summary == nil || last.Summary.LifecycleSuccess || last.Summary.FormalSamples != 0 || last.Success == nil || *last.Success {
+		t.Fatalf("failed M4C raw metadata = %#v", last)
+	}
+}
+
+// TestNetworkLifecycleScenarioValidationClosesBridgeAndCacheSemantics verifies
+// schema-v5 is the only evaluator contract that accepts bridge and that its
+// prepared-rootfs/cache declarations cannot masquerade as image evidence.
+func TestNetworkLifecycleScenarioValidationClosesBridgeAndCacheSemantics(t *testing.T) {
+	if err := validNetworkLifecycleScenario("cold", 1).Validate(); err != nil {
+		t.Fatalf("valid cold network lifecycle: %v", err)
+	}
+	if err := validNetworkLifecycleScenario("warm", 2).Validate(); err != nil {
+		t.Fatalf("valid warm network lifecycle: %v", err)
+	}
+	defaultDeny := validNetworkLifecycleScenario("cold", 1)
+	defaultDeny.Sandbox.Network.EgressAllowlist = nil
+	if err := defaultDeny.Validate(); err != nil {
+		t.Fatalf("explicit empty default-deny egress policy: %v", err)
+	}
+	legacy := validScenario("cold", 1)
+	legacy.Sandbox.Network = validNetworkLifecycleScenario("cold", 1).Sandbox.Network
+	if err := legacy.Validate(); err == nil {
+		t.Fatal("schema-v1 accepted bridge networking")
+	}
+	image := validImageLifecycleScenario("cold", 1)
+	image.Sandbox.Network = validNetworkLifecycleScenario("cold", 1).Sandbox.Network
+	if err := image.Validate(); err == nil {
+		t.Fatal("schema-v3 accepted bridge networking")
+	}
+	tests := []struct {
+		name   string
+		mutate func(*scenario)
+	}{
+		{name: "loopback", mutate: func(input *scenario) { input.Sandbox.Network = v1.NetworkIntent{Mode: v1.NetworkModeLoopback} }},
+		{name: "dynamic address", mutate: func(input *scenario) { input.Sandbox.Network.RequestedAddress = "" }},
+		{name: "image digest", mutate: func(input *scenario) { input.ImageDigest = "sha256:" + strings.Repeat("a", 64) }},
+		{name: "snapshot claim", mutate: func(input *scenario) { input.Environment.Cache.Snapshot = imageLifecycleSnapshot }},
+		{name: "page cache claim", mutate: func(input *scenario) { input.Environment.Cache.PageCache = imageLifecyclePageCold }},
+		{name: "cold warmup", mutate: func(input *scenario) { input.WarmupAttempts = 1 }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			input := validNetworkLifecycleScenario("cold", 1)
+			test.mutate(&input)
+			if err := input.Validate(); err == nil {
+				t.Fatal("closed M4C scenario accepted contradictory input")
+			}
+		})
+	}
+}
+
+// TestNetworkLifecycleScenarioDigestBindsPublicPolicy verifies address,
+// publication roles, and egress authorization cannot change without producing
+// a different canonical scenario identity.
+func TestNetworkLifecycleScenarioDigestBindsPublicPolicy(t *testing.T) {
+	first := validNetworkLifecycleScenario("cold", 1)
+	second := first
+	second.Sandbox = first.Sandbox
+	second.Sandbox.Network = first.Sandbox.Network
+	second.Sandbox.Network.RequestedAddress = "198.18.64.11"
+	firstDigest, err := canonicalScenarioDigest(first)
+	if err != nil {
+		t.Fatalf("digest first network scenario: %v", err)
+	}
+	secondDigest, err := canonicalScenarioDigest(second)
+	if err != nil {
+		t.Fatalf("digest second network scenario: %v", err)
+	}
+	if firstDigest == secondDigest {
+		t.Fatal("M4C requested-address change did not change canonical scenario identity")
+	}
+}
+
+// TestNetworkLifecycleTemplatesRenderIntoValidClosedScenarios verifies the
+// checked-in M4C templates require operator-supplied environment and network
+// identities before they become executable inputs.
+func TestNetworkLifecycleTemplatesRenderIntoValidClosedScenarios(t *testing.T) {
+	for _, test := range []struct {
+		name           string
+		classification string
+	}{
+		{name: "network-lifecycle-bridge-cold.template.json", classification: "cold"},
+		{name: "network-lifecycle-bridge-warm.template.json", classification: "warm"},
+	} {
+		t.Run(test.classification, func(t *testing.T) {
+			payload, err := os.ReadFile(filepath.Join("..", "..", "scenarios", test.name))
+			if err != nil {
+				t.Fatalf("ReadFile(%s) error = %v", test.name, err)
+			}
+			template, err := loadScenario("-", strings.NewReader(string(payload)))
+			if err != nil {
+				t.Fatalf("loadScenario(template %s) error = %v", test.name, err)
+			}
+			if err := template.Validate(); err == nil {
+				t.Fatal("unresolved network placeholders unexpectedly became executable")
+			}
+			rendered := strings.ReplaceAll(string(payload), "replace-with-network-id", "network-blue")
+			rendered = strings.ReplaceAll(rendered, "replace-with-sandbox-ip", "198.18.64.10")
+			rendered = strings.ReplaceAll(rendered, "replace-with-control-host-ip", "127.0.0.1")
+			rendered = strings.ReplaceAll(rendered, "replace-with-preview-host-ip", "127.0.0.1")
+			rendered = strings.ReplaceAll(rendered, "replace-with-egress-ip", "192.0.2.53")
+			rendered = strings.ReplaceAll(rendered, "replace-with-environment-id", "disposable-linux-vm")
+			rendered = strings.ReplaceAll(rendered, "replace-before-run", "verified-before-run")
+			loaded, err := loadScenario("-", strings.NewReader(rendered))
+			if err != nil {
+				t.Fatalf("loadScenario(rendered %s) error = %v", test.name, err)
+			}
+			if err := loaded.Validate(); err != nil {
+				t.Fatalf("Validate(rendered %s) error = %v", test.name, err)
+			}
+			if loaded.SchemaVersion != networkLifecycleVersion || loaded.Kind != networkLifecycleScenarioKind || loaded.Classification != test.classification {
+				t.Fatalf("rendered M4C template identity = %#v", loaded)
+			}
+		})
 	}
 }
 

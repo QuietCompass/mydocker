@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "49069a99-9636-451a-920a-f2a2c81a4adf",
+    "candidate": "4bc3e36c405cb937b8d98609917aacdbc4d95b86",
+    "gate": "public-executor-stream-v1",
+    "last_stage": "command-stream",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "ebc9f0ad-532b-4028-8826-3b9295860eb7"
+  },
+  "native_exit": 1,
+  "driver_exit": 1,
+  "results_directory": "public-executor-stream/r1",
+  "result_manifest_sha256": "c01124791fcbc0f6861eac27f6bc018a6967853aa09959959ad7928a62406814",
+  "result_file_count": 12,
+  "archive_sha256": "feb8df7afd6f59fd43e9765ad6f680120dccf72a30647a356c704c8186b1e02e",
+  "audit_sha256": "a581bf14b1a6d51fd9df39c817aa860466dd3f35b695a73a4242f15e82488d1e",
+  "guest_json_evidence": [
+    "application-ready.json",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "present.json",
+    "result.json",
+    "sandbox.json",
+    "started.json",
+    "stream-present.json",
+    "stream-state.json"
+  ],
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "exclusive_lock_released": true,
+    "samples": 7,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "swap_max": 0,
+    "pids_max": 128,
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1107759104,
+    "tasks_peak": 43,
+    "oom": 0,
+    "cgroup_record": "resource-limits/public-executor-stream/r1/readings.json",
+    "cgroup_record_sha256": "8b15065abdf782f6431b37c9463f775bbff4413910e83badd88af3523b517480"
+  },
+  "m5_complete": false,
+  "stream": null,
+  "command_stream": {
+    "original_attempt_running": true,
+    "adopted_resources_present": 11,
+    "application_owner": {
+      "sandbox_id": "smoke-sandbox",
+      "attempt_id": "smoke-attempt",
+      "incarnation": "1a389535b033b1b67e86ea1fbb1f3316cd42f05e0de4abc8"
+    },
+    "first_command": "paused-reader",
+    "response_code": "start_unknown",
+    "diagnostic": "tree requires observed non-pipe core_pattern",
+    "observed_pattern_bytes_archived": false,
+    "slow_consumer_exercised": false,
+    "source_stdout": "opt/m5-public-executor/evidence/046-public-executor-stream.stdout",
+    "source_stdout_sha256": "56bd7769dd12ee0961c07eb06e5ce476e00167c4125d68e25058f5839935a406"
+  }
+}

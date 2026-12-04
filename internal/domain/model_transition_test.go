@@ -9,7 +9,7 @@ import (
 
 // TestSandboxAggregateTransitions verifies explicit confirmation, immutable generation, and atomic current references.
 func TestSandboxAggregateTransitions(t *testing.T) {
-	sandbox, err := NewSandbox("sandbox-transition", SandboxSpec{Network: NetworkIntent{Mode: "isolated"}})
+	sandbox, err := NewSandbox("sandbox-transition", SandboxSpec{Network: NetworkIntent{Mode: NetworkModeNone}})
 	if err != nil {
 		t.Fatalf("NewSandbox() error = %v", err)
 	}

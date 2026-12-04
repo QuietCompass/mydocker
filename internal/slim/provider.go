@@ -13,6 +13,7 @@ import (
 	"mydocker/internal/isolation"
 	"mydocker/internal/ownership"
 	providerapi "mydocker/internal/provider"
+	"mydocker/internal/rootfsview"
 	"mydocker/internal/shim"
 )
 
@@ -133,7 +134,8 @@ func (provider *IsolationProvider) EnsureKeeperProcess(ctx context.Context, requ
 	})
 }
 
-// EnsureInitProcess launches or rediscovers one closed-gate PID1 wrapper without starting the workload child.
+// EnsureInitProcess binds the explicit view and image identity when launching
+// or rediscovering a closed-gate PID1; it never starts the workload child.
 func (provider *IsolationProvider) EnsureInitProcess(ctx context.Context, request providerapi.InitProcessRequest) (ownership.Receipt, error) {
 	if err := request.Validate(); err != nil {
 		return ownership.Receipt{}, err
@@ -156,9 +158,12 @@ func (provider *IsolationProvider) EnsureInitProcess(ctx context.Context, reques
 		return ownership.Receipt{}, err
 	}
 	process, err := provider.launcher.EnsureInit(ctx, InitLaunch{
-		Owner: request.Owner, SandboxID: request.SandboxID, AttemptID: request.AttemptID,
+		IO: request.IO.Clone(), Owner: request.Owner, SandboxID: request.SandboxID, AttemptID: request.AttemptID,
 		Cgroup: request.Cgroup, Gate: request.Gate, Streams: request.Streams,
 		SandboxNamespaces: sandboxNamespaces, Process: request.Process.Clone(), Paths: paths,
+		WallTimeLimitMilliseconds: request.Clone().WallTimeLimitMilliseconds,
+		OutputSpoolLimitBytes:     request.Clone().OutputSpoolLimitBytes,
+		RootfsView:                request.RootfsView.Clone(), ImageDigest: request.ImageDigest, Workspace: request.Workspace.Clone(),
 	})
 	if err != nil {
 		return ownership.Receipt{}, err
@@ -275,6 +280,29 @@ func (provider *IsolationProvider) InspectNamespace(ctx context.Context, request
 	return provider.inspectLauncher(ctx, request.Receipt, reference)
 }
 
+// WithNetworkNamespace delegates one short-lived namespace descriptor action
+// only when the configured launcher implements the optional strong-FD boundary.
+// The callback must not retain or close the descriptor.
+func (provider *IsolationProvider) WithNetworkNamespace(ctx context.Context, request providerapi.OwnedReceiptRequest, action func(context.Context, int, string) error) error {
+	if action == nil {
+		return errors.New("network namespace action must not be nil")
+	}
+	if err := request.ValidateFor(ownership.ProviderLinux, ownership.KindNetworkNamespace); err != nil {
+		return err
+	}
+	reference, err := provider.resolver.resolve(request.Receipt)
+	if err != nil {
+		return err
+	}
+	launcher, ok := provider.launcher.(interface {
+		WithNetworkNamespace(context.Context, ResourceReference, func(context.Context, int, string) error) error
+	})
+	if !ok {
+		return errors.New("configured isolation launcher does not expose verified network namespace descriptors")
+	}
+	return launcher.WithNetworkNamespace(ctx, reference, action)
+}
+
 // RemoveNamespace closes launcher ownership of one exact namespace and proves verified absence.
 func (provider *IsolationProvider) RemoveNamespace(ctx context.Context, request providerapi.OwnedReceiptRequest) (providerapi.CleanupObservation, error) {
 	if _, err := provider.InspectNamespace(ctx, request); err != nil {
@@ -287,12 +315,26 @@ func (provider *IsolationProvider) RemoveNamespace(ctx context.Context, request 
 	return provider.removeLauncher(ctx, reference)
 }
 
-// EnsureRootfs resolves the opaque source catalog entry and delegates the verified PID1 one-shot pivot.
+// EnsureRootfs resolves the opaque source and binds DNS, optional fixed view
+// and exact bundle proof before delegating the verified PID1 one-shot pivot.
 func (provider *IsolationProvider) EnsureRootfs(ctx context.Context, request providerapi.RootfsRequest) (ownership.Receipt, error) {
 	if err := request.Validate(); err != nil {
 		return ownership.Receipt{}, providerapi.MarkNoEffect(err)
 	}
-	configurationSHA256, err := dnsConfigurationDigest(request.DNS)
+	var plan *rootfsview.Plan
+	var bundleReceipt *ownership.Receipt
+	if request.RootfsView != nil {
+		resolved, err := rootfsview.Resolve(request.RootfsView.Profile)
+		if err != nil {
+			return ownership.Receipt{}, providerapi.MarkNoEffect(err)
+		}
+		plan = &resolved
+	}
+	if request.Bundle != nil {
+		copied := request.Bundle.Clone()
+		bundleReceipt = &copied
+	}
+	configurationSHA256, err := shim.RootfsConfigurationDigestWithWorkspace(request.DNS, plan, request.Workspace)
 	if err != nil {
 		return ownership.Receipt{}, providerapi.MarkNoEffect(err)
 	}
@@ -331,6 +373,7 @@ func (provider *IsolationProvider) EnsureRootfs(ctx context.Context, request pro
 		Owner: request.Owner, AttemptID: request.AttemptID, Process: process,
 		PID: pidReference, Mount: mountReference, SourceID: request.SourceID, Source: source,
 		DNS: append([]string(nil), request.DNS...), ConfigurationSHA256: configurationSHA256, Paths: paths,
+		RootfsView: request.RootfsView.Clone(), Bundle: bundleReceipt, Workspace: request.Workspace.Clone(),
 	})
 	if err != nil {
 		if providerapi.IsNoEffect(err) {

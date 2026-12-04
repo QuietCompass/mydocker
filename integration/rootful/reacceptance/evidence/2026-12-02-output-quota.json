@@ -1,0 +1,240 @@
+{
+  "candidate": "88562fa875590fe30559b384ce5b44ad8eec6736",
+  "scope": "M5-output-quota-v1-increment",
+  "vm_uuid": "15b32dba-4037-460d-b13a-bc8f2b1ff3ac",
+  "run_id": "m5-output-15b32dba4037460d",
+  "driver_exit": 0,
+  "archive_sha256": "1ae756b396f3cd841b00b889eb67707a6acbc08189bcada64fcb3c37429a609d",
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 6,
+  "max_observed_memory_peak": 1120006144,
+  "max_observed_pids_peak": 40,
+  "backing_and_qcow_checked": true,
+  "helper_count": 5,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "m5_complete": false,
+  "schema_version": 1,
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archive_members_hashed": 145,
+  "member_hashes": {
+    "file": "output/r1/independent-audit.json",
+    "json_pointer": "/guest/original_sha256"
+  },
+  "guest_boot_id": "bcdf05a7-504c-4655-a760-21a8eda41e8d",
+  "native_test": "mydocker/cmd/mydockerd.TestRootfulM5OutputQuotaAcceptance",
+  "guest_exit_statuses": {
+    "test.status": 0,
+    "postflight.status": 0,
+    "archive.status": 0
+  },
+  "normal_poweroff_ssh_exit": 0,
+  "stopped_reopen_verified": true,
+  "output_spool_limit_bytes": 131072,
+  "natural_exit_codes": [
+    23,
+    23
+  ],
+  "modes": {
+    "c": {
+      "written_stdout": 8193,
+      "written_stderr": 4097,
+      "active_log_bytes": 13571,
+      "final_log_bytes": 14678,
+      "log_sha256": "45eeaf86e37a682be6284c29db3bbbc5b6ad3bb3a7748606b0ed9c94e36e5371",
+      "terminal_sha256": "db500b5c90a4472571023a8e67adbc87082685329678ec0cb5b7151eff0c7f25",
+      "final_state_sha256": "1561bbab85ac92d7af8eaf4fe8105d7020ae373543134f2b52a476c466c9483a",
+      "final_operations": 7,
+      "natural_exit": 23,
+      "cleanup": {
+        "cgroup_root": "/sys/fs/cgroup/mydocker-rootful-test-m5",
+        "namespace_count": 5,
+        "no_active_resources": true,
+        "owner_count": 2,
+        "runtime_root": "/mrt/r5q/c"
+      },
+      "subtest": "binary_complete_and_stopped_reopen",
+      "observations": {
+        "active": {
+          "state": "unsealed",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 13571,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtYzphdHRlbXB0LW01cS1jOjI",
+            "stdout_sequence": 1,
+            "stderr_sequence": 1,
+            "stdout_bytes": 8193,
+            "stderr_bytes": 4097,
+            "encoded_data_bytes": 12658
+          }
+        },
+        "final": {
+          "state": "final_complete",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 14678,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtYzphdHRlbXB0LW01cS1jOjI",
+            "stdout_sequence": 1,
+            "stderr_sequence": 1,
+            "stdout_bytes": 8193,
+            "stderr_bytes": 4097,
+            "encoded_data_bytes": 12658
+          },
+          "dropped": {
+            "stdout_bytes_lower_bound": 0,
+            "stderr_bytes_lower_bound": 0,
+            "counts_exact": true
+          }
+        },
+        "reopened": {
+          "state": "final_complete",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 14678,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtYzphdHRlbXB0LW01cS1jOjI",
+            "stdout_sequence": 1,
+            "stderr_sequence": 1,
+            "stdout_bytes": 8193,
+            "stderr_bytes": 4097,
+            "encoded_data_bytes": 12658
+          },
+          "dropped": {
+            "stdout_bytes_lower_bound": 0,
+            "stderr_bytes_lower_bound": 0,
+            "counts_exact": true
+          }
+        }
+      },
+      "archive_members": {
+        "active_public": "mrt/m5q-run-m5-output-15b32dba4037460d/c/active-quota.json",
+        "stopped_public": "mrt/m5q-run-m5-output-15b32dba4037460d/c/final-quota.json",
+        "reopened_public": "mrt/m5q-run-m5-output-15b32dba4037460d/c/reopened-quota.json",
+        "active_log": "mrt/m5q-run-m5-output-15b32dba4037460d/c/active-workload.log.raw",
+        "final_log": "mrt/m5q-run-m5-output-15b32dba4037460d/c/workload.log.raw",
+        "terminal": "mrt/m5q-run-m5-output-15b32dba4037460d/c/init-terminal.json.raw",
+        "final_state": "mrt/m5q-run-m5-output-15b32dba4037460d/c/final-state.json",
+        "natural_wait": "mrt/m5q-run-m5-output-15b32dba4037460d/c/natural-wait.json",
+        "cleanup": "mrt/m5q-run-m5-output-15b32dba4037460d/c/cleanup.json"
+      }
+    },
+    "t": {
+      "written_stdout": 8388608,
+      "written_stderr": 8388608,
+      "active_log_bytes": 67050,
+      "final_log_bytes": 68168,
+      "log_sha256": "bc2d72fb9ea0d995112016766c4f3bb6abd8ba4e96646c2c93e1ada3b849147f",
+      "terminal_sha256": "b3d65fa5596eee450a651fd3a7169b4dc8c2f90a7a38c50d7c58aae785dfc3b7",
+      "final_state_sha256": "a076224aae828b9984e5f39bdf3550d2e0cad2443b9047b965705a3cca2bb0f6",
+      "final_operations": 7,
+      "natural_exit": 23,
+      "cleanup": {
+        "cgroup_root": "/sys/fs/cgroup/mydocker-rootful-test-m5",
+        "namespace_count": 5,
+        "no_active_resources": true,
+        "owner_count": 2,
+        "runtime_root": "/mrt/r5q/t"
+      },
+      "subtest": "shared_quota_truncate_drain_and_stopped_reopen",
+      "observations": {
+        "active": {
+          "state": "truncated_unsealed",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 67050,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtdDphdHRlbXB0LW01cS10OjI",
+            "stdout_sequence": 2,
+            "stderr_sequence": 0,
+            "stdout_bytes": 65168,
+            "stderr_bytes": 0,
+            "encoded_data_bytes": 65536
+          },
+          "dropped": {
+            "stdout_bytes_lower_bound": 368,
+            "stderr_bytes_lower_bound": 0,
+            "counts_exact": false
+          }
+        },
+        "final": {
+          "state": "final_truncated",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 68168,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtdDphdHRlbXB0LW01cS10OjI",
+            "stdout_sequence": 2,
+            "stderr_sequence": 0,
+            "stdout_bytes": 65168,
+            "stderr_bytes": 0,
+            "encoded_data_bytes": 65536
+          },
+          "dropped": {
+            "stdout_bytes_lower_bound": 8323440,
+            "stderr_bytes_lower_bound": 8388608,
+            "counts_exact": true
+          }
+        },
+        "reopened": {
+          "state": "final_truncated",
+          "policy_profile": "encoded-spool-v1",
+          "output_spool_limit_bytes": 131072,
+          "encoded_spool_bytes": 68168,
+          "retained": {
+            "cursor": "djE6bG9nOmNvbnRhaW5lci1tNXEtdDphdHRlbXB0LW01cS10OjI",
+            "stdout_sequence": 2,
+            "stderr_sequence": 0,
+            "stdout_bytes": 65168,
+            "stderr_bytes": 0,
+            "encoded_data_bytes": 65536
+          },
+          "dropped": {
+            "stdout_bytes_lower_bound": 8323440,
+            "stderr_bytes_lower_bound": 8388608,
+            "counts_exact": true
+          }
+        }
+      },
+      "archive_members": {
+        "active_public": "mrt/m5q-run-m5-output-15b32dba4037460d/t/active-quota.json",
+        "stopped_public": "mrt/m5q-run-m5-output-15b32dba4037460d/t/final-quota.json",
+        "reopened_public": "mrt/m5q-run-m5-output-15b32dba4037460d/t/reopened-quota.json",
+        "active_log": "mrt/m5q-run-m5-output-15b32dba4037460d/t/active-workload.log.raw",
+        "final_log": "mrt/m5q-run-m5-output-15b32dba4037460d/t/workload.log.raw",
+        "terminal": "mrt/m5q-run-m5-output-15b32dba4037460d/t/init-terminal.json.raw",
+        "final_state": "mrt/m5q-run-m5-output-15b32dba4037460d/t/final-state.json",
+        "natural_wait": "mrt/m5q-run-m5-output-15b32dba4037460d/t/natural-wait.json",
+        "cleanup": "mrt/m5q-run-m5-output-15b32dba4037460d/t/cleanup.json"
+      }
+    }
+  },
+  "manifests": {
+    "output/r1": {
+      "file": "SHA256SUMS",
+      "entries": 16,
+      "sha256": "b3bb7e1afb7538cfff2dd0d57713b41e0969a8389682211e55e2cffe5256040d"
+    },
+    "output-inputs/r1": {
+      "file": "SHA256SUMS",
+      "entries": 23,
+      "sha256": "c6688b9a6201d01b968db998c0f166ac1beafa8b52ac09f67578291b2069a5b5"
+    },
+    "output-host-audit/r1": {
+      "file": "SHA256SUMS",
+      "entries": 55,
+      "sha256": "c9c2bfc517285dbb4460b2cc50a281dcbf7c302542723cbd9b80ff2cf6fceebd"
+    }
+  },
+  "independent_audit_sha256": "1f409b4396fd0fbb9db052eb28c00bc4dc86702ab072deb250da0b7bd190cfed",
+  "independent_audit_program_sha256": "9795bc2eaa936db78a64d24bbaa0dd0c1521dc3dd2ea37f1220e591d15c94d5d",
+  "raw_manifest_sha256": "b3bb7e1afb7538cfff2dd0d57713b41e0969a8389682211e55e2cffe5256040d"
+}

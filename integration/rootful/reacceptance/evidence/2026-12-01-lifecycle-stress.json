@@ -1,0 +1,93 @@
+{
+  "source_commit": "63177d02f346439c729b187ed043cecdad0b0db9",
+  "source_files": 1332,
+  "runner": {
+    "runner_image": "mydocker-qemu-runner@sha256:19df31edbd9da5be171b8e918c7f3a8bd4a167bae298e3c2ab3c85bcf148a2f5",
+    "base": "mydocker-acceptance-ubuntu@sha256:1e0a86e57d247923571b75e0aaf48a1449cf8c543d51fb3e07a4a7d7bfa79316",
+    "rootfs_diff_id": "sha256:cd7001aa804ab63ecdf9d9450d639c14829bb35213dec8732bc254903d4bc4c7",
+    "layer": "sha256:26b7055875f0e336e428db6ccdffab7a748f7920961cd4f51ac0e37f9df6b12b",
+    "package_count": 155,
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)\nCopyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers\n"
+  },
+  "guest_uuid": "77f3b960-d2de-4227-9cc2-318b77141521",
+  "guest_boot_id": "5a655333-62bc-4ab8-aa6e-22cf980eec96",
+  "native_exit": 0,
+  "postflight_exit": 0,
+  "driver_exit": 0,
+  "normal_shutdown": true,
+  "attempts": 32,
+  "checkpoints": [
+    {
+      "completed_attempts": 4,
+      "retained_owners": 5,
+      "retained_owner_bytes": 86293,
+      "retained_owner_files": 18,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 8,
+      "retained_owners": 9,
+      "retained_owner_bytes": 171239,
+      "retained_owner_files": 34,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 16,
+      "retained_owners": 17,
+      "retained_owner_bytes": 341139,
+      "retained_owner_files": 66,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 24,
+      "retained_owners": 25,
+      "retained_owner_bytes": 511049,
+      "retained_owner_files": 98,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 32,
+      "retained_owners": 33,
+      "retained_owner_bytes": 680949,
+      "retained_owner_files": 130,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    }
+  ],
+  "exact_start_replays": 32,
+  "released_attempts": 32,
+  "active_owned_resources_absent": true,
+  "kernel_limits": {
+    "cpu.max": "100000 100000",
+    "cpu.weight": "21",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 6,
+  "max_observed_memory_peak": 1112539136,
+  "max_observed_pids_peak": 37,
+  "no_oom_or_pids_exhaustion": true,
+  "io_charge": {
+    "device": "259:4",
+    "counter_delta": {
+      "rbytes": 730891264,
+      "wbytes": 2509908992,
+      "rios": 18373,
+      "wios": 28094
+    },
+    "observed_charge": true,
+    "rate_measurement": false,
+    "all_host_io_covered": false
+  },
+  "helper_closures": 5,
+  "result_sha256": "b379a0fa39638d475af5829812005f2b0185604f0ace33624d5f093e544737db",
+  "archive_sha256": "d7bfc9d27088daf67ccad159ec389d6345300995947a19316b6b09df64094275",
+  "m5_complete": false,
+  "long_duration_stress_verified": false
+}

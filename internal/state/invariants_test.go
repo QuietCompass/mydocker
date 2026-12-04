@@ -41,6 +41,9 @@ func TestMemoryStoreRejectsImmutablePairRewrite(t *testing.T) {
 	store := NewMemoryStore()
 	sandbox := testReadySandbox(t, "sandbox-pair-immutable")
 	pair := testContainerAttempt(t, sandbox, "container-immutable", "attempt-immutable")
+	if err := pair.Transition(domain.AttemptCreated, domain.PendingOutcome()); err != nil {
+		t.Fatalf("Transition(Created) setup error = %v", err)
+	}
 	if err := sandbox.SetCurrentPair(pair.Container.ID, pair.Attempt.ID); err != nil {
 		t.Fatalf("SetCurrentPair() error = %v", err)
 	}
@@ -68,17 +71,6 @@ func TestMemoryStoreRejectsImmutablePairRewrite(t *testing.T) {
 	}
 
 	created := pairRecord.Clone()
-	if err := created.ContainerAttempt.Transition(domain.AttemptCreated, domain.PendingOutcome()); err != nil {
-		t.Fatalf("Transition(Created) error = %v", err)
-	}
-	err = store.Update(context.Background(), func(tx Tx) error {
-		var err error
-		created, err = tx.PutContainerAttempt(created, pairRecord.Revision)
-		return err
-	})
-	if err != nil {
-		t.Fatalf("PutContainerAttempt(Created) error = %v", err)
-	}
 	regressed := created.Clone()
 	regressed.ContainerAttempt.Attempt.Phase = domain.AttemptCreating
 	regressed.ContainerAttempt.Container.Status.Phase = domain.AttemptCreating
@@ -159,6 +151,24 @@ func TestMemoryStoreDeletePreconditions(t *testing.T) {
 	}
 	var currentSandbox SandboxRecord
 	var pairRecord ContainerAttemptRecord
+	create := testOperation("op-container-delete-guard", string(pair.Container.ID))
+	create.Target.Kind = operation.TargetContainer
+	create.State = operation.StateRunning
+	create.Stage = operation.StagePersistIntent
+	create.Fingerprint, err = failedCreateRequestFingerprint(pair)
+	if err != nil {
+		t.Fatalf("failedCreateRequestFingerprint() setup error = %v", err)
+	}
+	createRecord, err := NewOperationRecordForProfile(create, HostProfileLinuxM2)
+	if err != nil {
+		t.Fatalf("NewOperationRecordForProfile() setup error = %v", err)
+	}
+	createBinding, err := NewContainerCreateBinding(pair, create.ID, create.Fingerprint)
+	if err != nil {
+		t.Fatalf("NewContainerCreateBinding() setup error = %v", err)
+	}
+	newPairRecord := NewContainerAttemptRecord(pair)
+	newPairRecord.CreateBinding = &createBinding
 	err = store.Update(context.Background(), func(tx Tx) error {
 		var err error
 		currentSandbox, err = tx.GetSandbox(sandbox.ID)
@@ -170,7 +180,10 @@ func TestMemoryStoreDeletePreconditions(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		pairRecord, err = tx.PutContainerAttempt(NewContainerAttemptRecord(pair), 0)
+		if _, err = tx.PutOperation(createRecord, 0); err != nil {
+			return err
+		}
+		pairRecord, err = tx.PutContainerAttempt(newPairRecord, 0)
 		return err
 	})
 	if err != nil {

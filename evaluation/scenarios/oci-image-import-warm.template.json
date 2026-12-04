@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "kind": "image_import",
+  "name": "oci-image-import-warm",
+  "version": "v1",
+  "classification": "warm",
+  "samples": 1,
+  "warmup_attempts": 1,
+  "concurrency": 1,
+  "image_import": {
+    "layout_id": "replace-with-daemon-layout-id",
+    "manifest_digest": "replace-with-sha256-manifest-digest",
+    "reference": "evaluation.example/mydocker:replace-before-run"
+  },
+  "environment": {
+    "id": "replace-with-environment-id",
+    "cache": {
+      "content": "present-verified-before-run",
+      "unpacked_chain": "present-verified-before-run",
+      "snapshot": "not-created-image-import-only",
+      "page_cache": "unknown",
+      "immutable_layers": "present-verified-before-run"
+    },
+    "background_noise": "unknown",
+    "warmup": "one-complete-image-import-before-formal-samples",
+    "labels": {
+      "privilege_profile": "replace-before-run",
+      "managed_storage_root": "existing-dedicated-root-verified-before-run",
+      "result_kind": "raw-debug-evidence"
+    }
+  }
+}

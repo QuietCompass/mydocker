@@ -32,6 +32,10 @@ const (
 	CodeResumeGap ErrorCode = "resume_gap"
 	// CodeResourceExhausted reports a hard bounded-state capacity that requires operator action.
 	CodeResourceExhausted ErrorCode = "resource_exhausted"
+	// CodeImageUnavailable reports that an immutable digest is absent or cannot pass the local completeness check.
+	CodeImageUnavailable ErrorCode = "image_unavailable"
+	// CodeContentInvalid reports that a selected OCI descriptor, blob, diffID, or unpacked chain failed integrity validation.
+	CodeContentInvalid ErrorCode = "content_invalid"
 	// CodeUnsafeIdentity reports missing strong process ownership evidence.
 	CodeUnsafeIdentity ErrorCode = "unsafe_identity"
 	// CodeOutcomeUnknown reports unavailable trustworthy terminal process facts.
@@ -120,6 +124,7 @@ func (c ErrorCode) Valid() bool {
 	case CodeInvalidArgument, CodeUnsupportedVersion, CodeMethodNotAllowed,
 		CodeRequestTooLarge, CodeNotFound, CodeAlreadyExists, CodeFailedPrecondition,
 		CodeConflict, CodeOperationExpired, CodeResumeGap, CodeResourceExhausted,
+		CodeImageUnavailable, CodeContentInvalid,
 		CodeUnsafeIdentity, CodeOutcomeUnknown, CodeCanceled,
 		CodeDeadlineExceeded, CodeUnavailable, CodeInternal:
 		return true
@@ -145,6 +150,10 @@ func HTTPStatus(code ErrorCode) int {
 		return http.StatusGone
 	case CodeResourceExhausted:
 		return http.StatusInsufficientStorage
+	case CodeImageUnavailable:
+		return http.StatusPreconditionFailed
+	case CodeContentInvalid:
+		return http.StatusUnprocessableEntity
 	case CodeFailedPrecondition, CodeUnsafeIdentity, CodeOutcomeUnknown:
 		return http.StatusPreconditionFailed
 	case CodeCanceled:
@@ -168,7 +177,7 @@ func ExitStatus(code ErrorCode) int {
 	case CodeNotFound:
 		return 3
 	case CodeAlreadyExists, CodeFailedPrecondition, CodeConflict, CodeOperationExpired, CodeResumeGap,
-		CodeUnsafeIdentity, CodeOutcomeUnknown:
+		CodeUnsafeIdentity, CodeOutcomeUnknown, CodeImageUnavailable, CodeContentInvalid:
 		return 4
 	case CodeCanceled, CodeDeadlineExceeded, CodeUnavailable, CodeResourceExhausted:
 		return 5

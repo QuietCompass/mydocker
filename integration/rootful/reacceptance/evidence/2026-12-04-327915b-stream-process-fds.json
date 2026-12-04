@@ -1,0 +1,55 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "boot_id": "822ee8cb-4748-45b4-84a9-83aadbac394c",
+  "vm_uuid": "f648eb74-78b7-4691-b517-918c184835da",
+  "role": "public-executor-stream-soak/r4",
+  "archive_sha256": "37c65e9ee5ec10e54bfda79a9c59c34cd034c28a5e7a7afb7183e7d8d9c5cb20",
+  "executor_stdio_dev_inode": [
+    [
+      14,
+      12179
+    ],
+    [
+      14,
+      12180
+    ],
+    [
+      14,
+      12181
+    ]
+  ],
+  "first_command_stdio_dev_inode": [
+    [
+      14,
+      12481
+    ],
+    [
+      14,
+      12482
+    ],
+    [
+      14,
+      12483
+    ]
+  ],
+  "executor_wrapper_samples": 89,
+  "first_command_active_samples": 10,
+  "cleanup_checkpoints": 8,
+  "complete_process_inventories": 177,
+  "partial_process_inventories": [
+    {
+      "member": "soak-04-07",
+      "process": "wrapper",
+      "guest_pid": 3059,
+      "enumerated_fds": 73,
+      "identified_fds": 72,
+      "observed_original_pipe_counts": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "claim": "Every sample identified the three original Executor control/log pipe objects in both named processes. The first command used separate stdio, with stdout/stderr held by the wrapper and none of its stdio held by the Executor in its ten complete active samples. After its cleanup both complete inventories excluded its stdio.",
+  "scope": "These inventories cover the two named processes and the first command's three numbered descriptors. They do not enumerate every kernel reference or every peer."
+}

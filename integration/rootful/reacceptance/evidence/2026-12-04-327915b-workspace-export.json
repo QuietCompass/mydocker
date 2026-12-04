@@ -1,0 +1,156 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-workspace-file-export/r1",
+  "vm_uuid": "7625b53c-7746-43e0-acbb-66171b75b465",
+  "boot_id": "ed94d04a-d509-4369-bd6a-53834dd156ad",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "audit_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "source_files": 1553,
+  "configuration_sha256": "686720f44b7d163984004039712607beb66c2c9a8fd4aa0d2f0a8049c832157d",
+  "prefreeze_sha256": "f1898ceb3291c8e6ff56eac72a380a1fbf8c22aeb7a9598b90620296280e8109",
+  "guest_archive_sha256": "2d363694b9a3fca2c621bda2b3ffb0ac8672897610cbf3864319e4a8815ff609",
+  "guest_evidence_manifest_sha256": "84dcc86d94544281bb88bb4b127818cb735581729676859601bbdc35dce383e2",
+  "limits_manifest_sha256": "0597fea107f49ca1cf284452790fb8131192fd0592e3b74d0569f839c39a1fdd",
+  "artifact_file": "public-workspace-file-export/r1/workspace-retry-payload.bin",
+  "facts": {
+    "verified": true,
+    "project_id": 50010,
+    "source": {
+      "schema_version": 2,
+      "workspace_id": "smoke-workspace",
+      "owner": {
+        "operation_id": "op-retry-workspace",
+        "target": {
+          "kind": "workspace",
+          "id": "smoke-workspace"
+        },
+        "generation": 1,
+        "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+      },
+      "uid": 26000,
+      "gid": 26000,
+      "storage_root": {
+        "inode": 32514,
+        "generation": 629561246
+      },
+      "parent": {
+        "inode": 20,
+        "generation": 78045486
+      },
+      "data": {
+        "inode": 23,
+        "generation": 3869882344
+      },
+      "filesystem_uuid": "7dfd3cd33dc449d2828614823a8252d1",
+      "filesystem_type": "ext4",
+      "quota_sha256": "11020101ab22c059ca20b8a29f9a3b2f758c14d5e57b30598cee2601104bdf3a"
+    },
+    "attempts": [
+      {
+        "role": "writer",
+        "attempt_id": "retry-write-attempt",
+        "incarnation": "c0f37b0ac0b7813fe6cf0968a136d87b19f033c941a8e14d",
+        "process": {
+          "verified": true,
+          "handle": "v1:process:2772bc4dbbc1c3083f0cf24a",
+          "evidence": "sha256:0d629691eb4a279fc31412c96b957be777c1aaeabaedbb9ff1e2b0ea2504ced1"
+        },
+        "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+        "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-ec0de4434daadd89107890cb03854974",
+        "pin_key": "workspace-pin-69847645b212f2f8a65c6a9c3c0d7cee72b16030beb842c7487e84e88228bc67",
+        "source_sha256": "11020101ab22c059ca20b8a29f9a3b2f758c14d5e57b30598cee2601104bdf3a",
+        "payload_sha256": "23fb767daa289be04268afb993dc1f142d5bd2d4a31eddbdf863dc71b02c4921",
+        "replacement": {
+          "device": 64801,
+          "inode": 44,
+          "links": 1,
+          "bytes": "V29ya3NwYWNlIHJldHJ5AMDzewrAt4E/5s8JaKE22HsZ8DPJQajhTQ=="
+        },
+        "replaced": {
+          "device": 64801,
+          "inode": 43,
+          "links": 0,
+          "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAMDzewrAt4E/5s8JaKE22HsZ8DPJQajhTQ=="
+        },
+        "present": 11,
+        "absent": 11,
+        "exit_code": 0,
+        "lease_release": {
+          "operation_id": "op-retry-writer-delete",
+          "binding_sha256": "69847645b212f2f8a65c6a9c3c0d7cee72b16030beb842c7487e84e88228bc67",
+          "mount_absent_sha256": "8163ed8776346d6b88379acf3be7e046514726e7e933b74bcb0e33149175bd80",
+          "pin_absent_sha256": "0f5857e5aa41f1e738870b0690d0e64b232c5ed60a4f60d3aea9a2d730bcc4c9"
+        }
+      },
+      {
+        "role": "reader",
+        "attempt_id": "retry-read-attempt",
+        "incarnation": "1ad62c568788934239e179e2e1d242e7ec78ff2beda9e2ef",
+        "process": {
+          "verified": true,
+          "handle": "v1:process:381c6c55bb920fd22efbe0dc",
+          "evidence": "sha256:528a6cd2b0abcc0d8064e9f045d920443aeccd037c6fdee6b3111f3707f13d8b"
+        },
+        "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+        "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-aebff861cc8f8a0d7375eb0d1eae7414",
+        "pin_key": "workspace-pin-2bf1d7e9d20121c3b325af0fd552e92f54b9984b605a34c6e2417e3dc8e6ca32",
+        "source_sha256": "11020101ab22c059ca20b8a29f9a3b2f758c14d5e57b30598cee2601104bdf3a",
+        "payload_sha256": "23fb767daa289be04268afb993dc1f142d5bd2d4a31eddbdf863dc71b02c4921",
+        "replacement": {
+          "device": 64801,
+          "inode": 44,
+          "links": 1,
+          "bytes": "V29ya3NwYWNlIHJldHJ5AMDzewrAt4E/5s8JaKE22HsZ8DPJQajhTQ=="
+        },
+        "replaced": null,
+        "present": 11,
+        "absent": 11,
+        "exit_code": 0,
+        "lease_release": {
+          "operation_id": "op-retry-reader-delete",
+          "binding_sha256": "2bf1d7e9d20121c3b325af0fd552e92f54b9984b605a34c6e2417e3dc8e6ca32",
+          "mount_absent_sha256": "dea94a33650d7a0ce5026583e0fc6b63db9ff2a403b4141dee242705f28f036d",
+          "pin_absent_sha256": "60e2b5ee32ca3a73c1eaca9fe166167eef8500d5a2c214128e283ab4db21365f"
+        }
+      }
+    ],
+    "disposition": "released",
+    "retirement_sha256": "464ce611dc1f3bb29f28e6c155c5ef4e6e7ea2dff8a41e0b644b6a8093ed3433",
+    "artifact_export": {
+      "workspace_id": "smoke-workspace",
+      "source_file": "retry-payload.bin",
+      "artifact_member": "m5e/evidence/artifact-export.bin",
+      "reader_owner": {
+        "sandbox_id": "smoke-sandbox",
+        "attempt_id": "retry-read-attempt",
+        "incarnation": "1ad62c568788934239e179e2e1d242e7ec78ff2beda9e2ef"
+      },
+      "writer_owner": {
+        "sandbox_id": "smoke-sandbox",
+        "attempt_id": "retry-write-attempt",
+        "incarnation": "c0f37b0ac0b7813fe6cf0968a136d87b19f033c941a8e14d"
+      },
+      "source_device": 64801,
+      "source_inode": 44,
+      "sha256": "23fb767daa289be04268afb993dc1f142d5bd2d4a31eddbdf863dc71b02c4921",
+      "bytes": 40,
+      "frame_lengths": [
+        16,
+        24
+      ],
+      "cursors": [
+        1,
+        2
+      ],
+      "stdout_eof": true,
+      "stderr_eof": true,
+      "truncated": false,
+      "exit_code": 0
+    }
+  },
+  "scope": "One authenticated fixed reader in the read-only retry Attempt opens the already published Workspace file and emits its 40 bytes via two public stdout cursors. The artifact is the exported original application file."
+}

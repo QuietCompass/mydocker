@@ -18,9 +18,10 @@ const maxFrameBodyBytes = frameFixedBytes + 2*maxIdentityBytes + MaxPayloadBytes
 
 type openConfig struct {
 	files FilePrimitives
+	quota *QuotaBinding
 }
 
-// Store owns one exclusively opened append log and its recovery-built cursor index.
+// Store owns one exclusively opened log and its recovery-built index; sealing permanently disables append.
 type Store struct {
 	mu             sync.RWMutex
 	file           File
@@ -30,9 +31,14 @@ type Store struct {
 	confirmedSize  int64
 	closed         bool
 	appendPoisoned error
+	sealPending    bool
+	seal           *SealRecord
+	quota          *quotaState
 }
 
-// Open validates and exclusively opens one private Attempt log, recovering only an incomplete final frame.
+// Open exclusively opens one private Attempt log with externally supplied identity.
+// Only legacy incomplete data tails may be recovered; bounded logs and recognizable
+// controls are never repaired. Complete recovered seals/controls are synchronized.
 func Open(path string, identity Identity, options ...Option) (*Store, error) {
 	if err := identity.Validate(); err != nil {
 		return nil, err
@@ -46,6 +52,9 @@ func Open(path string, identity Identity, options ...Option) (*Store, error) {
 			return nil, fmt.Errorf("apply workload log open option %d: %w", index, err)
 		}
 	}
+	if config.quota != nil && config.quota.Identity != identity {
+		return nil, ErrIdentityMismatch
+	}
 	before, err := validateSecurePath(config.files, path)
 	if err != nil {
 		return nil, err
@@ -54,25 +63,36 @@ func Open(path string, identity Identity, options ...Option) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open workload log: %w", err)
 	}
+	verify := func() error { return validateOpenedFile(config.files, path, before, file) }
+	syncParent := func() error { return syncParentDirectory(config.files, path) }
+	return openWriter(file, path, before, identity, config.quota, verify, syncParent)
+}
+
+// openWriter takes ownership of file for both writer entry points. It checks
+// the opened inode under the exclusive lock and synchronizes its parent before
+// the shared recovery code can modify existing data or publish a quota header.
+func openWriter(file File, name string, before os.FileInfo, identity Identity, quota *QuotaBinding, verify, syncParent func() error) (_ *Store, result error) {
 	locked := false
-	succeeded := false
 	defer func() {
-		if succeeded {
+		if result == nil {
 			return
 		}
+		var unlockErr error
 		if locked {
-			_ = unix.Flock(int(file.Fd()), unix.LOCK_UN)
+			unlockErr = unix.Flock(int(file.Fd()), unix.LOCK_UN)
 		}
-		_ = file.Close()
+		if cleanupErr := errors.Join(unlockErr, file.Close()); cleanupErr != nil {
+			result = errors.Join(result, cleanupErr)
+		}
 	}()
 	if err := unix.Flock(int(file.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
 		if errors.Is(err, unix.EWOULDBLOCK) || errors.Is(err, unix.EAGAIN) {
-			return nil, fmt.Errorf("%w: %s", ErrInUse, path)
+			return nil, fmt.Errorf("%w: %s", ErrInUse, name)
 		}
 		return nil, fmt.Errorf("lock workload log: %w", err)
 	}
 	locked = true
-	if err := validateOpenedFile(config.files, path, before, file); err != nil {
+	if err := verify(); err != nil {
 		return nil, err
 	}
 	// An empty entry may be a fresh file or the result of retrying an uncertain
@@ -85,7 +105,7 @@ func Open(path string, identity Identity, options ...Option) (*Store, error) {
 	}
 	// Synchronize on every open so retry after an uncertain first directory sync
 	// cannot mistake an existing but not yet durable entry for completed creation.
-	if err := syncParentDirectory(config.files, path); err != nil {
+	if err := syncParent(); err != nil {
 		return nil, err
 	}
 	if err := acquireCommitLock(file, unix.F_WRLCK, true); err != nil {
@@ -95,9 +115,24 @@ func Open(path string, identity Identity, options ...Option) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("inspect workload log recovery size: %w", err)
 	}
+	if quota != nil {
+		store, err := openQuotaStoreLocked(file, *quota, info.Size())
+		if err != nil {
+			return nil, err
+		}
+		if err := releaseCommitLock(file); err != nil {
+			return nil, err
+		}
+		return store, nil
+	}
 	scan, err := scanFramePage(file, identity, info.Size(), 0, 0, false, true)
 	if err != nil {
 		return nil, err
+	}
+	if scan.seal != nil {
+		if err := file.Sync(); err != nil {
+			return nil, fmt.Errorf("synchronize recovered workload seal: %w", err)
+		}
 	}
 	if err := releaseCommitLock(file); err != nil {
 		return nil, fmt.Errorf("unlock workload log recovery boundary: %w", err)
@@ -108,8 +143,8 @@ func Open(path string, identity Identity, options ...Option) (*Store, error) {
 		lastCursor:    scan.lastCursor,
 		lastSequence:  scan.lastSequence,
 		confirmedSize: scan.validSize,
+		seal:          scan.seal,
 	}
-	succeeded = true
 	return store, nil
 }
 
@@ -121,12 +156,19 @@ func (store *Store) Identity() Identity {
 }
 
 // Append assigns the next global cursor and per-stream sequence, returning only after file synchronization succeeds.
-// A write or sync failure makes further append completion unknown until the caller closes and reopens the Store.
+// Data write failures require close/reopen; any sealing attempt permanently disables further appends.
+// Explicit quota logs reject this interface and require bounded Consume.
 func (store *Store) Append(stream Stream, payload []byte) (Frame, error) {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	if store.closed {
 		return Frame{}, ErrClosed
+	}
+	if store.quota != nil {
+		return Frame{}, ErrQuotaConsumeRequired
+	}
+	if store.sealPending || store.seal != nil {
+		return Frame{}, ErrSealed
 	}
 	if store.appendPoisoned != nil {
 		return Frame{}, fmt.Errorf("%w: %w", ErrAppendUnavailable, store.appendPoisoned)
@@ -191,6 +233,19 @@ func (store *Store) Read(after Cursor, limit int) ([]Frame, error) {
 	if store.closed {
 		return nil, ErrClosed
 	}
+	if store.quota != nil {
+		if store.appendPoisoned != nil {
+			return nil, ErrReadUnavailable
+		}
+		scan, err := scanQuotaPage(store.file, store.quota.binding, store.confirmedSize, after, limit, true)
+		if err != nil {
+			return nil, err
+		}
+		if scan.inventory != store.quota.inventory {
+			return nil, ErrCorrupt
+		}
+		return scan.frames, nil
+	}
 	scan, err := scanFramePage(store.file, store.identity, store.confirmedSize, after, limit, true, false)
 	if err != nil {
 		return nil, err
@@ -214,13 +269,15 @@ func (store *Store) LastCursor() (Cursor, error) {
 }
 
 // Close releases the exclusive file lock and descriptor; it is idempotent.
+// Only legacy unconfirmed data appends are truncated. Bounded logs and seal attempts
+// preserve every byte; bounded append errors remain visible after descriptor release.
 func (store *Store) Close() error {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	if store.closed {
 		return nil
 	}
-	if store.appendPoisoned != nil {
+	if store.quota == nil && store.appendPoisoned != nil && !store.sealPending && store.seal == nil {
 		if err := store.file.Truncate(store.confirmedSize); err != nil {
 			return fmt.Errorf("truncate unconfirmed workload log tail before close: %w", err)
 		}
@@ -231,10 +288,11 @@ func (store *Store) Close() error {
 	store.closed = true
 	unlockErr := unix.Flock(int(store.file.Fd()), unix.LOCK_UN)
 	closeErr := store.file.Close()
-	if unlockErr != nil || closeErr != nil {
-		return errors.Join(unlockErr, closeErr)
+	var quotaErr error
+	if store.quota != nil {
+		quotaErr = store.appendPoisoned
 	}
-	return nil
+	return errors.Join(unlockErr, closeErr, quotaErr)
 }
 
 // newFrame copies caller bytes and computes checksum evidence for the next store-assigned positions.
@@ -281,6 +339,10 @@ type scanResult struct {
 	lastCursor   Cursor
 	lastSequence map[Stream]uint64
 	validSize    int64
+	seal         *SealRecord
+	stdoutBytes  uint64
+	stderrBytes  uint64
+	dataSHA256   string
 }
 
 // scanFramePage validates every frame in one fixed-size prefix while optionally retaining only the requested cursor page and at most one body scratch buffer.
@@ -296,6 +358,9 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 	lastSequence := map[Stream]uint64{StreamStdout: 0, StreamStderr: 0}
 	var lastCursor Cursor
 	var bodyScratch []byte
+	var seal *SealRecord
+	var stdoutBytes, stderrBytes uint64
+	dataDigest := sha256.New()
 	for offset := int64(0); offset < fileSize; {
 		remaining := fileSize - offset
 		if remaining < framePrefixBytes {
@@ -322,6 +387,15 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 		dataLength := uint64(framePrefixBytes) + bodyLength
 		totalLength := dataLength + frameCommitBytes
 		if totalLength > math.MaxInt64 || int64(totalLength) > remaining {
+			if remaining >= framePrefixBytes+8 {
+				var header [8]byte
+				if err := readFullAt(file, header[:], offset+framePrefixBytes); err != nil {
+					return scanResult{}, fmt.Errorf("%w: read partial record header: %v", ErrCorrupt, err)
+				}
+				if string(header[:4]) == string(frameMagic[:]) && (binary.BigEndian.Uint32(header[4:]) == SealSchemaVersion || binary.BigEndian.Uint32(header[4:]) == QuotaSchemaVersion) {
+					return scanResult{}, ErrSealIncomplete
+				}
+			}
 			if recoverTail {
 				if err := truncateIncompleteTail(file, offset); err != nil {
 					return scanResult{}, err
@@ -337,9 +411,17 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 		if err := readFullAt(file, body, offset+framePrefixBytes); err != nil {
 			return scanResult{}, fmt.Errorf("%w: read frame body at offset %d: %v", ErrCorrupt, offset, err)
 		}
-		frame, err := decodeFrame(body)
+		isSeal := string(body[:4]) == string(frameMagic[:]) && binary.BigEndian.Uint32(body[4:8]) == SealSchemaVersion
+		var frame Frame
+		var err error
+		var footer SealRecord
+		if isSeal {
+			footer, err = decodeSeal(body)
+		} else {
+			frame, err = decodeFrame(body)
+		}
 		if err != nil {
-			return scanResult{}, fmt.Errorf("frame at offset %d: %w", offset, err)
+			return scanResult{}, fmt.Errorf("record at offset %d: %w", offset, err)
 		}
 		recordDigest := digestRecord(prefix[0:16], body)
 		if !equalDigest(prefix[16:48], recordDigest[:]) {
@@ -354,7 +436,7 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 			// marker-write-to-fsync crash window. It never published this frame,
 			// so writable recovery discards only that exact tail. The same bytes
 			// before EOF remain durable-history corruption and fail closed.
-			if recoverTail && int64(totalLength) == remaining {
+			if recoverTail && !isSeal && int64(totalLength) == remaining {
 				if err := truncateIncompleteTail(file, offset); err != nil {
 					return scanResult{}, err
 				}
@@ -362,6 +444,19 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 				break
 			}
 			return scanResult{}, fmt.Errorf("%w: frame commit marker at offset %d does not match", ErrCorrupt, offset)
+		}
+		if isSeal {
+			if footer.Request.Identity != identity {
+				return scanResult{}, ErrIdentityMismatch
+			}
+			if int64(totalLength) != remaining {
+				return scanResult{}, fmt.Errorf("%w: bytes follow the unique seal", ErrCorrupt)
+			}
+			if footer.FinalCursor != lastCursor || footer.StdoutSequence != lastSequence[StreamStdout] || footer.StderrSequence != lastSequence[StreamStderr] || footer.StdoutBytes != stdoutBytes || footer.StderrBytes != stderrBytes || footer.DataBytes != uint64(offset) || footer.DataSHA256 != sealDigestText(dataDigest.Sum(nil)) {
+				return scanResult{}, fmt.Errorf("%w: seal differs from its complete data prefix", ErrCorrupt)
+			}
+			seal = &footer
+			break
 		}
 		if frame.Identity != identity {
 			return scanResult{}, fmt.Errorf("%w: frame at offset %d belongs to container %q attempt %q", ErrIdentityMismatch, offset, frame.Identity.ContainerID, frame.Identity.AttemptID)
@@ -376,6 +471,18 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 		if collect && frame.Cursor > after && (limit == 0 || len(frames) < limit) {
 			frames = append(frames, frame.Clone())
 		}
+		payloadBytes := uint64(len(frame.Payload))
+		streamBytes := &stdoutBytes
+		if frame.Stream == StreamStderr {
+			streamBytes = &stderrBytes
+		}
+		if *streamBytes > math.MaxUint64-payloadBytes {
+			return scanResult{}, fmt.Errorf("%w: stream byte count overflows", ErrCorrupt)
+		}
+		*streamBytes += payloadBytes
+		_, _ = dataDigest.Write(prefix[:])
+		_, _ = dataDigest.Write(body)
+		_, _ = dataDigest.Write(commit[:])
 		lastCursor = frame.Cursor
 		lastSequence[frame.Stream] = frame.Sequence
 		offset += int64(totalLength)
@@ -388,13 +495,15 @@ func scanFramePage(file File, identity Identity, snapshotSize int64, after Curso
 		if finalInfo.Size() != fileSize {
 			return scanResult{}, fmt.Errorf("%w: file size changed during recovery scan", ErrCorrupt)
 		}
+	} else if seal != nil && finalInfo.Size() != snapshotSize {
+		return scanResult{}, fmt.Errorf("%w: sealed file size changed during scan", ErrCorrupt)
 	} else if finalInfo.Size() < snapshotSize {
 		return scanResult{}, fmt.Errorf("%w: file shrank during read-only scan", ErrCorrupt)
 	}
 	if after > lastCursor {
 		return scanResult{}, &CursorGapError{Requested: after, LastAvailable: lastCursor}
 	}
-	return scanResult{frames: frames, lastCursor: lastCursor, lastSequence: lastSequence, validSize: fileSize}, nil
+	return scanResult{frames: frames, lastCursor: lastCursor, lastSequence: lastSequence, validSize: fileSize, seal: seal, stdoutBytes: stdoutBytes, stderrBytes: stderrBytes, dataSHA256: sealDigestText(dataDigest.Sum(nil))}, nil
 }
 
 // truncateIncompleteTail removes an interrupted final append and synchronizes that recovery before Open succeeds.

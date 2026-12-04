@@ -1,0 +1,92 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "registration_sha256": "d1084e37bc8f29084a46f6fd40ff0081b2b70067823a195affba831c420af556",
+  "cases": [
+    {
+      "role": "setup-retained",
+      "directory": "public-executor-setup-retained/r3",
+      "vm_uuid": "30c5b855-b523-4c52-b591-6e5efdfed1cc",
+      "invocation_boot_id": "59ad6176-a666-4e0e-8e40-2182e51c5f91",
+      "closure_boot_id": "59ad6176-a666-4e0e-8e40-2182e51c5f91",
+      "native_invocation_sha256": "1939557a02fd1c3af40ef43a554a74e71a7dd9b553c269d91ee5fce185e59152",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorSetupRetained$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "configuration_sha256": "18d515708c1e5247661621b908247a8ce4351c185b05b257a7d02d5fc3e8af42",
+      "source_and_harness_freeze_sha256": "e91e531a25d4fc505abb3c5b4e18e396d29433c3631ce07b5d151743e14a7625",
+      "archive_sha256": "277f11695055ab9c7657aad26336205205d6324de1bb113b905ab6164862d186",
+      "host_audit_sha256": "4703d69f22a9088a391dc5b4d0f8bc2c47a9166f07b7846a5b678d2447b0c638",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "audited_observations": {
+        "pending_receipts": 10,
+        "armed_inverses": 8,
+        "create_requests": 2,
+        "original_cgroup": {
+          "device": 28,
+          "inode": 4946,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "original_upper": {
+          "device": 64786,
+          "inode": 23,
+          "mount_id": 93,
+          "unique_mount_id": 4294968300,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "journal_records": 31,
+        "public_uds_reopen_refused": true
+      }
+    },
+    {
+      "role": "delete-retry",
+      "directory": "public-executor-delete-retry/r3",
+      "vm_uuid": "0e65a563-047c-4a50-abaf-8300e1084790",
+      "invocation_boot_id": "7d8675c6-47f9-4155-943a-5935bc2687db",
+      "closure_boot_id": "7d8675c6-47f9-4155-943a-5935bc2687db",
+      "native_invocation_sha256": "ac582cb111570bffe4dc6875e339aae3993d50373b6e973253b2de14d066cbe9",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorDeleteRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "configuration_sha256": "c5974c1fafdeccba0792b9b828fc33033d0ee0a8bf491ce757faaca1583ab5eb",
+      "source_and_harness_freeze_sha256": "ff8af0ebab3546efc8a46d7ba504eb8090123992f9c50ac33127c0746a4a0e4d",
+      "archive_sha256": "68f506928ca1ec30d107a191bfc84c9948476df31aa664196f624f18f81efea5",
+      "host_audit_sha256": "46d614fc88c78d06791c45e02dfd9a4724849feba709f6ba598c794d4ef6b04c",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "audited_observations": {
+        "first_releases": 10,
+        "original_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+        "retried_releases": 11,
+        "original_actor": "933e17c2e64288e022e8539989af6bdc17a7626f74b03b465ed6133a50cab161",
+        "operation_fingerprint": {
+          "version": 1,
+          "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+        },
+        "cgroup_forwarded": 1,
+        "calls": 12,
+        "replayed_operation_unchanged": true,
+        "final_originals_absent": 11,
+        "sandbox_deleted": true
+      }
+    }
+  ]
+}

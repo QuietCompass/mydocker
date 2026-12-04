@@ -57,6 +57,13 @@ type reconcileConditionSemantic struct {
 // ReconcileCondition atomically updates one resource condition, appends its
 // observation event, and stores an exact terminal response for restart replay.
 func (c *Coordinator) ReconcileCondition(ctx context.Context, request ReconcileConditionRequest) (ReconcileConditionResult, error) {
+	return c.reconcileCondition(ctx, request, nil)
+}
+
+// reconcileCondition shares exact replay and event persistence with the narrow
+// supervisor reconnect path; its optional guard runs inside the write transaction
+// before any new condition mutation, but never changes a retained replay response.
+func (c *Coordinator) reconcileCondition(ctx context.Context, request ReconcileConditionRequest, guard func(state.Tx) error) (ReconcileConditionResult, error) {
 	if err := validateReconcileConditionRequest(request); err != nil {
 		return ReconcileConditionResult{}, err
 	}
@@ -81,6 +88,11 @@ func (c *Coordinator) ReconcileCondition(ctx context.Context, request ReconcileC
 		}
 		if resolved.Resolution != operation.ResolutionNew {
 			return errors.New("new reconciliation state operation unexpectedly resolved as active")
+		}
+		if guard != nil {
+			if err := guard(tx); err != nil {
+				return err
+			}
 		}
 		var resources []operation.ResourceRef
 		var generation, observed domain.Generation

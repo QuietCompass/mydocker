@@ -1,0 +1,16 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "directory": "public-executor-bridge-control/r2",
+  "archive_sha256": "925065019cb38b1ba02ba4aba53a5b2458ff4bf10b1d4e5c41679775b537e0bd",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "host_preservation_first_exit": 1,
+  "error": "AssertionError: terminal.json",
+  "preservation_recovery": "Retained host terminal.json and archived guest terminal as guest-terminal.json following the prior naming. The original guest archive is unchanged.",
+  "named_files": {
+    "terminal.json": "7a55058fbfb8f72508e04e3f36b8b59f2ff412c4cdba4027cd93c817bdbae1d4",
+    "guest-terminal.json": "8e093fca9f1508e8ae16b02881a5c47ee057032274497789f9f53be2cd4d4c75"
+  },
+  "queue_log_sha256": "50d69d3afae0f412e888d5bae14494eac5e6eb75a81e47270ec5276cd62033ff",
+  "fixed_preserver_sha256": "9be5a6eeeb456ecb9f960a5515539fa325a1e1e14164bf32a1f73480c8b0b105"
+}

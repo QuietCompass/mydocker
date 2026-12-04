@@ -54,6 +54,37 @@ func TestProcessSpecRequiresCanonicalAbsoluteExecutionPaths(t *testing.T) {
 	}
 }
 
+// TestCreateContainerRequiresExactlyOneFilesystemSource verifies the public
+// request cannot make the daemon guess between the M3 prepared-rootfs path and
+// the M4B immutable image path.
+func TestCreateContainerRequiresExactlyOneFilesystemSource(t *testing.T) {
+	process := ProcessSpec{Argv: []string{"/bin/workload"}}
+	digest := "sha256:" + strings.Repeat("a", 64)
+	valid := []CreateContainerRequest{
+		{ContainerID: "container-rootfs", AttemptID: "attempt-rootfs", Process: process, RootFS: "prepared-rootfs-one"},
+		{ContainerID: "container-image", AttemptID: "attempt-image", Process: process, ImageDigest: digest},
+		{ContainerID: "container-image-defaults", AttemptID: "attempt-image-defaults", Process: ProcessSpec{}, ImageDigest: digest},
+	}
+	for index, request := range valid {
+		if err := request.Validate(); err != nil {
+			t.Fatalf("valid request %d error = %v", index, err)
+		}
+	}
+
+	invalid := []CreateContainerRequest{
+		{ContainerID: "container-none", AttemptID: "attempt-none", Process: process},
+		{ContainerID: "container-both", AttemptID: "attempt-both", Process: process, ImageDigest: digest, RootFS: "prepared-rootfs-one"},
+		{ContainerID: "container-bad-image", AttemptID: "attempt-bad-image", Process: process, ImageDigest: "sha256:not-canonical"},
+		{ContainerID: "container-image-empty-argv", AttemptID: "attempt-image-empty-argv", Process: ProcessSpec{Argv: []string{}}, ImageDigest: digest},
+		{ContainerID: "container-rootfs-missing-argv", AttemptID: "attempt-rootfs-missing-argv", Process: ProcessSpec{}, RootFS: "prepared-rootfs-one"},
+	}
+	for index, request := range invalid {
+		if err := request.Validate(); !isAPIErrorCode(err, CodeInvalidArgument) {
+			t.Fatalf("invalid request %d error = %v, want invalid_argument", index, err)
+		}
+	}
+}
+
 // TestKillPolicyRequiresBothSignals verifies the public API never invents graceful-stop defaults on behalf of a caller.
 func TestKillPolicyRequiresBothSignals(t *testing.T) {
 	valid := KillContainerRequest{ContainerID: "container-one", Policy: TerminationPolicy{

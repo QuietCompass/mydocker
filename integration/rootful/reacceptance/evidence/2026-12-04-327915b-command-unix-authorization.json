@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "full_sha256": "81c1bc07930d6b250335b33cccb205d11bae9045796dcf1a0ca4fe484e255691",
+  "full_file": "unix-policy-review.json",
+  "command_external_AF_UNIX_socket": "EPERM by fixed C filter",
+  "socketpair": "only local AF_UNIX/SOCK_STREAM, protocol 0 and four CLOEXEC/NONBLOCK flag forms; C has no abstract/anonymous peer communication grant",
+  "ancillary_or_pidfd_transfer": "sendmsg/recvmsg/sendmmsg/recvmmsg, pidfd_open and pidfd_getfd denied by C",
+  "observed_command_management_socket": false,
+  "management_connect_result_recorded": false,
+  "generic_connect_syscall_denied": false,
+  "archived_kernel_filter_instruction_bytes": false,
+  "same_candidate_boots": {
+    "benign_tree": {
+      "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+      "vm_uuid": "d1479c70-1abf-4fc4-8cab-c5af1faffac7",
+      "actor_birth": "564ac2152dd534aaf4cc8af023f1346078b4d3a06eb55cfd8e46885fe26a03db",
+      "actor_incarnation": "09e4da67ad45d7a34ca2b49eab436ca010575bafd960c74a4f4db38a15d99acd",
+      "wrapper_scope": "941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3",
+      "archive": "public-executor-benign-tree/r1/evidence.tar.gz",
+      "archive_sha256": "97b407e8077b8ab27be80e978183e722b35ad877c49471e7edc0f94d6035d5a4",
+      "command_pids": [
+        3133,
+        3137,
+        3138
+      ],
+      "filter_count": 3,
+      "sampled_fds": "0,1,2 original pipes at two samples"
+    },
+    "dedicated_stream": {
+      "boot_id": "c0eb860f-c5e4-4aad-80b5-3542aa5298c2",
+      "vm_uuid": "c90e5947-a3d5-4728-8462-ebe1230893fe",
+      "actor_birth": "88f4ebef35b9088216b89e5f1913d95e9fccb68f50efffeb4c9e2fe5440cbdbf",
+      "actor_incarnation": "5b04300211538a4c883d4c01f20c71d269f1411a28e81917b5668db03cf2823f",
+      "wrapper_scope": "cd6c96c5866299f9cd3934a8d194ab156d61511637266d693c55d6c7dfec1d61",
+      "trace_sha256": "c94d2ac4c3f83f9a61dcb77cae163e27a33dc30989f05b7e5c9ea25705ff9ba8",
+      "trusted_ptrace_get_filter_entries": 34
+    }
+  }
+}

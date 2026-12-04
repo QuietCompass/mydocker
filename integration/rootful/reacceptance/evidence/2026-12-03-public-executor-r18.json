@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-lifecycle-v1",
+  "candidate": "4bc3e36c405cb937b8d98609917aacdbc4d95b86",
+  "vm_uuid": "e408ecbc-6957-4600-837c-1501937cf0cc",
+  "guest_boot_id": "62ff6bec-b435-4104-ab50-98dee95a18db",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archive_sha256": "df9bbd666080b86db6cec34ef09fbc24fe4f08777c8d973b81b3e4d09a19141c",
+  "archives": {
+    "public-executor/r18": {
+      "manifest_sha256": "a9800bf15f49b5959a7623899bc6c54c60ff543156f3aa8bbad6a4152b41881b",
+      "entries": 11
+    },
+    "public-executor-inputs/r18": {
+      "manifest_sha256": "01657d9f30c9bf299e9f43dee1c46e4e69f98506feaac92a6fac3ee55ceeb842",
+      "entries": 28
+    },
+    "public-executor-r18-host-review": {
+      "manifest_sha256": "c2d924e08642523dab7b223f80970189e776034e4598f3a0e9cec8aa032d1807",
+      "entries": 13
+    }
+  },
+  "native_exit": 0,
+  "native_passed": true,
+  "last_stage": "complete",
+  "checkpoints": {
+    "created": {
+      "state": "verified",
+      "source": "m5e/evidence/created.json",
+      "sha256": "a6045d2e58c87112501eaca504053f575234e392c6e90da06b2c24eb8b24d002",
+      "phase": "created",
+      "operation_id": "op-smoke-create",
+      "outcome_presence": "pending"
+    },
+    "created-state": {
+      "state": "verified",
+      "source": "m5e/evidence/created-state.json",
+      "sha256": "8a6277be1c00f3a88a79a9d5ab0d7ab349e30646ebfba363e3ea9e5fc3e5661f",
+      "adopted_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "receipt_count": 11,
+      "payload_sha256": "7244a2e3efcb9280ac18cdd461d3d7a14e43aeb7d1cc1e4164b0301ca2d0d5c2"
+    },
+    "present": {
+      "state": "verified",
+      "source": "m5e/evidence/present.json",
+      "sha256": "b96c30b3de31ed977b42f49f4ada1001913a6ff9e1ce3e78a496bd22831e5676",
+      "observed_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "verified_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ]
+    },
+    "started": {
+      "state": "verified",
+      "source": "m5e/evidence/started.json",
+      "sha256": "3e92975b89c465272b08d9e016e3c0c5e5a0c226409c0752736a30dcaf0a83ae",
+      "phase": "running",
+      "operation_id": "op-smoke-start",
+      "outcome_presence": "pending"
+    },
+    "application-ready": {
+      "state": "verified",
+      "source": "m5e/evidence/application-ready.json",
+      "sha256": "a595f519400c83cbb7db8fc4bede3b1ba1365fc3859e8c50a6c06420cba23bc8",
+      "address": "127.0.0.1:37467",
+      "incarnation": "35ca67df48a90bd83c599123fd31e5fc1a3734443ad250ea"
+    },
+    "stop": {
+      "state": "verified",
+      "source": "m5e/evidence/stop.json",
+      "sha256": "64d4c92d51b9fc0b278f8d124ca388db8b8aef56b91fd26183128c1955b442c9",
+      "phase": "stopped",
+      "operation_id": "op-smoke-stop",
+      "outcome_presence": "captured"
+    },
+    "public-wait": {
+      "state": "verified",
+      "source": "m5e/evidence/public-wait.json",
+      "sha256": "c3052525f8e522fc5f95b5d9df4e1c3a132a79b582d67799b269639af2837333",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "terminal": {
+      "state": "verified",
+      "source": "m5e/evidence/terminal.json",
+      "sha256": "c3052525f8e522fc5f95b5d9df4e1c3a132a79b582d67799b269639af2837333",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "deleted": {
+      "state": "verified",
+      "source": "m5e/evidence/deleted.json",
+      "sha256": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+      "operation_id": "op-smoke-delete"
+    },
+    "absent": {
+      "state": "verified",
+      "source": "m5e/evidence/absent.json",
+      "sha256": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+      "observed_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "verified_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ]
+    }
+  },
+  "verified_full_public_path": true,
+  "host_driver": {
+    "exit": 0,
+    "errors": []
+  },
+  "host_independent": {
+    "closed": true,
+    "helper_count": 10,
+    "active_acceptance_runners": 0
+  },
+  "host_independent_sha256": "385a8cf3afbd1b01e059163c6d4104aba0467c8f772fc8244bf02488f11cf4c8",
+  "resource_readback": {
+    "samples": 7,
+    "qemu_memory_max": 1610612736,
+    "guest_mib": 1024,
+    "guest_vcpus": 1,
+    "cpu_max": "100000 100000",
+    "swap_max": 0,
+    "pids_max": 128,
+    "whole_disk_per_direction_bytes_per_second": 10485760,
+    "whole_disk_per_direction_iops": 256,
+    "qemu_memory_peak": 1116504064,
+    "qemu_pids_peak": 50,
+    "qemu_oom_events": 0
+  },
+  "reader_sha256": "29e359ce74d0dd30f8af647d127a3f98d9cb0b5d1e12dde5be071388652b734e",
+  "m5_complete": false
+}

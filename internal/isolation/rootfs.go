@@ -76,6 +76,19 @@ func (h *LockedHelper) PrepareRootWithDNS(ctx context.Context, config RootfsConf
 // prepareRoot implements the shared one-shot pivot sequence and optionally
 // binds a descriptor-backed DNS file without trusting a host path.
 func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dnsFD int) error {
+	return h.prepareRootWithFinalizer(ctx, config, dnsFD, nil)
+}
+
+// prepareRootWithFinalizer retains the legacy one-shot mount sequence and runs
+// an optional fixed view preparer before marking the complete rootfs prepared.
+// Any finalizer failure seals the same wrapper and cannot be retried by pivoting again.
+func (h *LockedHelper) prepareRootWithFinalizer(ctx context.Context, config RootfsConfig, dnsFD int, finalize func(context.Context) error) error {
+	return h.prepareRootWithCloseProof(ctx, config, dnsFD, finalize, false)
+}
+
+// prepareRootWithCloseProof preserves legacy cleanup behavior unless an explicit
+// workspace caller requires every rootfs descriptor close to precede its ACK.
+func (h *LockedHelper) prepareRootWithCloseProof(ctx context.Context, config RootfsConfig, dnsFD int, finalize func(context.Context) error, strictClose bool) (resultErr error) {
 	if err := validateContext(ctx); err != nil {
 		return err
 	}
@@ -112,7 +125,15 @@ func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dns
 	if err != nil {
 		return fmt.Errorf("%w: open allowed root without symlinks: %v", ErrUnsafePath, err)
 	}
-	defer h.ops.Close(allowedFD)
+	defer func() {
+		err := h.ops.Close(allowedFD)
+		if strictClose {
+			resultErr = errors.Join(resultErr, err)
+			if resultErr != nil {
+				h.rootfsPrepared = false
+			}
+		}
+	}()
 	allowedStat, err := h.ops.Fstat(allowedFD)
 	if err != nil || !allowedStat.IsDirectory() {
 		return fmt.Errorf("%w: allowed root is not a verified directory", ErrUnsafePath)
@@ -121,7 +142,15 @@ func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dns
 	if err != nil {
 		return fmt.Errorf("%w: open rootfs beneath allowed root without symlinks: %v", ErrUnsafePath, err)
 	}
-	defer h.ops.Close(rootfsFD)
+	defer func() {
+		err := h.ops.Close(rootfsFD)
+		if strictClose {
+			resultErr = errors.Join(resultErr, err)
+			if resultErr != nil {
+				h.rootfsPrepared = false
+			}
+		}
+	}()
 	rootfsStat, err := h.ops.Fstat(rootfsFD)
 	if err != nil || !rootfsStat.IsDirectory() {
 		return fmt.Errorf("%w: rootfs is not a verified directory", ErrUnsafePath)
@@ -147,7 +176,15 @@ func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dns
 	if err != nil {
 		return fmt.Errorf("%w: reopen self-bound rootfs beneath allowed root: %v", ErrUnsafePath, err)
 	}
-	defer h.ops.Close(mountedRootfsFD)
+	defer func() {
+		err := h.ops.Close(mountedRootfsFD)
+		if strictClose {
+			resultErr = errors.Join(resultErr, err)
+			if resultErr != nil {
+				h.rootfsPrepared = false
+			}
+		}
+	}()
 	mountedRootfsStat, err := h.ops.Fstat(mountedRootfsFD)
 	if err != nil || !mountedRootfsStat.IsDirectory() || mountedRootfsStat.Dev != rootfsStat.Dev || mountedRootfsStat.Ino != rootfsStat.Ino {
 		return fmt.Errorf("%w: self-bound rootfs no longer names the verified directory", ErrUnsafeIdentity)
@@ -196,6 +233,22 @@ func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dns
 	if err := h.mount("tmpfs", "/dev", "tmpfs", safeDevFlags(), data); err != nil {
 		return fmt.Errorf("mount minimal /dev tmpfs: %w", err)
 	}
+	if err := h.populateMinimalDeviceNodes(); err != nil {
+		return err
+	}
+	if finalize != nil {
+		if err := finalize(ctx); err != nil {
+			return err
+		}
+	}
+	h.rootfsPrepared = true
+	return nil
+}
+
+// populateMinimalDeviceNodes is shared by the normal rootfs preparer and the
+// actor's separately retained, verified tmpfs. Its fixed nodes cannot be
+// configured by a workload, and any partial failure prevents readiness.
+func (h *LockedHelper) populateMinimalDeviceNodes() error {
 	for _, device := range minimalDevices {
 		path := "/dev/" + device.name
 		if err := h.mknod(path, characterDeviceMode(0o666), deviceNumber(device.major, device.minor)); err != nil {
@@ -205,7 +258,6 @@ func (h *LockedHelper) prepareRoot(ctx context.Context, config RootfsConfig, dns
 			return fmt.Errorf("set minimal %s device permissions: %w", path, err)
 		}
 	}
-	h.rootfsPrepared = true
 	return nil
 }
 

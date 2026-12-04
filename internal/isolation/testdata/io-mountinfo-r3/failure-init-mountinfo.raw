@@ -1,0 +1,6 @@
+328 137 0:45 / / rw,nosuid,nodev,relatime - overlay overlay rw,lowerdir=/m5-io-a/i/unpacked/chains/cc9579357ad1127e7928973ce39cdb33695fa957c49ff177bb880f7a72b477a6/rootfs,upperdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/upper,workdir=/m5-io-a/i/snapshots/738fffed8e2ae2651d71362d0c0804597c101ac076a0708e6ac785eb48c702bf/work,uuid=on,nouserxattr
+329 328 253:32 /r/owners/916859776e1bf9fa1b871eddc48e238ee82f33226319d0b8f875030de5e3a652/.mydocker-resolv.conf.mount-source//deleted /etc/resolv.conf ro,nosuid,nodev,noexec,relatime - ext4 /dev/vdc rw,dax=never
+139 328 0:48 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw
+140 328 0:49 / /dev rw,nosuid,noexec,relatime - tmpfs tmpfs rw,size=4096k,nr_inodes=1024,mode=755,inode64
+141 140 0:50 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,mode=600,ptmxmode=666,max=32
+142 328 253:32 /w/object-3afb3a36c1e925371019f8c0080cf9c80534ef05d2a5c696468326f470885de4/data /workspace rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,dax=never

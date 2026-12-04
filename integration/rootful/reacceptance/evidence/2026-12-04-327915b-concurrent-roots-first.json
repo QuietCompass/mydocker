@@ -1,0 +1,52 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "original_manifest": "public-owned-roots/r2-incomplete/SHA256SUMS",
+  "original_manifest_sha256": "c7ef97297853df2c3b310c1d6dd8ad7281c44db8492fd5fbd3fbdf0b006bb8df",
+  "prefreeze_manifest": "final-327915b9cf/prefreeze/owned-roots-r2/SHA256SUMS",
+  "prefreeze_manifest_sha256": "861eb8f51eb012c661637cd78728f0de19d04abc5fda63b110887f4148fab5bf",
+  "raw_native_exit": 1,
+  "raw_driver_exit": 1,
+  "host_closure_audit_exit": 0,
+  "qemu_and_helpers_exited": true,
+  "original_lock_released": true,
+  "active_after": 0,
+  "observed": {
+    "amber": {
+      "live_mount_ns": 4026532334,
+      "file": "public-image-amber",
+      "root_device": 48,
+      "root_inode": 2,
+      "original_attach_state": "running",
+      "original_attach_input_closed": false,
+      "two_real_labels_by_five_synthetic_read_queries": 10
+    },
+    "violet": {
+      "live_mount_ns": 4026532393,
+      "file": "public-image-violet",
+      "root_device": 56,
+      "root_inode": 2,
+      "original_attach_state": "running",
+      "original_attach_input_closed": false,
+      "two_real_labels_by_five_synthetic_read_queries": 10
+    }
+  },
+  "second_attempt_11_absent": true,
+  "second_command_exit": 0,
+  "first_command_failed_public_request": {
+    "schema_version": 2,
+    "owner": {
+      "sandbox_id": "witness-sandbox-amber",
+      "attempt_id": "witness-attempt-amber",
+      "incarnation": "1e8b482ee299ef588d9e3cf00c48d440dc23a89c20b5fce8"
+    },
+    "sequence": 2,
+    "code": "input_closed",
+    "message": "command stdin no longer accepts entries",
+    "has_more": false,
+    "satisfied": false
+  },
+  "first_command_original_terminal_status": "not captured; native fixture stopped on input_closed before a Wait request",
+  "original_reader_poll_timeout_ms": 150000,
+  "original_whole_go_test_reported_seconds": 37.96,
+  "interpretation": "The two verified live processes read the intended distinct files. The failed write response does not distinguish natural exit, stream failure, or other closed-input state. No first-command terminal after peer deletion was collected, so neither a timeout nor peer-caused exit is attributed. A separate new run records original terminals before peer retirement and tests a fresh operation on the same surviving Executor after peer deletion."
+}

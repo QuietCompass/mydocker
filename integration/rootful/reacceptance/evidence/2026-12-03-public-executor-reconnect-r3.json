@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "1c4625cd-f94b-47ef-bab1-46eef7d67497",
+    "candidate": "afa5698654ecc975eda997c24a4ce997b8c3aec6",
+    "gate": "public-executor-running-reconnect-v1",
+    "last_stage": "container-stop",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "71626f35-61cf-406b-908b-28002e5aed82"
+  },
+  "native_exit": 1,
+  "archive_sha256": "03e3edef30e466d4e8538b6a0237d8a0d5621ade1a81dcfee597b872a5ea4f7a",
+  "verified": {
+    "create": {
+      "id": "op-smoke-create",
+      "type": "create",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "start": {
+      "id": "op-smoke-start",
+      "type": "start",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "same_running_incarnation": {
+      "process": {
+        "verified": true,
+        "handle": "v1:process:aa15dbbf770d338acdf5a301",
+        "evidence": "sha256:7b9eb0923e2568e093a6a87cc635fd77015a945f7a9b6b90c658fecd1f5e83db"
+      },
+      "streams": {
+        "stdout": "v1:stream:stdout:6d059cec05e1a5eb290366ab",
+        "stderr": "v1:stream:stderr:bd68daaade7f1bafe1d7110c"
+      },
+      "wrapper_sha256": "385afdc1a873e3ed6e4979fa298865034352bafe1fbfdbc511d64c17a5967ee3",
+      "child": {
+        "handle": "external-executor-97ece0a478f7804d2c07c107126da61805d16056c5f2e5c5a58d9354daaaf96f",
+        "evidence_sha256": "738082bfb6eb29326d8b94d9b1b17e820923c1829f0556d70f62c732abc42bf3"
+      },
+      "netns_receipt_sha256": "4006924266c81445ac8b2d5dbcf2a213ab8603da4288e7cd77fc1ebf3a3af6f3",
+      "netns_inode": 4026532273,
+      "application_incarnation": "ab42d7887f36fc12b383552f500e85298e5faed2819a73af",
+      "receipt_sha256": {
+        "attempt_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+        "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+        "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+        "init_process": "26a2db453c31d64fa036a4d30bc1ce3025e676572b1c6901ddcd6033cba0fea1",
+        "pid_namespace": "ceb66ae4e253669859e5803472bfd3acec0546dcabaed7de7f5ad9f0a10cafab",
+        "mount_namespace": "cb09c82ac69bad5435d3198a5a0f38119d2345cfd2fc5084e41911c89dec7cc6",
+        "mount_namespace_pin": "2015124b5897fd2cb6f56ad6297ceb47cef875a9e0ee98282b4a4a6fce151566",
+        "snapshot": "88530f85b3704abf40d922597f552bdb23b20188108135e6cb098743bb772600",
+        "overlay_mount": "3d70ebc5497d3f8d9638f406230a27bf62884784be2000bf36392540374ebebd",
+        "bundle": "bbac557e62ccf8fb7f57fcd3184c48b204a542e76fcdd09ec4a8fcfdda160b87",
+        "rootfs_mount": "f70baf1498ba13f6200361c4a412026afbf0722313165aba936acd97fe894dbe"
+      },
+      "verified_present_before_after": [
+        11,
+        11
+      ]
+    },
+    "stop": null,
+    "wait": null,
+    "delete": null,
+    "absent": null
+  },
+  "native_log": [
+    "public_executor_reconnect_native_linux_amd64_test.go:36: original supervisor observation after failed Stop: provider observation is temporarily unavailable: unavailable: workload process tree is not verified quiescent",
+    "public_executor_reconnect_native_linux_amd64_test.go:36: public graceful stop mydocker API unavailable: workload supervisor is temporarily unavailable",
+    "--- FAIL: TestNativePublicExecutorRunningReconnect (28.61s)",
+    "FAIL"
+  ],
+  "diagnostic": {
+    "daemon_log": [
+      {
+        "time": "2026-12-02T20:00:39.93816865Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:00:39.938506532Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:00:39.957660805Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      },
+      {
+        "time": "2026-12-02T20:00:40.61256493Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:00:40.612798837Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:00:53.608853967Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      },
+      {
+        "time": "2026-12-02T20:00:59.60139941Z",
+        "level": "info",
+        "message": "daemon recovery completed"
+      },
+      {
+        "time": "2026-12-02T20:00:59.601637044Z",
+        "level": "info",
+        "message": "daemon API serving"
+      },
+      {
+        "time": "2026-12-02T20:01:08.004887359Z",
+        "level": "info",
+        "message": "daemon API stopped"
+      }
+    ],
+    "actor_log": [
+      "accept unix /m5e/controller/actor.sock: i/o timeout",
+      "context canceled",
+      "storage actor journal unavailable or unknown"
+    ],
+    "operations": [
+      {
+        "id": "op-smoke-import",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-sandbox",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-create",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-start",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-stop",
+        "stage": "signal_process",
+        "result": "pending",
+        "state": "running",
+        "reason": "none"
+      }
+    ],
+    "last_actor_records": [
+      {
+        "index": 27,
+        "phase": "rootfs-metadata-before",
+        "checksum": "ce6fd247d7baa498202857c7730cc48dd5b5e110bfd2f2f269ca3af2ccbc38a7"
+      },
+      {
+        "index": 28,
+        "phase": "rootfs-metadata-ready",
+        "checksum": "a6a5088d6dcf28b182aa90558938ae067b3507ca43171cf9a3ee8307fa2201d5"
+      },
+      {
+        "index": 29,
+        "phase": "finalize-ready",
+        "checksum": "47b6a127fa3eb0b68fdadcaf797373644561495f93182ae2b1efb552609f3ffe"
+      }
+    ],
+    "actor_followup": {
+      "returned_observation": false,
+      "error": "provider observation is temporarily unavailable: unavailable: workload process tree is not verified quiescent"
+    },
+    "absent_guest_members": [
+      "absent.json",
+      "deleted.json",
+      "public-wait.json",
+      "stop-followup-observation.json",
+      "stop.json",
+      "terminal.json"
+    ]
+  },
+  "guest_member_sha256": {
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stderr": "256fc60f9ecac907468815e54125286538efd7e1cd82137920db0d6f4f545947",
+    "opt/m5-public-executor/evidence/046-public-executor-running-reconnect.stdout": "b4a86f8868e4f9b2c50c32e4e300162ec8eead43737dae67b13b91ba81a719f7",
+    "m5e/evidence/actor.log": "7cdb49544da46ed671bf907e0f48caaac34bcd10fa9863e5ca7542911d03d62d",
+    "m5e/evidence/application-ready.json": "add837789b298ac245859bdf75831816a20ac9172da144c760575c3b7edb4452",
+    "m5e/evidence/created-state.json": "871d5d6643f0111546541c438cfe5ff2d8708fd9084ad69a92a12c3262e1c1be",
+    "m5e/evidence/created.json": "0ab61aecdbfda04c6ffa730d77575cea0f428cf1ff41fcde2aa63b9ccbf3429e",
+    "m5e/evidence/environment.json": "edf98f21892bb10d12bf9fc61c5dcd058ce5e6786dbc5becc53cab6ce328ca9c",
+    "m5e/evidence/failure-stages.json": "9d505bb87c52b9d3a0314ae39288dd86ba558b217da1827fed2e6c0a6c0c3d41",
+    "m5e/evidence/present.json": "f05f5d0062277c958dc64dc50b3d6776b06a9d63a9d318952770d0e3f9f954e3",
+    "m5e/evidence/reconnect-after-present.json": "f05f5d0062277c958dc64dc50b3d6776b06a9d63a9d318952770d0e3f9f954e3",
+    "m5e/evidence/reconnect-after-state.json": "ecf93f7002ff4e3aeb9b9c126a26b2158ebf55b8241fb550e7d91a1bae2c7e96",
+    "m5e/evidence/reconnect-after-summary.json": "5cb4a62f202ff72aa225ecc835e562ea0c04be1b55eb1fcac9beeb3e3fb571cc",
+    "m5e/evidence/reconnect-before-present.json": "f05f5d0062277c958dc64dc50b3d6776b06a9d63a9d318952770d0e3f9f954e3",
+    "m5e/evidence/reconnect-before-state.json": "ecf93f7002ff4e3aeb9b9c126a26b2158ebf55b8241fb550e7d91a1bae2c7e96",
+    "m5e/evidence/reconnect-before-summary.json": "5cb4a62f202ff72aa225ecc835e562ea0c04be1b55eb1fcac9beeb3e3fb571cc",
+    "m5e/evidence/result.json": "713f14840d2960c24343338fbe77e1a41af4ce778a651adc29079bdcc8435b94",
+    "m5e/evidence/sandbox.json": "ce5a1606922d42abb41bc1bf4520615bba6d98943596353083f5e08298c8213a",
+    "m5e/evidence/started.json": "c8afaff67a72a8c4658c15b939ddd9b5535491225b74bc0bea7dd4caf33fc380",
+    "opt/m5-public-executor/evidence/native-invocation.json": "f30f319628cd4b3aa12a2c4c1a03bd851ce04f793c117b9bd11a1d670f344422",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "m5_complete": false,
+  "input_manifests": {
+    "SHA256SUMS": "259d3a6013b3dcabf4c03ad4c4e1e44e537404012bb6457d8f0158e5765c53de",
+    "SHA256SUMS.after-elf": "638eefa69a1d805e5486a89262b0183560033af9abaa29d9b22853fda49e63e4"
+  },
+  "results_directory": "public-executor-reconnect/r3",
+  "result_manifest_sha256": "2032f33e369fc4b6352ec3b5a17d6d59e2ff3d9f48f161a4ff73ccdb7740bcdd",
+  "result_file_count": 14,
+  "audit_sha256": "4f04b23b84720c3951b7248004f6b5d03156ce119a56158138f562619ebab7db",
+  "driver_exit": 1,
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 10,
+    "lock_reacquired_and_released": true,
+    "active_acceptance_runners_at_audit": 0,
+    "samples": 7,
+    "limits": {
+      "cpu.max": "100000 100000",
+      "memory.max": "1610612736",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+    },
+    "memory_peak_bytes": 1110200320,
+    "tasks_peak": 38,
+    "oom": 0
+  },
+  "closed_disk_supplement": {
+    "directory": "public-executor-reconnect-r3-stop",
+    "manifest_sha256": "ce6c7c564846f9c8b0c9b811af9b79e8ad85674d76af6484ee17c1daf0107210",
+    "files": 4,
+    "original_disk_sha256": "1c09f9ac57b3843876df8844e241f7bf0c09752a466f5c023d2eaf2dc8d90952",
+    "original_disk_inode": 7490197,
+    "state_sha256": "a5cc22a6928a84a49ffa62cf32ab802a568fcccce6ae79de7952f30a1d6c9caf",
+    "state_payload_sha256": "7104b7e80fbd31dc647e22bc578a969760ab260a14abce88ee5fe288ba3a7826",
+    "reads": 46,
+    "bytes_read": 2883696,
+    "max_read_bps": 5242880,
+    "max_iops": 128,
+    "read_only": true,
+    "disk_metadata_unchanged": true,
+    "execution_workload_content_opened": false,
+    "stop_operation": {
+      "id": "op-smoke-stop",
+      "type": "kill",
+      "stage": "signal_process",
+      "state": "running",
+      "result": "pending",
+      "reason": "none"
+    },
+    "stop_events": [
+      {
+        "operation_id": "op-smoke-stop",
+        "sequence": 37,
+        "stage": "persist_intent",
+        "result": "pending",
+        "reason": "none"
+      },
+      {
+        "operation_id": "op-smoke-stop",
+        "sequence": 38,
+        "stage": "signal_process",
+        "result": "pending",
+        "reason": "none"
+      }
+    ],
+    "stop_kill_escalation_deadline": "2026-12-02T20:01:07.652200178Z",
+    "actor_last_record": {
+      "index": 29,
+      "phase": "finalize-ready",
+      "checksum": "47b6a127fa3eb0b68fdadcaf797373644561495f93182ae2b1efb552609f3ffe",
+      "sha256": "e4ee6d6d737e96759c8e5195b17c8be5b6db18dae562417f163d722edabaf1e2"
+    },
+    "actor_journal_records": 30,
+    "literal_durable_wrapper_error_codes": [],
+    "actor_journal_rows_with_signal_stop_or_unknown": [],
+    "owner_terminal": null,
+    "container_status": {
+      "phase": "running",
+      "outcome": {
+        "presence": "pending",
+        "oom": "unknown"
+      }
+    },
+    "attempt_status": {
+      "phase": "running",
+      "outcome": {
+        "presence": "pending",
+        "oom": "unknown"
+      }
+    }
+  },
+  "evidence_limits": [
+    "该轮重开同一 boot 的 daemon 服务。两侧认证应用、原进程与 11 项收据均通过核对。",
+    "公开 Stop 返回 unavailable。原 supervisor 尚未确认进程树静止。持久化的初始信号检查点和宽限截止时间表明 provider 已确认送达。关机盘补充摘要仅投影事件序号和阶段，未导出该事件的完整送达字段；原 owner 终态缺席，存活后代数未知。",
+    "具体 external E Wait 子步骤及私有原因未存入这些原件，无法归因到后续修正。公开 Wait、Delete 以及 11 项 absent 都未获验证。"
+  ]
+}

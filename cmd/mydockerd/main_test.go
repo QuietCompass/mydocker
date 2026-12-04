@@ -11,13 +11,18 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"golang.org/x/sys/unix"
+
 	v1 "mydocker/api/runtime/v1"
+	imagepkg "mydocker/internal/image"
 	"mydocker/internal/provider"
 	"mydocker/internal/server"
+	"mydocker/internal/state"
 )
 
 // fakeDaemonRuntime records startup ordering and injects failures without
@@ -327,6 +332,154 @@ func TestParseDaemonConfigRejectsDuplicatePreparedRootFS(t *testing.T) {
 	arguments := append(validDaemonArguments(root), "--prepared-rootfs", "base="+filepath.Join(root, "images", "other", "rootfs"))
 	if _, err := parseDaemonConfig(arguments); err == nil {
 		t.Fatal("duplicate prepared-rootfs ID was accepted")
+	}
+}
+
+// TestParseDaemonConfigAcceptsOptionalM4AStorage verifies image storage is additive while layout sources require its explicit root.
+func TestParseDaemonConfigAcceptsOptionalM4AStorage(t *testing.T) {
+	root := t.TempDir()
+	imageRoot := filepath.Join(root, "image-store")
+	layoutRoot := filepath.Join(root, "layouts", "fixture")
+	arguments := append(validDaemonArguments(root),
+		"--image-root", imageRoot,
+		"--oci-layout", "fixture="+layoutRoot,
+	)
+	config, err := parseDaemonConfig(arguments)
+	if err != nil {
+		t.Fatalf("parse image configuration: %v", err)
+	}
+	if config.imageRoot != imageRoot || config.ociLayouts["fixture"] != layoutRoot {
+		t.Fatalf("parsed image configuration = %#v", config)
+	}
+	withoutRoot := append(validDaemonArguments(root), "--oci-layout", "fixture="+layoutRoot)
+	if _, err := parseDaemonConfig(withoutRoot); err == nil {
+		t.Fatal("OCI layout source without image-root was accepted")
+	}
+	duplicate := append(arguments, "--oci-layout", "fixture="+filepath.Join(root, "other"))
+	if _, err := parseDaemonConfig(duplicate); err == nil {
+		t.Fatal("duplicate OCI layout ID was accepted")
+	}
+}
+
+// TestParseDaemonConfigAcceptsImageOnlyWorkloadSource verifies M4B can be the
+// sole configured rootfs path and no legacy prepared-rootfs mapping is
+// accidentally required.
+func TestParseDaemonConfigAcceptsImageOnlyWorkloadSource(t *testing.T) {
+	root := t.TempDir()
+	arguments := validDaemonArguments(root)
+	arguments = append(arguments[:len(arguments)-2], "--image-root", filepath.Join(root, "images"))
+	config, err := parseDaemonConfig(arguments)
+	if err != nil {
+		t.Fatalf("parse image-only configuration: %v", err)
+	}
+	if len(config.preparedRootFS) != 0 || config.imageRoot != filepath.Join(root, "images") {
+		t.Fatalf("image-only configuration = %#v", config)
+	}
+}
+
+// TestParseDaemonConfigRejectsPreparedRootFSInDynamicNamespace proves a
+// configured M3 source cannot shadow an owner-derived M4B mount identity.
+func TestParseDaemonConfigRejectsPreparedRootFSInDynamicNamespace(t *testing.T) {
+	root := t.TempDir()
+	arguments := validDaemonArguments(root)
+	reserved := "m4b-" + strings.Repeat("a", 64)
+	for index := 0; index < len(arguments)-1; index++ {
+		if arguments[index] == "--prepared-rootfs" {
+			arguments[index+1] = reserved + "=" + filepath.Join(root, "prepared")
+			break
+		}
+	}
+	if _, err := parseDaemonConfig(arguments); err == nil || !strings.Contains(err.Error(), "reserved M4B dynamic source namespace") {
+		t.Fatalf("parseDaemonConfig(reserved prepared rootfs) error = %v", err)
+	}
+}
+
+// TestOpenImageRuntimeCreatesOnlyManagedChildren verifies M4A construction retains private content descriptors and no host mutation beyond fixed storage directories.
+func TestOpenImageRuntimeCreatesOnlyManagedChildren(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Chmod(root, 0o700); err != nil {
+		t.Fatalf("make test root private: %v", err)
+	}
+	imageRoot := filepath.Join(root, "images")
+	layoutRoot := filepath.Join(root, "layout")
+	for _, directory := range []string{imageRoot, layoutRoot} {
+		if err := os.Mkdir(directory, 0o700); err != nil {
+			t.Fatalf("create test directory: %v", err)
+		}
+	}
+	blobs, images, chains, err := openImageRuntime(state.NewMemoryStore(), daemonConfig{
+		imageRoot: imageRoot, ociLayouts: map[imagepkg.LayoutID]string{"fixture": layoutRoot},
+	})
+	if err != nil {
+		t.Fatalf("openImageRuntime: %v", err)
+	}
+	if blobs == nil || images == nil || chains == nil {
+		t.Fatal("openImageRuntime omitted a configured dependency")
+	}
+	if err := blobs.Close(); err != nil {
+		t.Fatalf("close image content store: %v", err)
+	}
+	for _, name := range []string{"content", "unpacked"} {
+		if err := validatePrivateDaemonDirectory(filepath.Join(imageRoot, name), "test child"); err != nil {
+			t.Fatalf("managed child %q: %v", name, err)
+		}
+	}
+}
+
+// TestEnsureRuntimeFilesystemDirectoriesCreatesOnlyM4BChildren verifies the
+// daemon initializes the two private transient roots without mount syscalls.
+func TestEnsureRuntimeFilesystemDirectoriesCreatesOnlyM4BChildren(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Chmod(root, 0o700); err != nil {
+		t.Fatalf("make runtime root private: %v", err)
+	}
+	if err := ensureRuntimeFilesystemDirectories(root); err != nil {
+		t.Fatalf("ensure M4B runtime directories: %v", err)
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := []string{entries[0].Name(), entries[1].Name()}; !reflect.DeepEqual(got, []string{"bundles", "mounts"}) {
+		t.Fatalf("runtime children = %v, want bundles and mounts", got)
+	}
+	for _, entry := range entries {
+		if err := validatePrivateDaemonDirectory(filepath.Join(root, entry.Name()), "M4B runtime child"); err != nil {
+			t.Fatalf("runtime child %q: %v", entry.Name(), err)
+		}
+	}
+}
+
+// TestEnsurePrivateDaemonChildRetriesParentSyncAfterEEXIST verifies daemon
+// restart retries the fsync that may have failed after a visible mkdir.
+func TestEnsurePrivateDaemonChildRetriesParentSyncAfterEEXIST(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Chmod(root, 0o700); err != nil {
+		t.Fatalf("make test root private: %v", err)
+	}
+	parentFD, err := unix.Open(root, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	if err != nil {
+		t.Fatalf("open test root: %v", err)
+	}
+	defer unix.Close(parentFD)
+
+	injected := errors.New("injected image parent sync failure")
+	attempts := 0
+	syncParent := func(fd int) error {
+		attempts++
+		if attempts == 1 {
+			return injected
+		}
+		return unix.Fsync(fd)
+	}
+	if err := ensurePrivateDaemonChildWithSync(parentFD, "content", syncParent); !errors.Is(err, injected) {
+		t.Fatalf("first ensurePrivateDaemonChildWithSync() error = %v, want injected failure", err)
+	}
+	if err := ensurePrivateDaemonChildWithSync(parentFD, "content", syncParent); err != nil {
+		t.Fatalf("second ensurePrivateDaemonChildWithSync() error = %v", err)
+	}
+	if attempts != 2 {
+		t.Fatalf("parent sync attempts = %d, want 2", attempts)
 	}
 }
 
@@ -678,6 +831,15 @@ func TestRunDaemonFailsClosedBeforeServerOnPreflightFailure(t *testing.T) {
 	requireJSONLogLines(t, logs.Bytes())
 }
 
+// TestOpenProductionRuntimeWithNetworkHostFactoryRejectsNil verifies the
+// rootful fault-injection composition seam cannot silently omit its HostOps
+// authority or fall back to a different implementation.
+func TestOpenProductionRuntimeWithNetworkHostFactoryRejectsNil(t *testing.T) {
+	if _, err := openProductionRuntimeWithNetworkHostFactory(context.Background(), daemonConfig{}, nil); err == nil || !strings.Contains(err.Error(), "network HostOps factory") {
+		t.Fatalf("nil network HostOps factory error = %v", err)
+	}
+}
+
 // TestRunDaemonDoesNotBindWhenRecoveryFails verifies a global discovery or
 // reconcile error leaves no API listener and still releases the runtime.
 func TestRunDaemonDoesNotBindWhenRecoveryFails(t *testing.T) {
@@ -710,7 +872,7 @@ func TestPreflightHostChecksIsolationBeforeCgroup(t *testing.T) {
 	preflightFailure := errors.New("injected isolation preflight failure")
 	isolationInspector := &fakeIsolationInspector{err: preflightFailure}
 	cgroupInspector := &fakeCgroupInspector{err: errors.New("must not be reached")}
-	err := preflightHost(context.Background(), cgroupInspector, isolationInspector)
+	err := preflightHost(context.Background(), cgroupInspector, isolationInspector, nil)
 	if !errors.Is(err, preflightFailure) {
 		t.Fatalf("error = %v, want injected preflight failure", err)
 	}

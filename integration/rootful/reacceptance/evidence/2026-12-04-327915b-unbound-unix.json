@@ -1,0 +1,83 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "role": "public-unbound-unix/r1",
+  "vm_uuid": "e7eda3cc-1d78-4d57-ba83-f366416fa97a",
+  "boot_id": "4cec8b94-b4e6-483d-839c-5c8d131bae6e",
+  "native_exit": 0,
+  "driver_exit": 0,
+  "audit_exit": 0,
+  "qemu_and_all_helpers_exited_zero": true,
+  "lock_released": true,
+  "active_runners_after": 0,
+  "source_files": 1553,
+  "configuration_sha256": "a0d0e44f8a58284e76f7b79fb7888c806aa626554b40319fd13c20a802c5a5a5",
+  "prefreeze_sha256": "b7538fc9492efbaaa2fc5aa8edc0df17e272f93e6f2396fb7cdfc45da2885e8f",
+  "guest_archive_sha256": "42ba4d8e5ff149fb1d3f659a9e76c131576a02b457f5235d60a743d1051b0938",
+  "guest_evidence_manifest_sha256": "38adec12f61ade0a211bdf14c2b3cd646f98a1f8a55ff2c788a716693d65b616",
+  "limits_manifest_sha256": "f9196acc5d800b067d48342d00020542e003c6ee3eccdd2afc7104635475d8ac",
+  "facts": {
+    "process": {
+      "pid": 3112,
+      "pid_inside": 33,
+      "uid": 26000,
+      "birth_ticks": 21072,
+      "cgroup": "/sys/fs/cgroup/mydocker-rootful-test-m5/sandbox-536b3f9a9ba8b598e565d5e3c9439c0fa14056635d7e09bb581daee0d869dfa7/attempt-c8dad284ef45f5c49e61812b1c95b5ebf6caef62f3000039a855d88e3e447459/command-62146178c0ac3d3933489ca0cce5446b96aff99002dedf23a1e3f7e9591acdb7",
+      "exe_sha256": "b6c5fff993ebf615daf77892b890be9a40c9b55ec733681ab639a3f68c02be59",
+      "descriptors": [
+        {
+          "descriptor": 0,
+          "target": "pipe:[12368]",
+          "inode": 12368,
+          "device": 14,
+          "mount_id": 15,
+          "flags": "00"
+        },
+        {
+          "descriptor": 1,
+          "target": "pipe:[12370]",
+          "inode": 12370,
+          "device": 14,
+          "mount_id": 15,
+          "flags": "01"
+        },
+        {
+          "descriptor": 2,
+          "target": "pipe:[12371]",
+          "inode": 12371,
+          "device": 14,
+          "mount_id": 15,
+          "flags": "01"
+        }
+      ],
+      "label": ":mydocker-37ae2fe1580d2d6f3000f9e36c2915560eefb05806f169cd264d90d625a4f6e0:mydocker-external-executor-v1-0198a767ded5ce682f1ce3e33fdab2e621e370bf8c23bdc33862dd757bff08bc//&mydocker-external-executor-v1-0198a767ded5ce682f1ce3e33fdab2e621e370bf8c23bdc33862dd757bff08bc-command (enforce)",
+      "seccomp": 2,
+      "seccomp_filters": 3,
+      "no_new_privs": 1,
+      "effective_capabilities": "0000000000000000"
+    },
+    "owner": {
+      "sandbox_id": "witness-sandbox-unix",
+      "attempt_id": "witness-attempt-unix",
+      "incarnation": "cb373c9a4a35294c20cf2760b39f454bd805a78d8523345c"
+    },
+    "image_digest": "sha256:78279560b1b0986c8f47691ce0556785676bcf73c97ab16359e9dbef72f3298a",
+    "syscall": {
+      "name": "socket",
+      "family": "AF_UNIX",
+      "type": "SOCK_STREAM",
+      "protocol": 0,
+      "returned": -1,
+      "errno": 1,
+      "errno_name": "EPERM",
+      "address_supplied": false,
+      "new_descriptor_created": false
+    },
+    "command_exit": 0,
+    "retirement_receipts": {
+      "container": 11,
+      "sandbox": 6
+    },
+    "stdout_sha256": "2ab9065e3850e305b8dfdc4660cc8120d77c09d9d61832f09b8a89b09f46b33e"
+  },
+  "scope": "One enrolled OCI command makes one fresh AF_UNIX/SOCK_STREAM socket call without supplying an address, after the controller records all three inherited pipe identities. No connection, binding or third-party endpoint is involved."
+}

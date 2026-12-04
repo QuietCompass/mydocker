@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "b970ae42-b166-4cb3-b87b-4e021759e3b6",
+    "candidate": "72aaff6b39c73b3fa8591a2bc56d0699b4ed92ba",
+    "gate": "public-executor-oom-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "96cc3dd9-04f1-47db-8ec9-88912466b7cb"
+  },
+  "test": "TestNativePublicExecutorOOM",
+  "archive_sha256": "b0d2da0b6a422d4f2a7f72a879009166f6150b0b35004d020cf7f288d002860a",
+  "native_exit": 0,
+  "native_elapsed_seconds": 21.72,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "52f5f1512a75beeb37f6fb85a1349b61c940baf3142f1a6c0d42baf179ae2b53",
+    "m5e/evidence/environment.json": "5304b4f342dbbcb482407e056d1afeeccf6927f077d144fc77ff6a6d3810f582",
+    "opt/m5-public-executor/evidence/native-invocation.json": "727789c0aaea787c54410ff0e933611bd2509fd7c57e125f5565186721449487",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "opt/m5-public-executor/evidence/046-public-executor-oom.stdout": "148387398b483b1eeb448f8f9118b932047c253c7f946788c16fbd448fdbfdc3",
+    "m5e/evidence/oom-before.json": "807cd7a2a10c1d502478f17daa123fc82421bdf0b0496a5f513501a5d4b126bd",
+    "m5e/evidence/oom-swaps.txt": "615b077d430a7469a972688b6e10db6e37f8ecea47e6f2754cb179bb6c483e0a",
+    "m5e/evidence/present.json": "93e493d77df17ef722d944fcd366ea01ac04dd33c86ced5595db470eb6a2369e",
+    "m5e/evidence/public-wait.json": "e73ebeed2e7eabb3d8fe374d4d58a9ef239c878c2d14b197597f460523da44ea",
+    "m5e/evidence/oom-after.json": "3b6cc8a6b3fa77f55b684314126218fa5110f1dddd3c5458195343f3fccc9197",
+    "m5e/evidence/terminal.json": "e73ebeed2e7eabb3d8fe374d4d58a9ef239c878c2d14b197597f460523da44ea",
+    "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+    "opt/m5-public-executor/evidence/oom-final-state.json": "bf0a8cd8f3839a50326410e38e5693a0f5c4265c6ab345f99b84682a788072a6",
+    "m5e/evidence/actor.log": "5842f967bc122fba4ed77dd120ff14ed24d4c0f6f99f264b40aee0ca0f190b7c",
+    "m5e/evidence/application-ready.json": "75f415cc3df7d1e8f44685cd91b5c00df019f9b0fa48b5b05349c5606f8f565a",
+    "m5e/evidence/created-state.json": "417686afaf89e7e24354c3fbbee7f41938dc2005994290a42f8be96e67b695c3",
+    "m5e/evidence/created.json": "990b284a19a4acb5c23cfb7b13b20bbdfcce1a2c6f2615baaf2e5a7a449232aa",
+    "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+    "m5e/evidence/oom-at-wait.json": "3f13fba8431ca9b3ae37b7d205d505ee1dc6d1e8ae3a84dfdabc271e0c54e6f4",
+    "m5e/evidence/oom-original-terminal.json": "cf51f86e40b084c78aa522f2b9a67db94a3294f62d7f0c58968952b8635e12c7",
+    "m5e/evidence/oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028",
+    "m5e/evidence/oom-ready-page.json": "8a5afd179f7db043e8e8f8969ac43c9d1dd5c3515d3bb8b658b493a2a26319b6",
+    "m5e/evidence/oom-start-operation.json": "77f418f0757ce1c31824973e05e92255b32c7a992998a7fa099045420faf0fae",
+    "m5e/evidence/oom-start-request.json": "458a1cb22609e6d09cfd3ac65b3862a7da9ab263e87c6174ba38f781cc7e0cc4",
+    "m5e/evidence/oom-start-state.json": "d2b6eeed631efe497440d636745d551be15b1cd308436f740c2f234f13fc261e",
+    "m5e/evidence/sandbox.json": "d6f5c808fefbb0060a6da98c89fedd73bb691656848cd70119afae5b2653a333",
+    "m5e/evidence/started.json": "ae2948e1b3bef4794cc2c5f97f7cb05caada4c072313e6c315c93bbc8b2cd0bf"
+  },
+  "m5_complete": false,
+  "original_group": {
+    "device": 28,
+    "inode": 4946,
+    "raw_before": {
+      "memory.current": "6963200\n",
+      "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.max": "134217728\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n",
+      "pids.max": "64\n"
+    },
+    "counters_before": {
+      "OOM": 0,
+      "OOMKill": 0,
+      "OOMGroupKill": 0
+    }
+  },
+  "guest_swap_devices": 0,
+  "present_receipts": {
+    "attempt_cgroup": "4377faaf75b11a06ac7a5c74ffc557452982dfdcf3600310e4400b4b4337e5d1",
+    "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+    "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+    "init_process": "7052ce63fb589dbd5c2c81cb20de8981e0d3c366ba584093715f31b118b45297",
+    "pid_namespace": "d833d3db466b2672de70924d0db9b3505d6b15b672b9a6d0cd75ef56a22be404",
+    "mount_namespace": "a1a2290b0b8d9c8cde7f437242a19c8823af78e3ecde4e4c1ace9c21f5c8d5ca",
+    "mount_namespace_pin": "2b818d4f93436c19a311d7752f2fcf566740f4267f7ac30b655bff014d3e5bb0",
+    "snapshot": "897ba49696e5993579553c43fc571b462de0825206f9e02dbe875985cd961731",
+    "overlay_mount": "ec9f14522571fa10e805fce7e6fca8574ae0177461d5a58c753bd8659a3271b9",
+    "bundle": "125cdfe1ae8a4e7064d72af6193f02ab61552ed297cb8b9c6c4347f35a41853a",
+    "rootfs_mount": "f9b398b88d86816235a91734dd5c57214de6b0405ce8d0b6c498012feb33343d"
+  },
+  "wrapper_sha256": "71a4171e614cc4634aeab45b4801915348d7e6b1ae8bfc32dacc3e8336cb69df",
+  "public_wait": {
+    "satisfied": true,
+    "phase": "stopped",
+    "outcome": {
+      "presence": "captured",
+      "signal": "SIGKILL",
+      "oom": "true",
+      "started_at": "2026-12-03T01:28:13.562660149Z",
+      "finished_at": "2026-12-03T01:28:13.67141372Z",
+      "running_duration_ns": 108753702
+    },
+    "conditions": []
+  },
+  "native_observations": {
+    "start_observation": {
+      "phase": "stopped",
+      "public_running_observed": false,
+      "operation_id": "op-smoke-start",
+      "fingerprint": {
+        "version": 1,
+        "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+      },
+      "completion_sequence": 36,
+      "process_observation_sha256": "307fa8e17aeb770691fb37119e818d0b7db86347504d814ef3776ef84a301b38",
+      "ready_bytes": 163,
+      "ready_sha256": "75f415cc3df7d1e8f44685cd91b5c00df019f9b0fa48b5b05349c5606f8f565a",
+      "public_quota_page_sha256": "8a5afd179f7db043e8e8f8969ac43c9d1dd5c3515d3bb8b658b493a2a26319b6"
+    },
+    "original_executor_wait": {
+      "original_files": {
+        "oom-original-terminal.json": "cf51f86e40b084c78aa522f2b9a67db94a3294f62d7f0c58968952b8635e12c7",
+        "oom-at-wait.json": "3f13fba8431ca9b3ae37b7d205d505ee1dc6d1e8ae3a84dfdabc271e0c54e6f4",
+        "oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028"
+      },
+      "terminal_checksum": "fe408cff43bcd14f4a1f4e7868a9ac57728025f7087f6af862059d60410821a2",
+      "observer_checksum": "5713a37be42df312b1b7e37a9cce8bfcbe2035636ac9fc95102b7f3ea32e77ea",
+      "original_birth_sha256": "cea91fa588b0724b97d79462ee0525d9d1b62a1ea534d96535faeb5818601c66",
+      "original_wait": {
+        "pid": 10,
+        "uid": 26000,
+        "code": 2,
+        "status": 9
+      },
+      "group": {
+        "boot_id": "b970ae42-b166-4cb3-b87b-4e021759e3b6",
+        "device": 28,
+        "inode": 4946,
+        "mount_id": 33,
+        "unique_mount_id": 4294967333
+      },
+      "local_before": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "local_after": {
+        "oom": 1,
+        "oom_kill": 1,
+        "oom_group_kill": 0
+      },
+      "output_state": "unsealed",
+      "raw_private_oom": "unknown",
+      "public_oom": "true"
+    },
+    "attempt_oom": {
+      "group_device": 28,
+      "group_inode": 4946,
+      "raw_before": {
+        "memory.current": "6963200\n",
+        "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.max": "134217728\n",
+        "memory.swap.current": "0\n",
+        "memory.swap.max": "max\n",
+        "pids.max": "64\n"
+      },
+      "raw_after": {
+        "memory.current": "7602176\n",
+        "memory.events.local": "low 0\nhigh 0\nmax 21\noom 1\noom_kill 1\noom_group_kill 0\n",
+        "memory.max": "134217728\n",
+        "memory.swap.current": "0\n",
+        "memory.swap.max": "max\n",
+        "pids.max": "64\n"
+      },
+      "delta": {
+        "OOM": 1,
+        "OOMKill": 1,
+        "OOMGroupKill": 0
+      },
+      "outcome": {
+        "presence": "captured",
+        "signal": "SIGKILL",
+        "oom": "true",
+        "started_at": "2026-12-03T01:28:13.562660149Z",
+        "finished_at": "2026-12-03T01:28:13.67141372Z",
+        "running_duration_ns": 108753702
+      }
+    },
+    "sandbox_retirement": [
+      "op-smoke-stop-sandbox",
+      "op-smoke-delete-sandbox"
+    ],
+    "original_resources_present": 11,
+    "original_resources_absent": 11,
+    "public_explicit_signal": false
+  },
+  "release_count": 11,
+  "requested_memory_bytes": "134217728",
+  "requested_tasks": "64",
+  "host": {
+    "result_directory": "public-executor-oom/r2",
+    "result_manifest_sha256": "ffbb5984e7e737d3187d2e24be3d3000975b5ff433ea1cbc4cb73744d754572d",
+    "result_file_count": 32,
+    "independent_audit_sha256": "208bf20c1e859983c14b41fb47699699f86d223b2c31aed89d9d7dff62a8a8a3",
+    "configuration_manifest_sha256": "28039956bf2759b65ce160255901aac736894e6d8967f4746d00162bb9a39550",
+    "inputs_directory": "public-executor-oom-inputs/r2-start-order",
+    "inputs_manifest_sha256": "ad1c380171153ca84b858cbc4164f2071e387efd3c311696bca69617b1048a5c",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 0,
+    "driver_exit": 1,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1108455424,
+    "vm_peak_tasks": 39,
+    "limits_directory": "resource-limits/public-executor-oom/r2",
+    "limits_manifest_sha256": "43d2da0bfd44f4645ab019177ef7fd037904aa1cdf0d2b05c74fa38ad959406b",
+    "readings_sha256": "decf425a5919848c60a62a9d05c18b6c9738eca385247c1a8f19fe32fa6bde28"
+  },
+  "operator_review": {
+    "native_exit": 0,
+    "original_driver_exit": 1,
+    "frozen_host_check_exit": 1,
+    "corrected_review_exit": 0,
+    "original_driver_status_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "frozen_host_check_status_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "frozen_host_check_stderr_sha256": "4665dd9458d31f55c6e6fed35087fb8f836681f0c461d30a6f9943f7d283e997",
+    "corrected_host_checker_sha256": "a5b24430a1b90fa996bb700269baa4aefbf73b0a2a1e9e088e95c7da38e1d006",
+    "public_terminal_sha256": "e73ebeed2e7eabb3d8fe374d4d58a9ef239c878c2d14b197597f460523da44ea",
+    "host_terminal_sha256": "e2d1be8a40fb7a0d893c2cb115ff2dbd2cda44f03a2e0f3ae35b26fc103d7b79",
+    "checked_projection": {
+      "frozen_verifier_sha256": "75a0ba5f269cfb5c5ad31b4c7dbca5bd80c64c6ccff8b994b1edf1c0f78816ab",
+      "checked_verifier_sha256": "5fc0bc4ce718186196e20e98ec65c4905a568e0ece336c569739d92b72289b42",
+      "original_driver_exit": 1,
+      "native_exit": 0
+    }
+  },
+  "independent_start_projection": {
+    "directory": "public-executor-oom-r2-start-projection",
+    "manifest_sha256": "911f27224ca1ade6b61665c6cebcab15b1ce34184021a3a3f985adfd72270648",
+    "files": {
+      "check-projection.py": "e352c4d2c66686d48ec5a85ab6b5ef2169653eb579347f64b573351f959f2790",
+      "frozen.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "frozen.stderr": "afc86adad02c1f8f7cdbe2b39592027fa2b0ae50f12da58dedf41e3f9ac03cd2",
+      "frozen.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "oom-evidence.frozen.py": "75a0ba5f269cfb5c5ad31b4c7dbca5bd80c64c6ccff8b994b1edf1c0f78816ab",
+      "oom-evidence.py": "5fc0bc4ce718186196e20e98ec65c4905a568e0ece336c569739d92b72289b42",
+      "projection-cases.json": "a4bb0ec6b2dd1be3a558272be8a022794275d4b344d7559b4541c2a8db0e4172",
+      "review.json": "617deaa725ab6ba36cc35d0a0eb594fcf38280c2b6ac597852d581c9388098cb",
+      "verified.json": "094571494545a461b42aa69d014697405d865c519ae67c4b63d0dacf65eb6631",
+      "verified.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verified.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verify.py": "a2d74bf2a688aa48b43f01c67196eebbf6cb286b1275505776e723bd382deb6a"
+    },
+    "archive_sha256": "b0d2da0b6a422d4f2a7f72a879009166f6150b0b35004d020cf7f288d002860a",
+    "frozen_module_sha256": "75a0ba5f269cfb5c5ad31b4c7dbca5bd80c64c6ccff8b994b1edf1c0f78816ab",
+    "reviewed_module_sha256": "5fc0bc4ce718186196e20e98ec65c4905a568e0ece336c569739d92b72289b42",
+    "full_guest_verifier_original_exit": 1,
+    "full_guest_verifier_corrected_exit": 0,
+    "native_exit": 0,
+    "old_assertion": "retained minus response equals public Operation",
+    "representation": "internal/operation/model.go Operation adds schema_version 1 and response; internal/daemon/projection.go projectOperation maps exactly the eight api/runtime/v1/types.go public fields. The retained response contains exactly container_attempt.",
+    "unchanged_checks": "Original public response, stored response pair, owner/actor receipt joins, observation and completion events, original waitid and local counters, quota output, public Wait, releases and Sandbox removal.",
+    "isolated_copy_checks": {
+      "original": "accepted",
+      "missing-schema": "rejected",
+      "extra-field": "rejected",
+      "wrong-version": "rejected",
+      "boolean-version": "rejected",
+      "missing-response": "rejected",
+      "extra-response": "rejected",
+      "different-fingerprint": "rejected",
+      "different-original-process": "rejected",
+      "different-event": "rejected"
+    }
+  }
+}

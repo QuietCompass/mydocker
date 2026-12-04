@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-lifecycle-v1",
+  "candidate": "77508f129bac83b79d7c6cde280d838498407469",
+  "vm_uuid": "59e2dd21-598d-4e85-aae8-0b648ed926a3",
+  "guest_boot_id": "8a5a19dc-47dc-47c7-8f9a-bcb2afac15a5",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archive_sha256": "8b2169a2a11b6fbbd42e71e664e09aa62efaf58149383240ee456392821440e5",
+  "archives": {
+    "public-executor/r16": {
+      "manifest_sha256": "8631d6dc3ce310e56ce4801a22002aaf11cf4de5a18c549dce9bf83426fb8c88",
+      "entries": 11
+    },
+    "public-executor-inputs/r16": {
+      "manifest_sha256": "6fc3a098218ba39e05c99ba480fb55616fa500e4bd60db4bc09628477748f6fd",
+      "entries": 28
+    },
+    "public-executor-r16-host-review": {
+      "manifest_sha256": "93659ec3d61131db30aa9c348e93cd8fa52fb424b0fa32e4e586bfc9dc8e44d1",
+      "entries": 13
+    },
+    "public-executor-semantic-audit/r16": {
+      "manifest_sha256": "139056f90c3fce3ef124e95f3951e593d7a8e0b020ec12874916029cea89afff",
+      "entries": 2
+    }
+  },
+  "native_exit": 0,
+  "native_passed": true,
+  "last_stage": "complete",
+  "checkpoints": {
+    "created": {
+      "state": "verified",
+      "source": "m5e/evidence/created.json",
+      "sha256": "598dec16acc7af6fb54bef913c2aef43eb72c6d40086662bb89f3dca68f6e67f",
+      "phase": "created",
+      "operation_id": "op-smoke-create",
+      "outcome_presence": "pending"
+    },
+    "created-state": {
+      "state": "verified",
+      "source": "m5e/evidence/created-state.json",
+      "sha256": "47387fcfc27a49cdb77ab971e6a40f7951199ffaacde7cc8779d56a9e7ac6ff4",
+      "adopted_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "receipt_count": 11,
+      "payload_sha256": "7c3357f0a755576e76d86af47d16a5f6d2ac6c44eb7e1e210e1a5af43e4a8ed6"
+    },
+    "present": {
+      "state": "verified",
+      "source": "m5e/evidence/present.json",
+      "sha256": "4a9f764422d23170179f89639a2fd0af600a9f97c75724443dd489009eabce13",
+      "observed_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "verified_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ]
+    },
+    "started": {
+      "state": "verified",
+      "source": "m5e/evidence/started.json",
+      "sha256": "d7f9d239f711348f98486b9ac9e531ff34e36c2ba5ea7f29da47537170128bdd",
+      "phase": "running",
+      "operation_id": "op-smoke-start",
+      "outcome_presence": "pending"
+    },
+    "application-ready": {
+      "state": "verified",
+      "source": "m5e/evidence/application-ready.json",
+      "sha256": "741d638058845791a01da30ae339f5a28ca9048397ad1e10abea17a42fbdc620",
+      "address": "127.0.0.1:39755",
+      "incarnation": "31ef04951dd400522470f4fa6591592dec46b083a0ba630f"
+    },
+    "stop": {
+      "state": "verified",
+      "source": "m5e/evidence/stop.json",
+      "sha256": "15185ce240b5b81a21fa02b9f4babfe8e4e5a91e8f49564391c7d18ddaac5f43",
+      "phase": "stopped",
+      "operation_id": "op-smoke-stop",
+      "outcome_presence": "captured"
+    },
+    "public-wait": {
+      "state": "verified",
+      "source": "m5e/evidence/public-wait.json",
+      "sha256": "fc34660c55eff2e009d7b980c23e2b76db32f5a56ec20805d02bb0f830e77fbd",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "terminal": {
+      "state": "verified",
+      "source": "m5e/evidence/terminal.json",
+      "sha256": "fc34660c55eff2e009d7b980c23e2b76db32f5a56ec20805d02bb0f830e77fbd",
+      "outcome_presence": "captured",
+      "exit_code": 0
+    },
+    "deleted": {
+      "state": "verified",
+      "source": "m5e/evidence/deleted.json",
+      "sha256": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+      "operation_id": "op-smoke-delete"
+    },
+    "absent": {
+      "state": "verified",
+      "source": "m5e/evidence/absent.json",
+      "sha256": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0",
+      "observed_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ],
+      "verified_kinds": [
+        "attempt_cgroup",
+        "bundle",
+        "init_process",
+        "mount_namespace",
+        "mount_namespace_pin",
+        "overlay_mount",
+        "pid_namespace",
+        "rootfs_mount",
+        "snapshot",
+        "start_gate",
+        "streams"
+      ]
+    }
+  },
+  "verified_full_public_path": true,
+  "host_driver": {
+    "exit": 0,
+    "errors": []
+  },
+  "host_independent": {
+    "closed": true,
+    "helper_count": 10,
+    "active_acceptance_runners": 0
+  },
+  "host_independent_sha256": "22bb0ae48682c3be99bc2c5b9d6445e633ffcbd5a6c1e1f240fe47ab9817a64e",
+  "resource_readback": {
+    "samples": 7,
+    "qemu_memory_max": 1610612736,
+    "guest_mib": 1024,
+    "guest_vcpus": 1,
+    "cpu_max": "100000 100000",
+    "swap_max": 0,
+    "pids_max": 128,
+    "whole_disk_per_direction_bytes_per_second": 10485760,
+    "whole_disk_per_direction_iops": 256,
+    "qemu_memory_peak": 1121587200,
+    "qemu_pids_peak": 38,
+    "qemu_oom_events": 0
+  },
+  "reader_sha256": "29e359ce74d0dd30f8af647d127a3f98d9cb0b5d1e12dde5be071388652b734e",
+  "m5_complete": false,
+  "adopted_observations": {
+    "before_and_after_match": true,
+    "count": 11,
+    "host_review_sha256": "918fa7c19337ac8a55afb7e2f23a0d04cd02d67084e4b6f4984ebe33e92b33a3"
+  }
+}

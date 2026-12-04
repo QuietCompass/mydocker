@@ -1,0 +1,157 @@
+{
+  "candidate": "07a15994ca1f42c407ebc0f8e102ae3d458e1902",
+  "vm_uuid": "c1f5c98b-1a9d-438d-8f00-a9d4fcf78008",
+  "run_id": "m5-stress100-c1f5c98b1a9d438d",
+  "scope": "lifecycle-stress-100",
+  "driver_exit": 0,
+  "guest_exit_statuses": {
+    "test.status": 0,
+    "postflight.status": 0,
+    "archive.status": 0
+  },
+  "per_attempt_exact_replay_and_cleanup": 100,
+  "final_terminal_operations": 303,
+  "checkpoints": [
+    {
+      "completed_attempts": 4,
+      "retained_owners": 5,
+      "retained_owner_bytes": 86537,
+      "retained_owner_files": 18,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 8,
+      "retained_owners": 9,
+      "retained_owner_bytes": 171713,
+      "retained_owner_files": 34,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 16,
+      "retained_owners": 17,
+      "retained_owner_bytes": 342075,
+      "retained_owner_files": 66,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 24,
+      "retained_owners": 25,
+      "retained_owner_bytes": 512439,
+      "retained_owner_files": 98,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 32,
+      "retained_owners": 33,
+      "retained_owner_bytes": 682801,
+      "retained_owner_files": 130,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 40,
+      "retained_owners": 41,
+      "retained_owner_bytes": 853164,
+      "retained_owner_files": 162,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 48,
+      "retained_owners": 49,
+      "retained_owner_bytes": 1023532,
+      "retained_owner_files": 194,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 56,
+      "retained_owners": 57,
+      "retained_owner_bytes": 1193898,
+      "retained_owner_files": 226,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 64,
+      "retained_owners": 65,
+      "retained_owner_bytes": 1364259,
+      "retained_owner_files": 258,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 72,
+      "retained_owners": 73,
+      "retained_owner_bytes": 1534625,
+      "retained_owner_files": 290,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 80,
+      "retained_owners": 81,
+      "retained_owner_bytes": 1704992,
+      "retained_owner_files": 322,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 88,
+      "retained_owners": 89,
+      "retained_owner_bytes": 1875363,
+      "retained_owner_files": 354,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 96,
+      "retained_owners": 97,
+      "retained_owner_bytes": 2045737,
+      "retained_owner_files": 386,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 100,
+      "retained_owners": 101,
+      "retained_owner_bytes": 2130923,
+      "retained_owner_files": 402,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    }
+  ],
+  "no_owned_processes_at_final_scan": true,
+  "final_active_owned_resources_absent": true,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 6,
+  "max_observed_memory_peak": 1117593600,
+  "max_observed_pids_peak": 38,
+  "helper_count": 5,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "active_acceptance_runners": 0,
+  "archive_sha256": "2b6d1414addeb08a0d176b5fa133d08888c461f651682e697d33b8e1ab1a6231",
+  "long_duration_stress_verified": false,
+  "performance_claim": false,
+  "m5_complete": false,
+  "boot_id": "d5b36123-b47d-4d65-9126-d1bf84c561ef",
+  "top_test": "TestRootfulM5LifecycleStress100Acceptance",
+  "raw_manifest_sha256": "9a090c4b8ee72e36b5ef1c75a84904092634c8b92f727b6ce14d745a87d77b66",
+  "independent_audit_sha256": "2240a86e3a94b76470d4d2793b86735466676578a1444edc6bd664b5eac44c48",
+  "observed_oom": 0,
+  "observed_oom_kill": 0,
+  "observed_pids_limit_hits": 0,
+  "cpu_weight": 21,
+  "host_audit_script_sha256": "f4daf08efcec6c2e03bfd1d8ccecb79482b8a82be8ad525129c4f076d6895756"
+}

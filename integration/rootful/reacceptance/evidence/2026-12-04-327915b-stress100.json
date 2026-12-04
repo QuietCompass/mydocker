@@ -1,0 +1,178 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "vm_uuid": "4fda53be-fd1e-4df1-a224-fabd921518dd",
+  "run_id": "m5-stress100-4fda53befd1e4df1",
+  "driver_exit": 0,
+  "guest_exit_statuses": {
+    "test.status": 0,
+    "postflight.status": 0,
+    "archive.status": 0
+  },
+  "scope": "lifecycle-stress-100",
+  "attempt_evidence_count": 100,
+  "per_attempt_exact_replay_and_cleanup": 100,
+  "final_terminal_operations": 303,
+  "no_owned_processes_at_final_scan": true,
+  "checkpoints": [
+    {
+      "completed_attempts": 4,
+      "retained_owners": 5,
+      "retained_owner_bytes": 86536,
+      "retained_owner_files": 18,
+      "test_process_fds": 13,
+      "test_process_goroutines": 13
+    },
+    {
+      "completed_attempts": 8,
+      "retained_owners": 9,
+      "retained_owner_bytes": 171710,
+      "retained_owner_files": 34,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 16,
+      "retained_owners": 17,
+      "retained_owner_bytes": 342067,
+      "retained_owner_files": 66,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 24,
+      "retained_owners": 25,
+      "retained_owner_bytes": 512423,
+      "retained_owner_files": 98,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 32,
+      "retained_owners": 33,
+      "retained_owner_bytes": 682783,
+      "retained_owner_files": 130,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 40,
+      "retained_owners": 41,
+      "retained_owner_bytes": 853137,
+      "retained_owner_files": 162,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 48,
+      "retained_owners": 49,
+      "retained_owner_bytes": 1023501,
+      "retained_owner_files": 194,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 56,
+      "retained_owners": 57,
+      "retained_owner_bytes": 1193861,
+      "retained_owner_files": 226,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 64,
+      "retained_owners": 65,
+      "retained_owner_bytes": 1364227,
+      "retained_owner_files": 258,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 72,
+      "retained_owners": 73,
+      "retained_owner_bytes": 1534593,
+      "retained_owner_files": 290,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 80,
+      "retained_owners": 81,
+      "retained_owner_bytes": 1704957,
+      "retained_owner_files": 322,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 88,
+      "retained_owners": 89,
+      "retained_owner_bytes": 1875321,
+      "retained_owner_files": 354,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 96,
+      "retained_owners": 97,
+      "retained_owner_bytes": 2045694,
+      "retained_owner_files": 386,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    },
+    {
+      "completed_attempts": 100,
+      "retained_owners": 101,
+      "retained_owner_bytes": 2130879,
+      "retained_owner_files": 402,
+      "test_process_fds": 13,
+      "test_process_goroutines": 12
+    }
+  ],
+  "final_active_owned_resources_absent": true,
+  "long_duration_stress_verified": false,
+  "performance_claim": false,
+  "m5_complete": false,
+  "archive_sha256": "f4ec5056ad2b47de70be316b3c9c339b428f47365b9dbb591e31a228ea14c458",
+  "original_runner_and_helpers": [
+    [
+      "232f5ed08298fd4e2fd37554cddfb1af72b11c7cf925f6dee4a1536423ba8f00",
+      "mydocker-m5-stress100-4fda53befd1e4df1"
+    ],
+    [
+      "5fdd4c1ad032d83bdea77517eeda377d25076a9399c155cb6497500fa94f3376",
+      "mydocker-m5-stress100-4fda53befd1e4df1-img-193e1bb069d8"
+    ],
+    [
+      "c6d19c5d7cd65363dd649273441685801a8c7e2ce644b362f72ab865a75e67e6",
+      "mydocker-m5-stress100-4fda53befd1e4df1-img-36cb44c3d4b8"
+    ],
+    [
+      "3a73035ff0089107dd503f7e4190f73acf372af6acdfafcf0296c02299f48107",
+      "mydocker-m5-stress100-4fda53befd1e4df1-img-72d322cf3fb6"
+    ],
+    [
+      "24ce7c09c2ac422236b81058100ca8b6ddadf88f652cf6d85fc1ad5b967e3876",
+      "mydocker-m5-stress100-4fda53befd1e4df1-img-e4263584eb45"
+    ],
+    [
+      "4c21132119dd70886e1c682c8f0997b0714b0f91ca7984578858b20af461b2a8",
+      "mydocker-m5-stress100-4fda53befd1e4df1-img-ed9b54ddc771"
+    ]
+  ],
+  "helper_count": 5,
+  "limits": {
+    "cpu.max": "100000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+  },
+  "limits_readbacks": 6,
+  "max_observed_memory_peak": 1114140672,
+  "max_observed_pids_peak": 38,
+  "backing_and_qcow_checked": true,
+  "all_containers_exit_zero": true,
+  "original_lock_reacquired_and_released": true,
+  "lock_inode": 1337054,
+  "active_acceptance_runners": 0,
+  "checked_at": "2026-12-04T09:00:47.157390+00:00"
+}

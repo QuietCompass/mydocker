@@ -196,11 +196,14 @@ func TestMemoryStoreDomainRecords(t *testing.T) {
 		domain.ContainerID("container-domain"),
 		domain.AttemptID("attempt-domain"),
 		domain.ProcessSpec{Argv: []string{"/bin/work", "argument"}},
-		"sha256:image",
-		"/prepared/rootfs",
+		"",
+		"prepared-rootfs-domain",
 	)
 	if err != nil {
 		t.Fatalf("NewContainerAttempt() setup error = %v", err)
+	}
+	if err := pair.Transition(domain.AttemptCreated, domain.PendingOutcome()); err != nil {
+		t.Fatalf("ContainerAttempt.Transition(Created) setup error = %v", err)
 	}
 	if err := sandbox.SetCurrentPair(pair.Container.ID, pair.Attempt.ID); err != nil {
 		t.Fatalf("SetCurrentPair() setup error = %v", err)
@@ -957,8 +960,8 @@ func testContainerAttempt(t *testing.T, sandbox domain.Sandbox, containerID, att
 		domain.ContainerID(containerID),
 		domain.AttemptID(attemptID),
 		domain.ProcessSpec{Argv: []string{"/bin/work"}},
-		"sha256:test",
-		"/prepared/rootfs",
+		"",
+		"prepared-rootfs-test",
 	)
 	if err != nil {
 		t.Fatalf("NewContainerAttempt() setup error = %v", err)

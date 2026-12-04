@@ -13,13 +13,17 @@ import (
 )
 
 const (
-	responseGeneration             uint64 = 1
-	maximumEventResponseCount             = 500
-	maximumEventResourceCount             = 16
-	maximumEventDetailsBytes              = 64 << 10
-	maximumLogResponseCount               = 100
-	maximumLogPayloadBytes                = 16 << 20
-	maximumBuildIdentityFieldBytes        = 4096
+	responseGeneration              uint64 = 1
+	maximumEventResponseCount              = 500
+	maximumEventResourceCount              = 16
+	maximumEventDetailsBytes               = 64 << 10
+	maximumLogResponseCount                = 100
+	maximumLogPayloadBytes                 = 16 << 20
+	maximumBuildIdentityFieldBytes         = 4096
+	maximumManagedStorageLayouts           = 128
+	maximumManagedStorageOptions           = 64
+	maximumManagedStorageFieldBytes        = 256
+	maximumImageResponseCount              = 100
 )
 
 // Validate rejects malformed or internally inconsistent Sandbox projections.
@@ -27,12 +31,6 @@ const (
 func (s Sandbox) Validate() error {
 	if err := (CreateSandboxRequest{SandboxID: s.ID, Spec: s.Spec}).Validate(); err != nil {
 		return fmt.Errorf("invalid Sandbox projection: %w", err)
-	}
-	if s.Spec.Network.Mode != "none" && s.Spec.Network.Mode != "loopback" {
-		return fmt.Errorf("Sandbox network mode %q is outside the v1 vocabulary", s.Spec.Network.Mode)
-	}
-	if len(s.Spec.Network.Attachments) != 0 {
-		return errors.New("Sandbox network attachments are outside the v1 contract")
 	}
 	if !validSandboxPhase(s.Status.Phase) {
 		return fmt.Errorf("invalid Sandbox phase %q", s.Status.Phase)
@@ -54,10 +52,137 @@ func (s Sandbox) Validate() error {
 			return err
 		}
 	}
+	if err := validateResponseNetworkStatus(s.Spec.Network, s.Status.Network, s.Status.Phase); err != nil {
+		return err
+	}
 	if err := validateResponseConditions(s.Status.Conditions); err != nil {
 		return err
 	}
 	return validateLifecycleObservation(s.Status.LastObservation)
+}
+
+// Validate rejects incomplete or non-canonical public attachment facts.
+func (status NetworkAttachmentStatus) Validate(field string) error {
+	if err := validateOpaqueNetworkID(field+".network_id", status.NetworkID); err != nil {
+		return err
+	}
+	if err := validateCanonicalIPv4(field+".address", status.Address, false); err != nil {
+		return err
+	}
+	if err := validateCanonicalIPv4(field+".gateway", status.Gateway, false); err != nil {
+		return err
+	}
+	if err := validateNetworkPortMappings(
+		field, field+".control_port_mappings", status.ControlPortMappings,
+		field+".preview_port_mappings", status.PreviewPortMappings,
+	); err != nil {
+		return err
+	}
+	return validateEgressAllowlist(field+".egress_allowlist", status.EgressAllowlist)
+}
+
+// Validate checks the self-contained network projection before Sandbox validation binds it to immutable intent.
+func (status NetworkStatus) Validate() error {
+	if responseNetworkStatusEmpty(status) {
+		return nil
+	}
+	switch status.Mode {
+	case NetworkModeNone, NetworkModeLoopback:
+		if len(status.Attachments) != 0 {
+			return errors.New("none and loopback network status must not contain attachments")
+		}
+	case NetworkModeBridge:
+		if len(status.Attachments) > 1 {
+			return errors.New("bridge network status supports at most one attachment")
+		}
+	default:
+		return fmt.Errorf("network status mode %q is outside the v1 vocabulary", status.Mode)
+	}
+	for index, attachment := range status.Attachments {
+		if err := attachment.Validate(fmt.Sprintf("status.network.attachments[%d]", index)); err != nil {
+			return err
+		}
+		if attachment.Ready && !status.Ready {
+			return errors.New("network status must be ready when an attachment is ready")
+		}
+	}
+	if status.Ready && status.Mode == NetworkModeBridge && (len(status.Attachments) != 1 || !status.Attachments[0].Ready) {
+		return errors.New("ready bridge network status requires one ready attachment")
+	}
+	return nil
+}
+
+// validateResponseNetworkStatus binds returned network facts to the accepted immutable request.
+func validateResponseNetworkStatus(intent NetworkIntent, status NetworkStatus, phase string) error {
+	if err := status.Validate(); err != nil {
+		return err
+	}
+	if responseNetworkStatusEmpty(status) {
+		if intent.Mode == NetworkModeBridge && phase == "ready" {
+			return errors.New("Ready bridge Sandbox requires a network result")
+		}
+		return nil
+	}
+	if status.Mode != intent.Mode {
+		return errors.New("Sandbox network status mode must match immutable intent")
+	}
+	if phase == "ready" && !status.Ready {
+		return errors.New("Ready Sandbox network result must be ready")
+	}
+	if intent.Mode != NetworkModeBridge || len(status.Attachments) == 0 {
+		return nil
+	}
+	attachment := status.Attachments[0]
+	if attachment.NetworkID != intent.Attachments[0] {
+		return errors.New("Sandbox attachment network ID must match immutable intent")
+	}
+	if intent.RequestedAddress != "" && attachment.Address != intent.RequestedAddress {
+		return errors.New("Sandbox attachment address must match requested address")
+	}
+	if !equalResponsePortMappings(attachment.ControlPortMappings, intent.ControlPortMappings) {
+		return errors.New("Sandbox attachment control port mappings must match immutable intent")
+	}
+	if !equalResponsePortMappings(attachment.PreviewPortMappings, intent.PreviewPortMappings) {
+		return errors.New("Sandbox attachment preview port mappings must match immutable intent")
+	}
+	if !equalResponseEgressEndpoints(attachment.EgressAllowlist, intent.EgressAllowlist) {
+		return errors.New("Sandbox attachment egress allowlist must match immutable intent")
+	}
+	if phase == "ready" && !attachment.Ready {
+		return errors.New("Ready bridge Sandbox requires a ready attachment")
+	}
+	return nil
+}
+
+// responseNetworkStatusEmpty reports the backward-compatible absence of a projected network result.
+func responseNetworkStatusEmpty(status NetworkStatus) bool {
+	return status.Mode == "" && len(status.Attachments) == 0 && !status.Ready
+}
+
+// equalResponsePortMappings compares already validated ordered public mappings.
+func equalResponsePortMappings(left, right []PortMapping) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
+}
+
+// equalResponseEgressEndpoints compares the ordered immutable public allowlist.
+func equalResponseEgressEndpoints(left, right []EgressEndpoint) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
 }
 
 // validSandboxPhase reports whether one projection uses the closed v1 Sandbox state vocabulary.
@@ -72,7 +197,22 @@ func validSandboxPhase(phase string) bool {
 
 // Validate rejects malformed or internally inconsistent Container Attempt projections.
 // Clients use it before accepting returned execution identity or terminal facts.
+// Both filesystem forms validate explicit security while retaining legacy nil;
+// a requested policy alone is not evidence that the workload executed with it.
+// Explicit rootfs views must remain compatible with the projected filesystem and security intent.
 func (c Container) Validate() error {
+	if (c.Spec.Limits.Storage != nil || c.Spec.Limits.WorkspaceStorage != nil) && c.Spec.Process.Executor == nil {
+		return errors.New("Attempt storage requires Executor process")
+	}
+	if err := c.Spec.Process.Executor.validateImage(c.Spec.ImageDigest, c.Spec.RootFS); err != nil {
+		return err
+	}
+	if err := c.Spec.Workspace.ValidateFor(c.Spec.ImageDigest, c.Spec.RootFS, c.Spec.Process); err != nil {
+		return err
+	}
+	if err := c.Spec.RootfsView.ValidateFor(c.Spec.ImageDigest, c.Spec.RootFS, c.Spec.Process); err != nil {
+		return err
+	}
 	if err := ValidateResourceID("container_id", c.ID); err != nil {
 		return err
 	}
@@ -82,11 +222,23 @@ func (c Container) Validate() error {
 	if err := ValidateResourceID("attempt_id", c.AttemptID); err != nil {
 		return err
 	}
-	if err := c.Spec.Process.Validate(); err != nil {
-		return fmt.Errorf("invalid Container process projection: %w", err)
+	if (c.Spec.ImageDigest == "") == (c.Spec.RootFS == "") {
+		return errors.New("Container spec must project exactly one image digest or prepared rootfs")
 	}
-	if err := validateOpaqueResponseID("rootfs", c.Spec.RootFS); err != nil {
+	if c.Spec.ImageDigest != "" {
+		if err := ValidateImageDigest("image_digest", c.Spec.ImageDigest); err != nil {
+			return err
+		}
+		if err := c.Spec.Process.validate(true); err != nil {
+			return fmt.Errorf("invalid Image Container process projection: %w", err)
+		}
+	} else if err := validateOpaqueResponseID("rootfs", c.Spec.RootFS); err != nil {
 		return err
+	} else if err := c.Spec.Process.Validate(); err != nil {
+		return fmt.Errorf("invalid prepared-rootfs Container process projection: %w", err)
+	}
+	if c.Spec.Limits.WallTimeLimitMilliseconds != nil && c.Spec.Process.Security == nil {
+		return errors.New("wall time requires explicit restricted process security")
 	}
 	if err := validateResolvedLimits(c.Spec.Limits); err != nil {
 		return err
@@ -118,6 +270,9 @@ func (c Container) Validate() error {
 	if err := validateOutcome(c.Status.Outcome); err != nil {
 		return err
 	}
+	if result := c.Status.Outcome.WallTime; result != nil && (c.Spec.Limits.WallTimeLimitMilliseconds == nil || *c.Spec.Limits.WallTimeLimitMilliseconds != result.LimitMilliseconds) {
+		return errors.New("wall-time result differs from immutable Attempt limit")
+	}
 	if c.Status.Phase != "stopped" && c.Status.Outcome.Presence != "pending" {
 		return errors.New("non-terminal Container requires a pending outcome")
 	}
@@ -140,6 +295,149 @@ func validContainerPhase(phase string) bool {
 	}
 }
 
+// Validate rejects a malformed content descriptor before clients trust an Image completeness projection.
+func (descriptor ImageDescriptor) Validate(field string) error {
+	if strings.TrimSpace(descriptor.MediaType) == "" || strings.TrimSpace(descriptor.MediaType) != descriptor.MediaType ||
+		strings.ContainsRune(descriptor.MediaType, '\x00') || len(descriptor.MediaType) > 256 {
+		return fmt.Errorf("%s media type must be non-empty, bounded, and contain no NUL", field)
+	}
+	if err := ValidateImageDigest(field+".digest", descriptor.Digest); err != nil {
+		return err
+	}
+	if descriptor.Size < 0 {
+		return fmt.Errorf("%s size must not be negative", field)
+	}
+	return nil
+}
+
+// Validate rejects incomplete, unordered, or non-canonical available Image projections.
+func (image Image) Validate() error {
+	if err := ValidateImageDigest("image.digest", image.Digest); err != nil {
+		return err
+	}
+	if err := image.Manifest.Validate("image.manifest"); err != nil {
+		return err
+	}
+	if image.Manifest.Digest != image.Digest {
+		return errors.New("Image digest must equal its manifest descriptor digest")
+	}
+	if err := image.Config.Validate("image.config"); err != nil {
+		return err
+	}
+	if len(image.Layers) == 0 || len(image.Layers) != len(image.DiffIDs) {
+		return errors.New("Image must contain one diff ID for every ordered layer")
+	}
+	for index, layer := range image.Layers {
+		if err := layer.Validate(fmt.Sprintf("image.layers[%d]", index)); err != nil {
+			return err
+		}
+		if err := ValidateImageDigest(fmt.Sprintf("image.diff_ids[%d]", index), image.DiffIDs[index]); err != nil {
+			return err
+		}
+	}
+	if err := ValidateImageDigest("image.chain_id", image.ChainID); err != nil {
+		return err
+	}
+	if expected := deriveResponseChainID(image.DiffIDs); image.ChainID != expected {
+		return errors.New("Image chain ID must equal the value derived from its ordered diff IDs")
+	}
+	previousReference := ""
+	for index, reference := range image.References {
+		if err := ValidateImageReference(fmt.Sprintf("image.references[%d]", index), reference); err != nil {
+			return err
+		}
+		if index > 0 && reference <= previousReference {
+			return errors.New("Image references must be strictly sorted and unique")
+		}
+		previousReference = reference
+	}
+	if image.OS != "linux" || strings.TrimSpace(image.Architecture) == "" ||
+		strings.TrimSpace(image.Architecture) != image.Architecture || strings.ContainsRune(image.Architecture, '\x00') || len(image.Architecture) > 64 {
+		return errors.New("Image platform must contain linux and a bounded architecture")
+	}
+	if image.Availability != "available" || image.CreatedAt.IsZero() {
+		return errors.New("Image must be atomically published as available with a creation time")
+	}
+	return nil
+}
+
+// Validate rejects impossible Image storage accounting while allowing a
+// filesystem to report zero allocated or apparent bytes for sparse entries.
+func (inventory ImageInventory) Validate() error {
+	if inventory.ContentLogicalBytes == 0 || inventory.ContentUniqueBytes == 0 {
+		return errors.New("Image inventory content byte counts must be non-zero")
+	}
+	if inventory.ContentUniqueBytes > inventory.ContentLogicalBytes {
+		return errors.New("Image inventory unique content bytes must not exceed logical bytes")
+	}
+	if inventory.UnpackedInodes == 0 {
+		return errors.New("Image inventory must include at least the unpacked root inode")
+	}
+	return nil
+}
+
+// Validate rejects filesystem accounting that does not use the one versioned, writable-upper measurement contract.
+func (usage ContainerFilesystemUsage) Validate() error {
+	if usage.Method != FilesystemUsageMethodUniqueInodeLstatV1 {
+		return fmt.Errorf("filesystem usage method must be %q", FilesystemUsageMethodUniqueInodeLstatV1)
+	}
+	if usage.Scope != FilesystemUsageScopeOverlayWritableUpper {
+		return fmt.Errorf("filesystem usage scope must be %q", FilesystemUsageScopeOverlayWritableUpper)
+	}
+	if usage.Inodes == 0 {
+		return errors.New("filesystem usage must include at least the writable upper root inode")
+	}
+	if usage.AllocatedBytes%512 != 0 {
+		return errors.New("filesystem allocated bytes must use the stat blocks 512-byte unit")
+	}
+	return nil
+}
+
+// Validate rejects unverified, non-OverlayFS, empty, or path-bearing mount profiles.
+func (profile ContainerFilesystemMountProfile) Validate() error {
+	if profile.Filesystem != FilesystemMountProfileOverlay {
+		return fmt.Errorf("filesystem mount profile filesystem must be %q", FilesystemMountProfileOverlay)
+	}
+	if !profile.ReadbackVerified {
+		return errors.New("filesystem mount profile must carry verified mountinfo readback")
+	}
+	if profile.LowerdirCount == 0 || profile.LowerdirCount > FilesystemMountProfileMaximumLowerdirs {
+		return fmt.Errorf("filesystem mount profile must contain between 1 and %d lower directories", FilesystemMountProfileMaximumLowerdirs)
+	}
+	expected := [...]string{"lowerdir", "upperdir", "workdir"}
+	if len(profile.OptionNames) != len(expected) {
+		return errors.New("filesystem mount profile option names must contain exactly lowerdir, upperdir, and workdir")
+	}
+	for index, option := range expected {
+		if profile.OptionNames[index] != option {
+			return errors.New("filesystem mount profile option names must be sorted, unique, and contain exactly lowerdir, upperdir, and workdir")
+		}
+	}
+	return nil
+}
+
+// Validate rejects missing or path-like identities before a filesystem usage query reaches the daemon.
+func (request GetContainerFilesystemUsageRequest) Validate() error {
+	if err := ValidateResourceID("container_id", request.ContainerID); err != nil {
+		return err
+	}
+	return ValidateResourceID("attempt_id", request.AttemptID)
+}
+
+// deriveResponseChainID folds validated diff IDs in order using the OCI chain
+// identity rule; callers reject empty layer lists before invoking it.
+func deriveResponseChainID(diffIDs []string) string {
+	if len(diffIDs) == 0 {
+		return ""
+	}
+	chainID := diffIDs[0]
+	for _, diffID := range diffIDs[1:] {
+		digest := sha256.Sum256([]byte(chainID + " " + diffID))
+		chainID = "sha256:" + hex.EncodeToString(digest[:])
+	}
+	return chainID
+}
+
 // validateOpaqueResponseID rejects host paths and unbounded provider identifiers leaked into a public projection.
 func validateOpaqueResponseID(field, value string) error {
 	if value == "" || len(value) > 256 || strings.ContainsAny(value, `/\`) {
@@ -155,6 +453,27 @@ func validateOpaqueResponseID(field, value string) error {
 
 // validateResolvedLimits rejects ambiguous unlimited/value combinations and unenforceable numeric limits.
 func validateResolvedLimits(limits ResolvedResourceLimits) error {
+	if limits.WorkspaceStorage != nil {
+		if err := limits.WorkspaceStorage.Validate(); err != nil {
+			return err
+		}
+	}
+	if limits.Storage != nil {
+		if err := limits.Storage.Validate(); err != nil {
+			return err
+		}
+	}
+	if limits.IO != nil {
+		if err := limits.IO.Validate(); err != nil {
+			return err
+		}
+	}
+	if err := validateWallTimeLimit(limits.WallTimeLimitMilliseconds); err != nil {
+		return err
+	}
+	if err := validateOutputSpoolLimit(limits.OutputSpoolLimitBytes); err != nil {
+		return err
+	}
 	if limits.CPUUnlimited {
 		if limits.CPULimitMilli != nil {
 			return errors.New("unlimited CPU must not also include a numeric limit")
@@ -264,8 +583,16 @@ func validateStreamReferences(streams StreamReferences) error {
 	return nil
 }
 
-// validateOutcome enforces explicit presence, mutually exclusive exit facts, and monotonic duration evidence.
+// validateOutcome enforces explicit presence, independent final wall-time facts, mutually exclusive exit facts, and monotonic duration evidence.
 func validateOutcome(outcome Outcome) error {
+	if outcome.WallTime != nil {
+		if outcome.Presence == "pending" {
+			return errors.New("pending outcome cannot contain wall-time result")
+		}
+		if err := outcome.WallTime.Validate(); err != nil {
+			return err
+		}
+	}
 	if outcome.OOM != "unknown" && outcome.OOM != "false" && outcome.OOM != "true" {
 		return fmt.Errorf("invalid OOM evidence %q", outcome.OOM)
 	}
@@ -360,7 +687,13 @@ func (o Operation) Validate() error {
 
 // Validate rejects unsupported resource kinds or malformed public identities.
 func (r ResourceRef) Validate() error {
-	if r.Kind != "sandbox" && r.Kind != "container" && r.Kind != "attempt" {
+	if r.Kind == "image" {
+		return ValidateImageDigest("image_id", r.ID)
+	}
+	if r.Kind == "image_reference" {
+		return ValidateImageReference("image_reference_id", r.ID)
+	}
+	if r.Kind != "sandbox" && r.Kind != "container" && r.Kind != "attempt" && r.Kind != "workspace" {
 		return fmt.Errorf("invalid resource kind %q", r.Kind)
 	}
 	return ValidateResourceID(r.Kind+"_id", r.ID)
@@ -369,7 +702,7 @@ func (r ResourceRef) Validate() error {
 // validOperationType reports whether a lifecycle verb belongs to the closed v1 operation vocabulary.
 func validOperationType(operationType string) bool {
 	switch operationType {
-	case "create", "start", "state", "kill", "stop", "delete":
+	case "import", "create", "start", "state", "kill", "stop", "delete":
 		return true
 	default:
 		return false
@@ -379,8 +712,10 @@ func validOperationType(operationType string) bool {
 // validOperationTypeTarget reports whether a v1 lifecycle verb can address the selected resource kind.
 func validOperationTypeTarget(operationType, targetKind string) bool {
 	switch operationType {
+	case "import":
+		return targetKind == "image"
 	case "create":
-		return targetKind == "sandbox" || targetKind == "container"
+		return targetKind == "sandbox" || targetKind == "container" || targetKind == "workspace"
 	case "start":
 		return targetKind == "container"
 	case "state":
@@ -390,7 +725,7 @@ func validOperationTypeTarget(operationType, targetKind string) bool {
 	case "stop":
 		return targetKind == "sandbox" || targetKind == "container"
 	case "delete":
-		return targetKind == "sandbox" || targetKind == "container"
+		return targetKind == "image" || targetKind == "image_reference" || targetKind == "sandbox" || targetKind == "container" || targetKind == "workspace"
 	default:
 		return false
 	}
@@ -404,9 +739,13 @@ func validOperationState(state string) bool {
 // validOperationStage reports whether one checkpoint belongs to the closed v1 lifecycle vocabulary.
 func validOperationStage(stage string) bool {
 	switch stage {
-	case "validate", "persist_intent", "check_preconditions", "host_preflight", "prepare_cgroup",
-		"prepare_start_gate", "prepare_streams", "create_process", "prepare_namespaces", "join_namespaces",
-		"prepare_rootfs", "attach_cgroup", "release_start_gate", "signal_process", "observe_process",
+	case "validate", "persist_intent", "check_preconditions", "host_preflight", "image_import",
+		"digest_verification", "layer_unpack", "prepare_cgroup",
+		"prepare_start_gate", "prepare_streams", "executor_newborn", "executor_namespaces", "executor_namespace_pin",
+		"create_process", "prepare_namespaces", "join_namespaces",
+		"reserve_ip", "create_link", "attach_bridge", "configure_network", "configure_firewall", "verify_network",
+		"snapshot_prepare", "overlay_mount", "bundle_prepare", "prepare_rootfs",
+		"attach_cgroup", "admit_io", "release_start_gate", "signal_process", "observe_process",
 		"teardown", "transition", "persist_state", "rollback", "persist_result", "complete":
 		return true
 	default:
@@ -501,6 +840,162 @@ func validDaemonBuildUnavailableReason(reason string) bool {
 	}
 }
 
+// Validate rejects ambiguous or path-bearing device evidence before it can qualify an experiment.
+func (identity ManagedStorageDeviceIdentity) Validate(field string) error {
+	if err := validateManagedStorageText(field+".model", identity.Model, maximumManagedStorageFieldBytes, true); err != nil {
+		return err
+	}
+	switch identity.ModelSource {
+	case ManagedStorageModelSourceSysfs, ManagedStorageModelSourceDeviceMapper, ManagedStorageModelSourceModalias:
+		if strings.EqualFold(identity.Model, "unknown") || identity.Model == ManagedStorageModelNotApplicable {
+			return fmt.Errorf("%s.model must contain observed device evidence", field)
+		}
+	case ManagedStorageModelSourceNotApplicable:
+		if identity.Model != ManagedStorageModelNotApplicable {
+			return fmt.Errorf("%s.model must be %q for a non-block filesystem", field, ManagedStorageModelNotApplicable)
+		}
+		if identity.Major != 0 {
+			return fmt.Errorf("%s.major must be zero when a block-device model is not applicable", field)
+		}
+	default:
+		return fmt.Errorf("%s.model_source is outside the v1 vocabulary", field)
+	}
+	return nil
+}
+
+// Validate rejects incomplete, non-canonical, or path-bearing filesystem evidence.
+func (identity ManagedStorageLocationIdentity) Validate(field string) error {
+	if err := validateManagedStorageToken(field+".filesystem", identity.Filesystem); err != nil {
+		return err
+	}
+	if len(identity.MountOptions) == 0 || len(identity.MountOptions) > maximumManagedStorageOptions {
+		return fmt.Errorf("%s.mount_options must contain 1..%d entries", field, maximumManagedStorageOptions)
+	}
+	readModeCount := 0
+	previous := ""
+	for index, option := range identity.MountOptions {
+		if err := validateManagedStorageToken(fmt.Sprintf("%s.mount_options[%d]", field, index), option); err != nil {
+			return err
+		}
+		if index > 0 && option <= previous {
+			return fmt.Errorf("%s.mount_options must be sorted and unique", field)
+		}
+		if option == "ro" || option == "rw" {
+			readModeCount++
+		}
+		previous = option
+	}
+	if readModeCount != 1 {
+		return fmt.Errorf("%s.mount_options must contain exactly one of ro or rw", field)
+	}
+	if err := ValidateImageDigest(field+".super_options_sha256", identity.SuperOptionsSHA256); err != nil {
+		return err
+	}
+	return identity.Device.Validate(field + ".device")
+}
+
+// Validate rejects unavailable contradictions, unsorted layout identities, and incomplete location evidence.
+func (identity ManagedStorageIdentity) Validate() error {
+	if identity.Source != ManagedStorageIdentitySource {
+		return fmt.Errorf("managed storage identity source must be %q", ManagedStorageIdentitySource)
+	}
+	if identity.Unavailable {
+		if identity.UnavailableReason != ManagedStorageUnavailableNotConfigured && identity.UnavailableReason != ManagedStorageUnavailableInspection {
+			return errors.New("managed storage identity unavailable_reason is outside the v1 vocabulary")
+		}
+		if identity.ImageRoot != nil || len(identity.OCILayouts) != 0 {
+			return errors.New("unavailable managed storage identity must omit location evidence")
+		}
+		return nil
+	}
+	if identity.UnavailableReason != "" {
+		return errors.New("available managed storage identity must omit unavailable_reason")
+	}
+	if identity.ImageRoot == nil {
+		return errors.New("available managed storage identity must include image_root")
+	}
+	if err := identity.ImageRoot.Validate("managed_storage.image_root"); err != nil {
+		return err
+	}
+	if len(identity.OCILayouts) > maximumManagedStorageLayouts {
+		return fmt.Errorf("managed_storage.oci_layouts must not exceed %d entries", maximumManagedStorageLayouts)
+	}
+	previous := ""
+	for index, layout := range identity.OCILayouts {
+		if err := ValidateResourceID(fmt.Sprintf("managed_storage.oci_layouts[%d].layout_id", index), layout.LayoutID); err != nil {
+			return err
+		}
+		if index > 0 && layout.LayoutID <= previous {
+			return errors.New("managed_storage.oci_layouts must be sorted by unique layout_id")
+		}
+		if err := layout.Storage.Validate(fmt.Sprintf("managed_storage.oci_layouts[%d].storage", index)); err != nil {
+			return err
+		}
+		previous = layout.LayoutID
+	}
+	return nil
+}
+
+// Clone returns an alias-free copy of the original v1 daemon-build response.
+func (response InfoResponse) Clone() InfoResponse {
+	cloned := response
+	if response.DaemonBuild.VCSModified != nil {
+		modified := *response.DaemonBuild.VCSModified
+		cloned.DaemonBuild.VCSModified = &modified
+	}
+	return cloned
+}
+
+// Clone returns an alias-free storage snapshot suitable for crossing daemon, client, and evaluator ownership boundaries.
+func (response StorageInfoResponse) Clone() StorageInfoResponse {
+	cloned := response
+	if response.ManagedStorage.ImageRoot != nil {
+		imageRoot := *response.ManagedStorage.ImageRoot
+		imageRoot.MountOptions = append([]string(nil), response.ManagedStorage.ImageRoot.MountOptions...)
+		cloned.ManagedStorage.ImageRoot = &imageRoot
+	}
+	if response.ManagedStorage.OCILayouts != nil {
+		cloned.ManagedStorage.OCILayouts = make([]OCIManagedStorageIdentity, len(response.ManagedStorage.OCILayouts))
+		for index, layout := range response.ManagedStorage.OCILayouts {
+			cloned.ManagedStorage.OCILayouts[index] = layout
+			cloned.ManagedStorage.OCILayouts[index].Storage.MountOptions = append([]string(nil), layout.Storage.MountOptions...)
+		}
+	}
+	return cloned
+}
+
+// validateManagedStorageToken accepts only path-free kernel vocabulary suitable for deterministic sorting.
+func validateManagedStorageToken(field, value string) error {
+	if value == "" || len(value) > maximumManagedStorageFieldBytes || !utf8.ValidString(value) {
+		return fmt.Errorf("%s must be non-empty valid UTF-8 no longer than %d bytes", field, maximumManagedStorageFieldBytes)
+	}
+	for _, character := range value {
+		if character > unicode.MaxASCII || !(unicode.IsLetter(character) || unicode.IsDigit(character) || strings.ContainsRune("_.-", character)) {
+			return fmt.Errorf("%s must be a path-free ASCII token", field)
+		}
+	}
+	return nil
+}
+
+// validateManagedStorageText accepts printable model text while rejecting host-path separators and placeholders.
+func validateManagedStorageText(field, value string, maximum int, required bool) error {
+	if value == "" {
+		if required {
+			return fmt.Errorf("%s must not be empty", field)
+		}
+		return nil
+	}
+	if len(value) > maximum || !utf8.ValidString(value) || strings.TrimSpace(value) != value || strings.ContainsAny(value, `/\\`) {
+		return fmt.Errorf("%s must be bounded, path-free, and valid UTF-8", field)
+	}
+	for _, character := range value {
+		if unicode.IsControl(character) {
+			return fmt.Errorf("%s must not contain control characters", field)
+		}
+	}
+	return nil
+}
+
 // UsableVCSRevision reports whether a VCS revision is present and not an explicit unknown placeholder.
 func UsableVCSRevision(revision string) bool {
 	trimmed := strings.TrimSpace(revision)
@@ -510,6 +1005,11 @@ func UsableVCSRevision(revision string) bool {
 // Validate rejects malformed daemon information before callers trust its build identity.
 func (response InfoResponse) Validate() error {
 	return response.DaemonBuild.Validate()
+}
+
+// Validate rejects malformed or path-bearing managed-storage provenance before callers trust it.
+func (response StorageInfoResponse) Validate() error {
+	return response.ManagedStorage.Validate()
 }
 
 // Validate rejects incomplete Sandbox responses and requires an attached mutation to target the returned Sandbox.
@@ -578,6 +1078,78 @@ func (r ContainerListResponse) Validate() error {
 			return errors.New("Container list must be strictly ordered by ID")
 		}
 		previous = container.ID
+	}
+	return nil
+}
+
+// Validate rejects identity aliases, unsupported phases, unverified mounts, and non-canonical writable usage evidence.
+func (response ContainerFilesystemUsageResponse) Validate() error {
+	if err := ValidateResourceID("container_id", response.ContainerID); err != nil {
+		return err
+	}
+	if err := ValidateResourceID("attempt_id", response.AttemptID); err != nil {
+		return err
+	}
+	if err := ValidateImageDigest("image_digest", response.ImageDigest); err != nil {
+		return err
+	}
+	if err := ValidateImageDigest("filesystem_instance_id", response.FilesystemInstanceID); err != nil {
+		return err
+	}
+	if response.ContainerPhase != "created" && response.ContainerPhase != "stopped" {
+		return errors.New("filesystem usage Container phase must be created or stopped")
+	}
+	if err := response.Usage.Validate(); err != nil {
+		return err
+	}
+	return response.MountProfile.Validate()
+}
+
+// Validate rejects an incomplete Image response or a mutation operation targeting another digest.
+func (response ImageResponse) Validate() error {
+	if err := response.Image.Validate(); err != nil {
+		return err
+	}
+	if response.Inventory != nil {
+		if err := response.Inventory.Validate(); err != nil {
+			return err
+		}
+	}
+	if response.Operation == nil {
+		return nil
+	}
+	if err := response.Operation.Validate(); err != nil {
+		return err
+	}
+	if response.Operation.Target.Kind != "image" || response.Operation.Target.ID != response.Image.Digest {
+		return errors.New("Image response operation targets a different digest")
+	}
+	return nil
+}
+
+// Validate rejects oversized, unordered, or non-resumable Image list pages.
+func (response ImageListResponse) Validate() error {
+	if len(response.Images) > maximumImageResponseCount {
+		return fmt.Errorf("Image page must not exceed %d entries", maximumImageResponseCount)
+	}
+	previous := ""
+	for index, image := range response.Images {
+		if err := image.Validate(); err != nil {
+			return fmt.Errorf("images[%d]: %w", index, err)
+		}
+		if index > 0 && image.Digest <= previous {
+			return errors.New("Image list must be strictly ordered by digest")
+		}
+		previous = image.Digest
+	}
+	if len(response.Images) > 0 && response.NextAfterDigest != previous {
+		return errors.New("Image continuation key must identify the last returned digest")
+	}
+	if len(response.Images) == 0 && response.NextAfterDigest != "" {
+		return errors.New("empty Image page must omit its continuation key")
+	}
+	if response.HasMore && len(response.Images) == 0 {
+		return errors.New("Image page cannot advertise more results without an Image")
 	}
 	return nil
 }

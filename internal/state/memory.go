@@ -15,6 +15,7 @@ import (
 	"mydocker/internal/ownership"
 	"mydocker/internal/provider"
 	"mydocker/internal/rollback"
+	"mydocker/internal/strictjson"
 )
 
 // MemoryStore is a process-local copy-on-write implementation of Store. It is
@@ -28,8 +29,13 @@ type MemoryStore struct {
 // memoryData is the complete commit unit copied before every update callback,
 // which lets a callback error discard resource, operation, and event changes.
 type memoryData struct {
+	executorIdentityLeases        map[string]ExecutorIdentityLease
 	sandboxes                     map[domain.SandboxID]SandboxRecord
 	containerAttempts             map[domain.ContainerID]ContainerAttemptRecord
+	images                        map[string]ImageRecord
+	networkAllocations            map[networkAllocationKey]NetworkAllocationRecord
+	workspaces                    map[domain.WorkspaceID]WorkspaceRecord
+	workspaceAttachments          map[domain.AttemptID]WorkspaceAttachmentRecord
 	operations                    map[operation.OperationID]OperationRecord
 	events                        []operation.Event
 	lastEventSequence             EventSequence
@@ -72,8 +78,13 @@ func NewMemoryStoreWithRetention(policy RetentionPolicy) (*MemoryStore, error) {
 // special-case allocation or exposing nil collections to callers.
 func newMemoryData() memoryData {
 	return memoryData{
+		executorIdentityLeases:     make(map[string]ExecutorIdentityLease),
 		sandboxes:                  make(map[domain.SandboxID]SandboxRecord),
 		containerAttempts:          make(map[domain.ContainerID]ContainerAttemptRecord),
+		images:                     make(map[string]ImageRecord),
+		networkAllocations:         make(map[networkAllocationKey]NetworkAllocationRecord),
+		workspaces:                 make(map[domain.WorkspaceID]WorkspaceRecord),
+		workspaceAttachments:       make(map[domain.AttemptID]WorkspaceAttachmentRecord),
 		operations:                 make(map[operation.OperationID]OperationRecord),
 		firstEventSequence:         1,
 		terminalOperationSequences: make(map[operation.OperationID]uint64),
@@ -85,6 +96,9 @@ func newMemoryData() memoryData {
 // values and event payload bytes, so rollback is implemented by discarding it.
 func (d memoryData) clone() memoryData {
 	clone := newMemoryData()
+	for id, lease := range d.executorIdentityLeases {
+		clone.executorIdentityLeases[id] = lease
+	}
 	clone.lastEventSequence = d.lastEventSequence
 	clone.firstEventSequence = d.firstEventSequence
 	clone.lastTerminalOperationSequence = d.lastTerminalOperationSequence
@@ -93,6 +107,18 @@ func (d memoryData) clone() memoryData {
 	}
 	for id, record := range d.containerAttempts {
 		clone.containerAttempts[id] = record.Clone()
+	}
+	for digest, record := range d.images {
+		clone.images[digest] = record.Clone()
+	}
+	for key, record := range d.networkAllocations {
+		clone.networkAllocations[key] = record.Clone()
+	}
+	for id, record := range d.workspaces {
+		clone.workspaces[id] = record.Clone()
+	}
+	for id, record := range d.workspaceAttachments {
+		clone.workspaceAttachments[id] = record.Clone()
 	}
 	for id, record := range d.operations {
 		clone.operations[id] = record.Clone()
@@ -160,8 +186,11 @@ func (s *MemoryStore) Update(ctx context.Context, fn func(Tx) error) error {
 
 // validate checks whole-store referential and lifecycle invariants at the atomic commit boundary.
 func (d memoryData) validate() error {
-	if d.firstEventSequence == 0 || d.terminalOperationSequences == nil || d.retiredOperations == nil {
-		return fmt.Errorf("retention metadata is missing: %w", ErrInvariantViolation)
+	if err := d.validateExecutorIdentityLeases(); err != nil {
+		return err
+	}
+	if d.images == nil || d.networkAllocations == nil || d.firstEventSequence == 0 || d.terminalOperationSequences == nil || d.retiredOperations == nil {
+		return fmt.Errorf("state collection or retention metadata is missing: %w", ErrInvariantViolation)
 	}
 	if len(d.events) == 0 {
 		expected, err := d.lastEventSequence.Next()
@@ -247,6 +276,26 @@ func (d memoryData) validate() error {
 		return fmt.Errorf("terminal order retains %d identities for contiguous high watermark %d: %w",
 			len(terminalOrders), d.lastTerminalOperationSequence, ErrInvariantViolation)
 	}
+	referenceOwners := make(map[string]string)
+	for digest, record := range d.images {
+		if record.Revision == 0 {
+			return fmt.Errorf("image %q has zero revision: %w", digest, ErrInvariantViolation)
+		}
+		if err := validateImageRecord(record); err != nil {
+			return fmt.Errorf("image %q is invalid: %w: %v", digest, ErrInvariantViolation, err)
+		}
+		if record.Image.Digest() != digest {
+			return fmt.Errorf("image map key %q does not match manifest digest %q: %w",
+				digest, record.Image.Digest(), ErrInvariantViolation)
+		}
+		for _, reference := range record.Image.References {
+			if owner, exists := referenceOwners[reference]; exists {
+				return fmt.Errorf("image reference %q belongs to both %q and %q: %w",
+					reference, owner, digest, ErrInvariantViolation)
+			}
+			referenceOwners[reference] = digest
+		}
+	}
 	pairs := make([]domain.ContainerAttempt, 0, len(d.containerAttempts))
 	for id, record := range d.sandboxes {
 		if record.Sandbox.Status.Phase == domain.SandboxAbsent {
@@ -307,6 +356,15 @@ func (d memoryData) validate() error {
 			sandbox.Status.CurrentAttemptID == nil || *sandbox.Status.CurrentAttemptID != pair.Attempt.ID {
 			return fmt.Errorf("active container %q is not the sandbox current pair: %w", id, ErrInvariantViolation)
 		}
+	}
+	if err := d.validateSandboxNetworkCreateProgress(); err != nil {
+		return err
+	}
+	if err := d.validateNetworkAllocationGraph(); err != nil {
+		return err
+	}
+	if err := d.validateWorkspaceGraph(); err != nil {
+		return err
 	}
 	if err := d.validateOwnershipGraph(); err != nil {
 		return err
@@ -488,6 +546,92 @@ func (v *memoryView) ListContainerAttempts(sandboxID domain.SandboxID) ([]Contai
 	return records, nil
 }
 
+// GetImage returns an independent image record addressed by its immutable
+// manifest digest, including deeply copied descriptor and reference slices.
+func (v *memoryView) GetImage(digest string) (ImageRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return ImageRecord{}, err
+	}
+	record, exists := v.data.images[digest]
+	if !exists {
+		return ImageRecord{}, fmt.Errorf("image %q: %w", digest, ErrNotFound)
+	}
+	return record.Clone(), nil
+}
+
+// ResolveImage locates the sole image owning a validated mutable reference and
+// fails closed if corrupt state somehow contains more than one owner.
+func (v *memoryView) ResolveImage(reference string) (ImageRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return ImageRecord{}, err
+	}
+	if err := domain.ValidateImageReference("reference", reference); err != nil {
+		return ImageRecord{}, fmt.Errorf("resolve image reference: %w: %v", ErrInvalidRecord, err)
+	}
+	var match *ImageRecord
+	for _, record := range v.data.images {
+		index := sort.SearchStrings(record.Image.References, reference)
+		if index >= len(record.Image.References) || record.Image.References[index] != reference {
+			continue
+		}
+		if match != nil {
+			return ImageRecord{}, fmt.Errorf("image reference %q has multiple owners: %w", reference, ErrInvariantViolation)
+		}
+		clone := record.Clone()
+		match = &clone
+	}
+	if match == nil {
+		return ImageRecord{}, fmt.Errorf("image reference %q: %w", reference, ErrNotFound)
+	}
+	return match.Clone(), nil
+}
+
+// ListImages returns deeply copied image records ordered by manifest digest so
+// reconciliation and file encoding never depend on Go map iteration order.
+func (v *memoryView) ListImages() ([]ImageRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return nil, err
+	}
+	digests := make([]string, 0, len(v.data.images))
+	for digest := range v.data.images {
+		digests = append(digests, digest)
+	}
+	sort.Strings(digests)
+	records := make([]ImageRecord, 0, len(digests))
+	for _, digest := range digests {
+		records = append(records, v.data.images[digest].Clone())
+	}
+	return records, nil
+}
+
+// GetNetworkAllocation returns an independent reservation addressed by its
+// collision-free network/Sandbox identity pair.
+func (v *memoryView) GetNetworkAllocation(networkID string, sandboxID domain.SandboxID) (NetworkAllocationRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return NetworkAllocationRecord{}, err
+	}
+	key := networkAllocationKey{networkID: networkID, sandboxID: sandboxID}
+	record, exists := v.data.networkAllocations[key]
+	if !exists {
+		return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q: %w", networkID, sandboxID, ErrNotFound)
+	}
+	return record.Clone(), nil
+}
+
+// ListNetworkAllocations returns deeply copied reservations ordered by network
+// ID and then Sandbox ID, independent of Go map iteration order.
+func (v *memoryView) ListNetworkAllocations() ([]NetworkAllocationRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return nil, err
+	}
+	keys := sortNetworkAllocationKeys(v.data.networkAllocations)
+	records := make([]NetworkAllocationRecord, 0, len(keys))
+	for _, key := range keys {
+		records = append(records, v.data.networkAllocations[key].Clone())
+	}
+	return records, nil
+}
+
 // GetOperation returns an independent durable operation record for resume or
 // exact terminal replay by an idempotency coordinator.
 func (v *memoryView) GetOperation(id operation.OperationID) (OperationRecord, error) {
@@ -502,6 +646,30 @@ func (v *memoryView) GetOperation(id operation.OperationID) (OperationRecord, er
 		return OperationRecord{}, fmt.Errorf("operation %q: %w", id, ErrNotFound)
 	}
 	return record.Clone(), nil
+}
+
+// GetCompleteContainerCreateRollback returns only the exact create pinned by
+// the retained terminal-failure incarnation when it owns no resources and
+// every receipt in that create journal has a persisted successful inverse.
+func (v *memoryView) GetCompleteContainerCreateRollback(containerID domain.ContainerID) (OperationRecord, error) {
+	if err := v.ensureOpen(); err != nil {
+		return OperationRecord{}, err
+	}
+	if err := containerID.Validate(); err != nil {
+		return OperationRecord{}, fmt.Errorf("failed Container rollback identity: %w: %v", ErrInvalidRecord, err)
+	}
+	pair, exists := v.data.containerAttempts[containerID]
+	if !exists {
+		return OperationRecord{}, fmt.Errorf("container %q: %w", containerID, ErrNotFound)
+	}
+	if len(pair.HostResources) != 0 {
+		return OperationRecord{}, fmt.Errorf("container %q still owns host resources: %w", containerID, ErrInvalidRecord)
+	}
+	proof, found := v.data.completeFailedContainerCreateRollback(pair)
+	if !found {
+		return OperationRecord{}, fmt.Errorf("container %q has no complete create rollback proof: %w", containerID, ErrInvalidRecord)
+	}
+	return proof.Clone(), nil
 }
 
 // ListOperations returns retained operation records ordered by operation ID so
@@ -633,6 +801,11 @@ func (v *memoryView) DeleteSandbox(id domain.SandboxID, expectedRevision Revisio
 			return fmt.Errorf("sandbox %q still owns container %q: %w", id, pair.ContainerAttempt.Container.ID, ErrInvalidRecord)
 		}
 	}
+	for _, workspace := range v.data.workspaces {
+		if workspace.Workspace.Spec.SandboxID == id {
+			return fmt.Errorf("Sandbox still owns a Workspace: %w", ErrInvalidRecord)
+		}
+	}
 	delete(v.data.sandboxes, id)
 	return nil
 }
@@ -653,8 +826,17 @@ func (v *memoryView) PutContainerAttempt(record ContainerAttemptRecord, expected
 		return ContainerAttemptRecord{}, fmt.Errorf("container %q: %w", id, err)
 	}
 	if exists {
+		if !reflect.DeepEqual(current.ExecutorBinding, record.ExecutorBinding) {
+			return ContainerAttemptRecord{}, fmt.Errorf("immutable Executor binding changed: %w", ErrInvalidRecord)
+		}
 		if !sameContainerAttemptIdentityAndSpec(current.ContainerAttempt, record.ContainerAttempt) {
 			return ContainerAttemptRecord{}, fmt.Errorf("container %q immutable identity or spec changed: %w", id, ErrInvalidRecord)
+		}
+		if err := validateIOIntentAdvance(current.IOIntent, record.IOIntent); err != nil {
+			return ContainerAttemptRecord{}, err
+		}
+		if current.IOIntent == nil && record.IOIntent != nil && current.ContainerAttempt.Attempt.Phase != domain.AttemptCreating {
+			return ContainerAttemptRecord{}, fmt.Errorf("I/O intent must precede Created: %w", ErrInvalidRecord)
 		}
 		if err := validateContainerAttemptAdvance(current.ContainerAttempt, record.ContainerAttempt); err != nil {
 			return ContainerAttemptRecord{}, fmt.Errorf("container %q status advance: %w", id, err)
@@ -662,9 +844,42 @@ func (v *memoryView) PutContainerAttempt(record ContainerAttemptRecord, expected
 		if err := validateHostResourceAdvance(current.HostResources, record.HostResources); err != nil {
 			return ContainerAttemptRecord{}, fmt.Errorf("container %q host inventory: %w", id, err)
 		}
+		if !reflect.DeepEqual(current.CreateBinding, record.CreateBinding) {
+			return ContainerAttemptRecord{}, fmt.Errorf("container %q original create binding changed: %w", id, ErrInvalidRecord)
+		}
+		if current.FailedCreateRollbackProof != nil && !sameFailedCreateRollbackProof(current.FailedCreateRollbackProof, record.FailedCreateRollbackProof) {
+			return ContainerAttemptRecord{}, fmt.Errorf("container %q failed-create rollback proof changed: %w", id, ErrInvalidRecord)
+		}
+	} else if record.IOIntent != nil {
+		return ContainerAttemptRecord{}, fmt.Errorf("new pair cannot carry post-rootfs I/O intent: %w", ErrInvalidRecord)
+	} else if record.FailedCreateRollbackProof != nil {
+		return ContainerAttemptRecord{}, fmt.Errorf("container %q cannot publish a new pair with failed-create rollback proof: %w", id, ErrInvalidRecord)
 	}
 	if err := v.validateContainerAttemptSet(record.ContainerAttempt); err != nil {
 		return ContainerAttemptRecord{}, err
+	}
+	if record.CreateBinding != nil {
+		var bindingErr error
+		if exists {
+			bindingErr = v.data.validateContainerCreateBindingReference(*record.CreateBinding)
+		} else if createRecord, createExists := v.data.operations[record.CreateBinding.CreateOperationID]; !createExists {
+			bindingErr = fmt.Errorf("original create operation %q is missing: %w", record.CreateBinding.CreateOperationID, ErrInvalidRecord)
+		} else {
+			bindingErr = validateInitialContainerCreateBindingOperation(*record.CreateBinding, createRecord)
+		}
+		if bindingErr != nil {
+			return ContainerAttemptRecord{}, fmt.Errorf("container %q original create binding: %w", id, bindingErr)
+		}
+	}
+	if record.FailedCreateRollbackProof != nil {
+		proofRecord, proofExists := v.data.operations[record.FailedCreateRollbackProof.CreateOperationID]
+		if !proofExists {
+			return ContainerAttemptRecord{}, fmt.Errorf("container %q failed-create rollback operation %q is missing: %w",
+				id, record.FailedCreateRollbackProof.CreateOperationID, ErrInvalidRecord)
+		}
+		if err := validateFailedCreateRollbackProofOperation(record, *record.FailedCreateRollbackProof, proofRecord); err != nil {
+			return ContainerAttemptRecord{}, fmt.Errorf("container %q failed-create rollback proof: %w", id, err)
+		}
 	}
 	stored := record.Clone()
 	stored.Revision = next
@@ -702,6 +917,10 @@ func validateSandboxAdvance(current, next domain.Sandbox) error {
 	if next.Status.LastObservation.EventSequence < current.Status.LastObservation.EventSequence {
 		return fmt.Errorf("last observation regressed from %d to %d: %w",
 			current.Status.LastObservation.EventSequence, next.Status.LastObservation.EventSequence, ErrInvalidRecord)
+	}
+	if !(current.Status.Phase == domain.SandboxCreating && next.Status.Phase == domain.SandboxReady) &&
+		!sameNetworkStatusValue(current.Status.Network, next.Status.Network) {
+		return fmt.Errorf("published network status changed outside Creating-to-Ready confirmation: %w", ErrInvalidRecord)
 	}
 	if current.Status.Phase == next.Status.Phase {
 		return nil
@@ -774,7 +993,202 @@ func (v *memoryView) DeleteContainerAttempt(containerID domain.ContainerID, expe
 	if len(current.HostResources) != 0 {
 		return fmt.Errorf("container %q still owns %d host resources: %w", containerID, len(current.HostResources), ErrInvalidRecord)
 	}
+	if failedCreateHistoryRequiresRollbackProof(current.ContainerAttempt) {
+		if _, found := v.data.completeFailedContainerCreateRollback(current); !found {
+			return fmt.Errorf("container %q failed history lacks complete create rollback proof: %w", containerID, ErrInvalidRecord)
+		}
+	}
+	if err := RequireWorkspaceReleased(v, current.ContainerAttempt); err != nil {
+		return err
+	}
 	delete(v.data.containerAttempts, containerID)
+	return nil
+}
+
+// PutImage creates one manifest-digest identity or CAS-updates only its
+// reference set while enforcing global reference ownership in the transaction.
+func (v *memoryView) PutImage(record ImageRecord, expectedRevision Revision) (ImageRecord, error) {
+	if err := v.ensureWritable(); err != nil {
+		return ImageRecord{}, err
+	}
+	if err := validateImageRecord(record); err != nil {
+		return ImageRecord{}, err
+	}
+	digest := record.Image.Digest()
+	current, exists := v.data.images[digest]
+	next, err := nextRevision(expectedRevision, current.Revision, exists)
+	if err != nil {
+		return ImageRecord{}, fmt.Errorf("image %q: %w", digest, err)
+	}
+	if exists && !sameImageExceptReferences(current.Image, record.Image) {
+		return ImageRecord{}, fmt.Errorf("image %q immutable metadata changed: %w", digest, ErrInvalidRecord)
+	}
+	for otherDigest, other := range v.data.images {
+		if otherDigest == digest {
+			continue
+		}
+		for _, reference := range record.Image.References {
+			index := sort.SearchStrings(other.Image.References, reference)
+			if index < len(other.Image.References) && other.Image.References[index] == reference {
+				return ImageRecord{}, fmt.Errorf("image reference %q already belongs to %q: %w",
+					reference, otherDigest, ErrInvalidRecord)
+			}
+		}
+	}
+	stored := record.Clone()
+	stored.Revision = next
+	v.data.images[digest] = stored
+	return stored.Clone(), nil
+}
+
+// sameImageExceptReferences compares every verified publication field while
+// deliberately excluding the only mutable ImageRecord field.
+func sameImageExceptReferences(current, next domain.Image) bool {
+	current = current.Clone()
+	next = next.Clone()
+	current.References = nil
+	next.References = nil
+	return reflect.DeepEqual(current, next)
+}
+
+// DeleteImage removes only an unreferenced exact revision and protects every
+// retained ContainerSpec or replayable successful/active import from becoming
+// a dangling manifest-digest reference.
+func (v *memoryView) DeleteImage(digest string, expectedRevision Revision) error {
+	if err := v.ensureWritable(); err != nil {
+		return err
+	}
+	current, exists := v.data.images[digest]
+	if !exists {
+		return fmt.Errorf("image %q: %w", digest, ErrNotFound)
+	}
+	if expectedRevision == 0 || current.Revision != expectedRevision {
+		return fmt.Errorf("image %q expected revision %d, current %d: %w",
+			digest, expectedRevision, current.Revision, ErrRevisionConflict)
+	}
+	if len(current.Image.References) != 0 {
+		return fmt.Errorf("image %q still owns %d references: %w",
+			digest, len(current.Image.References), ErrInvalidRecord)
+	}
+	for containerID, record := range v.data.containerAttempts {
+		if record.ContainerAttempt.Container.Spec.ImageDigest == digest {
+			return fmt.Errorf("image %q is retained by container %q: %w", digest, containerID, ErrInvalidRecord)
+		}
+	}
+	for operationID, record := range v.data.operations {
+		candidate := record.Operation
+		if candidate.Type != operation.TypeImport || candidate.Target.Kind != operation.TargetImage || candidate.Target.ID != digest {
+			continue
+		}
+		if candidate.State.Active() || (candidate.State == operation.StateSucceeded &&
+			(candidate.Result == operation.ResultSucceeded || candidate.Result == operation.ResultNoop)) {
+			return fmt.Errorf("image %q is retained by import operation %q: %w", digest, operationID, ErrInvalidRecord)
+		}
+	}
+	delete(v.data.images, digest)
+	return nil
+}
+
+// PutNetworkAllocation atomically creates one immutable reservation. Exact
+// retries from the same owner may use zero or the current revision and return
+// the existing record; all value drift is rejected instead of reallocating
+// address or firewall identity beneath partially configured host resources.
+func (v *memoryView) PutNetworkAllocation(record NetworkAllocationRecord, expectedRevision Revision) (NetworkAllocationRecord, error) {
+	if err := v.ensureWritable(); err != nil {
+		return NetworkAllocationRecord{}, err
+	}
+	if err := record.Validate(); err != nil {
+		return NetworkAllocationRecord{}, err
+	}
+	if sandbox, exists := v.data.sandboxes[record.SandboxID]; !exists {
+		return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q references a missing Sandbox: %w",
+			record.NetworkID, record.SandboxID, ErrInvalidRecord)
+	} else if err := validateAllocationSandboxBinding(record, sandbox); err != nil {
+		return NetworkAllocationRecord{}, fmt.Errorf("put network allocation: %w", err)
+	}
+	key := record.key()
+	current, exists := v.data.networkAllocations[key]
+	if exists && current.Owner != record.Owner {
+		return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q belongs to a different owner: %w",
+			record.NetworkID, record.SandboxID, ErrRevisionConflict)
+	}
+	if exists {
+		if expectedRevision != 0 && expectedRevision != current.Revision {
+			return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q expected revision %d, current %d: %w",
+				record.NetworkID, record.SandboxID, expectedRevision, current.Revision, ErrRevisionConflict)
+		}
+		if current.ConfigurationSHA256 != record.ConfigurationSHA256 {
+			return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q configuration digest changed from %q to %q: %w",
+				record.NetworkID, record.SandboxID, current.ConfigurationSHA256, record.ConfigurationSHA256, ErrNetworkConfigurationConflict)
+		}
+		if !sameNetworkAllocationValue(current, record) {
+			return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q is immutable after reservation: %w",
+				record.NetworkID, record.SandboxID, ErrInvalidRecord)
+		}
+		return current.Clone(), nil
+	}
+	next, err := nextRevision(expectedRevision, current.Revision, exists)
+	if err != nil {
+		return NetworkAllocationRecord{}, fmt.Errorf("network allocation %q/%q: %w", record.NetworkID, record.SandboxID, err)
+	}
+	if err := v.validateNetworkAllocationConflicts(key, record); err != nil {
+		return NetworkAllocationRecord{}, err
+	}
+	stored := record.Clone()
+	stored.Revision = next
+	v.data.networkAllocations[key] = stored
+	return stored.Clone(), nil
+}
+
+// validateNetworkAllocationConflicts rejects address reuse within one network
+// and conflicting host bindings across every daemon-managed network.
+func (v *memoryView) validateNetworkAllocationConflicts(candidateKey networkAllocationKey, candidate NetworkAllocationRecord) error {
+	for key, current := range v.data.networkAllocations {
+		if key == candidateKey {
+			continue
+		}
+		if current.NetworkID == candidate.NetworkID && current.ConfigurationSHA256 != candidate.ConfigurationSHA256 {
+			return fmt.Errorf("network %q is already bound to configuration digest %q, candidate has %q: %w",
+				candidate.NetworkID, current.ConfigurationSHA256, candidate.ConfigurationSHA256, ErrNetworkConfigurationConflict)
+		}
+		if current.NetworkID == candidate.NetworkID && current.Address == candidate.Address {
+			return fmt.Errorf("network address %q on %q is already allocated to Sandbox %q: %w",
+				candidate.Address, candidate.NetworkID, current.SandboxID, ErrNetworkAllocationConflict)
+		}
+		candidateMappings := networkAllocationPortMappings(candidate)
+		currentMappings := networkAllocationPortMappings(current)
+		for candidateIndex, candidateMapping := range candidateMappings {
+			for currentIndex, currentMapping := range currentMappings {
+				if hostBindingsConflict(currentMapping, candidateMapping) {
+					return fmt.Errorf("network allocation %q/%q port mapping %d conflicts with %q/%q mapping %d: %w",
+						candidate.NetworkID, candidate.SandboxID, candidateIndex,
+						current.NetworkID, current.SandboxID, currentIndex, ErrNetworkAllocationConflict)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// DeleteNetworkAllocation removes only the exact reservation revision so a
+// stale cleanup cannot release an address or host binding reacquired by CAS.
+func (v *memoryView) DeleteNetworkAllocation(networkID string, sandboxID domain.SandboxID, expectedRevision Revision) error {
+	if err := v.ensureWritable(); err != nil {
+		return err
+	}
+	key := networkAllocationKey{networkID: networkID, sandboxID: sandboxID}
+	current, exists := v.data.networkAllocations[key]
+	if !exists {
+		return fmt.Errorf("network allocation %q/%q: %w", networkID, sandboxID, ErrNotFound)
+	}
+	if expectedRevision == 0 || current.Revision != expectedRevision {
+		return fmt.Errorf("network allocation %q/%q expected revision %d, current %d: %w",
+			networkID, sandboxID, expectedRevision, current.Revision, ErrRevisionConflict)
+	}
+	if err := v.data.validateNetworkAllocationDeletion(current); err != nil {
+		return fmt.Errorf("network allocation %q/%q cannot be released: %w", networkID, sandboxID, err)
+	}
+	delete(v.data.networkAllocations, key)
 	return nil
 }
 
@@ -802,7 +1216,7 @@ func (v *memoryView) PutOperation(record OperationRecord, expectedRevision Revis
 		}
 	}
 	if !exists && record.HostProfile == HostProfileLinuxM2 && record.Operation.State.Active() &&
-		(record.Operation.Stage != operation.StagePersistIntent || record.KillEscalationDeadline != nil || len(record.Rollback) != 0 || len(record.Receipts) != 0 || len(record.Releases) != 0) {
+		(record.Operation.Stage != operation.StagePersistIntent || record.IOIntent != nil || record.KillEscalationDeadline != nil || len(record.Rollback) != 0 || len(record.Receipts) != 0 || len(record.Releases) != 0) {
 		return OperationRecord{}, fmt.Errorf("new Linux M2 operation must persist a side-effect-free intent before host progress: %w", ErrInvalidRecord)
 	}
 	next, err := nextRevision(expectedRevision, current.Revision, exists)
@@ -822,6 +1236,12 @@ func (v *memoryView) PutOperation(record OperationRecord, expectedRevision Revis
 		if err := validateRollbackCauseAdvance(current.RollbackCause, record.RollbackCause); err != nil {
 			return OperationRecord{}, fmt.Errorf("operation %q rollback cause: %w", id, err)
 		}
+		if err := validateIOIntentAdvance(current.IOIntent, record.IOIntent); err != nil {
+			return OperationRecord{}, err
+		}
+		if current.IOIntent == nil && record.IOIntent != nil && (record.Operation.Stage != operation.StageAttachCgroup || !record.Operation.State.Active()) {
+			return OperationRecord{}, fmt.Errorf("first I/O intent requires active attachment checkpoint: %w", ErrInvalidRecord)
+		}
 		if err := validateOOMBaselineAdvance(current.OOMBaseline, record.OOMBaseline); err != nil {
 			return OperationRecord{}, fmt.Errorf("operation %q OOM baseline: %w", id, err)
 		}
@@ -834,6 +1254,9 @@ func (v *memoryView) PutOperation(record OperationRecord, expectedRevision Revis
 		if err := validateReleaseAdvance(current.Releases, record.Releases); err != nil {
 			return OperationRecord{}, fmt.Errorf("operation %q cleanup releases: %w", id, err)
 		}
+		if !reflect.DeepEqual(current.ExecutorBinding, record.ExecutorBinding) {
+			return OperationRecord{}, fmt.Errorf("immutable Executor operation binding changed: %w", ErrInvalidRecord)
+		}
 		if err := validateOperationAdvance(current.Operation, record.Operation); err != nil {
 			return OperationRecord{}, fmt.Errorf("operation %q progress: %w", id, err)
 		}
@@ -844,6 +1267,7 @@ func (v *memoryView) PutOperation(record OperationRecord, expectedRevision Revis
 			(!terminalOperationUpdateAllowed(current.Operation, record.Operation) ||
 				!reflect.DeepEqual(current.RollbackCause, record.RollbackCause) ||
 				!reflect.DeepEqual(current.OOMBaseline, record.OOMBaseline) ||
+				!reflect.DeepEqual(current.IOIntent, record.IOIntent) ||
 				!timesEqual(current.KillEscalationDeadline, record.KillEscalationDeadline) ||
 				!reflect.DeepEqual(current.Rollback, record.Rollback) ||
 				!reflect.DeepEqual(current.Receipts, record.Receipts) ||
@@ -915,12 +1339,21 @@ func (v *memoryView) validateEventGeneration(event operation.Event) error {
 		return fmt.Errorf("event generation %d/%d does not match resource %d/%d: %w",
 			event.Generation, event.ObservedGeneration, generation, observed, ErrInvalidRecord)
 	}
+	if event.Target.Kind == operation.TargetImage && !found &&
+		((event.Type != operation.TypeImport && event.Type != operation.TypeDelete) ||
+			event.Generation != 0 || event.ObservedGeneration != 0) {
+		return fmt.Errorf("unpublished image event must be an import or delete at generation 0/0: %w", ErrInvalidRecord)
+	}
+	if event.Target.Kind == operation.TargetImageReference &&
+		(event.Type != operation.TypeDelete || event.Generation != 0 || event.ObservedGeneration != 0) {
+		return fmt.Errorf("image reference selector event must be a delete at generation 0/0: %w", ErrInvalidRecord)
+	}
 	return nil
 }
 
 // eventTargetGeneration resolves the current durable generation projection for
-// a Sandbox, Container, or canonical Attempt without treating an absent target
-// as proof that a historical event was invalid.
+// a Sandbox, Container, canonical Attempt, or published Image without treating
+// an absent lifecycle target as proof that a historical event was invalid.
 func (v *memoryView) eventTargetGeneration(target operation.Target) (uint64, uint64, bool) {
 	var generation, observed uint64
 	var found bool
@@ -948,6 +1381,12 @@ func (v *memoryView) eventTargetGeneration(target operation.Target) (uint64, uin
 				break
 			}
 		}
+	case operation.TargetImage:
+		if _, exists := v.data.images[target.ID]; exists {
+			generation = 1
+			observed = 1
+			found = true
+		}
 	}
 	return generation, observed, found
 }
@@ -974,6 +1413,9 @@ func validateSandboxRecord(record SandboxRecord) error {
 // validateContainerAttemptRecord preserves schema and one-to-one domain
 // invariants before accepting a pair into the candidate transaction.
 func validateContainerAttemptRecord(record ContainerAttemptRecord) error {
+	if err := validateContainerExecutorBinding(record); err != nil {
+		return err
+	}
 	if err := validateSchema(record.SchemaVersion); err != nil {
 		return err
 	}
@@ -987,18 +1429,53 @@ func validateContainerAttemptRecord(record ContainerAttemptRecord) error {
 	if err := record.ContainerAttempt.Validate(); err != nil {
 		return fmt.Errorf("container attempt record: %w: %v", ErrInvalidRecord, err)
 	}
+	if err := validateContainerIOIntent(record); err != nil {
+		return err
+	}
 	pair := record.ContainerAttempt
 	containerTarget := operation.Target{Kind: operation.TargetContainer, ID: string(pair.Container.ID)}
 	attemptTarget := operation.Target{Kind: operation.TargetAttempt, ID: string(pair.Attempt.ID)}
 	if err := validateHostResourceInventory(record.HostResources, pair.Container.Status.Generation, containerTarget, attemptTarget); err != nil {
 		return fmt.Errorf("container attempt host inventory: %w", err)
 	}
+	if record.CreateBinding != nil {
+		if err := validateContainerCreateBindingForPair(pair, *record.CreateBinding); err != nil {
+			return fmt.Errorf("container attempt original create binding: %w", err)
+		}
+	}
+	if record.FailedCreateRollbackProof != nil {
+		if len(record.HostResources) != 0 {
+			return fmt.Errorf("container attempt with failed-create rollback proof still owns host resources: %w", ErrInvalidRecord)
+		}
+		if err := validateFailedCreateRollbackProofForRecord(record, *record.FailedCreateRollbackProof); err != nil {
+			return fmt.Errorf("container attempt failed-create rollback proof: %w", err)
+		}
+	}
+	return nil
+}
+
+// validateImageRecord rejects unsupported envelopes and any image publication
+// that lacks verified immutable metadata or canonical reference ordering.
+func validateImageRecord(record ImageRecord) error {
+	if err := validateSchema(record.SchemaVersion); err != nil {
+		return err
+	}
+	if record.Image.SchemaVersion != domain.SchemaVersion {
+		return fmt.Errorf("image schema %d: %w", record.Image.SchemaVersion, ErrUnsupportedSchema)
+	}
+	if err := record.Image.Validate(); err != nil {
+		return fmt.Errorf("image record: %w: %v", ErrInvalidRecord, err)
+	}
 	return nil
 }
 
 // validateOperationRecord maps an unknown operation or state envelope schema to
-// the typed schema error and all other model failures to invalid-record.
+// the typed schema error and all other model failures to invalid-record,
+// including execution policy and rootfs-view prerequisites embedded inside an otherwise opaque replay result.
 func validateOperationRecord(record OperationRecord) error {
+	if err := validateOperationExecutorBinding(record); err != nil {
+		return err
+	}
 	if err := validateSchema(record.SchemaVersion); err != nil {
 		return err
 	}
@@ -1010,6 +1487,33 @@ func validateOperationRecord(record OperationRecord) error {
 	}
 	if err := record.Operation.Validate(); err != nil {
 		return fmt.Errorf("operation record: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateOperationIOIntent(record); err != nil {
+		return err
+	}
+	if err := validateReplayStorage(record.Operation.Response); err != nil {
+		return err
+	}
+	if err := validateReplayIO(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay I/O: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateReplayWallTimeResult(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay wall-time outcome: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateReplayWallTime(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay wall time: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateReplayOutputQuota(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay output quota: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateReplayExecutionSecurity(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay execution security: %w: %v", ErrInvalidRecord, err)
+	}
+	if err := validateReplayWorkspace(record.Operation.Response); err != nil {
+		return err
+	}
+	if err := validateReplayRootfsView(record.Operation.Response); err != nil {
+		return fmt.Errorf("operation replay rootfs view: %w: %v", ErrInvalidRecord, err)
 	}
 	if record.RollbackCause != nil {
 		if err := record.RollbackCause.Validate(); err != nil {
@@ -1114,15 +1618,26 @@ func validateOperationRecord(record OperationRecord) error {
 	return nil
 }
 
-// validateHostProfileRecord separates pure M1 operations from Linux M2 acquisition and teardown evidence.
+// validateHostProfileRecord selects the bound Executor checkpoint order before
+// validating legacy host profiles as a bidirectional contract:
+// lifecycle profiles cannot own Image vocabulary, while the storage profile
+// cannot smuggle lifecycle checkpoints or unrecoverable active deletes.
 func validateHostProfileRecord(record OperationRecord) error {
 	switch record.HostProfile {
+	case HostProfileWorkspaceC1:
+		return validateWorkspaceOperationRecord(record)
 	case HostProfileAbstractM1:
+		if imageOperationTarget(record.Operation.Target.Kind) || record.Operation.Type == operation.TypeImport || storageM4AStage(record.Operation.Stage) {
+			return fmt.Errorf("abstract M1 profile cannot persist Image operations or storage stages: %w", ErrInvalidRecord)
+		}
 		if len(record.Receipts) != 0 || len(record.Releases) != 0 {
 			return fmt.Errorf("abstract M1 operation cannot persist host receipts or releases: %w", ErrInvalidRecord)
 		}
 		return nil
 	case HostProfileLinuxM2:
+		if imageOperationTarget(record.Operation.Target.Kind) || record.Operation.Type == operation.TypeImport || storageM4AStage(record.Operation.Stage) {
+			return fmt.Errorf("Linux M2 profile cannot persist Image operations or storage stages: %w", ErrInvalidRecord)
+		}
 		if record.Operation.Type != operation.TypeCreate {
 			if len(record.Receipts) != 0 {
 				return fmt.Errorf("non-create Linux operation cannot acquire host resources: %w", ErrInvalidRecord)
@@ -1132,10 +1647,52 @@ func validateHostProfileRecord(record OperationRecord) error {
 		if err := ownership.ValidateReceiptJournalPrefix(record.Operation.Target.Kind, record.Receipts); err != nil {
 			return fmt.Errorf("Linux M2 receipt prefix: %w: %v", ErrInvalidRecord, err)
 		}
+		if record.ExecutorBinding != nil {
+			return validateExecutorReceiptStage(record)
+		}
 		return validateReceiptStagePrefix(record.Operation.Target.Kind, record.Operation.Stage, record.Receipts)
+	case HostProfileStorageM4A:
+		if (record.Operation.Type == operation.TypeImport && record.Operation.Target.Kind != operation.TargetImage) ||
+			(record.Operation.Type == operation.TypeDelete && !imageOperationTarget(record.Operation.Target.Kind)) ||
+			(record.Operation.Type != operation.TypeImport && record.Operation.Type != operation.TypeDelete) {
+			return fmt.Errorf("storage M4A profile permits only image import or delete operations: %w", ErrInvalidRecord)
+		}
+		if record.Operation.Type == operation.TypeDelete && record.Operation.State.Active() {
+			return fmt.Errorf("storage M4A image delete must be atomically terminal and cannot require recovery: %w", ErrInvalidRecord)
+		}
+		if record.Operation.Type == operation.TypeImport && record.Operation.State.Active() {
+			if record.Operation.State != operation.StateRunning || !activeStorageImportStage(record.Operation.Stage) {
+				return fmt.Errorf("active storage M4A import has an unrecoverable state or stage: %w", ErrInvalidRecord)
+			}
+		} else if record.Operation.Stage != operation.StageComplete {
+			return fmt.Errorf("terminal storage M4A operation must remain at complete: %w", ErrInvalidRecord)
+		}
+		if len(record.Receipts) != 0 || len(record.Releases) != 0 || len(record.Rollback) != 0 ||
+			record.RollbackCause != nil || record.OOMBaseline != nil || record.KillEscalationDeadline != nil {
+			return fmt.Errorf("storage M4A operation cannot persist host ownership, rollback, OOM, or deadline journals: %w", ErrInvalidRecord)
+		}
+		return nil
 	default:
 		return fmt.Errorf("operation host profile %q: %w", record.HostProfile, ErrInvalidRecord)
 	}
+}
+
+// storageM4AStage reports whether one checkpoint belongs exclusively to the
+// M4A Image acquisition pipeline rather than the shared lifecycle vocabulary.
+func storageM4AStage(stage operation.Stage) bool {
+	return stage == operation.StageImageImport || stage == operation.StageDigestVerification || stage == operation.StageLayerUnpack
+}
+
+// activeStorageImportStage reports the only restart-resumable Image import
+// checkpoints that the M4A reconciler understands.
+func activeStorageImportStage(stage operation.Stage) bool {
+	return stage == operation.StagePersistIntent || storageM4AStage(stage)
+}
+
+// imageOperationTarget reports both immutable Image records and the mutable
+// reference selector used only for an already-absent delete no-op.
+func imageOperationTarget(kind operation.TargetKind) bool {
+	return kind == operation.TargetImage || kind == operation.TargetImageReference
 }
 
 // validateReceiptStagePrefix prevents a checkpoint from skipping dependency slots or claiming progress before its last receipt exists.
@@ -1150,14 +1707,14 @@ func validateReceiptStagePrefix(targetKind operation.TargetKind, stage operation
 	if operationStageRank(stage) < operationStageRank(lastMinimum) {
 		return fmt.Errorf("stage %q is before last receipt %q minimum %q: %w", stage, receipts[len(receipts)-1].Kind, lastMinimum, ErrInvalidRecord)
 	}
-	nextKind, exists := nextProfileKind(targetKind, len(receipts))
+	nextKind, exists := nextProfileKind(targetKind, receipts)
 	if exists && operationStageRank(stage) > operationStageRank(minimumReceiptStage(nextKind)) {
 		return fmt.Errorf("stage %q skipped pending receipt %q: %w", stage, nextKind, ErrInvalidRecord)
 	}
 	return nil
 }
 
-// minimumReceiptStage maps each M2 host role to the first stage at which its evidence may exist.
+// minimumReceiptStage maps each bounded host role to the first stage at which its evidence may exist.
 func minimumReceiptStage(kind ownership.Kind) operation.Stage {
 	switch kind {
 	case ownership.KindSandboxCgroup, ownership.KindAttemptCgroup, ownership.KindKeeperCgroup:
@@ -1171,32 +1728,89 @@ func minimumReceiptStage(kind ownership.Kind) operation.Stage {
 	case ownership.KindUTSNamespace, ownership.KindIPCNamespace, ownership.KindNetworkNamespace,
 		ownership.KindPIDNamespace, ownership.KindMountNamespace:
 		return operation.StagePrepareNamespaces
+	case ownership.KindSnapshot:
+		return operation.StageSnapshotPrepare
+	case ownership.KindOverlayMount:
+		return operation.StageOverlayMount
+	case ownership.KindBundle:
+		return operation.StageBundlePrepare
+	case ownership.KindIOAdmission:
+		return operation.StageAdmitIO
 	case ownership.KindRootfsMount:
 		return operation.StagePrepareRootfs
+	case ownership.KindNetworkAllocation:
+		return operation.StageReserveIP
+	case ownership.KindNetworkLink:
+		return operation.StageCreateLink
+	case ownership.KindBridgeAttachment:
+		return operation.StageAttachBridge
+	case ownership.KindNetworkConfiguration:
+		return operation.StageConfigureNetwork
+	case ownership.KindFirewallRules:
+		return operation.StageConfigureFirewall
 	default:
 		return operation.StageComplete
 	}
 }
 
-// nextProfileKind returns the next required dependency after a canonical receipt prefix.
-func nextProfileKind(targetKind operation.TargetKind, length int) (ownership.Kind, bool) {
-	var kinds []ownership.Kind
+// nextProfileKind returns the next required dependency after a canonical
+// receipt prefix. The first post-stream receipt selects the prepared-rootfs or
+// image-snapshot Container variant; before that selection create_process is the
+// earlier permissible stage and therefore the fail-closed upper bound.
+func nextProfileKind(targetKind operation.TargetKind, receipts []ownership.Receipt) (ownership.Kind, bool) {
 	if targetKind == operation.TargetSandbox {
-		kinds = []ownership.Kind{
+		kinds := []ownership.Kind{
 			ownership.KindSandboxCgroup, ownership.KindKeeperCgroup, ownership.KindKeeperProcess, ownership.KindUTSNamespace,
 			ownership.KindIPCNamespace, ownership.KindNetworkNamespace,
 		}
-	} else {
-		kinds = []ownership.Kind{
-			ownership.KindAttemptCgroup, ownership.KindStartGate, ownership.KindStreams,
-			ownership.KindInitProcess, ownership.KindPIDNamespace, ownership.KindMountNamespace,
-			ownership.KindRootfsMount,
+		if len(receipts) < len(kinds) {
+			return kinds[len(receipts)], true
 		}
+		if len(receipts) == len(kinds) {
+			return "", false
+		}
+		networkKinds := []ownership.Kind{
+			ownership.KindNetworkAllocation, ownership.KindNetworkLink, ownership.KindBridgeAttachment,
+			ownership.KindNetworkConfiguration, ownership.KindFirewallRules,
+		}
+		networkIndex := len(receipts) - len(kinds)
+		if networkIndex >= len(networkKinds) {
+			return "", false
+		}
+		return networkKinds[networkIndex], true
 	}
-	if length < 0 || length >= len(kinds) {
+	common := []ownership.Kind{
+		ownership.KindAttemptCgroup, ownership.KindStartGate, ownership.KindStreams,
+	}
+	if len(receipts) < len(common) {
+		return common[len(receipts)], true
+	}
+	if len(receipts) == len(common) {
+		return ownership.KindInitProcess, true
+	}
+	switch receipts[len(common)].Kind {
+	case ownership.KindInitProcess:
+		preparedKinds := []ownership.Kind{
+			ownership.KindInitProcess, ownership.KindPIDNamespace, ownership.KindMountNamespace, ownership.KindRootfsMount,
+		}
+		index := len(receipts) - len(common)
+		if index >= len(preparedKinds) {
+			return "", false
+		}
+		return preparedKinds[index], true
+	case ownership.KindSnapshot:
+		imageKinds := []ownership.Kind{
+			ownership.KindSnapshot, ownership.KindOverlayMount, ownership.KindInitProcess,
+			ownership.KindPIDNamespace, ownership.KindMountNamespace, ownership.KindBundle, ownership.KindRootfsMount,
+		}
+		index := len(receipts) - len(common)
+		if index >= len(imageKinds) {
+			return "", false
+		}
+		return imageKinds[index], true
+	default:
 		return "", false
 	}
-	return kinds[length], true
 }
 
 // hostReceiptKey is the schema-level uniqueness key for a resource inventory;
@@ -1329,25 +1943,56 @@ func validateHostResourceInventory(receipts []ownership.Receipt, generation doma
 	return nil
 }
 
-// receiptKindAllowedForTarget separates stable Sandbox host resources from
+// receiptKindAllowedForTarget includes the actor pin only among Attempt roles
+// and separates stable Sandbox host resources from
 // per-Attempt execution resources even though both share one receipt schema.
 func receiptKindAllowedForTarget(kind ownership.Kind, targetKind operation.TargetKind) bool {
 	switch targetKind {
 	case operation.TargetSandbox:
 		switch kind {
 		case ownership.KindSandboxCgroup, ownership.KindKeeperCgroup, ownership.KindKeeperProcess,
-			ownership.KindUTSNamespace, ownership.KindIPCNamespace, ownership.KindNetworkNamespace:
+			ownership.KindUTSNamespace, ownership.KindIPCNamespace, ownership.KindNetworkNamespace,
+			ownership.KindNetworkAllocation, ownership.KindNetworkLink, ownership.KindBridgeAttachment,
+			ownership.KindNetworkConfiguration, ownership.KindFirewallRules:
 			return true
 		}
 	case operation.TargetContainer, operation.TargetAttempt:
 		switch kind {
 		case ownership.KindAttemptCgroup, ownership.KindInitProcess,
-			ownership.KindPIDNamespace, ownership.KindMountNamespace,
-			ownership.KindRootfsMount, ownership.KindStartGate, ownership.KindStreams:
+			ownership.KindPIDNamespace, ownership.KindMountNamespace, ownership.KindMountNamespacePin,
+			ownership.KindSnapshot, ownership.KindOverlayMount, ownership.KindBundle,
+			ownership.KindRootfsMount, ownership.KindStartGate, ownership.KindStreams, ownership.KindIOAdmission:
 			return true
 		}
 	}
 	return false
+}
+
+// ValidateAdoptedCreateInverses lets recovery readers check the inverse journal of a
+// completed host Container create. Every actionable adopted receipt must have its original
+// inverse in acquisition order. Registration never proves that a rollback was attempted.
+func (record OperationRecord) ValidateAdoptedCreateInverses() error {
+	o := record.Operation
+	if o.Type != operation.TypeCreate || o.Target.Kind != operation.TargetContainer || o.State != operation.StateSucceeded ||
+		o.Stage != operation.StageComplete || o.Result != operation.ResultSucceeded || record.RollbackCause != nil ||
+		len(record.Releases) != 0 || len(record.Receipts) == 0 {
+		return fmt.Errorf("incomplete adopted Container create: %w", ErrInvalidRecord)
+	}
+	for _, receipt := range record.Receipts {
+		if !receipt.Adopted || receipt.Validate() != nil || receipt.Owner.OperationID != o.ID || receipt.Owner.Target != o.Target {
+			return fmt.Errorf("create receipt lacks its original adopted owner: %w", ErrInvalidRecord)
+		}
+	}
+	for _, inverse := range record.Rollback {
+		if inverse.Started || inverse.Succeeded || inverse.Attempts != 0 || inverse.LastError != "" {
+			return fmt.Errorf("create inverse has rollback progress: %w", ErrInvalidRecord)
+		}
+		var original ownership.Receipt
+		if err := strictjson.Decode(inverse.Descriptor.Metadata, &original); err != nil || original.Adopted {
+			return fmt.Errorf("create inverse lacks its exact acquisition receipt: %w", ErrInvalidRecord)
+		}
+	}
+	return validateReceiptRollbackLinks(record)
 }
 
 // validateReceiptRollbackLinks ensures every actionable acquisition has one
@@ -1430,13 +2075,17 @@ func validateRollbackAcquisitionOrder(record OperationRecord) error {
 	return nil
 }
 
-// receiptRequiresInverse reports which host resource kinds have a direct
+// receiptRequiresInverse gives the actor pin its own inverse before the Init
+// can be stopped, and reports which host resource kinds have a direct
 // provider cleanup action rather than sharing their owning process lifetime.
 func receiptRequiresInverse(kind ownership.Kind) bool {
 	switch kind {
 	case ownership.KindSandboxCgroup, ownership.KindAttemptCgroup, ownership.KindKeeperCgroup,
-		ownership.KindKeeperProcess, ownership.KindInitProcess,
-		ownership.KindRootfsMount, ownership.KindStartGate, ownership.KindStreams:
+		ownership.KindKeeperProcess, ownership.KindInitProcess, ownership.KindMountNamespacePin,
+		ownership.KindSnapshot, ownership.KindOverlayMount, ownership.KindBundle,
+		ownership.KindRootfsMount, ownership.KindStartGate, ownership.KindStreams, ownership.KindIOAdmission,
+		ownership.KindNetworkAllocation, ownership.KindNetworkLink, ownership.KindBridgeAttachment,
+		ownership.KindNetworkConfiguration, ownership.KindFirewallRules:
 		return true
 	default:
 		return false
@@ -1536,6 +2185,12 @@ func validateHostResourceAdvance(current, next []ownership.Receipt) error {
 // validateOwnershipGraph verifies every resource inventory entry came from its
 // named operation and that a completed create transferred exactly its receipts.
 func (d memoryData) validateOwnershipGraph() error {
+	if err := d.validateExecutorBindingGraph(); err != nil {
+		return err
+	}
+	if err := d.validateIOIntentGraph(); err != nil {
+		return err
+	}
 	for id, record := range d.sandboxes {
 		for index, receipt := range record.HostResources {
 			if err := d.validateInventoryProvenance(receipt); err != nil {
@@ -1547,6 +2202,19 @@ func (d memoryData) validateOwnershipGraph() error {
 		for index, receipt := range record.HostResources {
 			if err := d.validateInventoryProvenance(receipt); err != nil {
 				return fmt.Errorf("container %q host resource %d: %w", id, index, err)
+			}
+		}
+		if err := d.validateContainerCreateBindingLifecycle(record); err != nil {
+			return fmt.Errorf("container %q original create binding lifecycle: %w: %v", id, ErrInvariantViolation, err)
+		}
+		if record.FailedCreateRollbackProof != nil {
+			proof, exists := d.operations[record.FailedCreateRollbackProof.CreateOperationID]
+			if !exists {
+				return fmt.Errorf("container %q failed-create rollback operation %q is missing: %w",
+					id, record.FailedCreateRollbackProof.CreateOperationID, ErrInvariantViolation)
+			}
+			if err := validateFailedCreateRollbackProofOperation(record, *record.FailedCreateRollbackProof, proof); err != nil {
+				return fmt.Errorf("container %q failed-create rollback proof: %w: %v", id, ErrInvariantViolation, err)
 			}
 		}
 	}
@@ -1578,6 +2246,106 @@ func (d memoryData) validateOwnershipGraph() error {
 		}
 	}
 	return nil
+}
+
+// completeFailedContainerCreateRollback resolves only the operation explicitly
+// pinned by this exact Container/Attempt incarnation and revalidates every
+// derived proof field before it can authorize inventory-free deletion.
+func (d memoryData) completeFailedContainerCreateRollback(pair ContainerAttemptRecord) (OperationRecord, bool) {
+	if pair.FailedCreateRollbackProof == nil {
+		return OperationRecord{}, false
+	}
+	proof := pair.FailedCreateRollbackProof.Clone()
+	record, exists := d.operations[proof.CreateOperationID]
+	if !exists {
+		return OperationRecord{}, false
+	}
+	if err := validateFailedCreateRollbackProofOperation(pair, proof, record); err != nil {
+		return OperationRecord{}, false
+	}
+	return record.Clone(), true
+}
+
+// completeFailedCreateRollback verifies the terminal create classification,
+// primary cause, unadopted receipt journal, and every exact actionable inverse.
+func completeFailedCreateRollback(record OperationRecord) bool {
+	value := record.Operation
+	if record.HostProfile != HostProfileLinuxM2 || value.Type != operation.TypeCreate ||
+		value.Target.Kind != operation.TargetContainer || value.State != operation.StateFailed ||
+		value.Stage != operation.StageComplete || value.Result != operation.ResultFailed ||
+		value.Reason == operation.ReasonNone || len(value.Response) == 0 || record.RollbackCause == nil ||
+		record.RollbackCause.Reason != value.Reason {
+		return false
+	}
+	if uint32(len(record.Rollback)) != actionableInverseCount(record.Receipts) {
+		return false
+	}
+	for _, rollbackRecord := range record.Rollback {
+		if !rollbackRecord.Started || !rollbackRecord.Succeeded {
+			return false
+		}
+	}
+	for _, receipt := range record.Receipts {
+		if receipt.Adopted {
+			return false
+		}
+		if !receiptRequiresInverse(receipt.Kind) {
+			continue
+		}
+		matched := false
+		for _, rollbackRecord := range record.Rollback {
+			rolledBack, _, err := ownership.ReceiptFromDescriptor(rollbackRecord.Descriptor)
+			if err == nil && sameReceiptIdentity(rolledBack, receipt) && rollbackRecord.Started && rollbackRecord.Succeeded {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return false
+		}
+	}
+	return true
+}
+
+// failedContainerHistoryMatchesProof binds a no-resource Stopped history to
+// the exact failed-create reason while allowing a later Delete intent to become
+// the pair's current observation before metadata removal completes.
+func failedContainerHistoryMatchesProof(pair domain.ContainerAttempt, proof OperationRecord) bool {
+	return failedCreateHistoryRequiresRollbackProof(pair) &&
+		containerHasConditionReason(pair.Attempt.Conditions, domain.ConditionFailure, string(proof.Operation.Reason))
+}
+
+// failedCreateHistoryRequiresRollbackProof identifies the narrow stopped,
+// never-ran projection produced by failed create rollback. Runtime failures
+// with captured or unknown process outcomes keep their normal delete contract.
+func failedCreateHistoryRequiresRollbackProof(pair domain.ContainerAttempt) bool {
+	return pair.Attempt.Phase == domain.AttemptStopped && pair.Container.Status.Phase == domain.AttemptStopped &&
+		pair.Attempt.Outcome.Presence == domain.OutcomeNotApplicable && pair.Container.Status.Outcome.Presence == domain.OutcomeNotApplicable &&
+		pair.Attempt.ProcessIdentity == nil && pair.Container.Status.ProcessIdentity == nil &&
+		pair.Attempt.Streams == (domain.StreamReferences{}) && pair.Container.Status.Streams == (domain.StreamReferences{}) &&
+		containerHasCondition(pair.Attempt.Conditions, domain.ConditionFailure)
+}
+
+// containerHasCondition reports whether one bounded condition type is present
+// without depending on the domain package's private slice helpers.
+func containerHasCondition(conditions []domain.Condition, conditionType string) bool {
+	for _, condition := range conditions {
+		if condition.Type == conditionType {
+			return true
+		}
+	}
+	return false
+}
+
+// containerHasConditionReason requires both the expected condition type and
+// the low-cardinality operation reason retained by its failed create proof.
+func containerHasConditionReason(conditions []domain.Condition, conditionType, reason string) bool {
+	for _, condition := range conditions {
+		if condition.Type == conditionType && condition.Reason == reason {
+			return true
+		}
+	}
+	return false
 }
 
 // validateInventoryProvenance requires an adopted inventory receipt to remain
@@ -1833,40 +2601,72 @@ func operationStageRank(stage operation.Stage) int {
 		return 2
 	case operation.StageHostPreflight:
 		return 3
-	case operation.StagePrepareCgroup:
+	case operation.StageImageImport:
 		return 4
-	case operation.StagePrepareStartGate:
+	case operation.StageDigestVerification:
 		return 5
-	case operation.StagePrepareStreams:
+	case operation.StageLayerUnpack:
 		return 6
-	case operation.StageCreateProcess:
+	case operation.StagePrepareCgroup:
 		return 7
-	case operation.StagePrepareNamespaces:
+	case operation.StagePrepareStartGate:
 		return 8
-	case operation.StageJoinNamespaces:
+	case operation.StagePrepareStreams:
 		return 9
-	case operation.StagePrepareRootfs:
+	case operation.StageExecutorNewborn:
 		return 10
-	case operation.StageAttachCgroup:
+	case operation.StageExecutorNamespaces:
 		return 11
-	case operation.StageReleaseStartGate:
+	case operation.StageExecutorNamespacePin:
 		return 12
-	case operation.StageSignalProcess:
+	case operation.StageSnapshotPrepare:
 		return 13
-	case operation.StageObserveProcess:
+	case operation.StageOverlayMount:
 		return 14
-	case operation.StageTeardown:
+	case operation.StageCreateProcess:
 		return 15
-	case operation.StageTransition:
+	case operation.StagePrepareNamespaces:
 		return 16
-	case operation.StagePersistState:
+	case operation.StageReserveIP:
 		return 17
-	case operation.StageRollback:
+	case operation.StageCreateLink:
 		return 18
-	case operation.StagePersistResult:
+	case operation.StageAttachBridge:
 		return 19
-	case operation.StageComplete:
+	case operation.StageConfigureNetwork:
 		return 20
+	case operation.StageConfigureFirewall:
+		return 21
+	case operation.StageVerifyNetwork:
+		return 22
+	case operation.StageJoinNamespaces:
+		return 23
+	case operation.StageBundlePrepare:
+		return 25
+	case operation.StagePrepareRootfs:
+		return 26
+	case operation.StageAttachCgroup:
+		return 27
+	case operation.StageAdmitIO:
+		return 28
+	case operation.StageReleaseStartGate:
+		return 29
+	case operation.StageSignalProcess:
+		return 30
+	case operation.StageObserveProcess:
+		return 31
+	case operation.StageTeardown:
+		return 32
+	case operation.StageTransition:
+		return 33
+	case operation.StagePersistState:
+		return 34
+	case operation.StageRollback:
+		return 35
+	case operation.StagePersistResult:
+		return 36
+	case operation.StageComplete:
+		return 37
 	default:
 		return -1
 	}
@@ -1875,6 +2675,9 @@ func operationStageRank(stage operation.Stage) int {
 // validateEvent distinguishes unsupported persisted event schemas from other
 // malformed event fields so recovery callers can make a safe typed decision.
 func validateEvent(event operation.Event) error {
+	if err := validateEventWallTimeResult(event.Details); err != nil {
+		return fmt.Errorf("event wall-time outcome: %w: %v", ErrInvalidRecord, err)
+	}
 	if event.SchemaVersion != operation.EventSchemaVersion {
 		return fmt.Errorf("event schema %d: %w", event.SchemaVersion, ErrUnsupportedSchema)
 	}
@@ -1944,4 +2747,46 @@ func terminalOperationUpdateAllowed(current, next operation.Operation) bool {
 		current.Stage == next.Stage &&
 		current.Result == next.Result &&
 		current.Reason == next.Reason
+}
+
+// GetSandboxIncarnation binds a retained Sandbox to its original Create. Linux receipts survive Stop and
+// event compaction. Before adoption and for abstract profiles only an actual create-intent event proves birth.
+func (v *memoryView) GetSandboxIncarnation(id domain.SandboxID) (SandboxRecord, operation.OperationID, error) {
+	record, err := v.GetSandbox(id)
+	if err != nil {
+		return SandboxRecord{}, "", err
+	}
+	if record.Sandbox.Status.Phase == domain.SandboxAbsent {
+		return SandboxRecord{}, "", ErrNotFound
+	}
+	target := operation.Target{Kind: operation.TargetSandbox, ID: string(id)}
+	if len(record.HostResources) > 0 {
+		owner := record.HostResources[0].Owner
+		if owner.Validate() != nil || owner.Target != target || owner.Generation != record.Sandbox.Status.Generation {
+			return SandboxRecord{}, "", ErrInvariantViolation
+		}
+		for _, r := range record.HostResources {
+			if !r.Adopted || r.Owner != owner {
+				return SandboxRecord{}, "", ErrInvariantViolation
+			}
+		}
+		return record, owner.OperationID, nil
+	}
+	last := record.Sandbox.Status.LastObservation.EventSequence
+	for i := len(v.data.events) - 1; i >= 0; i-- {
+		e := v.data.events[i]
+		if e.Target != target {
+			continue
+		}
+		if e.Type == operation.TypeDelete && e.Stage == operation.StageComplete && (e.Result == operation.ResultSucceeded || e.Result == operation.ResultNoop) {
+			break
+		}
+		if e.Type == operation.TypeCreate && e.Stage == operation.StagePersistIntent && e.Result == operation.ResultPending {
+			if uint64(e.Sequence) > last || e.Generation != uint64(record.Sandbox.Status.Generation) {
+				break
+			}
+			return record, e.OperationID, nil
+		}
+	}
+	return SandboxRecord{}, "", domain.NewError(domain.CodeFailedPrecondition, "create_operation_id", "original Sandbox creation is no longer provable")
 }

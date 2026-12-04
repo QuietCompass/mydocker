@@ -1,12 +1,15 @@
 package v1
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"strings"
 	"testing"
 	"time"
+
+	"mydocker/internal/strictjson"
 )
 
 // TestResponseValidationAcceptsBoundedDTOs verifies each lifecycle resource and
@@ -26,6 +29,7 @@ func TestResponseValidationAcceptsBoundedDTOs(t *testing.T) {
 		validate func() error
 	}{
 		{name: "Info", validate: (InfoResponse{DaemonBuild: DaemonBuildIdentity{Source: DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified}}).Validate},
+		{name: "Storage info", validate: (StorageInfoResponse{ManagedStorage: validManagedStorageIdentity()}).Validate},
 		{name: "Sandbox", validate: sandbox.Validate},
 		{name: "Sandbox list", validate: (SandboxListResponse{Sandboxes: []Sandbox{sandbox.Sandbox}}).Validate},
 		{name: "Container", validate: container.Validate},
@@ -42,6 +46,176 @@ func TestResponseValidationAcceptsBoundedDTOs(t *testing.T) {
 				t.Fatalf("Validate() error = %v", err)
 			}
 		})
+	}
+}
+
+// TestResponseValidationAcceptsNetworkOperationStages verifies operation and
+// event projections expose every resumable M4C network checkpoint.
+func TestResponseValidationAcceptsNetworkOperationStages(t *testing.T) {
+	stages := []string{
+		"reserve_ip", "create_link", "attach_bridge",
+		"configure_network", "configure_firewall", "verify_network",
+	}
+	for _, stage := range stages {
+		t.Run(stage, func(t *testing.T) {
+			operation := validResponseOperation("operation-network", "create", "sandbox", "sandbox-one")
+			operation.State = "running"
+			operation.Stage = stage
+			operation.Result = "pending"
+			if err := (OperationResponse{Operation: operation}).Validate(); err != nil {
+				t.Fatalf("OperationResponse.Validate() error = %v", err)
+			}
+
+			event := validResponseEvent(1)
+			event.Stage = stage
+			event.Result = "pending"
+			if err := event.Validate(); err != nil {
+				t.Fatalf("Event.Validate() error = %v", err)
+			}
+		})
+	}
+}
+
+// TestImageContainerResponseAllowsDeferredArgv verifies immutable API
+// projections preserve the caller's absent Image override while still
+// rejecting an explicitly empty argv or an ambiguous filesystem source.
+func TestImageContainerResponseAllowsDeferredArgv(t *testing.T) {
+	response := validContainerResponse("container-image", "sandbox-one", "attempt-image", "operation-image")
+	response.Container.Spec.RootFS = ""
+	response.Container.Spec.ImageDigest = "sha256:" + strings.Repeat("a", 64)
+	response.Container.Spec.Process.Argv = nil
+	if err := response.Validate(); err != nil {
+		t.Fatalf("Image Container response validation error = %v", err)
+	}
+	response.Container.Spec.Process.Argv = []string{}
+	if err := response.Validate(); err == nil {
+		t.Fatal("Image Container response accepted an explicitly empty argv")
+	}
+	response.Container.Spec.Process.Argv = nil
+	response.Container.Spec.RootFS = "rootfs-one"
+	if err := response.Validate(); err == nil {
+		t.Fatal("Image Container response accepted two filesystem sources")
+	}
+}
+
+// TestContainerFilesystemUsageResponseValidationAcceptsPathFreeEvidence verifies the exact successful GET projection is self-contained and path-free.
+func TestContainerFilesystemUsageResponseValidationAcceptsPathFreeEvidence(t *testing.T) {
+	for _, phase := range []string{"created", "stopped"} {
+		response := validContainerFilesystemUsageResponse()
+		response.ContainerPhase = phase
+		if err := response.Validate(); err != nil {
+			t.Fatalf("ContainerFilesystemUsageResponse.Validate(%s) error = %v", phase, err)
+		}
+	}
+	response := validContainerFilesystemUsageResponse()
+	encoded, err := json.Marshal(response)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+	if strings.ContainsAny(string(encoded), `/\`) {
+		t.Fatalf("filesystem usage response leaked a path separator: %s", encoded)
+	}
+}
+
+// TestContainerFilesystemUsageRequestValidationRejectsAliases verifies both read selectors are mandatory path-safe resource identities.
+func TestContainerFilesystemUsageRequestValidationRejectsAliases(t *testing.T) {
+	if err := (GetContainerFilesystemUsageRequest{ContainerID: "container-one", AttemptID: "attempt-one"}).Validate(); err != nil {
+		t.Fatalf("valid request error = %v", err)
+	}
+	for _, request := range []GetContainerFilesystemUsageRequest{
+		{},
+		{ContainerID: "container-one"},
+		{ContainerID: "container/one", AttemptID: "attempt-one"},
+		{ContainerID: "container-one", AttemptID: "attempt:one"},
+	} {
+		if err := request.Validate(); err == nil {
+			t.Fatalf("request unexpectedly validated: %#v", request)
+		}
+	}
+}
+
+// TestContainerFilesystemUsageResponseValidationRejectsUnsafeEvidence verifies identities, phases, accounting vocabulary, and mount shape all fail closed.
+func TestContainerFilesystemUsageResponseValidationRejectsUnsafeEvidence(t *testing.T) {
+	tests := []struct {
+		name   string
+		mutate func(*ContainerFilesystemUsageResponse)
+	}{
+		{name: "Container path", mutate: func(response *ContainerFilesystemUsageResponse) { response.ContainerID = "container/one" }},
+		{name: "Attempt alias", mutate: func(response *ContainerFilesystemUsageResponse) { response.AttemptID = "attempt:one" }},
+		{name: "Image digest", mutate: func(response *ContainerFilesystemUsageResponse) { response.ImageDigest = "sha256:ABC" }},
+		{name: "filesystem instance", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.FilesystemInstanceID = strings.Repeat("b", 64)
+		}},
+		{name: "running phase", mutate: func(response *ContainerFilesystemUsageResponse) { response.ContainerPhase = "running" }},
+		{name: "creating phase", mutate: func(response *ContainerFilesystemUsageResponse) { response.ContainerPhase = "creating" }},
+		{name: "usage method", mutate: func(response *ContainerFilesystemUsageResponse) { response.Usage.Method = "du_v1" }},
+		{name: "usage scope", mutate: func(response *ContainerFilesystemUsageResponse) { response.Usage.Scope = "/upper" }},
+		{name: "zero inodes", mutate: func(response *ContainerFilesystemUsageResponse) { response.Usage.Inodes = 0 }},
+		{name: "unaligned allocated bytes", mutate: func(response *ContainerFilesystemUsageResponse) { response.Usage.AllocatedBytes = 1 }},
+		{name: "filesystem", mutate: func(response *ContainerFilesystemUsageResponse) { response.MountProfile.Filesystem = "ext4" }},
+		{name: "unverified readback", mutate: func(response *ContainerFilesystemUsageResponse) { response.MountProfile.ReadbackVerified = false }},
+		{name: "zero lower directories", mutate: func(response *ContainerFilesystemUsageResponse) { response.MountProfile.LowerdirCount = 0 }},
+		{name: "too many lower directories", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.MountProfile.LowerdirCount = FilesystemMountProfileMaximumLowerdirs + 1
+		}},
+		{name: "missing option", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.MountProfile.OptionNames = []string{"lowerdir", "upperdir"}
+		}},
+		{name: "unsorted options", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.MountProfile.OptionNames = []string{"upperdir", "lowerdir", "workdir"}
+		}},
+		{name: "duplicate options", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.MountProfile.OptionNames = []string{"lowerdir", "lowerdir", "workdir"}
+		}},
+		{name: "option value leak", mutate: func(response *ContainerFilesystemUsageResponse) {
+			response.MountProfile.OptionNames = []string{"lowerdir=/host/lower", "upperdir", "workdir"}
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			response := validContainerFilesystemUsageResponse()
+			test.mutate(&response)
+			if err := response.Validate(); err == nil {
+				t.Fatalf("unsafe response unexpectedly validated: %#v", response)
+			}
+		})
+	}
+}
+
+// TestContainerFilesystemUsageStrictWireRejectsUnknownAndAliasedFields verifies the shared response decoder cannot hide a leaked path or schema spelling drift.
+func TestContainerFilesystemUsageStrictWireRejectsUnknownAndAliasedFields(t *testing.T) {
+	encoded, err := json.Marshal(validContainerFilesystemUsageResponse())
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+	unknown := bytes.Replace(encoded, []byte(`{"container_id"`), []byte(`{"upperdir":"/host/secret","container_id"`), 1)
+	aliased := bytes.Replace(encoded, []byte(`"container_id"`), []byte(`"Container_ID"`), 1)
+	for name, payload := range map[string][]byte{"unknown path field": unknown, "case alias": aliased} {
+		t.Run(name, func(t *testing.T) {
+			var response ContainerFilesystemUsageResponse
+			if err := strictjson.Decode(payload, &response); err == nil {
+				t.Fatalf("strict decode accepted %s: %s", name, payload)
+			}
+		})
+	}
+}
+
+// validContainerFilesystemUsageResponse constructs one exact Image-backed Attempt usage projection without host paths.
+func validContainerFilesystemUsageResponse() ContainerFilesystemUsageResponse {
+	return ContainerFilesystemUsageResponse{
+		ContainerID:          "container-one",
+		AttemptID:            "attempt-one",
+		ImageDigest:          "sha256:" + strings.Repeat("a", 64),
+		FilesystemInstanceID: "sha256:" + strings.Repeat("b", 64),
+		ContainerPhase:       "created",
+		Usage: ContainerFilesystemUsage{
+			Method: FilesystemUsageMethodUniqueInodeLstatV1, Scope: FilesystemUsageScopeOverlayWritableUpper,
+			ApparentBytes: 0, AllocatedBytes: 0, Inodes: 1,
+		},
+		MountProfile: ContainerFilesystemMountProfile{
+			Filesystem: FilesystemMountProfileOverlay, ReadbackVerified: true, LowerdirCount: 1,
+			OptionNames: []string{"lowerdir", "upperdir", "workdir"},
+		},
 	}
 }
 
@@ -65,6 +239,103 @@ func TestDaemonBuildIdentityValidationRejectsContradictions(t *testing.T) {
 	}
 	if err := validUnavailable.Validate(); err != nil {
 		t.Fatalf("valid unavailable identity error = %v", err)
+	}
+}
+
+// TestManagedStorageIdentityValidationRejectsUntrustedEvidence verifies storage info cannot carry paths, aliases, placeholders, or incomplete availability.
+func TestManagedStorageIdentityValidationRejectsUntrustedEvidence(t *testing.T) {
+	tests := []struct {
+		name   string
+		mutate func(*ManagedStorageIdentity)
+	}{
+		{name: "wrong source", mutate: func(identity *ManagedStorageIdentity) { identity.Source = "operator_claim" }},
+		{name: "unavailable with facts", mutate: func(identity *ManagedStorageIdentity) {
+			identity.Unavailable = true
+			identity.UnavailableReason = ManagedStorageUnavailableInspection
+		}},
+		{name: "filesystem path", mutate: func(identity *ManagedStorageIdentity) { identity.ImageRoot.Filesystem = "/dev/sda" }},
+		{name: "mount option path", mutate: func(identity *ManagedStorageIdentity) {
+			identity.ImageRoot.MountOptions = []string{"lowerdir=/secret", "rw"}
+		}},
+		{name: "missing read mode", mutate: func(identity *ManagedStorageIdentity) { identity.ImageRoot.MountOptions = []string{"relatime"} }},
+		{name: "missing super options digest", mutate: func(identity *ManagedStorageIdentity) { identity.ImageRoot.SuperOptionsSHA256 = "" }},
+		{name: "model path", mutate: func(identity *ManagedStorageIdentity) { identity.ImageRoot.Device.Model = "/dev/vda" }},
+		{name: "unknown model", mutate: func(identity *ManagedStorageIdentity) { identity.ImageRoot.Device.Model = "unknown" }},
+		{name: "non-block source with block major", mutate: func(identity *ManagedStorageIdentity) {
+			identity.ImageRoot.Device.Model = ManagedStorageModelNotApplicable
+			identity.ImageRoot.Device.ModelSource = ManagedStorageModelSourceNotApplicable
+		}},
+		{name: "unsorted layouts", mutate: func(identity *ManagedStorageIdentity) {
+			identity.OCILayouts = append(identity.OCILayouts, OCIManagedStorageIdentity{LayoutID: "aaa", Storage: *identity.ImageRoot})
+		}},
+		{name: "aliased layout", mutate: func(identity *ManagedStorageIdentity) { identity.OCILayouts[0].LayoutID = "bad/layout" }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			identity := validManagedStorageIdentity()
+			test.mutate(&identity)
+			if err := identity.Validate(); err == nil {
+				t.Fatalf("ManagedStorageIdentity.Validate() accepted %#v", identity)
+			}
+		})
+	}
+	for _, identity := range []ManagedStorageIdentity{
+		{Source: ManagedStorageIdentitySource, Unavailable: true, UnavailableReason: ManagedStorageUnavailableNotConfigured},
+		{Source: ManagedStorageIdentitySource, Unavailable: true, UnavailableReason: ManagedStorageUnavailableInspection},
+	} {
+		if err := identity.Validate(); err != nil {
+			t.Fatalf("valid unavailable identity error = %v", err)
+		}
+	}
+	nonBlock := validManagedStorageIdentity()
+	nonBlock.ImageRoot.Device = ManagedStorageDeviceIdentity{
+		Model: ManagedStorageModelNotApplicable, ModelSource: ManagedStorageModelSourceNotApplicable,
+	}
+	if err := nonBlock.Validate(); err != nil {
+		t.Fatalf("valid anonymous non-block identity error = %v", err)
+	}
+}
+
+// TestInfoResponseCloneOwnsBuildPointer verifies caller mutation cannot cross the legacy Info ownership boundary.
+func TestInfoResponseCloneOwnsBuildPointer(t *testing.T) {
+	modified := false
+	original := InfoResponse{DaemonBuild: DaemonBuildIdentity{Source: DaemonBuildIdentitySource, VCSRevision: "revision-one", VCSModified: &modified}}
+	cloned := original.Clone()
+	*cloned.DaemonBuild.VCSModified = true
+	if *original.DaemonBuild.VCSModified {
+		t.Fatalf("Clone() aliased original: original=%#v cloned=%#v", original, cloned)
+	}
+}
+
+// TestStorageInfoResponseCloneOwnsNestedEvidence verifies storage pointers and slices cannot alias across response ownership boundaries.
+func TestStorageInfoResponseCloneOwnsNestedEvidence(t *testing.T) {
+	original := StorageInfoResponse{ManagedStorage: validManagedStorageIdentity()}
+	cloned := original.Clone()
+	cloned.ManagedStorage.ImageRoot.MountOptions[0] = "ro"
+	cloned.ManagedStorage.OCILayouts[0].LayoutID = "other-layout"
+	cloned.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] = "ro"
+	if original.ManagedStorage.ImageRoot.MountOptions[0] != "relatime" ||
+		original.ManagedStorage.OCILayouts[0].LayoutID != "layout-one" || original.ManagedStorage.OCILayouts[0].Storage.MountOptions[0] != "relatime" {
+		t.Fatalf("Clone() aliased original: original=%#v cloned=%#v", original, cloned)
+	}
+}
+
+// validManagedStorageIdentity returns complete, canonical path-free storage evidence for response tests.
+func validManagedStorageIdentity() ManagedStorageIdentity {
+	location := ManagedStorageLocationIdentity{
+		Filesystem:         "ext4",
+		MountOptions:       []string{"relatime", "rw"},
+		SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+		Device: ManagedStorageDeviceIdentity{
+			Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: ManagedStorageModelSourceSysfs,
+		},
+	}
+	return ManagedStorageIdentity{
+		Source:    ManagedStorageIdentitySource,
+		ImageRoot: &location,
+		OCILayouts: []OCIManagedStorageIdentity{{
+			LayoutID: "layout-one", Storage: location,
+		}},
 	}
 }
 

@@ -12,6 +12,7 @@ import (
 	"mydocker/internal/domain"
 	"mydocker/internal/isolation"
 	"mydocker/internal/operation"
+	"mydocker/internal/outputquota"
 	"mydocker/internal/ownership"
 )
 
@@ -312,20 +313,50 @@ func (r AttemptResourceRequest) Validate() error {
 	return r.AttemptID.Validate()
 }
 
-// InitProcessRequest describes only init creation and references separately acquired cgroup, gate, and streams.
+// InitProcessRequest references separately acquired cgroup, gate, and streams.
+// Explicit mount views additionally bind their real Image before bundle realization.
 type InitProcessRequest struct {
-	Owner             ownership.OwnerKey `json:"owner"`
-	SandboxID         domain.SandboxID   `json:"sandbox_id"`
-	AttemptID         domain.AttemptID   `json:"attempt_id"`
-	Cgroup            ownership.Receipt  `json:"cgroup"`
-	Gate              ownership.Receipt  `json:"gate"`
-	Streams           ownership.Receipt  `json:"streams"`
-	SandboxNamespaces SandboxNamespaces  `json:"sandbox_namespaces"`
-	Process           domain.ProcessSpec `json:"process"`
+	IO                        *domain.IOPolicy                      `json:"io,omitempty"`
+	WallTimeLimitMilliseconds *int64                                `json:"wall_time_limit_ms,omitempty"`
+	OutputSpoolLimitBytes     *int64                                `json:"output_spool_limit_bytes,omitempty"`
+	Workspace                 *ownership.WorkspaceAttachmentBinding `json:"workspace,omitempty"`
+	Owner                     ownership.OwnerKey                    `json:"owner"`
+	SandboxID                 domain.SandboxID                      `json:"sandbox_id"`
+	AttemptID                 domain.AttemptID                      `json:"attempt_id"`
+	Cgroup                    ownership.Receipt                     `json:"cgroup"`
+	Gate                      ownership.Receipt                     `json:"gate"`
+	Streams                   ownership.Receipt                     `json:"streams"`
+	SandboxNamespaces         SandboxNamespaces                     `json:"sandbox_namespaces"`
+	Process                   domain.ProcessSpec                    `json:"process"`
+	RootfsView                *domain.AttemptRootfsViewSpec         `json:"rootfs_view,omitempty"`
+	ImageDigest               string                                `json:"image_digest,omitempty"`
 }
 
-// Validate rejects an init request unless every dependency shares the same owner and exact resource kind.
+// Validate binds explicit image-backed restricted view intent before launch and
+// requires every dependency to share the same owner and exact resource kind.
 func (r InitProcessRequest) Validate() error {
+	if err := ValidateIOWorkload(r.IO, r.ImageDigest, r.Process, r.RootfsView); err != nil {
+		return err
+	}
+	if err := domain.ValidateWallTimeProcess(r.WallTimeLimitMilliseconds, r.Process); err != nil {
+		return err
+	}
+	if r.OutputSpoolLimitBytes != nil {
+		if _, err := outputquota.Resolve(*r.OutputSpoolLimitBytes); err != nil {
+			return err
+		}
+	}
+	if r.Workspace != nil {
+		if err := r.Workspace.ValidateFor(r.Owner, r.SandboxID, r.AttemptID, r.ImageDigest, r.Process); err != nil {
+			return err
+		}
+	}
+	if r.RootfsView == nil && r.Workspace == nil && r.ImageDigest != "" {
+		return errors.New("init image identity requires an explicit rootfs view")
+	}
+	if err := r.RootfsView.ValidateFor(r.ImageDigest, "", r.Process); err != nil {
+		return fmt.Errorf("init rootfs view: %w", err)
+	}
 	if err := r.SandboxID.Validate(); err != nil {
 		return err
 	}
@@ -471,20 +502,28 @@ func (r NamespaceRequest) ReceiptKind() (ownership.Kind, error) {
 	}
 }
 
-// RootfsRequest identifies a prepared source only after the owner-verified init, PID namespace, and mount namespace were checkpointed.
+// RootfsRequest identifies a source only after init, PID and mount namespace
+// ownership was checkpointed; explicit views also require their realized image bundle.
 type RootfsRequest struct {
-	Owner     ownership.OwnerKey `json:"owner"`
-	AttemptID domain.AttemptID   `json:"attempt_id"`
-	Process   ownership.Receipt  `json:"process"`
-	PID       ownership.Receipt  `json:"pid_namespace"`
-	Mount     ownership.Receipt  `json:"mount_namespace"`
-	SourceID  OpaqueID           `json:"source_id"`
-	DNS       []string           `json:"dns,omitempty"`
+	Workspace  *ownership.WorkspaceAttachmentBinding `json:"workspace,omitempty"`
+	Owner      ownership.OwnerKey                    `json:"owner"`
+	AttemptID  domain.AttemptID                      `json:"attempt_id"`
+	Process    ownership.Receipt                     `json:"process"`
+	PID        ownership.Receipt                     `json:"pid_namespace"`
+	Mount      ownership.Receipt                     `json:"mount_namespace"`
+	SourceID   OpaqueID                              `json:"source_id"`
+	DNS        []string                              `json:"dns,omitempty"`
+	RootfsView *domain.AttemptRootfsViewSpec         `json:"rootfs_view,omitempty"`
+	Bundle     *ownership.Receipt                    `json:"bundle,omitempty"`
 }
 
 // Validate rejects path-shaped source authority, malformed retained Sandbox DNS,
-// or rootfs work attempted before all namespace evidence belongs to the same init owner.
+// rootfs work attempted before all namespace evidence belongs to the same init
+// owner, and any new view that lacks an exact pending image-bundle binding.
 func (r RootfsRequest) Validate() error {
+	if err := r.validateRootfsView(); err != nil {
+		return err
+	}
 	if err := r.AttemptID.Validate(); err != nil {
 		return err
 	}

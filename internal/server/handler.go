@@ -20,27 +20,327 @@ const (
 	maximumEventPageLimit = 500
 	defaultLogPageLimit   = 100
 	maximumLogPageLimit   = 100
+	defaultImagePageLimit = 50
+	maximumImagePageLimit = 100
 )
 
-// route dispatches one canonical path without allowing ServeMux redirects or text error bodies.
+// route dispatches canonical lifecycle and additive observation paths without allowing ServeMux redirects or text error bodies.
 func (s *Server) route(writer http.ResponseWriter, request *http.Request) error {
 	path := request.URL.EscapedPath()
 	switch {
+	case path == v1.BasePath+"/capabilities":
+		return s.handleCapabilities(writer, request)
 	case path == v1.BasePath+"/info":
 		return s.handleInfo(writer, request)
+	case path == v1.BasePath+"/storage-info":
+		return s.handleStorageInfo(writer, request)
+	case path == v1.BasePath+"/images:import":
+		return s.handleImportImage(writer, request)
+	case path == v1.BasePath+"/images:resolve":
+		return s.handleImageReference(writer, request)
+	case path == v1.BasePath+"/images":
+		return s.handleImages(writer, request)
+	case strings.HasPrefix(path, v1.BasePath+"/images/"):
+		return s.handleImagePath(writer, request, strings.TrimPrefix(path, v1.BasePath+"/images/"))
 	case path == v1.BasePath+"/sandboxes":
 		return s.handleSandboxes(writer, request)
 	case strings.HasPrefix(path, v1.BasePath+"/sandboxes/"):
 		return s.handleSandboxPath(writer, request, strings.TrimPrefix(path, v1.BasePath+"/sandboxes/"))
 	case strings.HasPrefix(path, v1.BasePath+"/containers/"):
 		return s.handleContainerPath(writer, request, strings.TrimPrefix(path, v1.BasePath+"/containers/"))
+	case strings.HasPrefix(path, v1.BasePath+"/workspaces/"):
+		return s.handleWorkspacePath(writer, request, strings.TrimPrefix(path, v1.BasePath+"/workspaces/"))
 	case strings.HasPrefix(path, v1.BasePath+"/operations/"):
 		return s.handleOperationPath(writer, request, strings.TrimPrefix(path, v1.BasePath+"/operations/"))
+	case path == v1.BasePath+"/events/watch":
+		return s.handleWatchEvents(writer, request)
 	case path == v1.BasePath+"/events":
 		return s.handleEvents(writer, request)
 	default:
 		return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
 	}
+}
+
+// imageService returns the additive M4A boundary or a stable unavailable error when daemon wiring omitted it.
+func (s *Server) imageService() (ImageService, error) {
+	images, ok := s.service.(ImageService)
+	if !ok {
+		return nil, v1.NewError(v1.CodeUnavailable, "images", "image service is not configured")
+	}
+	return images, nil
+}
+
+// handleImportImage accepts one strict operation-scoped configured-layout import request.
+func (s *Server) handleImportImage(writer http.ResponseWriter, request *http.Request) error {
+	if err := requireMethod(writer, request, http.MethodPost); err != nil {
+		return err
+	}
+	if err := rejectUnknownQuery(request); err != nil {
+		return err
+	}
+	requestContext, err := readRequestContext(request, true)
+	if err != nil {
+		return err
+	}
+	var input v1.ImportImageRequest
+	if err := s.decodeJSON(writer, request, &input); err != nil {
+		return err
+	}
+	if err := input.Validate(); err != nil {
+		return err
+	}
+	images, err := s.imageService()
+	if err != nil {
+		return err
+	}
+	response, err := images.ImportImage(request.Context(), requestContext, input)
+	if err != nil {
+		return err
+	}
+	if err := response.Validate(); err != nil {
+		return v1.WrapError(v1.CodeInternal, "image", "service returned an invalid Image", false, err)
+	}
+	if err := validateImageMutationBinding(requestContext, response, "import"); err != nil {
+		return err
+	}
+	writeSuccess(writer, requestContext, http.StatusCreated, response)
+	return nil
+}
+
+// handleImages serves deterministic Image listing without permitting mutation bodies or unknown filters.
+func (s *Server) handleImages(writer http.ResponseWriter, request *http.Request) error {
+	if err := requireMethod(writer, request, http.MethodGet); err != nil {
+		return err
+	}
+	if err := rejectReadBody(request); err != nil {
+		return err
+	}
+	if err := rejectUnknownQuery(request, "after", "limit"); err != nil {
+		return err
+	}
+	requestContext, err := readRequestContext(request, false)
+	if err != nil {
+		return err
+	}
+	after := request.URL.Query().Get("after")
+	if after != "" {
+		if err := v1.ValidateImageDigest("after", after); err != nil {
+			return err
+		}
+	}
+	limit, err := parseImageLimit(request.URL.Query().Get("limit"))
+	if err != nil {
+		return err
+	}
+	images, err := s.imageService()
+	if err != nil {
+		return err
+	}
+	response, err := images.ListImages(request.Context(), requestContext, v1.ListImagesRequest{AfterDigest: after, Limit: limit})
+	if err != nil {
+		return err
+	}
+	if err := response.Validate(); err != nil {
+		return v1.WrapError(v1.CodeInternal, "images", "service returned an invalid Image page", false, err)
+	}
+	writeSuccess(writer, requestContext, http.StatusOK, response)
+	return nil
+}
+
+// parseImageLimit accepts an omitted default or a bounded positive decimal page size.
+func parseImageLimit(value string) (int, error) {
+	if value == "" {
+		return defaultImagePageLimit, nil
+	}
+	limit, err := strconv.Atoi(value)
+	if err != nil || limit <= 0 || limit > maximumImagePageLimit {
+		return 0, v1.NewError(v1.CodeInvalidArgument, "limit", "must be an integer from 1 through 100")
+	}
+	return limit, nil
+}
+
+// handleImageReference resolves or deletes exactly one mutable reference supplied as a canonical query value.
+func (s *Server) handleImageReference(writer http.ResponseWriter, request *http.Request) error {
+	if err := rejectUnknownQuery(request, "reference"); err != nil {
+		return err
+	}
+	reference := request.URL.Query().Get("reference")
+	if err := v1.ValidateImageReference("reference", reference); err != nil {
+		return err
+	}
+	images, err := s.imageService()
+	if err != nil {
+		return err
+	}
+	switch request.Method {
+	case http.MethodGet:
+		if err := rejectReadBody(request); err != nil {
+			return err
+		}
+		requestContext, err := readRequestContext(request, false)
+		if err != nil {
+			return err
+		}
+		response, err := images.GetImage(request.Context(), requestContext, v1.GetImageRequest{Reference: reference})
+		if err != nil {
+			return err
+		}
+		if err := response.Validate(); err != nil {
+			return v1.WrapError(v1.CodeInternal, "image", "service returned an invalid Image", false, err)
+		}
+		if err := validateImageReadBinding(response); err != nil {
+			return err
+		}
+		writeSuccess(writer, requestContext, http.StatusOK, response)
+		return nil
+	case http.MethodDelete:
+		requestContext, err := readRequestContext(request, true)
+		if err != nil {
+			return err
+		}
+		var input struct{}
+		if err := s.decodeJSON(writer, request, &input); err != nil {
+			return err
+		}
+		response, err := images.RemoveImage(request.Context(), requestContext, v1.RemoveImageRequest{Reference: reference})
+		if err != nil {
+			return err
+		}
+		if err := response.Validate(); err != nil {
+			return v1.WrapError(v1.CodeInternal, "operation", "service returned an invalid removal operation", false, err)
+		}
+		if err := validateImageRemoveBinding(requestContext, response, "", reference); err != nil {
+			return err
+		}
+		writeSuccess(writer, requestContext, http.StatusOK, response)
+		return nil
+	default:
+		return requireMethod(writer, request, http.MethodGet, http.MethodDelete)
+	}
+}
+
+// handleImagePath routes digest lookup, local completeness verification, or explicit digest deletion.
+func (s *Server) handleImagePath(writer http.ResponseWriter, request *http.Request, suffix string) error {
+	ensure := strings.HasSuffix(suffix, ":ensure")
+	digestPart := strings.TrimSuffix(suffix, ":ensure")
+	if strings.Contains(digestPart, "/") {
+		return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+	}
+	digest, err := url.PathUnescape(digestPart)
+	if err != nil {
+		return v1.NewError(v1.CodeInvalidArgument, "digest", "contains invalid path escaping")
+	}
+	if err := v1.ValidateImageDigest("digest", digest); err != nil {
+		return err
+	}
+	if err := rejectUnknownQuery(request); err != nil {
+		return err
+	}
+	images, err := s.imageService()
+	if err != nil {
+		return err
+	}
+	if ensure {
+		if err := requireMethod(writer, request, http.MethodGet); err != nil {
+			return err
+		}
+		if err := rejectReadBody(request); err != nil {
+			return err
+		}
+		requestContext, err := readRequestContext(request, false)
+		if err != nil {
+			return err
+		}
+		response, err := images.EnsureImage(request.Context(), requestContext, v1.EnsureImageRequest{Digest: digest})
+		if err != nil {
+			return err
+		}
+		if err := response.Validate(); err != nil {
+			return v1.WrapError(v1.CodeInternal, "image", "service returned an invalid ensured Image", false, err)
+		}
+		if err := validateImageReadBinding(response); err != nil {
+			return err
+		}
+		writeSuccess(writer, requestContext, http.StatusOK, response)
+		return nil
+	}
+	switch request.Method {
+	case http.MethodGet:
+		if err := rejectReadBody(request); err != nil {
+			return err
+		}
+		requestContext, err := readRequestContext(request, false)
+		if err != nil {
+			return err
+		}
+		response, err := images.GetImage(request.Context(), requestContext, v1.GetImageRequest{Digest: digest})
+		if err != nil {
+			return err
+		}
+		if err := response.Validate(); err != nil {
+			return v1.WrapError(v1.CodeInternal, "image", "service returned an invalid Image", false, err)
+		}
+		if err := validateImageReadBinding(response); err != nil {
+			return err
+		}
+		writeSuccess(writer, requestContext, http.StatusOK, response)
+		return nil
+	case http.MethodDelete:
+		requestContext, err := readRequestContext(request, true)
+		if err != nil {
+			return err
+		}
+		var input struct{}
+		if err := s.decodeJSON(writer, request, &input); err != nil {
+			return err
+		}
+		response, err := images.RemoveImage(request.Context(), requestContext, v1.RemoveImageRequest{Digest: digest})
+		if err != nil {
+			return err
+		}
+		if err := response.Validate(); err != nil {
+			return v1.WrapError(v1.CodeInternal, "operation", "service returned an invalid removal operation", false, err)
+		}
+		if err := validateImageRemoveBinding(requestContext, response, digest, ""); err != nil {
+			return err
+		}
+		writeSuccess(writer, requestContext, http.StatusOK, response)
+		return nil
+	default:
+		return requireMethod(writer, request, http.MethodGet, http.MethodDelete)
+	}
+}
+
+// validateImageReadBinding rejects mutation metadata on side-effect-free Image endpoints.
+func validateImageReadBinding(response v1.ImageResponse) error {
+	if response.Operation != nil {
+		return v1.NewError(v1.CodeInternal, "operation", "read-only Image response included a mutation operation")
+	}
+	return nil
+}
+
+// validateImageMutationBinding binds an Image import result to the exact request identity, verb, digest, and terminal success.
+func validateImageMutationBinding(requestContext v1.RequestContext, response v1.ImageResponse, operationType string) error {
+	if response.Operation == nil || response.Operation.ID != requestContext.OperationID ||
+		response.Operation.Type != operationType || response.Operation.Target.Kind != "image" ||
+		response.Operation.Target.ID != response.Image.Digest || response.Operation.State != "succeeded" {
+		return v1.NewError(v1.CodeInternal, "operation", "Image mutation response does not match the request")
+	}
+	return nil
+}
+
+// validateImageRemoveBinding binds a successful removal to the request identity
+// and either its immutable digest or an explicitly absent mutable selector.
+func validateImageRemoveBinding(requestContext v1.RequestContext, response v1.OperationResponse, digest, reference string) error {
+	value := response.Operation
+	validTarget := digest != "" && value.Target.Kind == "image" && value.Target.ID == digest
+	if reference != "" {
+		validTarget = value.Target.Kind == "image" || (value.Target.Kind == "image_reference" && value.Target.ID == reference)
+	}
+	if value.ID != requestContext.OperationID || value.Type != "delete" || value.State != "succeeded" || !validTarget {
+		return v1.NewError(v1.CodeInternal, "operation", "Image removal response does not match the request")
+	}
+	return nil
 }
 
 // handleInfo returns a validated immutable daemon identity through a bodyless read-only endpoint.
@@ -64,6 +364,32 @@ func (s *Server) handleInfo(writer http.ResponseWriter, request *http.Request) e
 	}
 	if err := response.Validate(); err != nil {
 		return fmt.Errorf("validate daemon info response: %w", err)
+	}
+	writeSuccess(writer, requestContext, http.StatusOK, response)
+	return nil
+}
+
+// handleStorageInfo returns validated path-free managed-storage provenance through a bodyless read-only endpoint.
+func (s *Server) handleStorageInfo(writer http.ResponseWriter, request *http.Request) error {
+	if err := requireMethod(writer, request, http.MethodGet); err != nil {
+		return err
+	}
+	if err := rejectUnknownQuery(request); err != nil {
+		return err
+	}
+	if err := rejectReadBody(request); err != nil {
+		return err
+	}
+	requestContext, err := readRequestContext(request, false)
+	if err != nil {
+		return err
+	}
+	response, err := s.service.StorageInfo(request.Context(), requestContext, v1.GetStorageInfoRequest{})
+	if err != nil {
+		return err
+	}
+	if err := response.Validate(); err != nil {
+		return fmt.Errorf("validate daemon storage info response: %w", err)
 	}
 	writeSuccess(writer, requestContext, http.StatusOK, response)
 	return nil
@@ -112,8 +438,30 @@ func (s *Server) handleSandboxes(writer http.ResponseWriter, request *http.Reque
 	}
 }
 
-// handleSandboxPath routes one Sandbox resource, its stop action, or nested Containers.
+// handleSandboxPath routes one Sandbox resource, its stop or wait route, nested Containers or persistent Workspaces.
 func (s *Server) handleSandboxPath(writer http.ResponseWriter, request *http.Request, suffix string) error {
+	if strings.HasSuffix(suffix, "/wait") {
+		idPart := strings.TrimSuffix(suffix, "/wait")
+		if strings.Contains(idPart, "/") {
+			return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+		}
+		id, err := decodeResourceID("sandbox_id", idPart)
+		if err != nil {
+			return err
+		}
+		return s.handleWaitSandbox(writer, request, id)
+	}
+	if strings.HasSuffix(suffix, "/workspaces") {
+		idPart := strings.TrimSuffix(suffix, "/workspaces")
+		if strings.Contains(idPart, "/") {
+			return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+		}
+		id, err := decodeResourceID("sandbox_id", idPart)
+		if err != nil {
+			return err
+		}
+		return s.handleSandboxWorkspaces(writer, request, id)
+	}
 	if strings.HasSuffix(suffix, ":stop") && !strings.Contains(strings.TrimSuffix(suffix, ":stop"), "/") {
 		id, err := decodeResourceID("sandbox_id", strings.TrimSuffix(suffix, ":stop"))
 		if err != nil {
@@ -252,8 +600,57 @@ func (s *Server) handleSandboxContainers(writer http.ResponseWriter, request *ht
 	}
 }
 
-// handleContainerPath routes one Container resource or its start and kill actions.
+// handleContainerPath routes one Container resource, exact-Attempt legacy/quota output reads, or its start and kill actions; new quota routes do not change legacy wire dispatch.
 func (s *Server) handleContainerPath(writer http.ResponseWriter, request *http.Request, suffix string) error {
+	for _, route := range []struct {
+		suffix     string
+		completion bool
+	}{{"/logs/quota/completion", true}, {"/logs/quota", false}} {
+		if strings.HasSuffix(suffix, route.suffix) {
+			idPart := strings.TrimSuffix(suffix, route.suffix)
+			if strings.Contains(idPart, "/") {
+				return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+			}
+			id, err := decodeResourceID("container_id", idPart)
+			if err != nil {
+				return err
+			}
+			return s.handleQuotaLogs(writer, request, id, route.completion)
+		}
+	}
+	if strings.HasSuffix(suffix, "/logs/completion") {
+		idPart := strings.TrimSuffix(suffix, "/logs/completion")
+		if strings.Contains(idPart, "/") {
+			return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+		}
+		id, err := decodeResourceID("container_id", idPart)
+		if err != nil {
+			return err
+		}
+		return s.handleLogCompletion(writer, request, id)
+	}
+	if strings.HasSuffix(suffix, "/wait") {
+		idPart := strings.TrimSuffix(suffix, "/wait")
+		if strings.Contains(idPart, "/") {
+			return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+		}
+		id, err := decodeResourceID("container_id", idPart)
+		if err != nil {
+			return err
+		}
+		return s.handleWaitContainer(writer, request, id)
+	}
+	if strings.HasSuffix(suffix, "/filesystem-usage") {
+		idPart := strings.TrimSuffix(suffix, "/filesystem-usage")
+		if strings.Contains(idPart, "/") {
+			return v1.NewError(v1.CodeNotFound, "path", "v1 endpoint does not exist")
+		}
+		id, err := decodeResourceID("container_id", idPart)
+		if err != nil {
+			return err
+		}
+		return s.handleContainerFilesystemUsage(writer, request, id)
+	}
 	if strings.HasSuffix(suffix, "/logs") {
 		idPart := strings.TrimSuffix(suffix, "/logs")
 		if strings.Contains(idPart, "/") {
@@ -286,6 +683,40 @@ func (s *Server) handleContainerPath(writer http.ResponseWriter, request *http.R
 		return s.handleContainerAction(writer, request, id, action)
 	}
 	return s.handleContainerResource(writer, request, id)
+}
+
+// handleContainerFilesystemUsage serves the read-only exact-Attempt query and
+// permits no query field other than one mandatory attempt_id selector.
+func (s *Server) handleContainerFilesystemUsage(writer http.ResponseWriter, request *http.Request, containerID string) error {
+	if err := requireMethod(writer, request, http.MethodGet); err != nil {
+		return err
+	}
+	if err := rejectReadBody(request); err != nil {
+		return err
+	}
+	if err := rejectUnknownQuery(request, "attempt_id"); err != nil {
+		return err
+	}
+	requestContext, err := readRequestContext(request, false)
+	if err != nil {
+		return err
+	}
+	input := v1.GetContainerFilesystemUsageRequest{
+		ContainerID: containerID,
+		AttemptID:   request.URL.Query().Get("attempt_id"),
+	}
+	if err := input.Validate(); err != nil {
+		return err
+	}
+	response, err := s.service.GetContainerFilesystemUsage(request.Context(), requestContext, input)
+	if err != nil {
+		return err
+	}
+	if err := response.Validate(); err != nil {
+		return v1.WrapError(v1.CodeInternal, "filesystem_usage", "service returned invalid filesystem usage", false, err)
+	}
+	writeSuccess(writer, requestContext, http.StatusOK, response)
+	return nil
 }
 
 // handleContainerLogs returns a bounded page for one exact Container/Attempt log identity.

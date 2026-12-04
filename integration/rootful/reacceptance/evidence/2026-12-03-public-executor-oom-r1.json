@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "gate": {
+    "boot_id": "8e21bd07-87dc-40d1-bc1f-d6a0ffd60a53",
+    "candidate": "c1d5feeb99a9281bca6655ffc18b9aa2263b0e6c",
+    "gate": "public-executor-oom-v1",
+    "last_stage": "container-start",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "a9de0131-baf8-489b-8cce-8afa4c1d3a4c"
+  },
+  "test": "TestNativePublicExecutorOOM",
+  "archive_sha256": "36c7c3821dd6e8cdff330e9c765cb05ce621b6216f24fbbde117546d1e46e580",
+  "native_exit": 1,
+  "native_elapsed_seconds": 11.42,
+  "guest_member_sha256": {
+    "m5e/evidence/result.json": "1da0f2baad683561eb4b2019e91b34302e7fcba4a5616e4c16c6ea981604997f",
+    "m5e/evidence/environment.json": "e02112b0eacc5047f099794f817e30ac2242b3d7d3e083f3e663a536b8df3d4f",
+    "opt/m5-public-executor/evidence/native-invocation.json": "b1c50db8f771c977bc0c8d08d1d1cca0418998dc35d5fcd4c7ba4817e046d3df",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/046-public-executor-oom.stdout": "3094eac62f6a8f9223e94352505ca9a2901fae00cf27e29058fb7d1cf9e0ddae",
+    "m5e/evidence/oom-before.json": "385f9f140999d79a9acff3e269a2b1110989d931a2df65eb08397c8025de97d5",
+    "m5e/evidence/oom-swaps.txt": "615b077d430a7469a972688b6e10db6e37f8ecea47e6f2754cb179bb6c483e0a",
+    "m5e/evidence/present.json": "a12d3738604b15a11a0c0b46de619de7defee8a277f7efe139ca4e71975d3776",
+    "m5e/evidence/oom-failure.json": "85c5310441336348e7fb9d1cd3cfd3ff90389d2762f162c28bbb2e5b14930fef",
+    "m5e/evidence/start-terminal.json": "7db5d5331cdb50d50772979b98289c842e6226a34059b17bcded7d64494bc3a7",
+    "m5e/evidence/failure-stages.json": "4f08882f238bec5b07e203972942aa192837861e17a7b70234e84b204cbf52b3",
+    "m5e/evidence/sandbox.json": "d6f5c808fefbb0060a6da98c89fedd73bb691656848cd70119afae5b2653a333"
+  },
+  "m5_complete": false,
+  "original_group": {
+    "device": 28,
+    "inode": 4988,
+    "raw_before": {
+      "memory.current": "6578176\n",
+      "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.max": "134217728\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n",
+      "pids.max": "64\n"
+    },
+    "counters_before": {
+      "OOM": 0,
+      "OOMKill": 0,
+      "OOMGroupKill": 0
+    },
+    "raw_failure": {
+      "memory.current": "7430144\n",
+      "memory.events.local": "low 0\nhigh 0\nmax 20\noom 1\noom_kill 1\noom_group_kill 0\n",
+      "memory.max": "134217728\n",
+      "memory.swap.current": "0\n",
+      "memory.swap.max": "max\n",
+      "pids.max": "64\n"
+    },
+    "failure_minus_before": {
+      "OOM": 1,
+      "OOMKill": 1,
+      "OOMGroupKill": 0
+    }
+  },
+  "guest_swap_devices": 0,
+  "present_receipts": {
+    "attempt_cgroup": "4377faaf75b11a06ac7a5c74ffc557452982dfdcf3600310e4400b4b4337e5d1",
+    "start_gate": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd",
+    "streams": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b",
+    "init_process": "874d541d881faafca7bc9a61281882d039f10b1cc045e3481db359ba19db86f2",
+    "pid_namespace": "68400e1508664aab9b7191d1afe7d44f17802f79f69565277341b9f2a74cbd62",
+    "mount_namespace": "ada9515f0c3b1797599b203ad84d882d4d3c3efbecc6e33d39c046706ccba900",
+    "mount_namespace_pin": "e0c203f709ee42836eda5756a6e2b1b17931010be21f3dd88d97f89a5020f59d",
+    "snapshot": "5a53a67c59c6fd916af504a2f831140ddbb8e29816bb4cb4f7b7ebcc4d5cee91",
+    "overlay_mount": "b28751935235b4f33cb0b6bdc1b51fc4ce09fb6745169143ba0ab3f93c24c975",
+    "bundle": "62da50c75968ec6899876081578432146ac4accaafb0f68b6ed017f6383218f3",
+    "rootfs_mount": "be8fed7ee532fef4941d3da463a91d52aa280f8480276e0f89d1f9a159c3299d"
+  },
+  "wrapper_sha256": "a304cd8922cbd26b223ecb500890762de1e05565974f9266212f53ce66f103a0",
+  "original_stdout": [
+    "public_executor_oom_native_linux_amd64_test.go:23: public Start <nil>",
+    "--- FAIL: TestNativePublicExecutorOOM (11.42s)"
+  ],
+  "retained_guest_members": [
+    "actor.log",
+    "created-state.json",
+    "created.json",
+    "environment.json",
+    "failure-stages.json",
+    "oom-before.json",
+    "oom-failure.json",
+    "oom-swaps.txt",
+    "present.json",
+    "result.json",
+    "sandbox.json",
+    "start-terminal.json"
+  ],
+  "after_sample_present": false,
+  "captured_start_terminal": {
+    "attempt_id": "smoke-attempt",
+    "diagnostic": "EOF",
+    "observation_sha256": "f3de948f74f38f4dedb7d8793a10bc35bff569f9965e150b2ab95687673a6807",
+    "operation": "op-smoke-start",
+    "reason": "wait_failed",
+    "terminal_sha256": "925f50ca93e7e27b4f4e7b01578c6d47985e21fce1a90167d120c90bdbf6d01b",
+    "wrapper_evidence_sha256": "a304cd8922cbd26b223ecb500890762de1e05565974f9266212f53ce66f103a0"
+  },
+  "operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-start",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    }
+  ],
+  "requested_memory_bytes": 134217728,
+  "requested_tasks": 64,
+  "known_limits": [
+    "The retained kernel sample follows the failed Start assertion. The fixture never reached its normal post-Wait sample.",
+    "The response phase was not retained by this test. The Start operation succeeded in the store.",
+    "The local counter increment does not identify which of the original Attempt processes was killed. No public Wait, captured exit/signal, or Delete was verified."
+  ],
+  "host": {
+    "result_directory": "public-executor-oom/r1",
+    "result_manifest_sha256": "c04e06aa6716c91c80e981b9775677f16940ac018a87f3b507274d7f9a11cb14",
+    "result_file_count": 19,
+    "independent_audit_sha256": "b3b0183534187a4b07af93da5a301d03cb60cf281c57f87e96295aa1bde5cfc6",
+    "configuration_manifest_sha256": "3ba11626449510a3a75358cab6e5e3cfcf9cfee29cb5a9f0bf529aa148f5ce92",
+    "inputs_manifest_sha256": "89651e7cc01b138b2a0817a23800e0d45509071780c436442dcd046621ebfe92",
+    "inputs_after_elf_sha256": "e69a59d509bcc862e3e62db151121bf54041832dadc466ea4cfdf785dc8028d2",
+    "native_exit": 1,
+    "driver_exit": 1,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1109913600,
+    "vm_peak_tasks": 38,
+    "limits_directory": "resource-limits/public-executor-oom/r1",
+    "limits_manifest_sha256": "310c79d4143388b6c96e40bbab199fbb7c09caa48fbb594b46fe4162b9a124c2",
+    "readings_sha256": "63f570836dea0589dac73265bc97134f2e7cf7bd6a8274f29fd7bf24acef59df"
+  },
+  "closed_disk": {
+    "directory": "public-executor-oom-r1-terminal",
+    "manifest_sha256": "c56e6a38010288d3469a8cd49febd6302c2eafce5e5781abdb9cde97d607fc91",
+    "files": {
+      "oom-observation.json": "29e79392fac8970fe3e2ff1d34313b3fdbf45d490967a97e8dfabda9e1c55452",
+      "oom-r1-wait-failed.py": "453eb90a858edf8f4eb6da1fe464b70ca16c0d53e74d4ca90febb7ad0728ae3e",
+      "r12-start-terminal.py": "62c88fef88dda1a17199080bdf45c7b9dc02c85852b61c08c9fee498f5361178"
+    },
+    "disk_metadata_unchanged": true,
+    "state_sha256": "bb8b826ec3d1034fb32a0b99fc2fe047314091b9e8b20491da680561243e4784",
+    "state_payload_sha256": "30107d101d5da661ccd9f9fd3ca77298d4164bee0596a47f134d60bd802d5fa1",
+    "terminal_file_sha256": "ba170e3c753702eb0f68e198385c6513280120023a3521c9e748c3b491bc90c9",
+    "terminal_checksum_sha256": "925f50ca93e7e27b4f4e7b01578c6d47985e21fce1a90167d120c90bdbf6d01b",
+    "original_terminal_reason": "wait_failed",
+    "diagnostic": "EOF",
+    "child_wait_error": "EOF",
+    "child_oom": "unknown",
+    "captured_child_signal": false,
+    "captured_child_exit_code": false,
+    "attempt_final_phase": "stopped",
+    "attempt_final_outcome": {
+      "presence": "unknown",
+      "oom": "unknown",
+      "started_at": "2026-12-03T00:09:17.953808046Z",
+      "finished_at": "2026-12-03T00:09:18.062875518Z"
+    },
+    "conditions": [
+      {
+        "type": "OutcomeUnknown",
+        "reason": "supervisor_evidence_incomplete",
+        "message": "wrapper confirmed termination but could not recover a complete child outcome"
+      }
+    ],
+    "start_operation": {
+      "id": "op-smoke-start",
+      "stage": "complete",
+      "state": "succeeded",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "start_stages": [
+      {
+        "sequence": 31,
+        "stage": "persist_intent",
+        "result": "pending"
+      },
+      {
+        "sequence": 32,
+        "stage": "attach_cgroup",
+        "result": "pending"
+      },
+      {
+        "sequence": 33,
+        "stage": "release_start_gate",
+        "result": "pending"
+      },
+      {
+        "sequence": 34,
+        "stage": "observe_process",
+        "result": "pending"
+      },
+      {
+        "sequence": 35,
+        "stage": "observe_process",
+        "result": "pending"
+      },
+      {
+        "sequence": 36,
+        "stage": "complete",
+        "result": "succeeded"
+      }
+    ]
+  }
+}

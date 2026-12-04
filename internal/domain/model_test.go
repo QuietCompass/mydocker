@@ -2,6 +2,7 @@ package domain
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -92,6 +93,21 @@ func TestContainerSpecPersistsResolvedDefaults(t *testing.T) {
 	clone.Container.Spec.Limits.PidsLimit = 99
 	if pair.Container.Spec.Limits.PidsLimit != DefaultPidsLimit {
 		t.Fatal("ContainerAttempt.Clone() aliased resolved limits")
+	}
+}
+
+// TestContainerSpecAllowsImageProcessDefaultsButNotPreparedRootfsDefaults
+// verifies persisted intent can defer argv only to an immutable Image config.
+func TestContainerSpecAllowsImageProcessDefaultsButNotPreparedRootfsDefaults(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("a", 64)
+	limits := ResolvedResourceLimits{CPUUnlimited: true, MemoryUnlimited: true, PidsLimit: DefaultPidsLimit}
+	image := ContainerSpec{ImageDigest: digest, Process: ProcessSpec{}, Limits: limits}
+	if err := image.Validate(); err != nil {
+		t.Fatalf("image ContainerSpec.Validate() error = %v", err)
+	}
+	prepared := ContainerSpec{RootFS: "prepared-rootfs", Process: ProcessSpec{}, Limits: limits}
+	if err := prepared.Validate(); err == nil {
+		t.Fatal("prepared-rootfs ContainerSpec accepted missing argv")
 	}
 }
 

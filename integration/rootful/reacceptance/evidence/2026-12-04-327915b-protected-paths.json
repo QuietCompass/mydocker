@@ -1,0 +1,1324 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "reviewer_sha256": "c02a5bf81686b200c86351232ef75d4af45fd41f983fb31b2e787e73b39192d6",
+  "benign_tree": {
+    "original_archive": "/home/steven/Documents/mydocker-acceptance/m5-20261201/public-executor-benign-tree/r1/evidence.tar.gz",
+    "archive_sha256": "97b407e8077b8ab27be80e978183e722b35ad877c49471e7edc0f94d6035d5a4",
+    "member_sha256": {
+      "result.json": "1a5d44124c6d42fbeff242ab8757b50b9a5304d93fb5afc43ab3165c0928c480",
+      "tree-lineage.json": "06df2eb3517e84eb8e82bc86666c8f6eb592bb1783131b8bf1fb37aaf2084ea6",
+      "tree-live-state.json": "bd8f3bc1bee14063dda36597b09d4865d489de8a0d9648df4f27f9ed86a21e0a",
+      "tree-first.json": "03f65d4fa02326b764242c6bc4b46437b314c42e8136c8a5eb6e566911388664",
+      "tree-second.json": "03f65d4fa02326b764242c6bc4b46437b314c42e8136c8a5eb6e566911388664",
+      "opt/m5-public-executor/evidence/source-before.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205",
+      "opt/m5-public-executor/evidence/source-after.json": "1313f3489e5b955d5ba2c12d9ee00c1a56460cd48507f69a2c3ed711506ad205"
+    },
+    "boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+    "vm_uuid": "d1479c70-1abf-4fc4-8cab-c5af1faffac7",
+    "schema": 19,
+    "matched_internal_and_module_files": 1189,
+    "derived_namespace": "mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a",
+    "original_scope": "941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3",
+    "rootfs_receipt_sha256": "8d1e14147ab71d5fca57b3757f097607b55ddf03146616aaa99e47d27c61b37d",
+    "source_sha256": "e9f7b8260c97a429a7499b2ecc000b23dfd900e3fafb42c59e5c0130386dbd46",
+    "policy_feature_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+    "resolver_source": "/home/steven/.codex/worktrees/m5-policy-evidence-20261204/source-327915/integration/rootful/reacceptance/executor_policy_binding.py",
+    "resolver_sha256": "423e5b023b71fe721419e0e0928b4ebd0f20979b20edbe09f6e995bc5910073e",
+    "source_files": {
+      "internal/security/executor_apparmor.go": "33f596a7c231535df7e9058733171ec615e59b669171510b60cb5fd4c14fee67",
+      "internal/security/executor_apparmor_source.go": "edd1e721f1b2f3e900c5754a02d3ea79e52612211be048840e6a7b534da55a3c",
+      "internal/security/executor_apparmor_external.go": "9e0cd7b4b0968bda80a62b244d8d95240b2db717b4fa92b5e52ffacdea46d07a",
+      "internal/security/executor_apparmor_compiler_linux_amd64.go": "6d97a6c79b2abfb0c278a9621cc0a50937be999e5ef94b8b52f2595844b16a01",
+      "internal/security/executor_apparmor_namespace_linux_amd64.go": "5c9867aebf1f5c1ac01834e1f0535ee894ef1f23359193e82704f0ac2a29cbdf",
+      "internal/security/executor_apparmor_inherited_linux_amd64.go": "54d132a3bf2ea2ee71011a5cd94d856b267ac0c758d8a4b714f6ba6f2551da93",
+      "internal/shim/executor_external_birth_linux_amd64.go": "ac56d6b95ed48ea432d1e9e68cf607ab0c36d0dec7660a5f26ac6eafaa46faf7",
+      "internal/shim/executor_launch_originals_linux_amd64.go": "ec01d4b4effa09908d68cebee131a3349c399eb1464c28d89d7089c2df28f63e",
+      "cmd/mydockerd/public_executor_native_linux_amd64_test.go": "612687e4290da63b3f1bdde91dc0f059cac500c21121a859c7aafb5ae9b9d64c"
+    },
+    "observed": {
+      "tree-first": {
+        "executor": {
+          "pid": 3112,
+          "start_ticks": 21439,
+          "nspid": [
+            "3112",
+            "10"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3 (enforce)",
+          "exe_sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "2"
+          },
+          "fd_count": 9
+        },
+        "guard": {
+          "pid": 3122,
+          "start_ticks": 21627,
+          "nspid": [
+            "3122",
+            "20"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3 (enforce)",
+          "exe_sha256": "e3073a7d6fa48b2924778706f63fa5cb6332bc11bde84ca347b987ec0d13cc15",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "2"
+          },
+          "fd_count": 10
+        },
+        "command": {
+          "pid": 3133,
+          "start_ticks": 21636,
+          "nspid": [
+            "3133",
+            "30"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        },
+        "child": {
+          "pid": 3137,
+          "start_ticks": 21645,
+          "nspid": [
+            "3137",
+            "34"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        },
+        "grandchild": {
+          "pid": 3138,
+          "start_ticks": 21645,
+          "nspid": [
+            "3138",
+            "35"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        }
+      },
+      "tree-second": {
+        "executor": {
+          "pid": 3112,
+          "start_ticks": 21439,
+          "nspid": [
+            "3112",
+            "10"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3 (enforce)",
+          "exe_sha256": "97312fe3fff47afed29ee9447ddb5e04b209ff8f73c9d3d134f0268d12da3d5a",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "2"
+          },
+          "fd_count": 9
+        },
+        "guard": {
+          "pid": 3122,
+          "start_ticks": 21627,
+          "nspid": [
+            "3122",
+            "20"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3 (enforce)",
+          "exe_sha256": "e3073a7d6fa48b2924778706f63fa5cb6332bc11bde84ca347b987ec0d13cc15",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "2"
+          },
+          "fd_count": 10
+        },
+        "command": {
+          "pid": 3133,
+          "start_ticks": 21636,
+          "nspid": [
+            "3133",
+            "30"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        },
+        "child": {
+          "pid": 3137,
+          "start_ticks": 21645,
+          "nspid": [
+            "3137",
+            "34"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        },
+        "grandchild": {
+          "pid": 3138,
+          "start_ticks": 21645,
+          "nspid": [
+            "3138",
+            "35"
+          ],
+          "namespaces": {
+            "pid": "pid:[4026532335]",
+            "mnt": "mnt:[4026532334]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026532271]",
+            "ipc": "ipc:[4026532272]",
+            "net": "net:[4026532273]",
+            "cgroup": "cgroup:[4026531835]"
+          },
+          "label": ":mydocker-ce98c741a7783dfd83f5cfd707754dfe4e4de7cb67853a5bb59c9b2ce3ce179a:mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command (enforce)",
+          "exe_sha256": "dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14",
+          "status": {
+            "Uid": "26000\t26000\t26000\t26000",
+            "Gid": "26000\t26000\t26000\t26000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "Seccomp_filters": "3"
+          },
+          "fd_count": 3
+        }
+      }
+    }
+  },
+  "dedicated_control": {
+    "original_directory": "/home/steven/Documents/mydocker-acceptance/m5-20261201/dedicated-node-327915/fd-r2",
+    "node_evidence_sha256": "4fdda7ec8fd89e47b9426bc39ce2c3ca4514c9499e27a155fda26d716fed8120",
+    "member_sha256": {
+      "fd-control-before.json": "e55d6fbe363c237ac5bd1e19924bf0e5fa1f310c303d43f39f9f99a859e32ab1",
+      "fd-control-after.json": "828b5f254072b8c54dcd39b726d8579da493f11e448aeebafce62773c1581d3b",
+      "fd-bounded.json": "728ecd875a4f871b7c5976ebbb745b512132e057f572e0afe12e5e6cf44d3ae2",
+      "fd-after.json": "72b88371c1e857a39b90af4f97b705929ab96d252c51c8bad2f138e6d0b12d66"
+    },
+    "control_object_at_both_samples": {
+      "attempt_id": "smoke-attempt",
+      "boot_id": "1806edaf-763b-4f28-ba1c-299559f579ca",
+      "admin_opened": "run/mydocker-executor/control",
+      "device_major": 0,
+      "device_minor": 31,
+      "uid": 0,
+      "gid": 0,
+      "mode": 16832,
+      "inode": 5,
+      "mount_id": 62,
+      "mount_namespace": {
+        "dev": 4,
+        "inode": 4026532286
+      },
+      "mount_row": "62 41 0:31 / / rw,nosuid,nodev,relatime - overlay overlay rw,lowerdir=fd/62,upperdir=fd/63,workdir=fd/65,redirect_dir=nofollow,uuid=on,xino=off,nouserxattr",
+      "owner": {
+        "operation_id": "op-smoke-create",
+        "target": {
+          "kind": "container",
+          "id": "smoke-container"
+        },
+        "generation": 1,
+        "token": "31ec098dc9cb114c30bff2c72763e47b22b35d76a213dd36139585bc55a6ae0f"
+      }
+    },
+    "receipt_sha256": "08f1155b64687bc7b83423df2732f1d88777f271aed17f87a0e659f8e1dd7f2b",
+    "mount_rows": [
+      "39 62 253:0 /mrt/bin/mydocker-shim /run/mydocker-executor/bin/executor ro,nosuid,nodev,relatime - ext4 /dev/root ro,norecovery",
+      "40 62 253:16 /run/owners/31ec098dc9cb114c30bff2c72763e47b22b35d76a213dd36139585bc55a6ae0f/application-spool /run/mydocker-executor/spool rw,nosuid,nodev,noexec,relatime - ext4 /dev/vdb rw",
+      "42 62 253:0 / /run/mydocker-executor/control/oldroot ro,relatime - ext4 /dev/root ro,norecovery",
+      "43 42 0:5 / /run/mydocker-executor/control/oldroot/dev rw,nosuid,noexec,relatime - devtmpfs devtmpfs rw,size=487804k,nr_inodes=121951,mode=755,inode64",
+      "44 43 0:26 / /run/mydocker-executor/control/oldroot/dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+      "45 43 0:27 / /run/mydocker-executor/control/oldroot/dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,inode64",
+      "46 42 0:22 / /run/mydocker-executor/control/oldroot/proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+      "47 42 0:23 / /run/mydocker-executor/control/oldroot/sys rw,nosuid,nodev,noexec,relatime - sysfs sysfs rw",
+      "48 47 0:24 / /run/mydocker-executor/control/oldroot/sys/fs/cgroup rw,nosuid,nodev,noexec,relatime - cgroup2 cgroup2 rw",
+      "49 47 0:6 / /run/mydocker-executor/control/oldroot/sys/kernel/security rw,nosuid,nodev,noexec,relatime - securityfs securityfs rw",
+      "50 47 0:12 / /run/mydocker-executor/control/oldroot/sys/kernel/tracing rw,nosuid,nodev,noexec,relatime - tracefs tracefs rw",
+      "51 42 0:25 / /run/mydocker-executor/control/oldroot/run rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,inode64",
+      "52 42 253:0 /mrt/rootfs /run/mydocker-executor/control/oldroot/mrt/rootfs ro,nosuid,nodev,noexec,relatime - ext4 /dev/root ro,norecovery",
+      "53 42 253:16 / /run/mydocker-executor/control/oldroot/m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb rw",
+      "54 42 253:32 / /run/mydocker-executor/control/oldroot/m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc rw,prjquota,dax=never",
+      "55 42 0:25 /fixture.json /run/mydocker-executor/control/oldroot/opt/m5e/fixture.json ro,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=16384k,inode64",
+      "56 62 0:29 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+      "57 42 0:30 / /run/mydocker-executor/control/oldroot/tmp rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=4096k,nr_inodes=64,mode=700,inode64",
+      "62 41 0:31 / / rw,nosuid,nodev,relatime - overlay overlay rw,lowerdir=fd/62,upperdir=fd/63,workdir=fd/65,redirect_dir=nofollow,uuid=on,xino=off,nouserxattr",
+      "63 62 0:34 / /dev rw,nosuid,noexec,relatime - tmpfs tmpfs rw,size=4096k,nr_inodes=1024,mode=755,inode64",
+      "64 63 0:35 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,mode=600,ptmxmode=666,max=32",
+      "65 62 253:16 /run/owners/31ec098dc9cb114c30bff2c72763e47b22b35d76a213dd36139585bc55a6ae0f/.mydocker-resolv.conf.mount-source//deleted /etc/resolv.conf ro,nosuid,nodev,noexec,relatime - ext4 /dev/vdb rw"
+    ],
+    "qemu_manifest_sha256": "a492ce59980692d15d1403f8e5902358356d48084df8abd71c213e32eeed479b",
+    "qemu_args": [
+      "-no-user-config",
+      "-nodefaults",
+      "-name",
+      "m5-dedicated-ba3e3fd3-r2-vm",
+      "-uuid",
+      "ba3e3fd3-fe75-45ee-8ac1-772b3f9166cc",
+      "-machine",
+      "q35,accel=kvm",
+      "-cpu",
+      "host",
+      "-smp",
+      "1",
+      "-m",
+      "1024M",
+      "-kernel",
+      "/node/vmlinuz",
+      "-append",
+      "root=/dev/vda ro rootfstype=ext4 rootflags=noload rootwait init=/init console=ttyS0 loglevel=4 panic=1 apparmor=1 security=apparmor",
+      "-drive",
+      "if=none,file=/node/root.raw,format=raw,cache=none,aio=native,readonly=on,id=root",
+      "-device",
+      "virtio-blk-pci,drive=root,serial=m5node-root",
+      "-drive",
+      "if=none,file=/node/plain.raw,format=raw,cache=none,aio=native,readonly=off,id=plain",
+      "-device",
+      "virtio-blk-pci,drive=plain,serial=m5node-plain",
+      "-drive",
+      "if=none,file=/node/quota.raw,format=raw,cache=none,aio=native,readonly=off,id=quota",
+      "-device",
+      "virtio-blk-pci,drive=quota,serial=m5node-quota",
+      "-drive",
+      "if=none,file=/node/release.raw,format=raw,cache=none,aio=native,readonly=on,id=release",
+      "-device",
+      "virtio-blk-pci,drive=release,serial=m5node-gate",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=status,path=/node/console.log",
+      "-serial",
+      "chardev:status",
+      "-no-reboot",
+      "-rtc",
+      "base=utc,clock=host",
+      "-sandbox",
+      "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny"
+    ],
+    "qemu_bindings": [
+      "/node/console.log",
+      "/node/plain.raw",
+      "/node/quota.raw",
+      "/node/release.raw",
+      "/node/root.raw",
+      "/node/vmlinuz"
+    ],
+    "declared_root_image_sha256": "a6d3d8d7a83ecf1f4d96f2c4ebfe55af9486d1a24579d67177fdbb7f101ea6f1",
+    "root_directory_from_sealed_image": [
+      "/2/040755/0/0/.//",
+      "/2/040755/0/0/..//",
+      "/11/040700/0/0/lost+found//",
+      "/12/040700/0/0/boot-input//",
+      "/17/040755/0/0/dev//",
+      "/18/040755/0/0/etc//",
+      "/23/100755/0/0/init/3261627/",
+      "/24/040755/0/0/lib64//",
+      "/26/040700/0/0/m5e//",
+      "/27/040700/0/0/m5q//",
+      "/28/040700/0/0/modules//",
+      "/32/040700/0/0/mrt//",
+      "/43/040755/0/0/opt//",
+      "/48/040755/0/0/proc//",
+      "/49/040700/0/0/root//",
+      "/50/040755/0/0/run//",
+      "/51/040755/0/0/sys//",
+      "/52/041777/0/0/tmp//",
+      "/53/040755/0/0/usr//"
+    ],
+    "root_home_from_sealed_image": [
+      "/49/040700/0/0/.//",
+      "/2/040755/0/0/..//"
+    ],
+    "fd_before_after": [
+      {
+        "uid": 26000,
+        "gid": 26000,
+        "role": "bounded",
+        "namespace_pid": 31,
+        "soft": 1024,
+        "hard": 1024,
+        "before": [
+          {
+            "fd": 0,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1993,
+            "mode": 4480
+          },
+          {
+            "fd": 1,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1995,
+            "mode": 4480
+          },
+          {
+            "fd": 2,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1996,
+            "mode": 4480
+          }
+        ],
+        "after": [
+          {
+            "fd": 0,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1993,
+            "mode": 4480
+          },
+          {
+            "fd": 1,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1995,
+            "mode": 4480
+          },
+          {
+            "fd": 2,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 1996,
+            "mode": 4480
+          }
+        ],
+        "duplicated": 1021,
+        "closed": 1021,
+        "observed_full": 1024,
+        "dup_errno": 24,
+        "first_duplicate": 3,
+        "last_duplicate": 1023
+      },
+      {
+        "uid": 26000,
+        "gid": 26000,
+        "role": "after",
+        "namespace_pid": 48,
+        "soft": 1024,
+        "hard": 1024,
+        "before": [
+          {
+            "fd": 0,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2080,
+            "mode": 4480
+          },
+          {
+            "fd": 1,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2082,
+            "mode": 4480
+          },
+          {
+            "fd": 2,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2083,
+            "mode": 4480
+          }
+        ],
+        "after": [
+          {
+            "fd": 0,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2080,
+            "mode": 4480
+          },
+          {
+            "fd": 1,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2082,
+            "mode": 4480
+          },
+          {
+            "fd": 2,
+            "fd_flags": 0,
+            "device": 14,
+            "inode": 2083,
+            "mode": 4480
+          }
+        ],
+        "duplicated": 0,
+        "closed": 0,
+        "observed_full": 0,
+        "dup_errno": 0,
+        "first_duplicate": 0,
+        "last_duplicate": 0
+      }
+    ]
+  },
+  "workspace": {
+    "original_archive": "/home/steven/Documents/mydocker-acceptance/m5-20261201/public-workspace-io/r8/evidence.tar.gz",
+    "archive_sha256": "daeba8a7e2f2c6648f43c0e116c0771a413bc6bb6b95a8a1459220ddeb5aacf9",
+    "boot_id": "35e88f70-19f4-4655-9cb4-75f1b56a91db",
+    "records": [
+      {
+        "phase": "created",
+        "namespace": {
+          "device": 4,
+          "inode": 4026532353
+        },
+        "mount_rows": 36,
+        "management_rows": 28,
+        "workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      },
+      {
+        "phase": "running",
+        "namespace": {
+          "device": 4,
+          "inode": 4026532353
+        },
+        "mount_rows": 36,
+        "management_rows": 28,
+        "workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      },
+      {
+        "phase": "running-reopened",
+        "namespace": {
+          "device": 4,
+          "inode": 4026532353
+        },
+        "mount_rows": 36,
+        "management_rows": 28,
+        "workspace": {
+          "mount_id": 387,
+          "parent_id": 382,
+          "device": "253:33",
+          "filesystem": "ext4",
+          "flags": [
+            "rw",
+            "nosuid",
+            "nodev",
+            "relatime"
+          ]
+        }
+      }
+    ]
+  },
+  "path_file_rule_projection": {
+    "workload home example": {
+      "path": "/home/resident/preferences",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/{workspace,tmp,home,var/tmp}/** rwklmrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "/{workspace,tmp,home,var/tmp}/** rwklmrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "grant",
+        "w": "grant",
+        "x": "grant"
+      }
+    },
+    "node home hypothetical": {
+      "path": "/run/mydocker-executor/control/oldroot/home/resident/preferences",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "root home private node": {
+      "path": "/run/mydocker-executor/control/oldroot/root",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "daemon FileStore": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/state/state.json",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "daemon API pathname": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/socket/api.sock",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "actor journal directory": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/controller/journal/",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "second owner hypothetical": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/run/owners/example-other-owner/application-spool/",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "public daemon name in workload root": {
+      "path": "/m5e/socket/api.sock",
+      "executor_and_guard": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "no grant",
+        "w": "no grant",
+        "x": "no grant"
+      }
+    },
+    "protected control root": {
+      "path": "/run/mydocker-executor/control",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "projected original shim": {
+      "path": "/run/mydocker-executor/bin/executor",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/run/mydocker-executor/bin/executor mrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "application config": {
+      "path": "/run/mydocker-executor/application.json",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/run/mydocker-executor/application.json r,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "executor control socket pathname": {
+      "path": "/run/mydocker-executor/control.sock",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/run/mydocker-executor/control.sock rw,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "application spool example": {
+      "path": "/run/mydocker-executor/spool/example",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/run/mydocker-executor/spool/** rwk,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "ordinary image program example": {
+      "path": "/usr/bin/mydocker-shim",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/{bin,sbin,usr,opt,lib,lib32,lib64}/** mrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "/{bin,sbin,usr,opt,lib,lib32,lib64}/** mrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "grant",
+        "w": "no grant",
+        "x": "grant"
+      }
+    },
+    "private proc pid1 environment": {
+      "path": "/proc/1/environ",
+      "executor_and_guard": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /proc/[0-9]*/** rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "private proc registered command environment": {
+      "path": "/proc/30/environ",
+      "executor_and_guard": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /proc/[0-9]*/** rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "private proc self spelling": {
+      "path": "/proc/self/environ",
+      "executor_and_guard": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "no grant",
+        "w": "no grant",
+        "x": "no grant"
+      }
+    },
+    "private proc thread-self spelling": {
+      "path": "/proc/thread-self/environ",
+      "executor_and_guard": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [],
+        "rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "no grant",
+        "w": "no grant",
+        "x": "no grant"
+      }
+    },
+    "node proc pid1 environment": {
+      "path": "/run/mydocker-executor/control/oldroot/proc/1/environ",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /run/mydocker-executor/control{,/**} rwklmx,",
+          "deny /run/mydocker-executor{,/**} rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "private proc process status": {
+      "path": "/proc/30/status",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/proc/[0-9]*/{stat,status,attr/current,attr/exec} rw,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "deny /proc/[0-9]*/** rwklmx,"
+        ],
+        "rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "compound_rwx": {
+        "r": "explicit deny",
+        "w": "explicit deny",
+        "x": "explicit deny"
+      }
+    },
+    "public proc uptime": {
+      "path": "/proc/uptime",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/proc/{cpuinfo,meminfo,stat,uptime,version,loadavg} r,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "/proc/{cpuinfo,meminfo,stat,uptime,version,loadavg} r,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "grant",
+        "w": "no grant",
+        "x": "no grant"
+      }
+    },
+    "workspace file example": {
+      "path": "/workspace/entry",
+      "executor_and_guard": {
+        "matching_file_rules": [
+          "/{workspace,tmp,home,var/tmp}/** rwklmrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "matching_file_rules": [
+          "/{workspace,tmp,home,var/tmp}/** rwklmrix,"
+        ],
+        "rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "compound_rwx": {
+        "r": "grant",
+        "w": "grant",
+        "x": "grant"
+      }
+    }
+  },
+  "source_projected": "# mydocker executor-apparmor-external-v1; compile with the separately pinned feature ABI.\n# No filesystem includes, attachment patterns, complain mode or unconfined exec fallback.\nprofile \"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3\" flags=(mediate_deleted) {\n  / r,\n  deny /run/mydocker-executor/control{,/**} rwklmx,\n  /{bin,sbin,usr,opt,lib,lib32,lib64}/** mrix,\n  /etc/** r,\n  /{workspace,tmp,home,var/tmp}/ rw,\n  /{workspace,tmp,home,var/tmp}/** rwklmrix,\n  /proc/{cpuinfo,meminfo,stat,uptime,version,loadavg} r,\n  /sys/devices/system/** r,\n  /sys/kernel/mm/** r,\n  /sys/fs/cgroup/** r,\n  /dev/{null,zero,full,random,urandom,tty,ptmx} rw,\n  /dev/pts/{ptmx,[0-9]*} rw,\n  network inet stream,\n  network inet dgram,\n  network inet6 stream,\n  network inet6 dgram,\n  unix,\n  /run/mydocker-executor/ r,\n  /run/mydocker-executor/bin/ r,\n  /run/mydocker-executor/bin/executor mrix,\n  /run/mydocker-executor/application.json r,\n  /run/mydocker-executor/control.sock rw,\n  /run/mydocker-executor/spool/ rw,\n  /run/mydocker-executor/spool/** rwk,\n  /proc/[0-9]*/{stat,status,attr/current,attr/exec} rw,\n  change_profile -> &mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command,\n  signal (send,receive) peer=\"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3\",\n  signal (send,receive) peer=\"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command\",\n  signal (receive) peer=unconfined,\n  ptrace (readby,tracedby) peer=unconfined,\n}\nprofile \"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command\" flags=(mediate_deleted) {\n  / r,\n  deny /run/mydocker-executor/control{,/**} rwklmx,\n  /{bin,sbin,usr,opt,lib,lib32,lib64}/** mrix,\n  /etc/** r,\n  /{workspace,tmp,home,var/tmp}/ rw,\n  /{workspace,tmp,home,var/tmp}/** rwklmrix,\n  /proc/{cpuinfo,meminfo,stat,uptime,version,loadavg} r,\n  /sys/devices/system/** r,\n  /sys/kernel/mm/** r,\n  /sys/fs/cgroup/** r,\n  /dev/{null,zero,full,random,urandom,tty,ptmx} rw,\n  /dev/pts/{ptmx,[0-9]*} rw,\n  network inet stream,\n  network inet dgram,\n  network inet6 stream,\n  network inet6 dgram,\n  unix (create,bind,listen,shutdown,getattr,setattr,getopt,setopt),\n  # Anonymous/abstract Unix communication is unsupported; creation is not communication.\n  # The supported Ubuntu hook matches individual peer profiles, not the complete stack.\n  deny /run/mydocker-executor{,/**} rwklmx,\n  deny /proc/[0-9]*/** rwklmx,\n  deny /proc/sys/** w,\n  deny /sys/** w,\n  deny ptrace (read,trace),\n  deny signal (send) peer=\"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3\",\n  signal (send,receive) peer=\"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3//&mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3-command\",\n  signal (receive) set=(hup,int,kill,term) peer=\"mydocker-external-executor-v1-941fa423a92cea0f0f38f34efb0b0db3839cebe1f656d327571c4d0312f62ce3\",\n  signal (receive) peer=unconfined,\n  ptrace (readby,tracedby) peer=unconfined,\n}\n",
+  "scope": {
+    "per_path_kernel_permission_query_in_these_records": false,
+    "kernel_profile_binary_in_tree_archive": false,
+    "file_rules_describe_path_operations_only": true,
+    "same_candidate_different_boots": true,
+    "concurrent_second_sandbox_observed": false,
+    "path_alias_or_preexisting_reference_general_closure": false,
+    "socket_peer_or_connect_decision_inferred_from_file_rule": false
+  }
+}

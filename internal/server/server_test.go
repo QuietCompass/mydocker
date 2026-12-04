@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -22,17 +23,19 @@ import (
 
 // fakeService provides deterministic idempotency and injectable read/cancellation behavior for transport tests.
 type fakeService struct {
-	mu              sync.Mutex
-	createResponses map[string]v1.SandboxResponse
-	createCalls     int
-	createEffects   int
-	createHook      func(context.Context, v1.RequestContext, v1.CreateSandboxRequest) (v1.SandboxResponse, error)
-	getSandboxHook  func(context.Context, v1.RequestContext, string) (v1.SandboxResponse, error)
-	eventsHook      func(context.Context, v1.RequestContext, v1.ListEventsRequest) ([]v1.Event, error)
-	logsHook        func(context.Context, v1.RequestContext, v1.ListLogsRequest) ([]v1.LogFrame, error)
-	info            v1.InfoResponse
-	events          []v1.Event
-	logs            []v1.LogFrame
+	mu                  sync.Mutex
+	createResponses     map[string]v1.SandboxResponse
+	createCalls         int
+	createEffects       int
+	createHook          func(context.Context, v1.RequestContext, v1.CreateSandboxRequest) (v1.SandboxResponse, error)
+	getSandboxHook      func(context.Context, v1.RequestContext, string) (v1.SandboxResponse, error)
+	filesystemUsageHook func(context.Context, v1.RequestContext, v1.GetContainerFilesystemUsageRequest) (v1.ContainerFilesystemUsageResponse, error)
+	eventsHook          func(context.Context, v1.RequestContext, v1.ListEventsRequest) ([]v1.Event, error)
+	logsHook            func(context.Context, v1.RequestContext, v1.ListLogsRequest) ([]v1.LogFrame, error)
+	info                v1.InfoResponse
+	storageInfo         v1.StorageInfoResponse
+	events              []v1.Event
+	logs                []v1.LogFrame
 }
 
 // newFakeService initializes the replay map used to model service-level operation idempotency.
@@ -40,15 +43,27 @@ func newFakeService() *fakeService {
 	modified := false
 	return &fakeService{
 		createResponses: make(map[string]v1.SandboxResponse),
-		info: v1.InfoResponse{DaemonBuild: v1.DaemonBuildIdentity{
-			Source: v1.DaemonBuildIdentitySource, GoVersion: "go-test", VCSRevision: "test-revision", VCSModified: &modified,
-		}},
+		info: v1.InfoResponse{
+			DaemonBuild: v1.DaemonBuildIdentity{
+				Source: v1.DaemonBuildIdentitySource, GoVersion: "go-test", VCSRevision: "test-revision", VCSModified: &modified,
+			},
+		},
+		storageInfo: v1.StorageInfoResponse{
+			ManagedStorage: v1.ManagedStorageIdentity{
+				Source: v1.ManagedStorageIdentitySource, Unavailable: true, UnavailableReason: v1.ManagedStorageUnavailableNotConfigured,
+			},
+		},
 	}
 }
 
 // Info returns the fake immutable daemon binary identity for read-only transport tests.
 func (service *fakeService) Info(context.Context, v1.RequestContext, v1.GetInfoRequest) (v1.InfoResponse, error) {
 	return service.info, nil
+}
+
+// StorageInfo returns fake path-free managed-storage provenance for read-only transport tests.
+func (service *fakeService) StorageInfo(context.Context, v1.RequestContext, v1.GetStorageInfoRequest) (v1.StorageInfoResponse, error) {
+	return service.storageInfo, nil
 }
 
 // CreateSandbox replays a prior operation result or records exactly one fake side effect.
@@ -125,6 +140,15 @@ func (service *fakeService) DeleteContainer(context.Context, v1.RequestContext, 
 // GetContainer returns a bounded not-implemented failure for routes not exercised by these transport tests.
 func (service *fakeService) GetContainer(context.Context, v1.RequestContext, v1.GetContainerRequest) (v1.ContainerResponse, error) {
 	return v1.ContainerResponse{}, fakeNotImplemented()
+}
+
+// GetContainerFilesystemUsage delegates exact read selectors to the injected
+// hook so transport tests can prove the route has no lifecycle fallback.
+func (service *fakeService) GetContainerFilesystemUsage(ctx context.Context, requestContext v1.RequestContext, input v1.GetContainerFilesystemUsageRequest) (v1.ContainerFilesystemUsageResponse, error) {
+	if service.filesystemUsageHook != nil {
+		return service.filesystemUsageHook(ctx, requestContext, input)
+	}
+	return v1.ContainerFilesystemUsageResponse{}, fakeNotImplemented()
 }
 
 // ListContainers returns an empty deterministic snapshot for transport coverage.
@@ -213,7 +237,7 @@ func TestUDSSocketModeAndIdempotentReplay(t *testing.T) {
 
 // TestUDSInfoReturnsDaemonBinaryIdentity verifies the typed client and UDS route preserve strict build metadata.
 func TestUDSInfoReturnsDaemonBinaryIdentity(t *testing.T) {
-	_, apiClient, _ := startTestServer(t, newFakeService(), Config{})
+	_, apiClient, socketPath := startTestServer(t, newFakeService(), Config{})
 	response, err := apiClient.Info(context.Background())
 	if err != nil {
 		t.Fatalf("Info() error = %v", err)
@@ -221,6 +245,128 @@ func TestUDSInfoReturnsDaemonBinaryIdentity(t *testing.T) {
 	identity := response.DaemonBuild
 	if identity.Source != v1.DaemonBuildIdentitySource || identity.Unavailable || identity.VCSRevision != "test-revision" || identity.VCSModified == nil || *identity.VCSModified {
 		t.Fatalf("Info() identity = %#v", identity)
+	}
+	request, err := http.NewRequest(http.MethodGet, "http://mydocker/v1/info", nil)
+	if err != nil {
+		t.Fatalf("new raw Info request: %v", err)
+	}
+	request.Header.Set(v1.HeaderRequestID, "request-info-wire")
+	rawResponse, err := rawUnixHTTPClient(socketPath).Do(request)
+	if err != nil {
+		t.Fatalf("raw Info request: %v", err)
+	}
+	defer rawResponse.Body.Close()
+	payload, err := io.ReadAll(rawResponse.Body)
+	if err != nil {
+		t.Fatalf("read raw Info response: %v", err)
+	}
+	if rawResponse.StatusCode != http.StatusOK || bytes.Contains(payload, []byte(`"managed_storage"`)) {
+		t.Fatalf("legacy Info wire schema changed: status=%d payload=%s", rawResponse.StatusCode, payload)
+	}
+}
+
+// TestUDSStorageInfoReturnsPathFreeProvenance verifies the independent endpoint preserves strict managed-storage evidence.
+func TestUDSStorageInfoReturnsPathFreeProvenance(t *testing.T) {
+	service := newFakeService()
+	service.storageInfo = validServerStorageInfoResponse()
+	_, apiClient, socketPath := startTestServer(t, service, Config{})
+	response, err := apiClient.StorageInfo(context.Background())
+	if err != nil {
+		t.Fatalf("StorageInfo() error = %v", err)
+	}
+	if response.ManagedStorage.ImageRoot == nil || response.ManagedStorage.ImageRoot.Filesystem != "ext4" {
+		t.Fatalf("StorageInfo() = %#v", response)
+	}
+	for _, test := range []struct {
+		method      string
+		path        string
+		body        string
+		operationID string
+	}{
+		{method: http.MethodPost, path: v1.BasePath + "/storage-info"},
+		{method: http.MethodGet, path: v1.BasePath + "/storage-info?extra=1"},
+		{method: http.MethodGet, path: v1.BasePath + "/storage-info", body: `{}`},
+		{method: http.MethodGet, path: v1.BasePath + "/storage-info", operationID: "operation-storage-info"},
+	} {
+		result := sendReadRequest(t, socketPath, test.method, test.path, test.body, test.operationID)
+		result.Body.Close()
+		if result.StatusCode < 400 {
+			t.Fatalf("unsafe storage info request succeeded: %#v", test)
+		}
+	}
+}
+
+// TestUDSFilesystemUsageRouteIsExactAndReadOnly verifies the typed route
+// preserves both selectors, rejects mutation semantics, and refuses to emit
+// any response whose mount profile could carry a host path.
+func TestUDSFilesystemUsageRouteIsExactAndReadOnly(t *testing.T) {
+	service := newFakeService()
+	calls := 0
+	service.filesystemUsageHook = func(_ context.Context, requestContext v1.RequestContext, input v1.GetContainerFilesystemUsageRequest) (v1.ContainerFilesystemUsageResponse, error) {
+		calls++
+		if requestContext.RequestID == "" || requestContext.OperationID != "" {
+			t.Fatalf("filesystem usage request context = %#v", requestContext)
+		}
+		if input.ContainerID != "container-usage" || input.AttemptID != "attempt-usage" {
+			t.Fatalf("filesystem usage selectors = %#v", input)
+		}
+		return validServerFilesystemUsageResponse(input.ContainerID, input.AttemptID), nil
+	}
+	_, apiClient, socketPath := startTestServer(t, service, Config{})
+	response, err := apiClient.GetContainerFilesystemUsage(context.Background(), "container-usage", "attempt-usage")
+	if err != nil {
+		t.Fatalf("GetContainerFilesystemUsage() error = %v", err)
+	}
+	if response.ContainerPhase != "created" || response.Usage.Inodes != 4 ||
+		response.MountProfile.Filesystem != "overlay" || !response.MountProfile.ReadbackVerified ||
+		strings.Join(response.MountProfile.OptionNames, ",") != "lowerdir,upperdir,workdir" {
+		t.Fatalf("GetContainerFilesystemUsage() = %#v", response)
+	}
+	if calls != 1 {
+		t.Fatalf("filesystem usage service calls = %d, want 1", calls)
+	}
+
+	invalidInputs := []struct {
+		name        string
+		method      string
+		path        string
+		body        string
+		operationID string
+		status      int
+		code        v1.ErrorCode
+		field       string
+	}{
+		{name: "missing Attempt", method: http.MethodGet, path: v1.BasePath + "/containers/container-usage/filesystem-usage", status: http.StatusBadRequest, code: v1.CodeInvalidArgument, field: "attempt_id"},
+		{name: "duplicate Attempt", method: http.MethodGet, path: v1.BasePath + "/containers/container-usage/filesystem-usage?attempt_id=attempt-usage&attempt_id=attempt-other", status: http.StatusBadRequest, code: v1.CodeInvalidArgument, field: "query.attempt_id"},
+		{name: "unknown query", method: http.MethodGet, path: v1.BasePath + "/containers/container-usage/filesystem-usage?attempt_id=attempt-usage&target=/host/root", status: http.StatusBadRequest, code: v1.CodeInvalidArgument, field: "query.target"},
+		{name: "operation identity", method: http.MethodGet, path: v1.BasePath + "/containers/container-usage/filesystem-usage?attempt_id=attempt-usage", operationID: "operation-forbidden", status: http.StatusBadRequest, code: v1.CodeInvalidArgument, field: "operation_id"},
+		{name: "read body", method: http.MethodGet, path: v1.BasePath + "/containers/container-usage/filesystem-usage?attempt_id=attempt-usage", body: `{}`, status: http.StatusBadRequest, code: v1.CodeInvalidArgument, field: "body"},
+		{name: "wrong method", method: http.MethodPost, path: v1.BasePath + "/containers/container-usage/filesystem-usage?attempt_id=attempt-usage", body: `{}`, status: http.StatusMethodNotAllowed, code: v1.CodeMethodNotAllowed, field: "method"},
+	}
+	for _, test := range invalidInputs {
+		t.Run(test.name, func(t *testing.T) {
+			result := sendFilesystemUsageRequest(t, socketPath, test.method, test.path, test.body, test.operationID)
+			requireImageAPIError(t, result, test.status, test.code, test.field)
+			if test.code == v1.CodeMethodNotAllowed && result.Header.Get("Allow") != http.MethodGet {
+				t.Fatalf("Allow = %q, want GET", result.Header.Get("Allow"))
+			}
+		})
+	}
+	if calls != 1 {
+		t.Fatalf("invalid filesystem usage requests reached service: calls = %d, want 1", calls)
+	}
+
+	service.filesystemUsageHook = func(_ context.Context, _ v1.RequestContext, input v1.GetContainerFilesystemUsageRequest) (v1.ContainerFilesystemUsageResponse, error) {
+		calls++
+		invalid := validServerFilesystemUsageResponse(input.ContainerID, input.AttemptID)
+		invalid.MountProfile.OptionNames = []string{"lowerdir", "/host/upper", "workdir"}
+		return invalid, nil
+	}
+	invalidResponse := sendFilesystemUsageRequest(t, socketPath, http.MethodGet,
+		v1.BasePath+"/containers/container-usage/filesystem-usage?attempt_id=attempt-usage", "", "")
+	requireImageAPIError(t, invalidResponse, http.StatusInternalServerError, v1.CodeInternal, "filesystem_usage")
+	if calls != 2 {
+		t.Fatalf("invalid response service calls = %d, want 2", calls)
 	}
 }
 
@@ -554,6 +700,77 @@ func postRawSandbox(t *testing.T, socketPath, body string) *http.Response {
 		t.Fatalf("post raw sandbox: %v", err)
 	}
 	return response
+}
+
+// sendFilesystemUsageRequest issues caller-controlled read traffic below the
+// typed client so route-level body, query, method, and header gates are tested.
+func sendFilesystemUsageRequest(t *testing.T, socketPath, method, path, body, operationID string) *http.Response {
+	t.Helper()
+	request, err := http.NewRequest(method, "http://mydocker"+path, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new filesystem usage request: %v", err)
+	}
+	request.Header.Set(v1.HeaderRequestID, "request-filesystem-usage")
+	if operationID != "" {
+		request.Header.Set(v1.HeaderOperationID, operationID)
+	}
+	response, err := rawUnixHTTPClient(socketPath).Do(request)
+	if err != nil {
+		t.Fatalf("send filesystem usage request: %v", err)
+	}
+	return response
+}
+
+// sendReadRequest issues a caller-controlled request to verify generic read-only endpoint guards below the typed client.
+func sendReadRequest(t *testing.T, socketPath, method, path, body, operationID string) *http.Response {
+	t.Helper()
+	request, err := http.NewRequest(method, "http://mydocker"+path, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new read-only request: %v", err)
+	}
+	request.Header.Set(v1.HeaderRequestID, "request-read-only")
+	if operationID != "" {
+		request.Header.Set(v1.HeaderOperationID, operationID)
+	}
+	response, err := rawUnixHTTPClient(socketPath).Do(request)
+	if err != nil {
+		t.Fatalf("send read-only request: %v", err)
+	}
+	return response
+}
+
+// validServerStorageInfoResponse builds one complete path-free storage snapshot for UDS route and client integration coverage.
+func validServerStorageInfoResponse() v1.StorageInfoResponse {
+	location := v1.ManagedStorageLocationIdentity{
+		Filesystem:         "ext4",
+		MountOptions:       []string{"relatime", "rw"},
+		SuperOptionsSHA256: "sha256:" + strings.Repeat("0", 64),
+		Device: v1.ManagedStorageDeviceIdentity{
+			Major: 8, Minor: 1, Model: "QEMU HARDDISK", ModelSource: v1.ManagedStorageModelSourceSysfs,
+		},
+	}
+	return v1.StorageInfoResponse{ManagedStorage: v1.ManagedStorageIdentity{
+		Source: v1.ManagedStorageIdentitySource, ImageRoot: &location,
+		OCILayouts: []v1.OCIManagedStorageIdentity{{LayoutID: "layout-one", Storage: location}},
+	}}
+}
+
+// validServerFilesystemUsageResponse builds one fully validated, path-free
+// OverlayFS response for UDS route and client integration coverage.
+func validServerFilesystemUsageResponse(containerID, attemptID string) v1.ContainerFilesystemUsageResponse {
+	return v1.ContainerFilesystemUsageResponse{
+		ContainerID: containerID, AttemptID: attemptID,
+		ImageDigest: "sha256:" + strings.Repeat("a", 64), FilesystemInstanceID: "sha256:" + strings.Repeat("b", 64),
+		ContainerPhase: "created",
+		Usage: v1.ContainerFilesystemUsage{
+			Method: v1.FilesystemUsageMethodUniqueInodeLstatV1, Scope: v1.FilesystemUsageScopeOverlayWritableUpper,
+			ApparentBytes: 321, AllocatedBytes: 4096, Inodes: 4,
+		},
+		MountProfile: v1.ContainerFilesystemMountProfile{
+			Filesystem: v1.FilesystemMountProfileOverlay, ReadbackVerified: true,
+			LowerdirCount: 1, OptionNames: []string{"lowerdir", "upperdir", "workdir"},
+		},
+	}
 }
 
 // newTestLogFrame builds checksum-valid output evidence for server and client pagination tests.

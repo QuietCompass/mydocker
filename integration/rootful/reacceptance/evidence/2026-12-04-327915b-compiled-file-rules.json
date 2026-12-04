@@ -1,0 +1,584 @@
+{
+  "candidate": "327915b9cfe723e5c955a4cf259316eae862affc",
+  "tree_boot_id": "f89f890a-5776-4163-a08d-1ca58abb5bf4",
+  "actual_compiler_inputs_from_environment": {
+    "parser": {
+      "path": "/opt/m5e/apparmor_parser",
+      "sha256": "85e67b4ebc2559cc84c7d256d14890b8a7521e0278aedd544e13a3204a387d05"
+    },
+    "interpreter": {
+      "path": "/lib64/ld-linux-x86-64.so.2",
+      "sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81"
+    },
+    "libc": {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "8db37cf3f2169f59a0f07ef1fea308c35656668c64c8ff294e1860f4121eb161"
+    }
+  },
+  "policy_source_sha256": "e9f7b8260c97a429a7499b2ecc000b23dfd900e3fafb42c59e5c0130386dbd46",
+  "policy_feature_abi_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+  "kernel_features": {
+    "previously_observed_fixture": "/home/steven/.codex/worktrees/m5-core-sink-admission-20261204/internal/security/testdata/apparmor-kernel-features-ubuntu-6.8.0-138",
+    "sha256": "21b452bc7b0c19173f5348fdebdbe8c0f4da67ac80d0ddfac86fd3474fe4f631",
+    "original_observation": {
+      "kind": "actual-readonly-guest-feature-observation",
+      "kernel": "6.8.0-138-generic",
+      "candidate": "3b566a658358f5747b36fae33510823177da570a",
+      "uuid": "54a8017d-9ef2-4a41-87ee-c192189a153e",
+      "boot_id": "db8d18e3-8c80-4540-84dd-10c54225f4be",
+      "source_stdout_sha256": "933f82bede5553af42d7e6608fd07977eff067c72a0d0d08ea12fef0a59c3e2f",
+      "collector_sha256": "72467d6a126e51397c3c354fb6c2338c5472562c4085dc09628ea5496b2230b4",
+      "completion_audit_sha256": "7a7f1cfce7641c6368078a05774d441a16075344ee11dd14f94c23e744e1d864",
+      "serialized_sha256": "21b452bc7b0c19173f5348fdebdbe8c0f4da67ac80d0ddfac86fd3474fe4f631",
+      "serialization": "Deterministic sorted featureTree brace format from complete raw leaf bytes; new observation, not reconstructed earlier native-failure evidence.",
+      "policy_feature_abi_unchanged_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+      "native_acceptance": false,
+      "primary_sources": [
+        {
+          "url": "https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/noble/plain/security/apparmor/apparmorfs.c?h=Ubuntu-6.8.0-138.138",
+          "sha256": "b1ca831daf886cf31bc8438ad609134edea0fa833786a4cf22c29ea931d6600f"
+        },
+        {
+          "url": "https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/noble/plain/security/apparmor/policy_unpack.c?h=Ubuntu-6.8.0-138.138",
+          "sha256": "e3617c457321fce7a1bf1453cfcca85ee458f3dd67b72d6ec6e6ba7ee19be51c"
+        },
+        {
+          "url": "https://gitlab.com/apparmor/apparmor/-/raw/v4.0.1/libraries/libapparmor/src/features.c",
+          "sha256": "f3fef16f4226b8b773029c1241dc1f3661221f3479b049b15d96fac707ff9eb4"
+        },
+        {
+          "url": "https://gitlab.com/apparmor/apparmor/-/raw/v4.0.1/profiles/apparmor.d/abi/4.0",
+          "sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd"
+        }
+      ]
+    },
+    "same_tree_boot_feature_bytes_retained": false
+  },
+  "source_path_review_sha256": "5c054659db63964a4e012501bc3855751d2be62ff4b5fd59129b14744d9930ec",
+  "verifier_sha256": "f2d2f7fdb51f903972a403d63504baf5a520def4fc256ef3f8a00b98958d527e",
+  "compile_exit": 0,
+  "diagnostic_compile_exit": 0,
+  "binary_sha256": "22ab2624768505ec03ea7dca57503a4a85ab8f1e48d2e235da6eae710c32434d",
+  "binary_size": 29826,
+  "same_binary_with_diagnostics": true,
+  "complete_parser_dump_sha256": "1953c530fd199e4f3c35eadad465d394c067699045ca2fe058518931a67bf486",
+  "file_dfa_state_counts": [
+    495,
+    168
+  ],
+  "all_paths_both_roles_match_source": true,
+  "rows": {
+    "workload home example": {
+      "path": "/home/resident/preferences",
+      "executor_and_guard": {
+        "accepting_state": 76,
+        "allow": "0x409fc27f",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 65,
+        "allow": "0x9fc27f",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      }
+    },
+    "node home hypothetical": {
+      "path": "/run/mydocker-executor/control/oldroot/home/resident/preferences",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "root home private node": {
+      "path": "/run/mydocker-executor/control/oldroot/root",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "daemon FileStore": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/state/state.json",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "daemon API pathname": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/socket/api.sock",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "actor journal directory": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/controller/journal/",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "second owner hypothetical": {
+      "path": "/run/mydocker-executor/control/oldroot/m5e/run/owners/example-other-owner/application-spool/",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "public daemon name in workload root": {
+      "path": "/m5e/socket/api.sock",
+      "executor_and_guard": {
+        "accepting_state": 5,
+        "allow": "0x40000000",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 0,
+        "allow": "0x0",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      }
+    },
+    "protected control root": {
+      "path": "/run/mydocker-executor/control",
+      "executor_and_guard": {
+        "accepting_state": 318,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "projected original shim": {
+      "path": "/run/mydocker-executor/bin/executor",
+      "executor_and_guard": {
+        "accepting_state": 352,
+        "allow": "0x40914245",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "application config": {
+      "path": "/run/mydocker-executor/application.json",
+      "executor_and_guard": {
+        "accepting_state": 368,
+        "allow": "0x40010004",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "executor control socket pathname": {
+      "path": "/run/mydocker-executor/control.sock",
+      "executor_and_guard": {
+        "accepting_state": 106,
+        "allow": "0x4003800e",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "application spool example": {
+      "path": "/run/mydocker-executor/spool/example",
+      "executor_and_guard": {
+        "accepting_state": 319,
+        "allow": "0x400b802e",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "ordinary image program example": {
+      "path": "/usr/bin/mydocker-shim",
+      "executor_and_guard": {
+        "accepting_state": 62,
+        "allow": "0x40914245",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 51,
+        "allow": "0x914245",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "grant"
+        }
+      }
+    },
+    "private proc pid1 environment": {
+      "path": "/proc/1/environ",
+      "executor_and_guard": {
+        "accepting_state": 5,
+        "allow": "0x40000000",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "private proc registered command environment": {
+      "path": "/proc/30/environ",
+      "executor_and_guard": {
+        "accepting_state": 5,
+        "allow": "0x40000000",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "private proc self spelling": {
+      "path": "/proc/self/environ",
+      "executor_and_guard": {
+        "accepting_state": 5,
+        "allow": "0x40000000",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 0,
+        "allow": "0x0",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      }
+    },
+    "private proc thread-self spelling": {
+      "path": "/proc/thread-self/environ",
+      "executor_and_guard": {
+        "accepting_state": 5,
+        "allow": "0x40000000",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 0,
+        "allow": "0x0",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "no grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      }
+    },
+    "node proc pid1 environment": {
+      "path": "/run/mydocker-executor/control/oldroot/proc/1/environ",
+      "executor_and_guard": {
+        "accepting_state": 327,
+        "allow": "0x40000000",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "private proc process status": {
+      "path": "/proc/30/status",
+      "executor_and_guard": {
+        "accepting_state": 106,
+        "allow": "0x4003800e",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 107,
+        "allow": "0x0",
+        "deny": "0xffbffef",
+        "owner_and_other_rwx": {
+          "r": "explicit deny",
+          "w": "explicit deny",
+          "x": "explicit deny"
+        }
+      }
+    },
+    "public proc uptime": {
+      "path": "/proc/uptime",
+      "executor_and_guard": {
+        "accepting_state": 151,
+        "allow": "0x40010004",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 125,
+        "allow": "0x10004",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "no grant",
+          "x": "no grant"
+        }
+      }
+    },
+    "workspace file example": {
+      "path": "/workspace/entry",
+      "executor_and_guard": {
+        "accepting_state": 76,
+        "allow": "0x409fc27f",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      },
+      "command_supplement": {
+        "accepting_state": 65,
+        "allow": "0x9fc27f",
+        "deny": "0x0",
+        "owner_and_other_rwx": {
+          "r": "grant",
+          "w": "grant",
+          "x": "grant"
+        }
+      }
+    }
+  },
+  "sources": {
+    "dfa_dump": "https://gitlab.com/apparmor/apparmor/-/blob/v4.0.1/parser/libapparmor_re/hfa.cc#L1012",
+    "file_bits": "https://gitlab.com/apparmor/apparmor/-/blob/v4.0.1/parser/immunix.h#L25"
+  },
+  "kernel_permission_query": false,
+  "recovered_original_loaded_blob": false
+}

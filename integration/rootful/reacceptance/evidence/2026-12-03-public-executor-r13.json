@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "scope": "public-executor-lifecycle-v1",
+  "candidate": "e786d47f87f0e61bfa6de59b708fed780f1e820b",
+  "vm_uuid": "cd9b4299-1e14-4b63-a1a9-570820a56cdc",
+  "guest_boot_id": "48ac5b22-379d-4e59-8d25-4838080340e7",
+  "local_date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "artifact_base": "mydocker-acceptance/m5-20261201",
+  "archives": {
+    "public-executor/r13": {
+      "manifest_sha256": "05df8fb4e458f7fdc2b5e49a204c023f4de6ffe4e81ad53cb6722e18ed340967",
+      "entries": 11
+    },
+    "public-executor-inputs/r13": {
+      "manifest_sha256": "22db2f152863167e2de8e72e04d8d545d3ae504d61bccd26c80e936016646ffb",
+      "entries": 28
+    },
+    "public-executor-r13-host-review": {
+      "manifest_sha256": "df8ee0efca1549ebc620cc1f5206a2241027f41e3394dc6df5c61306e9952a56",
+      "entries": 7
+    }
+  },
+  "native": {
+    "test": "TestNativePublicExecutorLifecycle",
+    "exit_code": 1,
+    "passed": false,
+    "last_stage": "application-readiness",
+    "operations": [
+      {
+        "id": "op-smoke-import",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-sandbox",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-create",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      },
+      {
+        "id": "op-smoke-start",
+        "stage": "complete",
+        "result": "succeeded",
+        "state": "succeeded",
+        "reason": "none"
+      }
+    ],
+    "stdout_member": "opt/m5-public-executor/evidence/046-public-executor-smoke.stdout",
+    "stdout_sha256": "18f4051108c84248cf233443e5ccca86362d570b6239003cc82ae071550a6c44",
+    "failure_lines": [
+      "public_executor_native_linux_amd64_test.go:190: public readiness logs mydocker API internal: internal server error",
+      "public_executor_ready_native_linux_amd64_test.go:61: M5_PUBLIC_READINESS_LOG_READS {\"container_id\":\"smoke-container\",\"attempt_id\":\"smoke-attempt\",\"unavailable\":0,\"first_cursor\":\"\"}",
+      "--- FAIL: TestNativePublicExecutorLifecycle (11.60s)"
+    ]
+  },
+  "created": {
+    "member": "m5e/evidence/created.json",
+    "sha256": "1c683509e5cfc1d8c2abaaf968ab6f7d77a8f5abd199ee71842be28213df7329",
+    "container_id": "smoke-container",
+    "sandbox_id": "smoke-sandbox",
+    "attempt_id": "smoke-attempt",
+    "phase": "created",
+    "operation": {
+      "id": "op-smoke-create",
+      "type": "create",
+      "target": {
+        "kind": "container",
+        "id": "smoke-container"
+      },
+      "fingerprint": {
+        "version": 1,
+        "sha256": "3777a13b3100f940ebed1079ce172f1680521dff405c064aafc0e3685d4c0512"
+      },
+      "state": "succeeded",
+      "stage": "complete",
+      "result": "succeeded",
+      "reason": "none"
+    }
+  },
+  "created_state": {
+    "member": "m5e/evidence/created-state.json",
+    "sha256": "ee48e744a9b6c321ea3e9cf62863c6c1259dc6bbfc3a4135ca1dc69e6f25c770",
+    "schema_version": 19,
+    "payload_sha256": "a38e273b51bede80dd753de42e65ea9cf751b02024b264c15ba3d4c6c606b85d",
+    "external_executable_sha256": "e3b4877a3a1fbdf61353712e0068b5cd8a6fa25b391f2f2faa712f930524cd3b",
+    "adopted_count": 11,
+    "init_receipt_attributes": [
+      "actor_birth_sha256",
+      "actor_incarnation",
+      "attempt_id",
+      "component_sha256",
+      "profile",
+      "sandbox_id"
+    ]
+  },
+  "present": {
+    "member": "m5e/evidence/present.json",
+    "sha256": "d2ccf8ea38c2f513e9badc716cab3677c0c7009dcff9c5bacf119a440b4bc39c",
+    "all_digests_match_created_receipts": true,
+    "resources": {
+      "attempt_cgroup": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7"
+      },
+      "bundle": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "af35acc605bb50a6ed8fe78e0529ff58301cb0003516b92544cd6bece747cb7b"
+      },
+      "init_process": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "1ed6d88a1d68fbf265316ff4fe6ccfdf17741f464da9eb2f282419212ee89952"
+      },
+      "mount_namespace": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "3a12a54f695d3c708f51fe65f4b66125f39941dcc2d8b0cac28b687dd5f8ffc3"
+      },
+      "mount_namespace_pin": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "9614c444023b815ed6999d5dbb3a229ee876c2ef166ee7fb9433bba548548294"
+      },
+      "overlay_mount": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "523e0b66e99070a2fb851410714220179496352f906f5680bf698037c1c49b94"
+      },
+      "pid_namespace": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "ef84dceacd4c7a3e359cf750ce6c213134e088bc41700da338e0b6959f30dc95"
+      },
+      "rootfs_mount": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "ecea8584d35014fc02da9dd731976c1581b0d6bd61d9c72aa79193a9906f5dad"
+      },
+      "snapshot": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "c6efa3a69bd88a25e45de9fcd857ba87e5c6dcb848baa4cd8f29160e2d3f339b"
+      },
+      "start_gate": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "079c1c078abce4c0af6c7b7918701585896b93974d5b7e8023a5c959e02c3bcd"
+      },
+      "streams": {
+        "presence": "present",
+        "verified": true,
+        "evidence_sha256": "192ab7c66ee21ae1c9baef6400df885abc772153f6c0f193e832e95171efed7b"
+      }
+    }
+  },
+  "started": {
+    "member": "m5e/evidence/started.json",
+    "sha256": "cd49a239e720795faa72b9ba5c9922d8fd51aac89db415c33ccf2ad6308c3e9a",
+    "operation": {
+      "id": "op-smoke-start",
+      "type": "start",
+      "target": {
+        "kind": "container",
+        "id": "smoke-container"
+      },
+      "fingerprint": {
+        "version": 1,
+        "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+      },
+      "state": "succeeded",
+      "stage": "complete",
+      "result": "succeeded",
+      "reason": "none"
+    },
+    "phase": "running",
+    "process_identity": {
+      "verified": true,
+      "handle": "v1:process:0ee8c02db720e30fde0a7049",
+      "evidence": "sha256:d373e39f09329a7325199bf3747c65c9237d55c2f694ebd4eebad28ae3a4a9f0"
+    },
+    "process_identity_matches_original_init_receipt": true,
+    "outcome": {
+      "presence": "pending",
+      "oom": "unknown"
+    },
+    "last_observation": {
+      "operation_id": "op-smoke-start",
+      "event_sequence": 36,
+      "reason": "none"
+    }
+  },
+  "application_readiness": {
+    "read_counters": {
+      "container_id": "smoke-container",
+      "attempt_id": "smoke-attempt",
+      "unavailable": 0,
+      "first_cursor": ""
+    },
+    "client_error_code": "internal",
+    "http_status_for_code": 500,
+    "daemon_stderr_member": "opt/m5-public-executor/evidence/046-public-executor-smoke.stderr",
+    "daemon_stderr_sha256": "371f4a919b817f561d1bc1ccc0c9347184392d7cbccd881bc9729afbcf32d231",
+    "daemon_error": {
+      "schema_version": 1,
+      "time": "2026-12-02T16:04:03.873864963Z",
+      "level": "error",
+      "message": "daemon API request failed internally",
+      "request_id": "req-9ff414269051ba5521c158969c74c726",
+      "reason": "internal",
+      "error": "output authority lacks a canonical immutable wrapper digest"
+    },
+    "verified": false
+  },
+  "unobserved_archive_members": [
+    "m5e/evidence/application-ready.json",
+    "m5e/evidence/stop.json",
+    "m5e/evidence/public-wait.json",
+    "m5e/evidence/terminal.json",
+    "m5e/evidence/deleted.json",
+    "m5e/evidence/absent.json",
+    "m5e/evidence/start-terminal.json"
+  ],
+  "host_driver": {
+    "exit_code": 1,
+    "normal_shutdown": true,
+    "guest_failure_observed_at": "2026-12-02T16:04:04.922545+00:00",
+    "sha256": {
+      "terminal.json": "019546b5202e0c465e633d7c22d84b513d0a21c8c66cf8c4ee9780a96a59f012",
+      "events.jsonl": "f9379c1b679c862ff76f1b2ae801a568c9a4c14285a7db7419ed92610ee32696"
+    }
+  },
+  "host_independent": {
+    "qemu_and_all_helpers_exited_zero": true,
+    "helper_count": 10,
+    "vm_limits_read_back": true,
+    "helper_limits_read_back": true,
+    "four_image_descriptors": true,
+    "two_final_qcow2_checks": true,
+    "unchanged_backing_assets": true,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0
+  },
+  "archive_sha256": "2f131a500b0bdd7b2902a1122aba0eccca09d067c9912fa8e989a7e10ccaf433",
+  "independent_audit_sha256": "c028c4cfe728277e6924b1221896f384e1809d0bb1edb24af4f6cfcd2ec36548",
+  "m5_complete": false,
+  "semantic_reader": {
+    "file": "public-executor-semantic-audit/r12/read-public-lifecycle.py",
+    "sha256": "29e359ce74d0dd30f8af647d127a3f98d9cb0b5d1e12dde5be071388652b734e"
+  },
+  "after_shutdown_readonly": {
+    "artifact_directory": "public-executor-r13-readiness",
+    "manifest_sha256": "4b4bb29c5b08fa020c567e3778534c8578ece87726b1058f43b42772d35c31d3",
+    "original_disk_sha256": "8a7eb37cade99672f1fa6c51801f0e4a77d9234f4f6ab598b589dd733c6e3121",
+    "daemon_request_error": "output authority lacks a canonical immutable wrapper digest",
+    "raw_daemon_stderr_sha256": "371f4a919b817f561d1bc1ccc0c9347184392d7cbccd881bc9729afbcf32d231",
+    "on_disk_original_root_file_names": [
+      ".state-1ef73aada12ece8d0621803fcad148d7e111e2e7638f10a3a586b941ea408cd1.state.lock",
+      "actor.json",
+      "bundles",
+      "catalog.json",
+      "compiler",
+      "controller",
+      "evidence",
+      "image",
+      "layout",
+      "run",
+      "socket",
+      "state"
+    ],
+    "ready_stdout": {
+      "bytes": 163,
+      "sha256": "15f325ad3e4e07f1af5ad480ef061d0138d103d913f9e844c1d9ae4b073bd04e",
+      "workload_log_sha256": "b75bf69646f145ea3670e6dabc392e25a42535c00fd770c7ca494cc24160b59f",
+      "public_read_succeeded": false
+    },
+    "read_operations": 48,
+    "read_bytes": 3014768,
+    "max_read_bps": 5242880,
+    "max_iops": 128
+  }
+}

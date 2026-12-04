@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "test": "TestNativePublicPortWorkspaceCycles",
+  "gate": {
+    "boot_id": "7bde7907-0d51-4aad-a8d6-d8bbdbbc5832",
+    "candidate": "b652ce0e0e460613feee568ef95e0d6afba6f6ef",
+    "gate": "public-port-workspace-cycles-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "90e0f487-b3d4-4c44-9e19-a4e989bafbc3"
+  },
+  "archive_sha256": "fd6a3471af607f80f76529e655f14da638dba57f8efbd611bd9e0fb701ab413b",
+  "native_exit": 0,
+  "native_elapsed_seconds": 16.59,
+  "role_verifier_sha256": "f1aaeea61997190e6e3e56a61ae44b0a8ca8162e330080ba3aeab606a25c29a9",
+  "guest_member_sha256": {
+    "opt/m5-public-executor/evidence/native-invocation.json": "e05f80283499cb3f073f5bf24a243e3e7431301ab7487d769dcd62401cb61c00",
+    "m5e/evidence/result.json": "f17e53c2373e613e6beacf276147e81d0a6a305dd5b93d4e4ce845795be85e86",
+    "opt/m5-public-executor/evidence/059-public-port-workspace-cycles.stdout": "c91a9b2c3c34edc0ee91915014b83c88e5f14f51656bb2589444c2b288e27155",
+    "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "opt/m5-public-executor/evidence/bridge-preparation-intent.json": "b2bb1f580c76bc5e8952a90710b1a39d48776a3e271332eb3a5491035a74032c",
+    "opt/m5-public-executor/evidence/bridge-operator.json": "a6f52d0ce9bc5d477e674dfaf45a0447e088f96c3d34a14ba76ef4ca953b85d2",
+    "m5e/evidence/actor.log": "3163542d528413e436fca720d107f5d7ab39acfaf122dd103c86a7c5ce448f0b",
+    "m5e/evidence/bridge-preflight.json": "c544af922b7e68e94c1d558e39d5e3e1049d5e6965379f0fe7f82235fad46d29",
+    "m5e/evidence/cycle-1-closed-actors.json": "8cdc305b013aa46e3858b6c98d16087c868722b7582275c4ae2a9bb9cb72a535",
+    "m5e/evidence/cycle-1-closed-sample.json": "de0064e7add054921809a7f830413719081e0f09240d580059aacfbb453e9809",
+    "m5e/evidence/cycle-1-closed-state.json": "3e0234a208aa808c6e47ff5779e99beb53323b11225314a369e45a2ecabdb02f",
+    "m5e/evidence/cycle-1-live-actors.json": "6a41a5308693ddc17892f2a9f17c165baad3211432ff83944887906b21dc5b13",
+    "m5e/evidence/cycle-1-live-getquota.json": "d0845a73728446beae266eef86da3d709c325ce43eaed15f0255f099aa102cbf",
+    "m5e/evidence/cycle-1-live-sample.json": "d451538841c937591c3b59c5d561f7d96d29f5cb4cf0f11ddad2137b8a887195",
+    "m5e/evidence/cycle-1-live-state.json": "f3d82b09dc98a7682c1ce457dcf7d6443ec7c622869ca41db7c09aadcd47fc40",
+    "m5e/evidence/cycle-1-network-closed.json": "e6f5e6dc53a6d6f1f2ca45f7aca63d784276a2621fb41b560c8bb503ac56b5e4",
+    "m5e/evidence/cycle-1-network-live.json": "3891423721f41c68c9b9681857225a9d311445b6b91764d19442aa04c1b1dbc8",
+    "m5e/evidence/cycle-1-ready.json": "7c1beb1e168f3eff0719425ac2e0ed544256cfbfc82b8ba6fcb6647d65f324a0",
+    "m5e/evidence/cycle-1-retired-getquota.json": "9838c464f9e8774d652bd553f8e87c536be88468c7082c8c4bf2a10d7e584232",
+    "m5e/evidence/cycle-1-retired.json": "1a5a2b13f5394b84c25fda7eed3f5dcb1a82daaa6a21c62e70f5260f53909c2b",
+    "m5e/evidence/cycle-1-sandbox-deleted.json": "b67d6b6e41889c43bab1a851d9ac12a7ae9a8b173c31445eb192958b5ae75c9a",
+    "m5e/evidence/cycle-1-sandbox.json": "8fc470302448a61788c8d06d2cc33a6f8fa4b90758094cd19115222a4315c3d1",
+    "m5e/evidence/cycle-1-stopped.json": "57ba31ae31955716fd75de58fdc9d6e13cd67cdb7bd59e437ed342ea68faffe3",
+    "m5e/evidence/cycle-1-workspace-deleted.json": "e4afebc9fdc7b6300c6acc72c0974ff28d990546de418072f4ce1c751e805732",
+    "m5e/evidence/cycle-1-workspace.json": "6bc0cb0032aefe9390e581c08d3a2ac60a39071e2f89ca2dd55f31578ee40459",
+    "m5e/evidence/cycle-2-closed-actors.json": "c154732a0421e305bb9fe29b953a7eedad8ad001356521abc32182dca4c7d7d9",
+    "m5e/evidence/cycle-2-closed-sample.json": "322c2c6ac76be7d9944546efd497ed6d957b8e3a4fb451a3217da054ef8a0c05",
+    "m5e/evidence/cycle-2-closed-state.json": "c4397005e98e14a4dcfca363925b8c2ffc1b654fe384e40ea446a44d3b9750a7",
+    "m5e/evidence/cycle-2-live-actors.json": "e23f46ab62d6d24f6897fe592c09a62838af57eb03a91d4b20d90585d5fc65e1",
+    "m5e/evidence/cycle-2-live-getquota.json": "5834cff2333e03aa398e9118fb4d515b32413326ab92e39ac10e760dc76b2446",
+    "m5e/evidence/cycle-2-live-sample.json": "3a44f07cb83f85b396159ab791c8f8123f345896f516c6238d00971cd9cf9e98",
+    "m5e/evidence/cycle-2-live-state.json": "02dc83727381faf7636b22b26c73654daddd8739570741348be5a1f060dfab2f",
+    "m5e/evidence/cycle-2-network-closed.json": "e6f5e6dc53a6d6f1f2ca45f7aca63d784276a2621fb41b560c8bb503ac56b5e4",
+    "m5e/evidence/cycle-2-network-live.json": "6725d8323c44fe306c51ccfa82f1d2508b5d830054993d86226a7a05b1817cff",
+    "m5e/evidence/cycle-2-ready.json": "77332ca515bc3ebe517476ccdc2bd690c2b11554c5cc3be5889001ac405e28c7",
+    "m5e/evidence/cycle-2-retired-getquota.json": "5c3705590b5a268514aef10f0d43d094b838c5bee0244881be7bdd00d3a7e1f7",
+    "m5e/evidence/cycle-2-retired.json": "2ad190960fa50d91fa5b53346ed2ca59c76fd7f5885c7af87dbfc81490bdd1ed",
+    "m5e/evidence/cycle-2-sandbox-deleted.json": "296a32774c3c464f3bdd5aa62fa6a4473f2014ab406759f97950696913d5f702",
+    "m5e/evidence/cycle-2-sandbox.json": "2062def4c610637ac1145cd2d7ae64db4e6c181fbb455be3a2f6e08cf56f82fe",
+    "m5e/evidence/cycle-2-stopped.json": "75930e072234070f40be148088c19e6e5f8f762448bbcadedcd920538b30a86c",
+    "m5e/evidence/cycle-2-workspace-deleted.json": "2a2af4d5ed287453026b32a40750d36bbf94186212297a81830ba8a8bd87129f",
+    "m5e/evidence/cycle-2-workspace.json": "e63bdd9ded3acce57b9637cf683b169575add75cd9794efdc0291acae5ba2a00",
+    "m5e/evidence/cycle-3-closed-actors.json": "e5497f78f056c1c0bf73944be7cb031a11d5281444dc72632569d7a95ab4c0c1",
+    "m5e/evidence/cycle-3-closed-sample.json": "2e40309a0133730233727cc0b988bcd16c5da3089bd9fd10fa7682850f41527b",
+    "m5e/evidence/cycle-3-closed-state.json": "31db41e2052e3f39a4cb63bdeccd5a3f3c45809f33e2628e927b2dc3139ec678",
+    "m5e/evidence/cycle-3-live-actors.json": "1c881f38db27a92a147ec72ae6db7c9f8e3d7025bb5a5586f4c46dff91cf0c7a",
+    "m5e/evidence/cycle-3-live-getquota.json": "3d8eea43d53fd7a3b3106236ed63fd59ea67d71a598067ac78b72b681e7fe29f",
+    "m5e/evidence/cycle-3-live-sample.json": "b6274be9ff10796e97f1eb4d193e1167cf8d5d9e0c51f6b0e5ba79046f4da97d",
+    "m5e/evidence/cycle-3-live-state.json": "f939d7517186fe0a358ad1c72a171bab5ef89ebc648da034e1969184b7c1adb8",
+    "m5e/evidence/cycle-3-network-closed.json": "e6f5e6dc53a6d6f1f2ca45f7aca63d784276a2621fb41b560c8bb503ac56b5e4",
+    "m5e/evidence/cycle-3-network-live.json": "5e89d779739840161d96cf1926bfe6e090880e81bb460ab89c2de9ebb438bf78",
+    "m5e/evidence/cycle-3-ready.json": "ca1fdc478f60f9352306a6ed0a10fd80d88cd677cda92744413d1eb7b7dd2734",
+    "m5e/evidence/cycle-3-retired-getquota.json": "c7dde108c6743a7d8c1cff1b1e844a71c98b39ba9f64c5164b28477c7a89c6d8",
+    "m5e/evidence/cycle-3-retired.json": "ba262bda5533d95559c17768f2836baa16cbc72a7d89aa7f349b357cc24cdd6c",
+    "m5e/evidence/cycle-3-sandbox-deleted.json": "598c18e093890ed2218486432f786ea30dde5359bea1f36782c3f492a13d777f",
+    "m5e/evidence/cycle-3-sandbox.json": "a9b4f762be3148d8630386fdd7d2be8ec5c3c2244d83b79933bc4ec893cc7c9c",
+    "m5e/evidence/cycle-3-stopped.json": "6d1e28034321311a55b981645262d3d4f439985bc9611a9564b86c553c7b1d97",
+    "m5e/evidence/cycle-3-workspace-deleted.json": "869a0bef792033b5f0fbdbd9fa62c9685f06826f0996052d62b1a51257fca26b",
+    "m5e/evidence/cycle-3-workspace.json": "1241650a5120945a47a4e01a59ad1b087fc136128ace7ece8d968bce3a1c48a0",
+    "m5e/evidence/cycle-4-closed-actors.json": "5d4b6c4f391ce99eb490ed3ec6d925e2ccff516a13ea141cc270283baa02b29e",
+    "m5e/evidence/cycle-4-closed-sample.json": "0d6baabac00dfb41696f80ff83b1016053bb76f3863dfa577e0891e9931250dd",
+    "m5e/evidence/cycle-4-closed-state.json": "b8ce1232b54e5a479f8e82277b7aa797a521abc148fa9266846a2909ed10428c",
+    "m5e/evidence/cycle-4-live-actors.json": "66380ad2550e20de783affaaad3d440d14d841863840afe2787224fd68b01e87",
+    "m5e/evidence/cycle-4-live-getquota.json": "fa648ecd8eb9c14e39ad2f8e68116c39a37ee6c34aa4948d783805fd14510058",
+    "m5e/evidence/cycle-4-live-sample.json": "bfa5723b59785f7f58dc7eed19ac9fb7cec4912e6585f1728b3be582d7a1cc9a",
+    "m5e/evidence/cycle-4-live-state.json": "372043f1631f27710fd35307d0776c5046b473dc3ce56e72e9d3692060422f62",
+    "m5e/evidence/cycle-4-network-closed.json": "e6f5e6dc53a6d6f1f2ca45f7aca63d784276a2621fb41b560c8bb503ac56b5e4",
+    "m5e/evidence/cycle-4-network-live.json": "b3495d15b776c9cffce84f82cf762172a1d651d9c17a2451ee0dd7f66b9d7cef",
+    "m5e/evidence/cycle-4-ready.json": "734a89cdcf2fb3df92f1f1fcea705362174bdc6fb43ab058f4fdbdc4b0be3e03",
+    "m5e/evidence/cycle-4-retired-getquota.json": "a29ddca29c91449ec8bd7e68a7cefb161717ff87a8a0c75dc2ff4f9f0bedb0c8",
+    "m5e/evidence/cycle-4-retired.json": "7f976f1e80723caef3863f22e8f4cbded6ec05aacc4820dd549e6fe8c0eedff5",
+    "m5e/evidence/cycle-4-sandbox-deleted.json": "d90cc6ff74360b8770b6d3a7f1ed39a6e7c4bf04cd50382d152131b2b89223de",
+    "m5e/evidence/cycle-4-sandbox.json": "67ec91739e7b0bce9b6a909af21c87d3bc976f64d03921b1d90bb0a8dfc03486",
+    "m5e/evidence/cycle-4-stopped.json": "ed1a56e8c034aef81c6c3b02a279c10b0f9d6367693c3ac42e2cc1fdb6b50cae",
+    "m5e/evidence/cycle-4-workspace-deleted.json": "fa8eeea3164a40914f0661fd09f1881efb7c287a8b413a5c96a57579a990b3ea",
+    "m5e/evidence/cycle-4-workspace.json": "e3bdd2ad728dc3dc7e895dded0df9c8f890df8ee7fecf3ec7d7907242a5ce147",
+    "m5e/evidence/cycles-before-actors.json": "791870759a840aba5c5931232626760a73bfa2f255bdce169f98ad158e33eeb5",
+    "m5e/evidence/cycles-before-sample.json": "a11425b7b96951fc68f4dae25a3c2c859251d4529dfb407f327536076dccaa74",
+    "m5e/evidence/environment.json": "00d692874e813e1b85fa00216fc412611a2a4364986b89341edb25f5a69e31f4"
+  },
+  "m5_complete": false,
+  "original_joins": {
+    "port": [
+      "198.18.64.1",
+      28080
+    ],
+    "rounds": 4,
+    "distinct_projects": [
+      50010,
+      50011,
+      50012,
+      50013
+    ],
+    "retired_projects": 4,
+    "active_projects": 0,
+    "samples": [
+      {
+        "stage": "cycles-before",
+        "sandboxes": 0,
+        "workspaces": 0,
+        "allocations": 0,
+        "leases": 0,
+        "projects_active": 0,
+        "projects_retired": 0,
+        "operations": 0,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 25168
+      },
+      {
+        "stage": "cycle-1-live",
+        "sandboxes": 1,
+        "workspaces": 1,
+        "allocations": 1,
+        "leases": 0,
+        "projects_active": 1,
+        "projects_retired": 0,
+        "operations": 2,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 27312
+      },
+      {
+        "stage": "cycle-1-closed",
+        "sandboxes": 0,
+        "workspaces": 0,
+        "allocations": 0,
+        "leases": 0,
+        "projects_active": 0,
+        "projects_retired": 1,
+        "operations": 5,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 27304
+      },
+      {
+        "stage": "cycle-2-live",
+        "sandboxes": 1,
+        "workspaces": 1,
+        "allocations": 1,
+        "leases": 0,
+        "projects_active": 1,
+        "projects_retired": 1,
+        "operations": 7,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 28552
+      },
+      {
+        "stage": "cycle-2-closed",
+        "sandboxes": 0,
+        "workspaces": 0,
+        "allocations": 0,
+        "leases": 0,
+        "projects_active": 0,
+        "projects_retired": 2,
+        "operations": 10,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 27424
+      },
+      {
+        "stage": "cycle-3-live",
+        "sandboxes": 1,
+        "workspaces": 1,
+        "allocations": 1,
+        "leases": 0,
+        "projects_active": 1,
+        "projects_retired": 2,
+        "operations": 12,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 29888
+      },
+      {
+        "stage": "cycle-3-closed",
+        "sandboxes": 0,
+        "workspaces": 0,
+        "allocations": 0,
+        "leases": 0,
+        "projects_active": 0,
+        "projects_retired": 3,
+        "operations": 15,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 29408
+      },
+      {
+        "stage": "cycle-4-live",
+        "sandboxes": 1,
+        "workspaces": 1,
+        "allocations": 1,
+        "leases": 0,
+        "projects_active": 1,
+        "projects_retired": 3,
+        "operations": 17,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 29476
+      },
+      {
+        "stage": "cycle-4-closed",
+        "sandboxes": 0,
+        "workspaces": 0,
+        "allocations": 0,
+        "leases": 0,
+        "projects_active": 0,
+        "projects_retired": 4,
+        "operations": 20,
+        "process_pid": 2977,
+        "fds": 26,
+        "rss_kib": 28572
+      }
+    ],
+    "attempts": 0
+  },
+  "host": {
+    "result_directory": "public-port-workspace-cycles/r2",
+    "result_manifest_sha256": "b6608406a392f8fe0ca951bd8c7278f60673f6083deb0ede62e3af11ecce2854",
+    "result_file_count": 82,
+    "independent_audit_sha256": "9fea75c104053c3e62316378e61b0a5d53cb235da50e47938f2901466f777165",
+    "configuration_manifest_sha256": "75f8aeedb5ca1d4736dccb475a817ca3803f830b87b4b0c4b7f9d8d971b3b7c9",
+    "inputs_directory": "public-port-workspace-cycles-inputs/r2",
+    "inputs_manifest_sha256": "e3ea108810f04b44b49da4fc1099979ce66207bb378a606250bd2ce082a67e95",
+    "inputs_after_elf_sha256": null,
+    "native_exit": 0,
+    "driver_exit": 0,
+    "qemu_and_helpers_exit_zero": true,
+    "original_containers": 11,
+    "helper_count": 10,
+    "original_lock_released": true,
+    "active_acceptance_runners": 0,
+    "guest_vcpu": 1,
+    "guest_mib": 1024,
+    "vm_cpu_max": "100000 100000",
+    "vm_memory_max": 1610612736,
+    "vm_tasks_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_tasks_max": 32,
+    "device": "259:4",
+    "direction_bytes_per_second": 10485760,
+    "direction_iops": 256,
+    "oom": 0,
+    "vm_readings": 7,
+    "helper_readings": 20,
+    "vm_peak_bytes": 1112551424,
+    "vm_peak_tasks": 41,
+    "limits_directory": "resource-limits/public-port-workspace-cycles/r2",
+    "limits_manifest_sha256": "b82c822961c837dd59e8ce5b274d678166b7e562403dc881d9957b06b79d0c20",
+    "readings_sha256": "d2aa374a4cc2293ede4d057c7e9af4f8fe6187083ab56707201b785659bcc67a"
+  },
+  "scope": "Four new Sandboxes and four distinct managed Workspaces, created and retired serially on the same single control port. This role creates no Container Attempts.",
+  "cycle_evidence": [
+    {
+      "sandbox_id": "cycle-1-sandbox",
+      "workspace_id": "cycle-1-workspace",
+      "network_address": "198.18.64.2",
+      "original_network_namespace": {
+        "schema_version": 1,
+        "provider": "linux",
+        "kind": "network_namespace",
+        "local_id": "slim-network-namespace",
+        "owner": {
+          "operation_id": "cycle-1-create-sandbox",
+          "target": {
+            "kind": "sandbox",
+            "id": "cycle-1-sandbox"
+          },
+          "generation": 1,
+          "token": "71cb2f47e3f30597c15cf707eb9c01171b51fa17d419d4625776a8bc79f69350"
+        },
+        "evidence_sha256": "f73ca2c0f156cbc88530ab8bed66db212ff26273f7442f3079fa699585947c6a",
+        "attributes": {
+          "configuration_sha256": "aedcb5171a57f006af00dab8db8714917d899533e85559d437549a4ef064d37d",
+          "launcher_evidence_sha256": "16551b2e964cefdb96a630c6385232c86d27f2db07725f03a8ecae538c272d46",
+          "network_mode": "loopback",
+          "process_evidence": "{\"pid\":3002,\"boot_id\":\"7bde7907-0d51-4aad-a8d6-d8bbdbbc5832\",\"start_time_ticks\":18455,\"cgroup_path\":\"/mydocker-rootful-test-m5/sandbox-3fca580b199309a5cd9d333873d4679dd2a76808dc59454a186c1c3bc0f9183e/keeper\",\"executable\":\"/mrt/bin/mydocker-shim\"}",
+          "sandbox_id": "cycle-1-sandbox"
+        },
+        "adopted": false
+      },
+      "published_control_mapping": [
+        {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        }
+      ],
+      "retired_ifindex": 3,
+      "retired_mac": "02:4d:35:42:00:01",
+      "live_verified_network_receipts": {
+        "bridge_attachment": "5c0796cbdf9fda75749c79e87da34cb3aa964e2cdd855ed49467ffab68d36baa",
+        "firewall_rules": "4e718c43c1de171a8128512b3117089049a01e886be76b2915c2b4ce8bd9c51d",
+        "network_allocation": "82be5939efd3f22f621ba29e3f0cf91437a6f672f29320447f0e6a262fd44255",
+        "network_configuration": "4e1167b4d7a572db70aa69bc8a72eb5e4331c69ce0fe978e047de6b015819841",
+        "network_link": "2fb7480e0d1ede2d92744c8aa97fdf6b980ca3a2648ab6c4fbdba8d8bbbec88d"
+      },
+      "workspace_storage": {
+        "filesystem_uuid": "bb8aa2668040415bb2548eaa1df530bd",
+        "filesystem_type": "ext4",
+        "uid": 26000,
+        "gid": 26000,
+        "source_data": {
+          "inode": 23,
+          "generation": 3412503343
+        },
+        "project": 50010,
+        "live_getquota_fields": [
+          32768,
+          0,
+          4096,
+          1024,
+          0,
+          1,
+          0,
+          0,
+          63
+        ],
+        "retired_getquota_fields": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          63
+        ],
+        "cleanup_operation_id": "cycle-1-delete-workspace"
+      },
+      "live_lease_count": 0,
+      "closed_lease_count": 0,
+      "closed_retired_projects": 1
+    },
+    {
+      "sandbox_id": "cycle-2-sandbox",
+      "workspace_id": "cycle-2-workspace",
+      "network_address": "198.18.64.2",
+      "original_network_namespace": {
+        "schema_version": 1,
+        "provider": "linux",
+        "kind": "network_namespace",
+        "local_id": "slim-network-namespace",
+        "owner": {
+          "operation_id": "cycle-2-create-sandbox",
+          "target": {
+            "kind": "sandbox",
+            "id": "cycle-2-sandbox"
+          },
+          "generation": 1,
+          "token": "aee540a1dfa674cc31dda3b2887d88b0afa14bf438d9e713359969064341572a"
+        },
+        "evidence_sha256": "82e5f16bc3c79990d058f9e3050313b4bd64254973f41161ab583b6a19c49920",
+        "attributes": {
+          "configuration_sha256": "aedcb5171a57f006af00dab8db8714917d899533e85559d437549a4ef064d37d",
+          "launcher_evidence_sha256": "d1f5e3a1c4bf21135de1bcc0fb34cc43764cc26f8d0ed53336709e120e438133",
+          "network_mode": "loopback",
+          "process_evidence": "{\"pid\":3084,\"boot_id\":\"7bde7907-0d51-4aad-a8d6-d8bbdbbc5832\",\"start_time_ticks\":18855,\"cgroup_path\":\"/mydocker-rootful-test-m5/sandbox-1c007f5e156a79267751de265d1564de38ac772077c138a59ce2dc7f9695a44f/keeper\",\"executable\":\"/mrt/bin/mydocker-shim\"}",
+          "sandbox_id": "cycle-2-sandbox"
+        },
+        "adopted": false
+      },
+      "published_control_mapping": [
+        {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        }
+      ],
+      "retired_ifindex": 3,
+      "retired_mac": "02:4d:35:42:00:01",
+      "live_verified_network_receipts": {
+        "bridge_attachment": "f825acaa4d29ccc8769d0a8128d80e944e7cac29962532e13f109ac4a5b7dbe7",
+        "firewall_rules": "a9fd0ca8e9293b6e382e49c421674a2b6fe13cae88774b8e965823d51d23b50f",
+        "network_allocation": "b0fe78234aaf3cefd1d27e5f1abb3072f6f2be50782046aa357846aa5d01d4dc",
+        "network_configuration": "d9479d6a6cea55af13e7dbd630281987b52575cbdbe3725bf501fe349ad2f331",
+        "network_link": "8cc7e4dd06c675db0b566ad6954faa0bfc1c2dcf36ca0702fc39e20fbed2e52d"
+      },
+      "workspace_storage": {
+        "filesystem_uuid": "bb8aa2668040415bb2548eaa1df530bd",
+        "filesystem_type": "ext4",
+        "uid": 26000,
+        "gid": 26000,
+        "source_data": {
+          "inode": 32,
+          "generation": 1489588126
+        },
+        "project": 50011,
+        "live_getquota_fields": [
+          32768,
+          0,
+          4096,
+          1024,
+          0,
+          1,
+          0,
+          0,
+          63
+        ],
+        "retired_getquota_fields": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          63
+        ],
+        "cleanup_operation_id": "cycle-2-delete-workspace"
+      },
+      "live_lease_count": 0,
+      "closed_lease_count": 0,
+      "closed_retired_projects": 2
+    },
+    {
+      "sandbox_id": "cycle-3-sandbox",
+      "workspace_id": "cycle-3-workspace",
+      "network_address": "198.18.64.2",
+      "original_network_namespace": {
+        "schema_version": 1,
+        "provider": "linux",
+        "kind": "network_namespace",
+        "local_id": "slim-network-namespace",
+        "owner": {
+          "operation_id": "cycle-3-create-sandbox",
+          "target": {
+            "kind": "sandbox",
+            "id": "cycle-3-sandbox"
+          },
+          "generation": 1,
+          "token": "abcbcc3d7d72221907b129ef17f185bea57886f7385a098836f384f3ba360bf2"
+        },
+        "evidence_sha256": "aa6ae771b83457b3c42ac118115165fc0f17eeb7a15f279dab45329daee85c74",
+        "attributes": {
+          "configuration_sha256": "aedcb5171a57f006af00dab8db8714917d899533e85559d437549a4ef064d37d",
+          "launcher_evidence_sha256": "e1f34c109abfd3f6bc5635bd42fcd81a76b01ffede49600b02b7cb93dd2bcede",
+          "network_mode": "loopback",
+          "process_evidence": "{\"pid\":3132,\"boot_id\":\"7bde7907-0d51-4aad-a8d6-d8bbdbbc5832\",\"start_time_ticks\":19184,\"cgroup_path\":\"/mydocker-rootful-test-m5/sandbox-33c1ebad421eb32e815bf40ce9e36f408accc2db14c9f41d3e8cac774ccdad4b/keeper\",\"executable\":\"/mrt/bin/mydocker-shim\"}",
+          "sandbox_id": "cycle-3-sandbox"
+        },
+        "adopted": false
+      },
+      "published_control_mapping": [
+        {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        }
+      ],
+      "retired_ifindex": 3,
+      "retired_mac": "02:4d:35:42:00:01",
+      "live_verified_network_receipts": {
+        "bridge_attachment": "725ccd0592db0ff40aa326df86179e0292433fb745c7b9ff2ee237dc373ea238",
+        "firewall_rules": "41fc78a5bab9b6aa74fae7f83725023240ede205b22c73fd02dc420582bbffd1",
+        "network_allocation": "b376667438d8dab47c4c641b6fd6c10c731e75612112be68bc3d8885716a8bc0",
+        "network_configuration": "4393e0657f27927f3f079a8b0d4832b0331ed6b6b367bf2792e925f7e7d90837",
+        "network_link": "d18e9d4f6a526a260f6693e240b361e6b8325435c88344354e0821f5aede37c5"
+      },
+      "workspace_storage": {
+        "filesystem_uuid": "bb8aa2668040415bb2548eaa1df530bd",
+        "filesystem_type": "ext4",
+        "uid": 26000,
+        "gid": 26000,
+        "source_data": {
+          "inode": 41,
+          "generation": 1031385065
+        },
+        "project": 50012,
+        "live_getquota_fields": [
+          32768,
+          0,
+          4096,
+          1024,
+          0,
+          1,
+          0,
+          0,
+          63
+        ],
+        "retired_getquota_fields": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          63
+        ],
+        "cleanup_operation_id": "cycle-3-delete-workspace"
+      },
+      "live_lease_count": 0,
+      "closed_lease_count": 0,
+      "closed_retired_projects": 3
+    },
+    {
+      "sandbox_id": "cycle-4-sandbox",
+      "workspace_id": "cycle-4-workspace",
+      "network_address": "198.18.64.2",
+      "original_network_namespace": {
+        "schema_version": 1,
+        "provider": "linux",
+        "kind": "network_namespace",
+        "local_id": "slim-network-namespace",
+        "owner": {
+          "operation_id": "cycle-4-create-sandbox",
+          "target": {
+            "kind": "sandbox",
+            "id": "cycle-4-sandbox"
+          },
+          "generation": 1,
+          "token": "9205b93c2876dc2c3ebdd830d8f4a607ea543b4935230e558b1d324b79f870b3"
+        },
+        "evidence_sha256": "cdb8a6beef84f6138ba7d750acc44f3695caf22e708858f7478404a687838c6a",
+        "attributes": {
+          "configuration_sha256": "aedcb5171a57f006af00dab8db8714917d899533e85559d437549a4ef064d37d",
+          "launcher_evidence_sha256": "96adaf009c384626f6edfb5b955a12b4f59b14a6d988ba56c3ee939e50b9a102",
+          "network_mode": "loopback",
+          "process_evidence": "{\"pid\":3180,\"boot_id\":\"7bde7907-0d51-4aad-a8d6-d8bbdbbc5832\",\"start_time_ticks\":19534,\"cgroup_path\":\"/mydocker-rootful-test-m5/sandbox-b4a85d61d0dc92243aadacea34fa5fe889c1033d65eb00efecbd20d2ae6c2c97/keeper\",\"executable\":\"/mrt/bin/mydocker-shim\"}",
+          "sandbox_id": "cycle-4-sandbox"
+        },
+        "adopted": false
+      },
+      "published_control_mapping": [
+        {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        }
+      ],
+      "retired_ifindex": 3,
+      "retired_mac": "02:4d:35:42:00:01",
+      "live_verified_network_receipts": {
+        "bridge_attachment": "ff1adaf9632044e2bb36b1b576f2b45a8d63169470386ae0e7c9dbfe97d1a0da",
+        "firewall_rules": "c32dbce1b62756ec390a7f4dfb9ec6978613d3cd6c55194120d66ee69c408b10",
+        "network_allocation": "42d656fcaf8415930b51a14156e1a4697377daf86c430240b5fc78c6f421945c",
+        "network_configuration": "9c7f8abd58570222813a34c29e9d01ddf7915e40385c19a05325a6e8d3a7529c",
+        "network_link": "3597e79f209f5a6a9a03ae9aeaa3c8303d0861b8658b0dfca11af0e908483bcc"
+      },
+      "workspace_storage": {
+        "filesystem_uuid": "bb8aa2668040415bb2548eaa1df530bd",
+        "filesystem_type": "ext4",
+        "uid": 26000,
+        "gid": 26000,
+        "source_data": {
+          "inode": 50,
+          "generation": 2925848004
+        },
+        "project": 50013,
+        "live_getquota_fields": [
+          32768,
+          0,
+          4096,
+          1024,
+          0,
+          1,
+          0,
+          0,
+          63
+        ],
+        "retired_getquota_fields": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          63
+        ],
+        "cleanup_operation_id": "cycle-4-delete-workspace"
+      },
+      "live_lease_count": 0,
+      "closed_lease_count": 0,
+      "closed_retired_projects": 4
+    }
+  ],
+  "source_binding": {
+    "source_files": 1553,
+    "before_and_after": {
+      "source-before.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4",
+      "source-after.json": "b9febecfa66683478424c8cf54e55c731237129b8956556952c7e7ed599ff8b4"
+    },
+    "exact_prefreeze_role_sha256": "d7d27ca8bdd9dd9aa955517d6fb5fe6b82352ef038f372337b5eadace5e22542"
+  }
+}

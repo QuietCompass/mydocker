@@ -1,0 +1,374 @@
+{
+  "original_archive": "62974492049973edab60d43d5686752a0b3f9b99b9e7db5184e76525e6951c76",
+  "gate": {
+    "boot_id": "ab43cef6-c8a6-4803-8159-e6972d3d766a",
+    "candidate": "af69799afc227ba209a6a0eef3bb838ffcf06538",
+    "gate": "public-executor-workspace-io-v1",
+    "last_stage": "container-create",
+    "passed": false,
+    "schema": 1,
+    "vm_uuid": "8db16bc6-203f-47d1-8182-9d19ab19cf08"
+  },
+  "native_exit": 1,
+  "original_guest_members": [
+    "m5e/evidence/actor.log",
+    "m5e/evidence/environment.json",
+    "m5e/evidence/failure-stages.json",
+    "m5e/evidence/io-disks.json",
+    "m5e/evidence/result.json",
+    "m5e/evidence/sandbox.json"
+  ],
+  "test": "^TestNativePublicExecutorWorkspaceIO$",
+  "stderr": [
+    "{\"schema_version\":1,\"time\":\"2026-12-02T22:31:40.243629575Z\",\"level\":\"error\",\"message\":\"daemon API request failed internally\",\"request_id\":\"req-42dc2524d4a95d0ee0b5237c68ebea5d\",\"operation_id\":\"op-smoke-create\",\"reason\":\"internal\",\"error\":\"actor finalize failed: \\\"storage actor PID1 finalize read-reply: EOF\\\"\"}"
+  ],
+  "stdout": [
+    "public_executor_workspace_io_native_linux_amd64_test.go:36: public Create mydocker API internal: internal server error",
+    "public_executor_workspace_io_native_linux_amd64_test.go:86: retire operator pin root /m5e/actor-workspace-pins device or resource busy",
+    "public_executor_workspace_io_native_linux_amd64_test.go:69: guest mounts still present after both owners closed",
+    "--- FAIL: TestNativePublicExecutorWorkspaceIO (12.17s)"
+  ],
+  "last_actor_records": [
+    {
+      "index": 26,
+      "phase": "finalize-before",
+      "checksum": "93e4d5ee670a502b975f17ceb7c7cadc4176c46ca437ca884aa66bbc03b3a415"
+    },
+    {
+      "index": 27,
+      "phase": "rootfs-metadata-before",
+      "checksum": "743c8c5f74f3ee08d0bfa9b6f171a7cdbb953c8847d251e8a86fe088ccf9450d"
+    },
+    {
+      "index": 28,
+      "phase": "rootfs-metadata-ready",
+      "checksum": "c40b94a070c1cdd1b17f7e77c96d1a5286a4d4d2bb204fcba8bca5f4ebba2e24"
+    },
+    {
+      "index": 29,
+      "phase": "pid1-exchange-unknown",
+      "checksum": "fe3658d79d68b2beea5d45a39de1506e39455752c2b1ba0dda963ce29d989805",
+      "pipe_action": "finalize",
+      "pipe_sequence": 1,
+      "pipe_step": "read-reply",
+      "pipe_error": "EOF",
+      "private_diagnostic_read": true,
+      "private_diagnostic_eof": true,
+      "private_diagnostic_prefix": "c3RvcmFnZSBhY3RvciBQSUQxIGZpbmFsaXplIHByZXBhcmUtZG5zOiBFeGVjdXRvciBETlMgcmVxdWlyZXMgYWN0dWFsIFBJRDEgb3JpZ2luYWwgdmlldwo="
+    },
+    {
+      "index": 30,
+      "phase": "finalize-unknown",
+      "checksum": "4529e2d8c25160d4005c6214cae5164968f78b0774fd4b231d081f907a94f67a",
+      "finalize_step": "exchange-finalize",
+      "finalize_error": "storage actor PID1 finalize read-reply: EOF"
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-smoke-import",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-sandbox",
+      "stage": "complete",
+      "result": "succeeded",
+      "state": "succeeded",
+      "reason": "none"
+    },
+    {
+      "id": "op-smoke-create",
+      "stage": "bundle_prepare",
+      "result": "pending",
+      "state": "running",
+      "reason": "none"
+    }
+  ],
+  "original_pid1_diagnostic": "storage actor PID1 finalize prepare-dns: Executor DNS requires actual PID1 original view\n",
+  "known_limits": [
+    "Workspace mount receipt and data marker not obtained",
+    "seven-source I/O admission and cgroup controls not reached",
+    "Start, public Wait and Delete not reached"
+  ],
+  "backing_disks": {
+    "plain": {
+      "serial": "m5wsa-8db16bc6203f",
+      "disk_device": "253:16",
+      "partition_uuid": "7D45A658-7109-4D0B-91B9-DC80A70CE97D",
+      "disk_sequence": 10,
+      "fs_uuid": "cb850d0189b24f38a5f6456015e3c074",
+      "mountinfo": "52 29 253:17 / /m5e rw,nosuid,nodev,relatime - ext4 /dev/vdb1 rw,dax=never",
+      "unique_mount_id": 4294968293
+    },
+    "quota": {
+      "serial": "m5wsb-8db16bc6203f",
+      "disk_device": "253:32",
+      "partition_uuid": "53353BB0-FE5D-4BAC-8903-7A5C41CF59A9",
+      "disk_sequence": 11,
+      "fs_uuid": "39efb00e29634d31bc95e0e94dc1974f",
+      "mountinfo": "94 29 253:33 / /m5q rw,nosuid,nodev,relatime - ext4 /dev/vdc1 rw,prjquota,dax=never",
+      "unique_mount_id": 4294968301
+    }
+  },
+  "guest_member_sha256": {
+    "m5e/evidence/environment.json": "4512212b37cdcf85593f86f3dd800c7658444d23b3e6fb5cad94e1a63ad67a4c",
+    "m5e/evidence/failure-stages.json": "488c0a8f7c59ffbefe1eeec245bd9b6e0eefda8b5e2d56081186186e5e8430f9",
+    "m5e/evidence/io-disks.json": "e6ecdff1d474cccd92699bbf26fd0954bcd5412263454b07f4931690bc02d36e",
+    "m5e/evidence/result.json": "3e5e9ef577b0ee4bd0d72b689abc663da4d00d834dc0ac1af3463b08bf06713b",
+    "m5e/evidence/sandbox.json": "c6d07f99a80b5e1f1194e71176030efd66985426641e407c04f84ed475149ca6",
+    "opt/m5-public-executor/evidence/048-public-executor-workspace-io.stderr": "b225a146ff89a1c24ab77bd9b7ce59ca145473d919651e5ce4a04a6c50406ebf",
+    "opt/m5-public-executor/evidence/048-public-executor-workspace-io.stdout": "cc132f08b99543f8c818e1badf857688e6b1a12570ab837122de5a218148ba03",
+    "opt/m5-public-executor/evidence/partition-readback.json": "3572b9a3f39146f95a463b4af477629441af98881b03815c59eb83be5b60de92",
+    "opt/m5-public-executor/evidence/plain-mount.json": "b7a7a84a64f1b23b7834b969c9fa2ffda375b8bdda304efa51d14c09ce931704",
+    "opt/m5-public-executor/evidence/quota-mount.json": "f6b331049492bf55b4d107651afd2d6c7279eed61ca54c3fc61d83e34d5f8add",
+    "opt/m5-public-executor/evidence/native.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "opt/m5-public-executor/evidence/native-invocation.json": "9bb56c9080a222b72b6db5e74c1b3b2fb10f6c3c082d389078e88bf43f92676d"
+  },
+  "native_elapsed": "12.17s",
+  "result_directory": "public-workspace-io/r2",
+  "result_files": 12,
+  "result_manifest_sha256": "bbe0db7b8493bef7221fa64f26362af0664f89a61c331005d6af2eb1de9b9677",
+  "audit_sha256": "4f9bfcb2a4b51b4610d6268f2a26b37f7884e21a15d3d90146db377623d34a22",
+  "driver_exit": 1,
+  "m5_complete": false,
+  "inputs_directory": "public-workspace-io-inputs/r2",
+  "inputs_files": 34,
+  "inputs_manifest_sha256": "2813d750f958e8925c307987a463dcc52dff6e65f60fbba125a7eccd01e41987",
+  "host": {
+    "qemu_and_helpers_exit_zero": true,
+    "helpers": 15,
+    "original_lock_reacquired_and_released": true,
+    "active_acceptance_runners": 0,
+    "qemu_readings": 7,
+    "helper_readings": 30,
+    "guest_vcpus": 1,
+    "guest_mib": 1024,
+    "qemu_cpu_max": "100000 100000",
+    "qemu_memory_max": 1610612736,
+    "qemu_pids_max": 128,
+    "swap_max": 0,
+    "helper_cpu_max": "50000 100000",
+    "helper_memory_max": 268435456,
+    "helper_pids_max": 32,
+    "storage_device": "259:4",
+    "bytes_per_second_per_direction": 10485760,
+    "iops_per_direction": 256,
+    "memory_peak": 1101307904,
+    "tasks_peak": 39,
+    "oom": 0,
+    "resource_directory": "resource-limits/public-workspace-io/r2",
+    "resource_manifest_sha256": "cc721d41fa50d5ffa9c24b3df9c126b3f3427b800d1b6c9efd173af26ff446da",
+    "resource_file_sha256": "54179b14d23a511f0a20cdb8a839ffd51df3c4a7248a9fe24000b3c64ab2b406"
+  },
+  "closed_disk": {
+    "directory": "public-workspace-io-r2-finalize",
+    "files": {
+      "workspace-io-r2-finalize.py": "0921ff437fcaebca6164fa954783dba58e98bbd8df398082cb35ed77ef0cc0ef",
+      "workspace-pin-originals.json": "9e434a6e82515bc2f4c1dcede6912cecc85d28c171e3763cad34246db4cb0635"
+    },
+    "manifest_sha256": "5a0b2a8cc96a44c070f6bab01a6eeca312f243dd25b06e001af940ae39e92b03",
+    "state_sha256": "13083a15178618b1c4759d43bb7df96f4bd7c5cdc65f1de705267322fe3786c0",
+    "create": {
+      "schema_version": 1,
+      "id": "op-smoke-create",
+      "type": "create",
+      "target": {
+        "kind": "container",
+        "id": "smoke-container"
+      },
+      "fingerprint": {
+        "version": 1,
+        "sha256": "717753f2d10717f85407d8b52573ad4afdd791a9bd6c1ac719506a6bec0d6c7e"
+      },
+      "state": "running",
+      "stage": "bundle_prepare",
+      "result": "pending",
+      "reason": "none"
+    },
+    "lease": {
+      "revision": 3,
+      "state": "reserved",
+      "mode": "rw",
+      "target": "/workspace",
+      "effects_started": true,
+      "workspace_id": "smoke-workspace",
+      "source_quota_sha256": "6fc053d580fb1823e5ae96182803ce7aaddcab1071626c89c8cb106262b60414",
+      "pin_intent": {
+        "schema_version": 1,
+        "binding_sha256": "ab33af5062155fd617fedb94f76ff97e9ba5d0cfbf2031b7cd3c915379f5972f",
+        "owner": {
+          "operation_id": "op-smoke-create",
+          "target": {
+            "kind": "container",
+            "id": "smoke-container"
+          },
+          "generation": 1,
+          "token": {
+            "value_sha256": "97cb6b4336afc68cc0d52f11a5766a15347f18c9c506188b566e38511f4a7cf2"
+          }
+        },
+        "attempt_id": "smoke-attempt",
+        "boot_id": "ab43cef6-c8a6-4803-8159-e6972d3d766a",
+        "host_mount_namespace": {
+          "device": 4,
+          "inode": 4026531841
+        },
+        "target_mount_namespace": {
+          "device": 4,
+          "inode": 4026532353
+        },
+        "init_receipt_sha256": "a1c338fd604b00cd5a666aaa39862652d9eb83bcd395da75ecbb7f1361f4afbb",
+        "mount_namespace_receipt_sha256": "b7d93a124da0ab1c9ed3242f08ac50b3cf19b6b17bd31197ffa64fa37bac0712",
+        "pin_root": {
+          "device": 64785,
+          "inode": 32516,
+          "mount_id": 134
+        },
+        "pin_key": "workspace-pin-ab33af5062155fd617fedb94f76ff97e9ba5d0cfbf2031b7cd3c915379f5972f"
+      },
+      "pin_receipt": {
+        "schema_version": 1,
+        "provider": "linux",
+        "kind": "workspace_namespace_pin",
+        "local_id": "workspace-pin-ab33af5062155fd617fedb94f76ff97e9ba5d0cfbf2031b7cd3c915379f5972f",
+        "owner": {
+          "operation_id": "op-smoke-create",
+          "target": {
+            "kind": "container",
+            "id": "smoke-container"
+          },
+          "generation": 1,
+          "token": {
+            "value_sha256": "97cb6b4336afc68cc0d52f11a5766a15347f18c9c506188b566e38511f4a7cf2"
+          }
+        },
+        "evidence_sha256": "06dff36a111f063cc69cd746e00af4ccd785184326d46c172c4a71044b292cb9",
+        "attributes": {
+          "attempt_id": "smoke-attempt",
+          "mode": "rw",
+          "pin_intent_sha256": "8d3f6628a28eb13deb384f2a4ac714eff27e072159383f5069d93f243d8d08af",
+          "target": "/workspace",
+          "workspace_binding_sha256": "ab33af5062155fd617fedb94f76ff97e9ba5d0cfbf2031b7cd3c915379f5972f",
+          "workspace_generation": "1",
+          "workspace_id": "smoke-workspace"
+        },
+        "adopted": false
+      },
+      "mount_receipt": null
+    },
+    "quota_pin": {
+      "receipt_sha256": "a5554cc067c765fe549ced376206fd1f7a1fc1e2c22ff02ca19cf90582248829",
+      "adopted": false,
+      "root": {
+        "device": 64785,
+        "inode": 99,
+        "generation": 2048545787,
+        "mount_id": 360,
+        "unique_mount_id": 4294968344,
+        "mode": 16832,
+        "uid": 0,
+        "gid": 0,
+        "magic": 61267
+      },
+      "tree": {
+        "device": 4,
+        "inode": 4026532353,
+        "generation": 0,
+        "mount_id": 361,
+        "unique_mount_id": 4294968345,
+        "mode": 33060,
+        "uid": 0,
+        "gid": 0,
+        "magic": 1853056627
+      }
+    },
+    "config": {
+      "schema_version": 8,
+      "workspace_binding_sha256": "ab33af5062155fd617fedb94f76ff97e9ba5d0cfbf2031b7cd3c915379f5972f",
+      "io_policy_sha256": "4e4c22a32343d79339e0f768878e3b2a495712e52f7e0556913f0d7c5acdb6bc",
+      "rootfs_view_sha256": "238a72b2fc844efbecec76b108a05bb199d40f18514ba29cf64537e9000e6cbc"
+    },
+    "actor_originals": [
+      {
+        "index": 17,
+        "phase": "pin-owner",
+        "sha256": "2e54f01000727e6aab1f06f6448804813ddddd5321ab641e9ec9d44e0f7b8daf",
+        "checksum": "b371d78991b869a652a78b4c2792fa835a2abcce6b269eb1e648c0d003cfb724"
+      },
+      {
+        "index": 18,
+        "phase": "pin-receipt",
+        "sha256": "9a910209ccb560d3400083306d847c74e9631e5d772592f4a34b936d81854291",
+        "checksum": "609e3869d3c6abab97f49a16a771dcdf1c15506f4013e645044af589eccdc34b"
+      },
+      {
+        "index": 23,
+        "phase": "overlay-complete",
+        "sha256": "aa21de89e13faa20424eec0b747ddea542faea0b1db89bd4d958420727c205e2",
+        "checksum": "d015223c4b82728d42d6a0f70eab756f9840c6725b1a5bcb3973f092575ba000"
+      },
+      {
+        "index": 24,
+        "phase": "bundle-before",
+        "sha256": "0bd242b7088f8f99aa7beb7e144f122db7688e8b1e3d5f3a158c4f421f75b977",
+        "checksum": "71117d014427bb89ada87956a8c4948b69f61e67714d1ce625b4f808af9944cc"
+      },
+      {
+        "index": 25,
+        "phase": "bundle-complete",
+        "sha256": "6dc4a1a21364e8bde49716ba2dc78630d7f6a990312cf2bb06ca427d380287e6",
+        "checksum": "66c8d11d47d8e6cae1c355eebe52afdf2e404ed9cb823462f3369730d15e95dd"
+      },
+      {
+        "index": 26,
+        "phase": "finalize-before",
+        "sha256": "41a92a6d8b694b98116ec3876ced447b62fcfa5fa5214090e15f9f8e674256df",
+        "checksum": "93e4d5ee670a502b975f17ceb7c7cadc4176c46ca437ca884aa66bbc03b3a415"
+      },
+      {
+        "index": 27,
+        "phase": "rootfs-metadata-before",
+        "sha256": "b33292f2d7e5b114a9a909fdee3019b8a413ff215002af855b19f29e2e14b332",
+        "checksum": "743c8c5f74f3ee08d0bfa9b6f171a7cdbb953c8847d251e8a86fe088ccf9450d"
+      },
+      {
+        "index": 28,
+        "phase": "rootfs-metadata-ready",
+        "sha256": "9f3356c264da6c41319b74f9e3c804769cadff470f412bc569955a5c0b14c2b2",
+        "checksum": "c40b94a070c1cdd1b17f7e77c96d1a5286a4d4d2bb204fcba8bca5f4ebba2e24"
+      },
+      {
+        "index": 29,
+        "phase": "pid1-exchange-unknown",
+        "sha256": "373c6d3a6d898bc91045dc43e815910d1037b99e495a298048aa982c976e2823",
+        "checksum": "fe3658d79d68b2beea5d45a39de1506e39455752c2b1ba0dda963ce29d989805"
+      },
+      {
+        "index": 30,
+        "phase": "finalize-unknown",
+        "sha256": "3c32e1af3b1e7d58e4c29091ff0037f938a246b5da302cf84c89544f3083ccbc",
+        "checksum": "4529e2d8c25160d4005c6214cae5164968f78b0774fd4b231d081f907a94f67a"
+      },
+      {
+        "index": 31,
+        "phase": "actor-unknown",
+        "sha256": "6277df808bbf6bcba07d257899aac76659a387ba56ee263c282cc76fe161cd4c",
+        "checksum": "807b6da5618df49fb15c544b3c79ce1dfb455c568916cf3196c5dcf0889cbfac"
+      }
+    ],
+    "actor_last_reason": "actor service ended with original Attempt owners",
+    "disk_metadata_unchanged": true,
+    "application_files_opened": 0
+  },
+  "source_correspondence": {
+    "candidate": "af69799afc227ba209a6a0eef3bb838ffcf06538",
+    "function": "shim.PrepareExecutorDNS",
+    "actor_rootfs_request": "v4 I/O command containing a validated v3 Workspace base and explicit view",
+    "rejected_predicate": "request.ioBase().SchemaVersion != RootfsViewRequestVersion",
+    "next_candidate_fix": "62c0a20d3d5dd44e84bd89169c3c4399a3569ad4",
+    "fix_validated_in_this_guest": false
+  }
+}

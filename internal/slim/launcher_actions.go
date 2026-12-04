@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"syscall"
 	"time"
 
@@ -53,8 +54,65 @@ func (launcher *LinuxShimLauncher) ensureNamespaceAction(ctx context.Context, re
 	return ownership.EvidenceDigest(evidence)
 }
 
+// withNetworkNamespaceAction holds the same owner lock used by removal while
+// reopening the keeper through strong evidence and lending one verified nsfs
+// duplicate to a bounded callback. A persisted numeric PID is never exposed as
+// authority and every post-action verification failure remains visible.
+func (launcher *LinuxShimLauncher) withNetworkNamespaceAction(ctx context.Context, reference ResourceReference, action func(context.Context, int, string) error) (resultErr error) {
+	if action == nil {
+		return errors.New("network namespace callback must not be nil")
+	}
+	if err := launcher.validateActionReference(ctx, reference); err != nil {
+		return err
+	}
+	if reference.Kind != ownership.KindNetworkNamespace {
+		return errors.New("network namespace callback requires a network namespace reference")
+	}
+	lock := launcher.ownerOperationLock(reference.Owner.Token)
+	lock.Lock()
+	defer lock.Unlock()
+
+	process, present, err := launcher.restoreActionProcess(ctx, reference)
+	if err != nil {
+		return err
+	}
+	if !present {
+		return errors.New("network namespace owner process is not verified present")
+	}
+	defer func() { resultErr = errors.Join(resultErr, process.Close()) }()
+
+	handle, err := launcher.namespaces.Open(ctx, process, isolation.NamespaceNetwork)
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, handle.Close()) }()
+	if _, err = launcher.verifyActionNamespace(ctx, process, handle, isolation.NamespaceNetwork, reference.LauncherEvidenceSHA256); err != nil {
+		return err
+	}
+
+	fd, evidence, err := handle.Duplicate(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, launcher.namespaces.CloseFD(fd)) }()
+	digest, err := ownership.EvidenceDigest(evidence)
+	if err != nil {
+		return err
+	}
+	if digest != reference.LauncherEvidenceSHA256 {
+		return errors.New("duplicated network namespace evidence differs from retained receipt")
+	}
+
+	actionErr := action(ctx, fd, digest)
+	_, namespaceErr := launcher.verifyActionNamespace(ctx, process, handle, isolation.NamespaceNetwork, reference.LauncherEvidenceSHA256)
+	processErr := process.Verify(ctx)
+	cgroupErr := launcher.verifyActionCgroup(ctx, reference, process)
+	return errors.Join(actionErr, namespaceErr, processErr, cgroupErr)
+}
+
 // prepareRootfsAction sends exactly one semantic PID1 rootfs command after
-// re-verifying the init wrapper plus checkpointed PID and mount namespaces.
+// re-verifying the init wrapper plus checkpointed PID/mount namespaces and
+// the exact image/view binding selected before launch.
 func (launcher *LinuxShimLauncher) prepareRootfsAction(ctx context.Context, request RootfsLaunch) (_ string, resultErr error) {
 	command, err := launcher.validateRootfsLaunch(ctx, request)
 	if err != nil {
@@ -83,6 +141,13 @@ func (launcher *LinuxShimLauncher) prepareRootfsAction(ctx context.Context, requ
 	}
 	config, err := launcher.loadActionRuntimeConfig(request.Process)
 	if err != nil {
+		return "", err
+	}
+	command, err = shim.BindRootfsIO(command, config.IOPolicySHA256)
+	if err != nil {
+		return "", err
+	}
+	if err := validateRuntimeRootfsView(request, command, config); err != nil {
 		return "", err
 	}
 	if err := process.Verify(ctx); err != nil {
@@ -170,6 +235,42 @@ func (launcher *LinuxShimLauncher) removeLauncherAction(ctx context.Context, ref
 	lock := launcher.ownerOperationLock(reference.Owner.Token)
 	lock.Lock()
 	defer lock.Unlock()
+	present, err := launcher.processes.Present(ctx, reference.ProcessEvidence)
+	if err != nil {
+		return provider.CleanupObservation{}, err
+	}
+	// ProcessEvidence is the persisted strong identity that authorizes the
+	// absence check. Once that exact process is gone, its namespaces and any
+	// mounts held only by them are gone too. Transient launcher files may have
+	// disappeared after a host reboot; requiring them before accepting this
+	// kernel absence fact would permanently block dependency cleanup.
+	if !present {
+		store, storeErr := newLaunchStore(reference.Paths, reference.Owner)
+		if errors.Is(storeErr, os.ErrNotExist) {
+			return launcherCleanupObservation(provider.CleanupAlreadyAbsent)
+		}
+		if storeErr != nil {
+			return provider.CleanupObservation{}, storeErr
+		}
+		journal, found, readErr := store.Read()
+		if readErr != nil {
+			return provider.CleanupObservation{}, readErr
+		}
+		if !found {
+			return launcherCleanupObservation(provider.CleanupAlreadyAbsent)
+		}
+		bound, bindErr := launchJournalBindsActionProcess(journal, reference)
+		if bindErr != nil {
+			return provider.CleanupObservation{}, bindErr
+		}
+		if !bound {
+			return launcherCleanupObservation(provider.CleanupAlreadyAbsent)
+		}
+		if cleanupErr := cleanupStaleControlSocket(store); cleanupErr != nil {
+			return provider.CleanupObservation{}, cleanupErr
+		}
+		return launcherCleanupObservation(provider.CleanupAlreadyAbsent)
+	}
 	store, err := newLaunchStore(reference.Paths, reference.Owner)
 	if err != nil {
 		return provider.CleanupObservation{}, err
@@ -317,7 +418,7 @@ func (launcher *LinuxShimLauncher) validateNamespaceLaunch(ctx context.Context, 
 }
 
 // validateRootfsLaunch rejects cross-owner or cross-wrapper namespace inputs
-// before the deferred PID1 command can make a mount or pivot side effect.
+// and binds an optional fixed view to its real bundle before mount or pivot.
 func (launcher *LinuxShimLauncher) validateRootfsLaunch(ctx context.Context, request RootfsLaunch) (shim.RootfsRequest, error) {
 	if ctx == nil {
 		return shim.RootfsRequest{}, errors.New("rootfs launch context must not be nil")
@@ -357,14 +458,37 @@ func (launcher *LinuxShimLauncher) validateRootfsLaunch(ctx context.Context, req
 	if request.Process.Paths != request.Paths || request.PID.Paths != request.Paths || request.Mount.Paths != request.Paths {
 		return shim.RootfsRequest{}, errors.New("rootfs launch artifact paths differ from its process owner")
 	}
-	expectedConfig, err := dnsConfigurationDigest(request.DNS)
+	plan, err := resolveLaunchRootfsView(request)
+	if err != nil {
+		return shim.RootfsRequest{}, err
+	}
+	expectedConfig, err := shim.RootfsConfigurationDigestWithWorkspace(request.DNS, plan, request.Workspace)
 	if err != nil {
 		return shim.RootfsRequest{}, err
 	}
 	if request.ConfigurationSHA256 != expectedConfig {
-		return shim.RootfsRequest{}, errors.New("rootfs DNS configuration digest differs from retained request")
+		return shim.RootfsRequest{}, errors.New("rootfs DNS/view configuration digest differs from retained request")
 	}
-	return shim.RootfsRequest{SourceID: string(request.SourceID), Source: request.Source, DNS: append([]string(nil), request.DNS...), ConfigurationSHA256: expectedConfig}, nil
+	command := shim.RootfsRequest{SourceID: string(request.SourceID), Source: request.Source, DNS: append([]string(nil), request.DNS...), ConfigurationSHA256: expectedConfig}
+	if plan != nil {
+		command.SchemaVersion = shim.RootfsViewRequestVersion
+		command.RootfsView = plan
+		command.RootfsViewSHA256, err = plan.EvidenceDigest()
+		if err != nil {
+			return shim.RootfsRequest{}, err
+		}
+		command.BundleEvidenceSHA256 = request.Bundle.EvidenceSHA256
+	}
+	if request.Workspace != nil {
+		command.SchemaVersion = shim.WorkspaceRootfsRequestVersion
+		command.Workspace = request.Workspace.Clone()
+		command.WorkspaceBindingSHA256, err = request.Workspace.EvidenceDigest()
+		if err != nil {
+			return shim.RootfsRequest{}, err
+		}
+		command.BundleEvidenceSHA256 = request.Bundle.EvidenceSHA256
+	}
+	return command, nil
 }
 
 // validateActionReference verifies the reconstructed receipt-derived reference
@@ -517,6 +641,9 @@ func (launcher *LinuxShimLauncher) inspectActionWrapper(ctx context.Context, ref
 	if err := launcher.verifyActionCgroup(inspectContext, reference, process); err != nil {
 		return shim.Observation{}, err
 	}
+	if err := verifyLiveWallTimeObservation(inspectContext, config, *response.Observation, process, func() (shim.RuntimeConfig, error) { return launcher.loadActionRuntimeConfig(reference) }, systemWallTimeObservationOps()); err != nil {
+		return shim.Observation{}, err
+	}
 	return response.Observation.Clone(), nil
 }
 
@@ -553,6 +680,12 @@ func (launcher *LinuxShimLauncher) loadActionRuntimeConfig(reference ResourceRef
 // validateActionWrapperObservation verifies all stable keeper or init fields
 // while allowing legal init prepared, starting, running, or terminal states.
 func validateActionWrapperObservation(reference ResourceReference, config shim.RuntimeConfig, observation shim.Observation) error {
+	if observation.IOPolicySHA256 != config.IOPolicySHA256 {
+		return errors.New("wrapper I/O policy differs from immutable config")
+	}
+	if err := shim.ValidateRuntimeWallTimeObservation(config, observation); err != nil {
+		return err
+	}
 	if err := observation.Validate(); err != nil {
 		return err
 	}

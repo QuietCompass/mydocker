@@ -86,7 +86,7 @@ func (c *Coordinator) FailSandboxCreateAfterRollback(ctx context.Context, reques
 	return finishSandboxResult(result, err)
 }
 
-// FailContainerCreateAfterRollback retains an immutable stopped history record and fails the operation only after Attempt absence proof.
+// FailContainerCreateAfterRollback retains immutable stopped history only after Attempt absence and durable release of any independent Workspace lease.
 func (c *Coordinator) FailContainerCreateAfterRollback(ctx context.Context, request ContainerCreateFailureRequest) (ContainerResult, error) {
 	if err := request.Failure.Validate(); err != nil {
 		return ContainerResult{}, err
@@ -119,11 +119,17 @@ func (c *Coordinator) FailContainerCreateAfterRollback(ctx context.Context, requ
 		if getErr != nil {
 			return getErr
 		}
+		if err := state.RequireWorkspaceReleased(tx, record.ContainerAttempt); err != nil {
+			return err
+		}
 		if record.ContainerAttempt.Attempt.Phase != domain.AttemptCreating {
 			return domain.NewError(domain.CodeFailedPrecondition, "attempt.phase", "failed create rollback requires Creating metadata")
 		}
 		if len(record.HostResources) != 0 {
 			return domain.NewError(domain.CodeFailedPrecondition, "attempt.host_resources", "failed create cannot own adopted host resources")
+		}
+		if record.CreateBinding == nil {
+			return domain.NewError(domain.CodeFailedPrecondition, "attempt.create_binding", "failed create rollback requires the original create binding")
 		}
 		failureCondition := domain.Condition{
 			Type: domain.ConditionFailure, Reason: string(request.Failure.Reason), Message: request.Failure.Message,
@@ -162,6 +168,15 @@ func (c *Coordinator) FailContainerCreateAfterRollback(ctx context.Context, requ
 			return encodeErr
 		}
 		operationRecord, putErr = finalizeOperationResponse(tx, operationRecord, response)
+		if putErr != nil {
+			return putErr
+		}
+		proof, proofErr := state.NewFailedCreateRollbackProof(updated, operationRecord)
+		if proofErr != nil {
+			return proofErr
+		}
+		updated.FailedCreateRollbackProof = &proof
+		updated, putErr = tx.PutContainerAttempt(updated, updated.Revision)
 		if putErr != nil {
 			return putErr
 		}

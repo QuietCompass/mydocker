@@ -994,8 +994,8 @@ func TestObserveAttemptProjectsLaunchAbortedAsStartFailure(t *testing.T) {
 }
 
 // TestTerminalReasonFailsStartClassifiesOnlyPublicationFailures verifies wait
-// evidence loss after a published child does not retroactively redefine a
-// successful workload start as a start failure.
+// evidence loss after a published child does not redefine a successful start;
+// a quiescent unknown-exec launch remains a failed start with unknown outcome.
 func TestTerminalReasonFailsStartClassifiesOnlyPublicationFailures(t *testing.T) {
 	tests := []struct {
 		reason shim.TerminalReason
@@ -1003,6 +1003,7 @@ func TestTerminalReasonFailsStartClassifiesOnlyPublicationFailures(t *testing.T)
 	}{
 		{reason: shim.TerminalStartFailed, want: true},
 		{reason: shim.TerminalLaunchAborted, want: true},
+		{reason: shim.TerminalStartUnknown, want: true},
 		{reason: shim.TerminalChildExit, want: false},
 		{reason: shim.TerminalWaitFailed, want: false},
 	}

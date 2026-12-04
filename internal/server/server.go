@@ -26,15 +26,20 @@ const (
 
 // Config controls bounded HTTP handling and the filesystem-visible UDS endpoint.
 type Config struct {
-	SocketPath        string
-	SocketMode        os.FileMode
-	MaxRequestBytes   int64
-	MaxHeaderBytes    int
-	ReadTimeout       time.Duration
+	SocketPath      string
+	SocketMode      os.FileMode
+	MaxRequestBytes int64
+	MaxHeaderBytes  int
+	ReadTimeout     time.Duration
+	// WriteTimeout bounds response delivery from its first write, independently
+	// of the cooperative handler deadline and noninterruptible host operations.
 	WriteTimeout      time.Duration
 	ReadHeaderTimeout time.Duration
 	IdleTimeout       time.Duration
 	HandlerTimeout    time.Duration
+	// ReportInternalError receives private failures before safe wire projection.
+	// It must be concurrency-safe and must not retain request-owned data.
+	ReportInternalError func(requestID, operationID string, err error)
 }
 
 // Server owns one UDS listener and exposes a transport-independent lifecycle Service.
@@ -63,8 +68,11 @@ func New(config Config, service Service) (*Server, error) {
 	}
 	server := &Server{config: config, service: service, done: make(chan struct{})}
 	server.http = &http.Server{
-		Handler:           server.requestTimeout(server),
-		ReadTimeout:       config.ReadTimeout,
+		Handler:     server.responseDeadline(server.requestTimeout(server)),
+		ReadTimeout: config.ReadTimeout,
+		// Keep a budget for protocol errors emitted before our handler. The
+		// response wrapper clears it on entry and starts a separate budget
+		// at the first application write.
 		WriteTimeout:      config.WriteTimeout,
 		ReadHeaderTimeout: config.ReadHeaderTimeout,
 		IdleTimeout:       config.IdleTimeout,
@@ -191,7 +199,8 @@ func setResponseHeaders(writer http.ResponseWriter) {
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
 }
 
-// writeError converts typed service failures to a stable envelope without exposing unknown causes.
+// writeError reports private internal failures to the optional diagnostic sink
+// before converting them to a stable envelope without exposing unknown causes.
 func (s *Server) writeError(writer http.ResponseWriter, request *http.Request, err error, operationID string) {
 	detail := v1.ErrorDetailFrom(err)
 	if errors.Is(err, context.DeadlineExceeded) {
@@ -200,6 +209,9 @@ func (s *Server) writeError(writer http.ResponseWriter, request *http.Request, e
 		detail = v1.ErrorDetail{Code: v1.CodeCanceled, Message: "request canceled", Retryable: true}
 	}
 	requestID := request.Header.Get(v1.HeaderRequestID)
+	if detail.Code == v1.CodeInternal && s.config.ReportInternalError != nil {
+		s.config.ReportInternalError(requestID, operationID, err)
+	}
 	if requestID != "" {
 		writer.Header().Set(v1.HeaderRequestID, requestID)
 	}

@@ -1,0 +1,223 @@
+{
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "runs": {
+    "fd": {
+      "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "role": "public-executor-fd-limit-v1",
+      "public_positive_result": {
+        "verified_receipt_pairs": 11,
+        "rlimit_nofile_soft": 1024,
+        "rlimit_nofile_hard": 1024,
+        "owned_descriptors_duplicated": 1021,
+        "closed": 1021,
+        "bounded_errno": "EMFILE",
+        "second_command_exit": 0
+      },
+      "guest_test_exit": 0,
+      "cgroup_readbacks": {
+        "vm": {
+          "last_readback_memory_peak_bytes": 303935488,
+          "last_readback_pids_peak": 7
+        },
+        "build_helper": {
+          "last_readback_memory_peak_bytes": 268435456,
+          "last_readback_pids_peak": 6
+        },
+        "collect_helper": {
+          "last_readback_memory_peak_bytes": 226299904,
+          "last_readback_pids_peak": 6
+        }
+      },
+      "registered_autodl_elf_attestation_sha256": "4d9ca00e0c425a6bfa24bb89a3bd2e592f1cf966a93859850237bfb4d516cf31",
+      "local_compiler_executions": 0,
+      "vm_build_collect_exited_zero": true,
+      "fixture_sha256": "918835671ba2b6e74e9b7dfc9b4af61e9caaa8c9c23a035d6bfbb0e29c03e831",
+      "new_test_sha256": "dd99cd095796d0fbd94462c77e10d11764660b8c3e94ce29bd4f8217999e1ac4",
+      "shim_sha256": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+      "executor_sha256": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+      "native_result_sha256": "65c8d548044dea163e16734ddebb3c4e99d7f03afb4b98dde1a93204fb4d46bf",
+      "frozen_argv_and_inputs_sha256": "91b3b511d8c911f238a8474cbdfbbd3168c085d11b5b3f3af50a90c516c85bf3",
+      "cgroup_limit_profile": "low-impact-v1",
+      "scope": "Public command outcome on the fixed dedicated node."
+    },
+    "pids": {
+      "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "role": "public-executor-pids-limit-v1",
+      "public_positive_result": {
+        "verified_receipt_pairs": 11,
+        "attempt_pids_max": 27,
+        "live_children": 7,
+        "bounded_errno": "EAGAIN",
+        "attempt_pids_current": [
+          12,
+          20,
+          27,
+          20,
+          13
+        ],
+        "attempt_pids_events": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "original_cgroup_retired": true,
+        "second_command_exit": 0
+      },
+      "guest_test_exit": 0,
+      "cgroup_readbacks": {
+        "vm": {
+          "last_readback_memory_peak_bytes": 297316352,
+          "last_readback_pids_peak": 6
+        },
+        "build_helper": {
+          "last_readback_memory_peak_bytes": 268435456,
+          "last_readback_pids_peak": 6
+        },
+        "collect_helper": {
+          "last_readback_memory_peak_bytes": 134144000,
+          "last_readback_pids_peak": 6
+        }
+      },
+      "registered_autodl_elf_attestation_sha256": "4d9ca00e0c425a6bfa24bb89a3bd2e592f1cf966a93859850237bfb4d516cf31",
+      "local_compiler_executions": 0,
+      "vm_build_collect_exited_zero": true,
+      "fixture_sha256": "f76f2c285396bd01d6cafcbe440a0379b1688a9c1ae3d9e590ccd21c53fc1177",
+      "new_test_sha256": "4d1336158650da72856452318a9726803fbbe37f3a4ea3163dc1bdad6048b53a",
+      "shim_sha256": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+      "executor_sha256": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+      "native_result_sha256": "2f395ed36bdebc2f103c8607ff7eeaa12090efadc831df7ab8ecf6ccbf30f599",
+      "frozen_argv_and_inputs_sha256": "2dd2226e68335792faa9422ad07c3e80beb08ed0186175c61c522cca15324422",
+      "cgroup_limit_profile": "low-impact-v1",
+      "scope": "Public command outcome on the fixed dedicated node."
+    }
+  },
+  "registration": {
+    "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+    "prior_r2_sha256": "51ee027ae0e72b6bbcf70f8da686242a9d2283ea4bfaab1025e3c001dc811e2e",
+    "registration_sha256": "aa862f9b500befa8a3fda1099c8518e4c9e8a5497d74c9a6d7818584c02bc8b2",
+    "operate_sha256": "a9abc8c7125351148cf95f385e4911abcdbb0be90327080197fa90e38c80fd0d",
+    "oom_failure_sha256": "efba4efc7875eb35d87a7f9daf55e91b30af141b6c8c9c1435a425d5da7c10af",
+    "sealed_transport_sha256": "410f11c5d497cc8944f9ffe3c86642fde3c4cdb6c4815ec12e516d9495dfd25d",
+    "remote_compile_receipt_sha256": "8cea1de603a57e793da2c5b4574aa2ef8d7dbb86eea4a325453006b69e29ea3d",
+    "roles": {
+      "fd": {
+        "vm_uuid": "ce5d8f18-62d9-45ad-a764-c06ebef1ebdb",
+        "attempt": 3,
+        "init_elf_sha256": "b65a08d14970abc19e790938f9f2088f8d8fd73e232a5eac447f15a5759b6ec2",
+        "test_elf_sha256": "dd99cd095796d0fbd94462c77e10d11764660b8c3e94ce29bd4f8217999e1ac4"
+      },
+      "pids": {
+        "vm_uuid": "de2ec504-2025-46e1-803c-470cd413a441",
+        "attempt": 3,
+        "init_elf_sha256": "6c05f9d27ff376cdfd31f28d635039de16ec29c9bdc2b0fa2a762a742ebd8623",
+        "test_elf_sha256": "4d1336158650da72856452318a9726803fbbe37f3a4ea3163dc1bdad6048b53a"
+      }
+    }
+  },
+  "previous_attempts": [
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "role": "fd-limit",
+      "attempt": 1,
+      "result": "build-error",
+      "helper_exit": 1,
+      "error": "unused path/filepath import in the fixed guest init",
+      "vm_started": false,
+      "guest_result": null,
+      "original_helper_exited_and_removed": true,
+      "old_fd_runners_at_check": 0,
+      "old_driver_released_original_lock": true,
+      "auditor_reacquired_lock": false,
+      "subsequent_lock_holder_verified": "project-quota-r1",
+      "original_stderr_sha256": "ca98336b385d67a819ed2e4c8a3709835a1b81b068b22c626be31119f9e23c92",
+      "terminal_sha256": "4b7fbfc7ff9923ee6a1819ce846f9e8108903403bc9cc479ddae9175305e6fba",
+      "execution_intent_sha256": "9bfc5aa001d270d538da0129ce862752bdf6655c525b476755e55e46239e3c0d",
+      "original_registration_sha256": "dbc345e576d6749ecbf9fff57f1c3985fac1bf9c699de2f57c3056c4d62867f6"
+    },
+    {
+      "schema_version": 1,
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "role": "fd-limit",
+      "round": 2,
+      "result": "build-error",
+      "compiled_target": "cmd/mydockerd rootful test binary",
+      "compiler_error": "compile: signal: killed",
+      "helper_status": 1,
+      "driver_status": 1,
+      "helper_oom_killed": true,
+      "vm_started": false,
+      "guest_exit": null,
+      "collect_helper_started": false,
+      "init_was_built": true,
+      "overlay_materialized": true,
+      "test_binary_present": false,
+      "observation": {
+        "same_helper_and_cgroup_before_after": true,
+        "hard_memory_limit_bytes": 268435456,
+        "swap_max_bytes": 0,
+        "cpu_quota_us": 50000,
+        "cpu_period_us": 100000,
+        "pids_max": 32,
+        "disk_read_and_write_bytes_per_second": 10485760,
+        "disk_read_and_write_iops": 256,
+        "kernel_memory_peak_bytes_before": 10219520,
+        "kernel_memory_peak_bytes_after": 268439552,
+        "kernel_memory_events_before": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "kernel_memory_events_after": {
+          "low": 0,
+          "high": 0,
+          "max": 2706,
+          "oom": 1,
+          "oom_kill": 1,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "kernel_memory_events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 2706,
+          "oom": 1,
+          "oom_kill": 1,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "original_wait_observed": true,
+      "original_exited_and_removed": true,
+      "original_container_absent_on_independent_check": true,
+      "original_lock_released": true,
+      "original_lock_observation": "subsequent-dedicated-stream-r2-owner-verified",
+      "checked_at": "2026-12-05T20:56:53.238781+00:00",
+      "originals_sha256": {
+        "host_before": "269347e12d438b2493084561b1b2199f20991764285ea2a4f4223fd9c3ed3254",
+        "host_after": "e2cb67f7c11fabb47f809454fe377a88c7d8f6eb31fbb2b91737d65f2aa87b21",
+        "limits_ready": "75afeacf5868d65f6b3a16e8e9faa940dac071c04d56ada08070bae5ed076361",
+        "verified_mounts": "0082c3467929ff29a5d571061d8b780e2f1b6d910e4513ddf484c621e20e0b70",
+        "helper_terminal": "32cb42f9f000ecf81fbf05d635e8d6f4a476dd31258f039d8d0e67b634b404ce",
+        "helper_done": "7d4afed20a912db310862a5294bcf8fb6269c76a292908ddc1fbd496456eff56",
+        "helper_wait": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "removed_original": "61a134b6bcc0557eab4bf0e3e52a9b9f0c8157b53158c239652b13ad63f57e0e",
+        "removal_status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "helper_stderr": "bbf0c30846678130d7b0c04f8b392f1a39d055fee159538f445a075ac09fd3ad",
+        "bounded_execution_intent": "a5fd0948930e77ef2b7cc2ee44f3b3d8ea34936673fc1789fdd4e87acbebbc73",
+        "generated_guest_init": "b65a08d14970abc19e790938f9f2088f8d8fd73e232a5eac447f15a5759b6ec2",
+        "generated_go_overlay": "ff0a64204e539f53154ffa09650e28c9f7c1d1f679ecca20d3bc00ca71292491",
+        "outer_exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    }
+  ],
+  "previous_attempts_sha256": [
+    "7322e4a16789cd105d7707f07fd6707d1e1a8416600207073cfd6b7af2e4dd47",
+    "efba4efc7875eb35d87a7f9daf55e91b30af141b6c8c9c1435a425d5da7c10af"
+  ]
+}

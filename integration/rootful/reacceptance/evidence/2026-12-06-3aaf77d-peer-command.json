@@ -1,0 +1,447 @@
+{
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "initial_environment_failure": {
+    "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+    "role": "peer-command",
+    "attempt": 1,
+    "uuid": "3f7759c1-33e5-4fe5-ad8c-676a4a506744",
+    "guest_boot_id": "8323e38d-dbde-49e7-bcbd-ba86eaa59559",
+    "driver_exit": 1,
+    "native_started": false,
+    "original_close_succeeded": false,
+    "host_setup_error": "OpenSSH rejected the task-local key copy with mode 0664 from an inherited directory ACL.",
+    "normal_poweroff_confirmed": true,
+    "helpers_closed": 10,
+    "disk_checks": 2,
+    "original_lock_reacquired": true,
+    "active_acceptance_runners": 0,
+    "raw_sha256": {
+      "terminal.json": "dce766aa211749e64a1b28ad5948ce408a304f466e779c11c8e83d7dcdeeccb1",
+      "started.json": "fb14ed10a2861a5a5de660c972f4f41f212488e57e1ede7615a2e8f73b333e38",
+      "closed.json": "1ec00cd968721bc0392d06a6eed4838c722e20e72fd762037bbb126d1aaa3f4f",
+      "stopped.json": "a59c6b6d44851a1be57f9081fa7f8a6c50e242aa36d0a6b7d3111392588bb254",
+      "shutdown-only-preflight.json": "0c2afc983cc713f7b76e71162708a328893bfe3f518d9c8b4b66690dcd22700f",
+      "shutdown-guest-identity.json": "abe09afc0db5241fed3e61150cabf788fa50b6721704778d624345a8316e1734",
+      "0329-cloud-init.stderr": "891180aa052b1531f3e8575ae7eaa883f4480f9c40e943f0ad5cadb185d3dadc"
+    }
+  },
+  "peer_rounds": [
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "e82a7fdd-b560-4bd4-bbaa-da5a2703a167",
+      "boot_id": "ab43aeda-ba00-4169-b2de-0242f13c03dd",
+      "gate": "public-original-command-across-peer-delete-v1",
+      "original_command": {
+        "first_cursor": 1,
+        "after_peer_delete_cursor": 2,
+        "same_pidfd_before_after": true,
+        "child_read_acknowledged_byte": 42,
+        "actual_eof_exit": 37,
+        "terminal_and_cleanup": true
+      },
+      "loaded_policy": {
+        "interface": "aa_query_file_path_len",
+        "commands": 2,
+        "labels_per_command": 2,
+        "paths_per_label": 5,
+        "successful_original_answers": 20,
+        "observations": [
+          {
+            "command": "amber",
+            "queries": {
+              "compound": {
+                "kernel_label_sha256": "5866764105a73134ece585ffee3fb57320263378a184682a64162272e754bc89",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "kernel_label_sha256": "96c677ac57cea98ac5c17a79a67b7972678755ae2dffbcbef9c40587b5380bed",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "command": "violet",
+            "queries": {
+              "compound": {
+                "kernel_label_sha256": "0a3529e3c53f3903c4cb1e690edca6d258f8c2ecffc961c015dbd5db64cd9782",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "kernel_label_sha256": "cf071bdcfeb7fbfdd22b7e419b039999b416bb19db44030c0b1efc8d6dfe08d1",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "originals_sha256": {
+          "witness-amber-inspect.json": "e8025d9a068c208842b0225c5465fc60e1cd542f3212275042ba02ccc986d38a",
+          "witness-amber-live.json": "8c8f30d0965a25eafbc97d594f224c8ccfaed74b198db866e79a4def9dfbf8b0",
+          "witness-results.json": "2ea3ca9cf2f60b9566ceae2981b8acaa205d2f88c4c3f6f0d325442864c29ce4",
+          "witness-violet-inspect.json": "0396ca424c13ce4fd5bd92a35e0ebbd2d89bd72dcbea3d7adc7a5316c121958c",
+          "witness-violet-live.json": "dc989f823f4bc2b1ac9c3e64534431f0a3a8962e86d1e244e7d8d413eb983308"
+        }
+      },
+      "native_exit": 0,
+      "driver_exit": 0,
+      "resource_limits_checked": true,
+      "runner_and_helpers_closed": true,
+      "original_lock_released": true,
+      "raw_archive_sha256": "16af684bfd23fa1fe5f1e4038339c62027a2f5aee23dd42a9206a39661e742c7",
+      "configuration_sha256": "e7c60e9b48e354b76d25ed88c5894ff03b1f0dfe451ee205f5f46c681ecd5974",
+      "host_audit_sha256": "4f4a0f022a652e98f767b64ba0209db40cca18bea40dfb0b05e3748334a1bdd5"
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "fe8e14d1-d6db-4170-80c9-62f629adfd2b",
+      "boot_id": "43e3057c-f507-4316-8de0-cb0574e424a8",
+      "gate": "public-original-command-across-peer-delete-v1",
+      "original_command": {
+        "first_cursor": 1,
+        "after_peer_delete_cursor": 2,
+        "same_pidfd_before_after": true,
+        "child_read_acknowledged_byte": 42,
+        "actual_eof_exit": 37,
+        "terminal_and_cleanup": true
+      },
+      "loaded_policy": {
+        "interface": "aa_query_file_path_len",
+        "commands": 2,
+        "labels_per_command": 2,
+        "paths_per_label": 5,
+        "successful_original_answers": 20,
+        "observations": [
+          {
+            "command": "amber",
+            "queries": {
+              "compound": {
+                "kernel_label_sha256": "1c1098587511921bc1ff5a0e7c613b6047c0913ef5e292e64ce21a42b16b65ce",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "kernel_label_sha256": "dc1742a23ff8355ab52a9776756b244ed5fae4f245a972cb62f0342d88487f62",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "command": "violet",
+            "queries": {
+              "compound": {
+                "kernel_label_sha256": "1d746b50c872c358fe9c5b7ee2773728abb6d41ede46cfca50e97b5b8f57f0e4",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "kernel_label_sha256": "4b954854645d7426b8768d49d4940ab1e9403ecdd814dbb8797e42d76e4a5ede",
+                "read_mask": 4,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "originals_sha256": {
+          "witness-amber-inspect.json": "163aca5461134f6b6efb3b990c2e466cb57c78fc575c5a5dfff17643018cf3f3",
+          "witness-amber-live.json": "4b059219349582db2bfca97da91836e6faba2fe90304029f979f3ab0f52ee1e7",
+          "witness-results.json": "2ce902c640b93ebb03795b77ccb8f4157a18a488a86b220413e43d4be305338a",
+          "witness-violet-inspect.json": "8a3762108c19b6b80e6b70cccf14662d1b97bebf84951b60e1ca473f84964641",
+          "witness-violet-live.json": "b51268f4acbf047e4b00319170293a3d98773059bf1d2a700704986dff7dfcf8"
+        }
+      },
+      "native_exit": 0,
+      "driver_exit": 0,
+      "resource_limits_checked": true,
+      "runner_and_helpers_closed": true,
+      "original_lock_released": true,
+      "raw_archive_sha256": "4494c7db8de3f7dafa9a1ddc84f11b92414c46e95df422bf0b76afdb9ebc106e",
+      "configuration_sha256": "69f896d115be95f169a1b016f87e60494a3ac488bd0fee6e0054972f965692ea",
+      "host_audit_sha256": "ad5803edd3604df9a910237743509061a091df88465be2f203f4d28fd0eb83ee"
+    }
+  ],
+  "observation": {
+    "schema_version": 1,
+    "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+    "ordinary_peer_rounds": {
+      "unobserved_first": {
+        "round": 2,
+        "guest_exit": 0,
+        "driver_exit": 0,
+        "public_result_sha256": "74c12a43c9982ca119ecb0d1aa55045737f18760fb7bfb074f8a2f59474abc12"
+      },
+      "second": {
+        "round": 3,
+        "guest_exit": 0,
+        "driver_exit": 0,
+        "public_result_sha256": "2128bd3c24ddd00af5a53802fafa33ed02706ab61005df178f7a5e80f016cf36"
+      }
+    },
+    "optional_observation": {
+      "target": "Registered Amber namespace PID 1 and only its original threads in the second guest.",
+      "requested_event": "sys_exit_openat2 returning EAGAIN",
+      "host_cgroup_limits_read_before_attachment": true,
+      "single_observer_exit": 0,
+      "status": "unavailable",
+      "reported_reason": "guest perf could not record the selected tracepoint",
+      "attributable_sample_count": null,
+      "query": "No inference about EAGAIN frequency can be drawn from an unavailable capture.",
+      "original_member_sha256": "4b39e8766d4dc62550d5fae5eba19818ea921e8c55e8d7f22259ed1710db3181",
+      "source_archive_sha256": "4494c7db8de3f7dafa9a1ddc84f11b92414c46e95df422bf0b76afdb9ebc106e",
+      "host_audit_sha256": "ad5803edd3604df9a910237743509061a091df88465be2f203f4d28fd0eb83ee",
+      "guest_observer_sha256": "f6e9001b3322028c453d8ccf66479c5bd55170c92fbe373fa1d9b8d0f2015125",
+      "entry_sha256": "09d76c69fed6a44ff43db180b6532c4595a6f7d05575de3b350801beff754932"
+    }
+  }
+}

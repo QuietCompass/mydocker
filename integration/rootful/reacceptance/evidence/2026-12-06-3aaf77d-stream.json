@@ -1,0 +1,249 @@
+{
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "public_gate": "public-executor-stream-v1",
+  "vm_uuid": "b81ed057-f4f2-42c7-9abf-1170bc416468",
+  "boot_id": "eec62650-b7a7-4cbf-9127-41e26ae8ab75",
+  "source": {
+    "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+    "boot_id": "3ee5f779-1840-4070-a3a5-9157b861a696",
+    "source_files": 1664,
+    "unchanged_pre_post": true,
+    "build_argv": [
+      "go",
+      "test",
+      "-p",
+      "1",
+      "-vet=off",
+      "-trimpath",
+      "-c",
+      "-tags=mydocker_rootful",
+      "-o",
+      "/opt/m5-public-executor/bin/mydockerd.test",
+      "./cmd/mydockerd"
+    ],
+    "test_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+    "shim_sha256": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+    "executor_sha256": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+    "archive_sha256": "160cb27b1a5f4f5c7c15d0364e110e8594bdcc6dd0f51aed03f18a85ba39e103",
+    "source_disk_sha256": "fa1390235436169f6d38951c8e6603cc096d2bd9b06ddb8d7dcc719054ba5f96"
+  },
+  "original_public_window": {
+    "stream_frames": 2,
+    "cancel_replayed": true,
+    "command_eofs_observed": true,
+    "command_released": true,
+    "wait_exit_code": 0,
+    "verified_receipt_pairs": 11
+  },
+  "confirmed_kernel_forks": [
+    {
+      "parent_tid": 115,
+      "child_tid": 119,
+      "parent_enter": 119,
+      "parent_exit": 120,
+      "flags": 855808,
+      "parent_return": 5,
+      "fork_raw_seq": 120,
+      "after_syscalls": 119,
+      "child_first_exit": 123
+    },
+    {
+      "parent_tid": 115,
+      "child_tid": 120,
+      "parent_enter": 121,
+      "parent_exit": 122,
+      "flags": 855808,
+      "parent_return": 6,
+      "fork_raw_seq": 123,
+      "after_syscalls": 121,
+      "child_first_exit": 124
+    },
+    {
+      "parent_tid": 115,
+      "child_tid": 121,
+      "parent_enter": 131,
+      "parent_exit": 132,
+      "flags": 855808,
+      "parent_return": 7,
+      "fork_raw_seq": 134,
+      "after_syscalls": 131,
+      "child_first_exit": 133
+    },
+    {
+      "parent_tid": 121,
+      "child_tid": 129,
+      "parent_enter": 1024,
+      "parent_exit": 1025,
+      "flags": 855808,
+      "parent_return": 8,
+      "fork_raw_seq": 1028,
+      "after_syscalls": 1024,
+      "child_first_exit": 1026
+    },
+    {
+      "parent_tid": 121,
+      "child_tid": 130,
+      "parent_enter": 2753,
+      "parent_exit": 2754,
+      "flags": 855808,
+      "parent_return": 9,
+      "fork_raw_seq": 2758,
+      "after_syscalls": 2753,
+      "child_first_exit": 2755
+    },
+    {
+      "parent_tid": 119,
+      "child_tid": 135,
+      "parent_enter": 4490,
+      "parent_exit": 4491,
+      "flags": 855808,
+      "parent_return": 14,
+      "fork_raw_seq": 4497,
+      "after_syscalls": 4490,
+      "child_first_exit": 4492
+    }
+  ],
+  "kernel_events": 170833,
+  "syscall_records": 170826,
+  "lost": 0,
+  "original_exited": true,
+  "observed_acquisitions": [
+    {
+      "acquisition": 1,
+      "acquire_enter": 6939,
+      "acquire_exit": 6940,
+      "close_enter": 169403,
+      "close_exit": 169404,
+      "state": "observed_same_thread_close",
+      "reason": "same returned slot and thread",
+      "returned_fd": 62,
+      "observed_close_enter": 169403,
+      "observed_close_exit": 169404,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 2,
+      "acquire_enter": 7473,
+      "acquire_exit": 7474,
+      "close_enter": 168281,
+      "close_exit": 168282,
+      "state": "observed_shared_table_close",
+      "reason": "different threads in the verified shared table",
+      "returned_fd": 64,
+      "observed_close_enter": 168281,
+      "observed_close_exit": 168282,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 3,
+      "acquire_enter": 7735,
+      "acquire_exit": 7736,
+      "close_enter": 169405,
+      "close_exit": 169406,
+      "state": "observed_same_thread_close",
+      "reason": "same returned slot and thread",
+      "returned_fd": 65,
+      "observed_close_enter": 169405,
+      "observed_close_exit": 169406,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 4,
+      "acquire_enter": 7997,
+      "acquire_exit": 7998,
+      "close_enter": 169407,
+      "close_exit": 169408,
+      "state": "observed_same_thread_close",
+      "reason": "same returned slot and thread",
+      "returned_fd": 66,
+      "observed_close_enter": 169407,
+      "observed_close_exit": 169408,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 5,
+      "acquire_enter": 13165,
+      "acquire_exit": 13166,
+      "close_enter": 168277,
+      "close_exit": 168278,
+      "state": "observed_shared_table_close",
+      "reason": "different threads in the verified shared table",
+      "returned_fd": 67,
+      "observed_close_enter": 168277,
+      "observed_close_exit": 168278,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 6,
+      "acquire_enter": 14211,
+      "acquire_exit": 14212,
+      "close_enter": 169411,
+      "close_exit": 169412,
+      "state": "observed_same_thread_close",
+      "reason": "same returned slot and thread",
+      "returned_fd": 68,
+      "observed_close_enter": 169411,
+      "observed_close_exit": 169412,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    },
+    {
+      "acquisition": 7,
+      "acquire_enter": 15241,
+      "acquire_exit": 15242,
+      "close_enter": 169409,
+      "close_exit": 169410,
+      "state": "observed_same_thread_close",
+      "reason": "same returned slot and thread",
+      "returned_fd": 69,
+      "observed_close_enter": 169409,
+      "observed_close_exit": 169410,
+      "observed_close_return": 0,
+      "table_established_at": 5270,
+      "close_return": 0
+    }
+  ],
+  "host_peaks": {
+    "vm": {
+      "memory_peak_bytes": 319242240,
+      "tasks_peak": 6,
+      "samples": 3
+    },
+    "build": {
+      "memory_peak_bytes": 268435456,
+      "tasks_peak": 8,
+      "samples": 2
+    },
+    "collect": {
+      "memory_peak_bytes": 268435456,
+      "tasks_peak": 6,
+      "samples": 2
+    }
+  },
+  "original_host_exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "originals_sha256": {
+    "node-evidence.json": "fdd29ba7feaf88ef91dd52664718c2798b961192307977708c11632f33731dc7",
+    "source-build.json": "4b1ed9e9f1e1f668d818304296dff97ac00f0debe521475b9e10fa2dcc40f0ca",
+    "closed.json": "c9e7bacb6159e175db9e79fea8c33fc5a99c7a4a97a391453f36f9b0c3369ad7",
+    "execution-intent.json": "47f7f9c47117097e3d8e7456f151f877fb96527f7bfb4a5ce1300de3e4ea9bc4",
+    "node-audit/borrow-scope.json": "295b9b73bcd104c1a2386cf9f22076b5a4411101410d5b56a025c7ecf6dd3f3c",
+    "node-audit/borrow-events.json": "69bdf4cf385723ee9cb6616086107dac05d877d31b4826e35d49e08b277d0117",
+    "control-build/terminal.json": "6fd83f2586c570f9e983616cd9167061565c34696dd4705f689773ed1d67eef1",
+    "control-collect/terminal.json": "e26ae04e725e680cfe025d156845c5dd3dc9d1050054450af449ce0998a2f625"
+  }
+}

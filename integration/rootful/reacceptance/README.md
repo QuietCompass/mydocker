@@ -213,3 +213,17 @@ python3 -BI integration/rootful/reacceptance/test_borrow_closure.py
 跨线程归属要求两个线程在全来宾文件表核查前都已出现，从核查直至关闭没有表归属不明的变化。
 丢事件、关闭与获取重叠或已知槽位被其他操作占用会保留为 `unknown`。
 归档的七项结果针对该命名进程的原始槽位，外部持有者和对象最后一个引用属于另外的验收范围。
+
+带有 `sched_process_fork` 原件的场次还可以单独重放线程创建关系。`result` 指向该场封存的 `result.json`。
+
+```sh
+python3 -BI integration/rootful/reacceptance/borrow_lineage.py \
+  "$raw/borrow-scope.json" "$raw/borrow-events.json" --check "$result"
+python3 -BI integration/rootful/reacceptance/test_borrow_lineage.py
+```
+
+读取器沿用上述槽位关闭判据。它另外核对内核创建事件中的父、子 TID，父线程当时发起的普通 `clone`、
+`CLONE_THREAD | CLONE_FILES` 标志，以及同一子线程的首次返回。两个身份都来自来宾初始 PID
+namespace 的同一条创建事件。父端返回值可以采用调用者自己的 PID namespace 编号。
+`--check` 验证原始 scope 和事件的 SHA-256，并逐项比较窗口、每次关闭和已确认的创建关系。
+后一次场景的创建关系仅用于该次重放。

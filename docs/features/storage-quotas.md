@@ -1967,7 +1967,7 @@ Workspace 附件准入在独立 pin 根已实际打开并通过 VerifyPinRoot �
 
 公开 OCI Executor 附加 Workspace 时，同一 Attempt 的原 mount namespace 有两个分别持有的私有 nsfs 挂载。actor 的 v3 配额 pin 用于原 overlay，Workspace pin 只服务该 lease。检查完整 host 挂载表时，两行须属于同一 boot、host 与目标 namespace、actor 和创建 owner；每行的固定目标、父 mount ID、设备、原 mount ID 和私有标志均须吻合。检查方通过另一持有者的原根 FD 和固定叶名重新读取对象，核对原 inode 与两个 statx mount ID。Workspace 只有在原 pin 回执和底层 journal 均存在后才向配额侧提供这项只读核验。未知第三行、堆叠、身份替换或提前消失都会中止。普通 Workspace 与早期配额协议继续要求各自的单个 pin。
 
-清理时，原 Workspace owner 先确认 mount 和 pin 的实际缺席，再归还数据 holder；原配额 pin 继续供 overlay 持有者完成逆序清理。同 boot 重开已经彻底退休的 Attempt 时，原 lease 与两个后端的关闭记录须与实际缺席一致。新的 boot 没有旧 actor 的两个持有句柄。
+清理时，原 Workspace owner 先确认 mount 和 pin 的实际缺席，再归还数据 holder。actor 卸载 overlay 前，会从原 Workspace 来源重读已登记 holder 的关闭记录，核对本次清理操作、原 pin intent 和同一 boot 的缺席证明。PID1 已封存挂载时，还须将原 mount intent 摘要、pin 与 mount 两份回执和归还记录逐项对应。原件缺失或内容改变会中止卸载。仅规划了 pin 的 Attempt 可以直接回滚，已经授权但尚未封存的挂载按原有缺席证明回滚。同 boot 重开已经彻底退休的 Attempt 时，原 lease 与两个后端的关闭记录须与实际缺席一致。新的 boot 没有旧 actor 的两个持有句柄。
 
 带 Workspace 的公开 OCI Executor 在 PID1 安装 DNS 前，必须完整验证绑定了 Bundle、lease、配置摘要和私有 rootfs view 的 v3 请求。启用 I/O 的 v4 请求还须验证原 I/O 策略摘要，其基础视图保留原 Workspace 绑定；普通 Executor 使用 v2 基础视图。PID1 只在原 overlay 的固定 `/etc/resolv.conf` 上安装来自已核验运行目录的生成文件。原目录 FD、nsfs 及挂载身份继续独立核验。Workspace 的最终 ACK 还须带有实际目标目录的读回。
 

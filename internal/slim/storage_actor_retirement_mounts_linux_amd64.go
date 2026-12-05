@@ -15,7 +15,9 @@ import (
 	"mydocker/internal/isolation"
 	"mydocker/internal/mount"
 	"mydocker/internal/ownership"
+	"mydocker/internal/provider"
 	"mydocker/internal/strictjson"
+	"mydocker/internal/workspace"
 )
 
 // frozenPin requires the same v3 pin, operation and unique PID1 reap for
@@ -35,30 +37,32 @@ func (attempt *storageActorAttempt) frozenPin(ctx context.Context) (*quotaNamesp
 	return pin, pin.observePin(ctx)
 }
 
-// removeFinalOverlay borrows only the already frozen pin. The session uses
+// removeFinalOverlay checks any Workspace loan in the original actor namespace
+// before borrowing the frozen pin to unmount the overlay. The session uses
 // host proc and thread originals throughout, including after the target's PID1
 // has exited and the private proc mount no longer exposes current host tasks.
 func (attempt *storageActorAttempt) removeFinalOverlay(ctx context.Context) (resultErr error) {
+	// Workspace operations borrow the source before taking pin.mu. The caller's
+	// attempt lock keeps this holder fixed while ObserveReturn reads the source.
+	returnErr := attempt.verifyWorkspaceReturn(ctx)
 	pin := attempt.pinOwner.pin
 	pin.mu.Lock()
 	defer pin.mu.Unlock()
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
 	defer func() {
 		if resultErr != nil {
 			pin.tainted = true
 		}
 	}()
+	if returnErr != nil {
+		return returnErr
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	if _, err := attempt.frozenPin(ctx); err != nil {
 		return err
 	}
 	if err := attempt.inputs.verify(ctx, 0); err != nil {
 		return err
-	}
-	if attempt.rootMetadata != nil && attempt.workspaceSeal == nil {
-		if err := attempt.verifyUnsealedWorkspaceReturn(ctx); err != nil {
-			return err
-		}
 	}
 	var born storageActorNewbornObservation
 	if err := strictjson.Decode(attempt.child.ready.Payload, &born); err != nil {
@@ -116,27 +120,53 @@ func (attempt *storageActorAttempt) removeFinalOverlay(ctx context.Context) (res
 	return attempt.journal.append(ctx, &attempt.reference, "overlay-unmounted", attempt.retirement.unmounted)
 }
 
-// verifyUnsealedWorkspaceReturn is called in the owner namespace before a
-// finalized rootfs loses its overlay. A never-issued loan has no effect.
-// An issued loan needs the exact closed holder and same-boot original proofs.
-func (attempt *storageActorAttempt) verifyUnsealedWorkspaceReturn(ctx context.Context) error {
-	if attempt.workspaceData == nil && attempt.workspacePinAbsent == nil && attempt.workspaceMount == nil && attempt.workspaceMountReceipt == nil {
-		return nil
+// verifyWorkspaceReturn rereads the original registered holder before an overlay
+// unmount. Planning alone creates no loan. A published pin, mount or seal must
+// still have its original holder, even after its descriptor has been closed.
+func (attempt *storageActorAttempt) verifyWorkspaceReturn(ctx context.Context) error {
+	if attempt.workspaceData == nil {
+		if attempt.workspacePinReceipt == nil && attempt.workspacePinAbsent == nil && attempt.workspaceMount == nil && attempt.workspaceMountReceipt == nil && attempt.workspaceSeal == nil {
+			return nil
+		}
+		return errors.New("Workspace retirement lost its original data holder")
 	}
-	if attempt.workspaceData == nil || attempt.workspacePin == nil || attempt.workspacePinAbsent == nil || attempt.workspaceMount != nil || attempt.workspaceMountReceipt != nil || attempt.retirement == nil {
-		return errors.New("unsealed Workspace lacks its original closed data holder")
+	if attempt.workspacePin == nil || attempt.workspacePinAbsent == nil || attempt.retirement == nil {
+		return errors.New("Workspace retirement lacks its original pin return")
 	}
-	pin := attempt.workspacePin
-	original, err := attempt.workspaceData.ObserveReturn(ctx, pin.Plan.Binding)
+	original, err := attempt.workspaceData.ObserveReturn(ctx, attempt.workspacePin.Plan.Binding)
 	if err != nil {
 		return err
 	}
+	return attempt.matchWorkspaceReturn(original)
+}
+
+// matchWorkspaceReturn joins the source owner's verified return to the actor's
+// delete or rollback. A sealed mount has a known intent and both receipts;
+// an interrupted installation can have an authorized, unsealed mount.
+func (attempt *storageActorAttempt) matchWorkspaceReturn(original workspace.QuotaWorkspaceReturn) error {
+	pin := attempt.workspacePin
 	pinDigest, err := pin.Intent.EvidenceDigest()
 	if err != nil {
 		return err
 	}
-	if original.Pin != *attempt.workspacePinAbsent || original.Intent.OperationID != attempt.retirement.cleanup.OperationID || original.Intent.PinIntentSHA256 != pinDigest || original.Pin.ObservationBootID != pin.Intent.BootID || original.Mount.TargetMountNamespace != pin.Intent.TargetMountNamespace {
-		return errors.New("unsealed Workspace return differs from the original cleanup or namespace")
+	if original.Pin != *attempt.workspacePinAbsent || original.Intent.OperationID != attempt.retirement.cleanup.OperationID || original.Intent.PinIntentSHA256 != pinDigest {
+		return errors.New("Workspace return differs from the original cleanup or pin")
+	}
+	if original.Pin.ObservationBootID != pin.Intent.BootID || original.Pin.HostMountNamespace != pin.Intent.HostMountNamespace || original.Pin.PinRoot != pin.Intent.PinRoot || original.Mount.TargetMountNamespace != pin.Intent.TargetMountNamespace {
+		return errors.New("Workspace return differs from the original boot, pin root or namespace")
+	}
+	if attempt.workspaceSeal != nil {
+		if attempt.workspaceMount == nil || attempt.workspaceMountReceipt == nil || attempt.workspacePinReceipt == nil || original.Mount.Method != ownership.WorkspaceMountNamespaceReadback || attempt.workspaceSeal.Projection.BindingSHA256 != pin.Intent.BindingSHA256 {
+			return errors.New("sealed Workspace lacks its original mount receipts or namespace readback")
+		}
+		cleanup := provider.WorkspaceCleanupRequest{
+			Pin: *pin, PinReceipt: attempt.workspacePinReceipt, Intent: original.Intent,
+			MountIntent: &attempt.workspaceMount.Intent, MountReceipt: attempt.workspaceMountReceipt,
+		}
+		return (provider.WorkspaceUnpinRequest{Cleanup: cleanup, MountAbsent: original.Mount}).Validate()
+	}
+	if attempt.workspaceMount != nil || attempt.workspaceMountReceipt != nil {
+		return errors.New("unsealed Workspace has sealed mount records")
 	}
 	switch original.Mount.Method {
 	case ownership.WorkspaceMountNeverAuthorized:

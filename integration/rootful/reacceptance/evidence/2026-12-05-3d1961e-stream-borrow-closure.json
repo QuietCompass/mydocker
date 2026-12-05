@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "runtime_commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "role": "public-executor-stream-v1",
+  "scope": "Seven original pidfd_getfd slots in the selected runtime process during one fixed positive scenario on a dedicated node.",
+  "source": {
+    "test_sha256": "5816c726e4837bdd4ce0700cf20950bbb16a9ebee4846df3fea75137e3e88693",
+    "shim_sha256": "9a5bf8a57e5e9f512a974944a5bd132ace34ef07f24dcfaf846ef45d21d464eb",
+    "executor_sha256": "6cc41a217738ced72a11c479c465f2abcefdd3edb2620f1948fc0ea958e2fd88",
+    "source_build_record_sha256": "90a3d6b6dec62981342bbc5508932f63c40ca32f71336f6644de8b081a7601e0",
+    "source_files": 1648,
+    "workspace_guest_archive_sha256": "8e8018f5480fbd1aedcfecc97519d3529b66b85810fed50a7752be376871e2fa",
+    "source_check_before_after": true
+  },
+  "public_result": {
+    "stream_frames": 2,
+    "cancel_replayed": true,
+    "command_eofs_observed": true,
+    "command_released": true,
+    "wait_exit_code": 0,
+    "verified_receipt_pairs": 11
+  },
+  "observer": {
+    "monitored_interfaces": [
+      "clone",
+      "clone3",
+      "close",
+      "close_range",
+      "dup",
+      "dup2",
+      "dup3",
+      "execve",
+      "execveat",
+      "fcntl",
+      "fork",
+      "pidfd_getfd",
+      "unshare",
+      "vfork"
+    ],
+    "pre_return_sharing_check": "KCMP_FILES showed that every member of the selected TGID shared its table and every other live task had a distinct table. Neither the guest birth counter nor the owner event count changed during the census.",
+    "private_table_census_sequences": [
+      0,
+      987,
+      990,
+      2719,
+      5234
+    ],
+    "last_ambiguous_file_table_change": 4414,
+    "acquisition_and_close_threads_seen_by_census": true,
+    "pid_wrap_excluded": true,
+    "original_exited": true,
+    "recorded": 173116,
+    "lost": 0,
+    "capacity": 262144,
+    "unmatched_returns_by_call": {
+      "clone": 6
+    },
+    "post_census_table_changes": 0,
+    "fcntl_commands": {
+      "1": 693,
+      "2": 7,
+      "3": 37255,
+      "4": 18398,
+      "37": 3,
+      "38": 3,
+      "1030": 1372,
+      "1033": 1,
+      "1034": 3
+    },
+    "earliest_close_checked_for_overwrite_or_reuse": true
+  },
+  "register": {
+    "schema": 1,
+    "lost": 0,
+    "acquisitions": [
+      {
+        "acquisition": 1,
+        "acquire_enter": 6903,
+        "acquire_exit": 6904,
+        "close_enter": 171693,
+        "close_exit": 171694,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 62,
+        "observed_close_enter": 171693,
+        "observed_close_exit": 171694,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 2,
+        "acquire_enter": 7437,
+        "acquire_exit": 7438,
+        "close_enter": 170571,
+        "close_exit": 170572,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 64,
+        "observed_close_enter": 170571,
+        "observed_close_exit": 170572,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 3,
+        "acquire_enter": 7699,
+        "acquire_exit": 7700,
+        "close_enter": 171695,
+        "close_exit": 171696,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 65,
+        "observed_close_enter": 171695,
+        "observed_close_exit": 171696,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 4,
+        "acquire_enter": 7961,
+        "acquire_exit": 7962,
+        "close_enter": 171697,
+        "close_exit": 171698,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 66,
+        "observed_close_enter": 171697,
+        "observed_close_exit": 171698,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 5,
+        "acquire_enter": 12913,
+        "acquire_exit": 12914,
+        "close_enter": 170567,
+        "close_exit": 170568,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 67,
+        "observed_close_enter": 170567,
+        "observed_close_exit": 170568,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 6,
+        "acquire_enter": 13959,
+        "acquire_exit": 13960,
+        "close_enter": 171701,
+        "close_exit": 171702,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 68,
+        "observed_close_enter": 171701,
+        "observed_close_exit": 171702,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      },
+      {
+        "acquisition": 7,
+        "acquire_enter": 14989,
+        "acquire_exit": 14990,
+        "close_enter": 171699,
+        "close_exit": 171700,
+        "state": "observed_shared_table_close",
+        "reason": "different threads in the verified shared table",
+        "returned_fd": 69,
+        "observed_close_enter": 171699,
+        "observed_close_exit": 171700,
+        "observed_close_return": 0,
+        "table_established_at": 5234,
+        "close_return": 0
+      }
+    ],
+    "unmatched_initial_returns": 6,
+    "unfinished_calls": 0,
+    "scope": "Original returned slots in the selected shim only. External handles and the last reference to any object are outside this observation."
+  },
+  "resource_readbacks": {
+    "guest_vcpus": 1,
+    "guest_memory_mib": 1024,
+    "whole_disk_limits_each_direction": {
+      "bytes_per_second": 10485760,
+      "iops": 256
+    },
+    "checkpoints": "Maximum kernel peak readings through the final in-cgroup readback before exit.",
+    "cgroups": {
+      "vm": {
+        "memory_max_bytes": 1610612736,
+        "cpu_max": "100000 100000",
+        "pids_max": 128,
+        "swap_max_bytes": 0,
+        "memory_peak_bytes": 312938496,
+        "pids_peak": 6,
+        "memory_max_events": 0,
+        "oom_events": 0,
+        "oom_kills": 0,
+        "pids_max_events": 0
+      },
+      "build_helper": {
+        "memory_max_bytes": 268435456,
+        "cpu_max": "50000 100000",
+        "pids_max": 32,
+        "swap_max_bytes": 0,
+        "memory_peak_bytes": 268435456,
+        "pids_peak": 8,
+        "memory_max_events": 840,
+        "oom_events": 0,
+        "oom_kills": 0,
+        "pids_max_events": 0
+      },
+      "collect_helper": {
+        "memory_max_bytes": 268435456,
+        "cpu_max": "50000 100000",
+        "pids_max": 32,
+        "swap_max_bytes": 0,
+        "memory_peak_bytes": 268435456,
+        "pids_peak": 6,
+        "memory_max_events": 59,
+        "oom_events": 0,
+        "oom_kills": 0,
+        "pids_max_events": 0
+      }
+    },
+    "storage_charged": true,
+    "qemu_build_collect_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "unique_lock_reacquired_after_exit": true
+  },
+  "originals_sha256": {
+    "borrow-events.json": "af3ead9f978ab8176a3a52172789689aef8a08b8450b0f55e535da693bbf8fa4",
+    "borrow-scope.json": "4cc91f8cf2095fd403a86537d13e5d8b52be799060bf7c7984715548827ecd81",
+    "node-evidence.json": "d6c292af79e5d0b24f45473991439c208717d0084d2f0cf5861ac4cbb1f1ac16",
+    "prepared.json": "e6617f8e9e6808d05698ee5c3cf2ae63b35eccd055eed24c1c8016acd58e499e",
+    "source-build.json": "90a3d6b6dec62981342bbc5508932f63c40ca32f71336f6644de8b081a7601e0",
+    "frozen/init.go": "0ea26f9ecc99d6ea45af4a12483462ef5aabe83614354267035702a6e8a32766",
+    "frozen/collect.py": "97f470488e7ea66b77645ac4f088c7142d868d3ded1117df0bd6fed9948faa64",
+    "frozen/drive.py": "7d2933483fe27c57b1152b9c0686744106a4b369f0a79dbef0866da9d95fd361",
+    "execution-intent.json": "3cca82a50dc619ed3fce02a219a6c2822acfada7040b2d40f9e3aaf490d03d7b",
+    "closed.json": "46e5319c6b8afb25f7c154093faa23dbcac594938f669b637ab534f6af4255b4",
+    "resource-await-after.json": "13cc72ad212cd4d28aa20e1a75b0c1ecb60971d3dc9ec5ceeb6d12e3faf55eab",
+    "control-build/host-after.json": "623a9f64ad503eeddf7af836e51b665494c2329aa34344ed8ee5b4a16757b333",
+    "control-collect/host-after.json": "9a523c5a2fd786ea2f746f9ade3f3584a8bceec6916d8056477ac2bffc747e5c"
+  },
+  "prior_truncated_observation": {
+    "recorded": 32768,
+    "lost": 141425,
+    "unknown_acquisitions": 7,
+    "public_gate_passed": true,
+    "scope_sha256": "3c6a194a5554d6a8eeeffa92aa1db9877d1101f7a744fd94fbf5905010b607d8",
+    "events_sha256": "5e55bcd80119a56a29d5deaf4c30ee10038810d7d514f5266a4e1672d3d54175",
+    "node_result_sha256": "62ec1d5d3bebcc10057a7c63138e272db5186890e43690573d7b579d7b158024"
+  },
+  "general_host_reference_closure": false
+}

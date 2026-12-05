@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+  "source_files_checked_before_and_after": 1648,
+  "source_tar_sha256": "82ec2b826966f870d3125c58bc52dc4468b0f3a1ba21e8fc00addd4a867e996c",
+  "raw_results_sha256": "9823471f9c650098cf9d060a974ed60b16fe33b56caf3752cd17c615961f68c3",
+  "go_version": "go1.22.2 linux/amd64",
+  "cpu_affinity_count": 1,
+  "private_memory_cap": false,
+  "driver_exit": 0,
+  "native_tests": false,
+  "checks": {
+    "gofmt": {
+      "exit": 0,
+      "command": [
+        "gofmt",
+        "-l",
+        "1423 frozen Go files"
+      ],
+      "test_counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 0
+    },
+    "go-version": {
+      "exit": 0,
+      "command": [
+        "go",
+        "version"
+      ],
+      "test_counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 0
+    },
+    "workspace-retirement": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestSealedWorkspaceReturnBeforeOverlay|TestUnsealedWorkspaceRollbackNeedsOriginals|TestActorOverlayUnmountAfterWorkspace|TestQuotaWorkspaceReclaimsWrittenData|TestQuotaWorkspaceReturnsUnsealedPin)$",
+        "./internal/slim",
+        "./internal/workspace"
+      ],
+      "test_counts": {
+        "pass": 5,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 2
+    },
+    "core-receivers": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^TestExecutorTreeCore",
+        "./internal/shim"
+      ],
+      "test_counts": {
+        "pass": 2,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 1
+    },
+    "core-receivers-race": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^TestExecutorTreeCore",
+        "./internal/shim"
+      ],
+      "test_counts": {
+        "pass": 2,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 1
+    },
+    "configured-recovery": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "test_counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 1
+    },
+    "configured-recovery-race": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./internal/slim",
+        "-run",
+        "^TestStorageActor(StoppedGraphBindsOriginalOOMBaseline|RecoveryTerminalReconstructsOriginalOOM)$"
+      ],
+      "test_counts": {
+        "pass": 36,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 1
+    },
+    "policy-contracts": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "test_counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 2
+    },
+    "policy-contracts-race": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorPolicyJSONRejectsMissingAndNullFields|TestExecutorFilterV2SocketArgumentsRejectExternalUnixAndReconnectablePairs|TestExecutorAANamespaceInheritedProofRejectsBeforeFDUse|TestExecutorAnchorReadbackRejectsRestrictedFilterAndExtraProgram|TestExternalExecutorBootstrapBindingRejectsRecomputedDrift)$",
+        "./internal/security",
+        "./internal/shim"
+      ],
+      "test_counts": {
+        "pass": 72,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 2
+    },
+    "guard-admission": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "test_counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 3
+    },
+    "guard-admission-race": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestExecutorCatalogDaemonConfig|TestExecutorNodeFreshAdmission|TestExecutorShimAdmissionPrecedesReservation|TestProductionExecutorFactoryPrecedesState|TestExecutorStorageAnchorInstallsOriginalGuardBeforeE|TestExecutorStorageCommandAddsOnlyC|TestExecutorStorageRootReadbackRequiresWholeOrderedStack|TestExecutorFilterV2PreservesV1AndBindsItsOwnFamily)$",
+        "./cmd/mydockerd",
+        "./internal/security",
+        "./internal/engine"
+      ],
+      "test_counts": {
+        "pass": 33,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 3
+    },
+    "build": {
+      "exit": 0,
+      "command": [
+        "go",
+        "build",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "test_counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 0
+    },
+    "vet": {
+      "exit": 0,
+      "command": [
+        "go",
+        "vet",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "test_counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 0
+    },
+    "tag-compile": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=mydocker_rootful",
+        "-run=^$",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "test_counts": {
+        "pass": 0,
+        "skip": 0,
+        "fail": 0
+      },
+      "packages_with_pass": 44
+    },
+    "ordinary": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "test_counts": {
+        "pass": 11654,
+        "skip": 12,
+        "fail": 0
+      },
+      "packages_with_pass": 44
+    },
+    "race": {
+      "exit": 0,
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "./...",
+        "./integration/testdata/trusted-executor",
+        "./integration/testdata/executor-apparmor"
+      ],
+      "test_counts": {
+        "pass": 11654,
+        "skip": 12,
+        "fail": 0
+      },
+      "packages_with_pass": 44
+    }
+  },
+  "skipped_tests": {
+    "ordinary": [
+      "mydocker/internal/server/TestListenUnixPreservesSetgidParentGroup",
+      "mydocker/internal/server/TestListenUnixWideUmaskHelper",
+      "mydocker/internal/shim/TestAnchorSealedTransportPreservesSharedWorkloadContract",
+      "mydocker/internal/shim/TestWorkloadBootstrapMemfdSealsAreEffective",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsStoresActualHostUpper",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsUnknownCannotRetry",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsDurabilityUnknown",
+      "mydocker/integration/testdata/trusted-executor/TestCommandAnchorReference"
+    ],
+    "race": [
+      "mydocker/internal/server/TestListenUnixPreservesSetgidParentGroup",
+      "mydocker/internal/server/TestListenUnixWideUmaskHelper",
+      "mydocker/internal/shim/TestAnchorSealedTransportPreservesSharedWorkloadContract",
+      "mydocker/internal/shim/TestWorkloadBootstrapMemfdSealsAreEffective",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsStoresActualHostUpper",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsUnknownCannotRetry",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsDurabilityUnknown",
+      "mydocker/integration/testdata/trusted-executor/TestCommandAnchorReference"
+    ]
+  }
+}

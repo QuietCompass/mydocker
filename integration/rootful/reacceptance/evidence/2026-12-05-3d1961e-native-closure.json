@@ -1,0 +1,103 @@
+{
+  "runtime": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "records": {
+    "complete-native-handoff.json": {
+      "sha256": "1ace0b72d562abb7badcf33ca25acb53adfb73b8f72d6be186a376f2b72a809f",
+      "record": {
+        "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+        "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+        "gates": 16,
+        "aggregate_sha256": "4294b977406924ed23e73e530185b0b818168ab814a1e882abd445ecbec06559",
+        "raw_manifest_sha256": {
+          "filestore-retry": "69594cee5f9ed29573a162151347fb0cab7f76ff939fd2066aa6b3f0c5bc4daf",
+          "oom": "786e522bc24cdcff2b232bbb882f0a909077d9d4b4c555fc453b1233bb36ddb5",
+          "setup-retained": "1636779a29f5cfdfed767bc1130ccea1da04c4a7f4eb807e8479af7def3512a0",
+          "delete-retry": "f8ccad8b7c41fb820d4bc71fe085dc5fb70ac62915a05bf92ed6d1960071988d",
+          "oscrash": "6fd29b65ca32bc3cfea74042a9ebdbffec21da2daa01027d6bce975483bed584",
+          "supervisorloss": "1a1a0cbf12034bcf9103611f6ec318d18f64599fc63e464208047eccd3d21fe5",
+          "port-workspace-cycles": "c80fed52b94d922b3e137fa387918d1c7f68e329715d56619fe24e6c8596c998",
+          "workspace-io": "cfe479466d74da85971f9301e937b99bc31408d1a02c0a75c50b99e4196810fa",
+          "workspace-retry": "295c76a5c8befa06f1e1a0d6ccb1f3478267e787091dfdb450f40297475d16f2",
+          "workspace-crossboot": "ecbff2b408a957f89cb24bf2e42344bd0cd46b70ebabf9d28818c41c126b650d",
+          "stress100": "4fb411b665d83347d75c1b5d1dfe53a0f8faec1318021ccb34160490cd8d309f",
+          "stream-soak": "1f6f44eb635135fdc0a0caa18bced61098625aa28a8aa6e7bf848537454f668f",
+          "interactive": "d40f057724d20b5822c2adad2888964bdf7954144113a3c7f6fbef0d9598ab56",
+          "command-deadline": "881b22fa01c331a4e1293ff4103676818401da694bbd94964efcd948db411abe",
+          "attempt-deadline": "46107cfb9f2ab86b739dd2948a057ce8d5b81af33b96e3b08e934395fdc01af9",
+          "bridge-control": "a6d69d20820bd084d37b381aebc03259b8f69846ec6c6816b54a35b85890c0a7"
+        },
+        "original_lock_inode": 1337054,
+        "original_lock_reacquired_and_released": true,
+        "active_by_image": 0,
+        "active_by_label": 0,
+        "checked_at": "2026-12-05T15:14:18.479857+00:00"
+      }
+    },
+    "crossboot-r1-pre-reboot-failure.json": {
+      "sha256": "470e9ba986e1ae9cd07741ba98da7ce9af1ecd8809cd726959b4fa84536967f1",
+      "record": {
+        "role": "workspace-crossboot",
+        "first_vm_uuid": "ab80a7e9-a5b0-4546-9606-8e31663783dc",
+        "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+        "first_boot": "21b8feb2-8992-4057-aac0-2365b317d173",
+        "first_boot_native_status": 0,
+        "failure_before_reboot": true,
+        "old_public_gate_verified": false,
+        "archived_first_boot": "50720756de3d4107dac1683d9768159128b9a357d7d6bf8ad217dab24410de94",
+        "first_configuration": "3a5a50c1ae921c62493e216c9f2299ab7d38890e00eef8a42e6552de33a52e82",
+        "failed_fields": [
+          "test_revision",
+          "sources_sha256"
+        ],
+        "failed_assertion_line": 120,
+        "test_declaration_sha256": "5457db3302366f030530b740e18d99e4dc6c67815e75209c33f35e5994b4f17f",
+        "verified_test_source_files": {
+          "cmd/mydockerd/public_executor_native_linux_amd64_test.go": "612687e4290da63b3f1bdde91dc0f059cac500c21121a859c7aafb5ae9b9d64c",
+          "cmd/mydockerd/public_executor_native_fixture_linux_amd64_test.go": "e092392c19ae8e16bbc9a99d75388a23a9cb80de05ca996235a614f2c4f589db",
+          "cmd/mydockerd/public_executor_workspace_crossboot_native_linux_amd64_test.go": "0ee1987de0a9024d97ffc651190a93e31262e266ff9fa0145956a176b41cf9bf",
+          "cmd/mydockerd/public_executor_workspace_io_native_linux_amd64_test.go": "017c52027d00c649d8682135a84574f0e32f3742009cacd9faaf02b5b87f85ef",
+          "integration/rootful/reacceptance/active_workspace_boot.py": "cf8706c5a3c2456b3c5d9f746a953359ad609d49b22f6977e028be63bb7f6b86"
+        },
+        "diagnostic_replay_same_first_boot_only": true,
+        "new_vm_uuid": "7352f8cf-7411-49c2-9392-80b5ae1f524b",
+        "new_configuration": "e9296834eebaade4fcfea2072ce0bdcffc0291a28d0d367cac987b352c2ab204",
+        "new_freeze": "76c241a20bb37b50173ff96437b827d71227418d8647f40a7ea5dfa73d0b2a04"
+      }
+    },
+    "supervisorloss-r1-pre-native-failure.json": {
+      "sha256": "09ca2f4593728c15ddd2af00a7e24f94373e54e61d3531c9ca995548604f770b",
+      "record": {
+        "role": "supervisorloss",
+        "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+        "uuid": "abc909c9-b22a-404b-a7e1-b3a3df90a932",
+        "guest_boot_id": "b8851a0b-fbca-48d6-9786-642b135dd96c",
+        "original_driver_exit": 1,
+        "native_ran": false,
+        "collection_failed": true,
+        "initial_close_failed": true,
+        "normal_poweroff_and_offline_close_recovered": true,
+        "helper_count": 5,
+        "runner_helpers_exited_zero": true,
+        "active_acceptance_runners": 0,
+        "lock_inode": 1337054,
+        "original_lock_reacquired": true,
+        "manifest": {
+          "started.json": "af5ec45a289e723516732329c8a494af33cc1b7c8d0ceee489ed721f0f105a30",
+          "driver.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "events.jsonl": "d7eb99d87aee9fde86fc1d02d06c2d316ddb541b655c0d3d46f86970e58035a2",
+          "matrix-native.log": "d7eb99d87aee9fde86fc1d02d06c2d316ddb541b655c0d3d46f86970e58035a2",
+          "matrix-audit.log": "b7423e4bea7942ef5a1acfa25fda2b82c47b8d522eae2710b299f88267a7ae9b",
+          "configuration-manifest.json": "70f513d6b588e4392b0cff9d3253b5c6638d5bbb6464c2f620c1b3ea3dca0e05",
+          "independent-recovered-closure.json": "1b4fe8d8b943cbdd2d9612acfbe52baeec795aed27d1cf80f4528d9f7c3cccb5",
+          "independent-recovered-closure.py": "f5d9a7841fa63c5e9bff0aba2c1c1dd70b25856aa37ef6c5d11b07890ff850ac",
+          "closure-recovery-r3.log": "b835ecf70f9a153df4ed73f82ad7651d42dd21ca1b4f8c93fe19493f610baeb3",
+          "runs/supervisorloss/stopped.json": "d8da1c745748eb87b47e0155d86cad91c0f2905dbb422f292d218ce69646b8c2",
+          "runs/supervisorloss/closed.json": "74522c22c7728cd9240d69aaa782b9ecd6b735f546493e99631b143d09e6b8f3",
+          "runs/supervisorloss/shutdown-identity.json": "e08d063c4f4b63f5e52a241e607d11342e35fbe9352f53ccb08232cbb433f163",
+          "runs/supervisorloss/host/188-cloud-init.stderr": "dc2d6bac35eb6a59932e506982c9111497a7331b79e7f13f293baa10167bd24c",
+          "runs/supervisorloss/host/190-shutdown-uuid-boot.stderr": "dc2d6bac35eb6a59932e506982c9111497a7331b79e7f13f293baa10167bd24c"
+        }
+      }
+    }
+  }
+}

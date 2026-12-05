@@ -1,0 +1,15 @@
+{
+  "base": "d1d993422ebdc7d17667f8d048f56c2f8a6e526b",
+  "remote_commit": "6e3723905d791de4eafc3f0e7618d2ba8ef762b3",
+  "source": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "identical_tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+  "files": 1648,
+  "git_bundle": "candidate.bundle",
+  "git_bundle_sha256": "6631f0f546e558bb1ec3f184ebe893e3966612ad74c7d73a6db770451d934074",
+  "source_archive": "ordinary/source.tar.gz",
+  "source_archive_sha256": "82ec2b826966f870d3125c58bc52dc4468b0f3a1ba21e8fc00addd4a867e996c",
+  "normal_suite_freeze_sha256": "942696fa1af49c78bc5bf6476c4fa87cc3800a96d823c15cda818a6a7008ba3e",
+  "native_suite_freeze_sha256": "4d5e336f9be7011a7e197d660874227bd20cfa291fe205875dd42e0036de1b14",
+  "verified_from_empty_repository": true,
+  "sha256_verified_for_every_restored_git_blob_and_archive_entry": true
+}

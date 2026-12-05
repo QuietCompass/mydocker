@@ -1,0 +1,67 @@
+{
+  "runtime_commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "verdict": "open",
+  "first_run": {
+    "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "failed_attempt": 1,
+    "guest_exit": 0,
+    "original_driver_exit": 1,
+    "original_issue": "The host reply verifier expected cursor and more. Executor response schema 2 supplies next_cursor and has_more.",
+    "replay_exit": 0,
+    "raw_guest_archive_sha256": "5abc984144e56df6f5ed02534dc9f3e7e3f98ac980067d5de99bdea30656a100",
+    "original_error_receipt_sha256": "7ddde574eae54e8b9c2483a33a9516829c033654f82f0ca46af03c7de8c05a97",
+    "corrected_verifier_sha256": "5bb1c00ed73c9f2fd0468c3c59f4a8e3d3597c4fe25dad4e2a14d8f99b83ee3b",
+    "retrospective_audit_sha256": "0356a75de697fb16b4eb5f1a55ebd9050d92e090d3d75f0d2c2c95ff2b65cd9f",
+    "helpers_closed": 10,
+    "loaded_answers": 20,
+    "original_command": {
+      "first_cursor": 1,
+      "after_peer_delete_cursor": 2,
+      "same_pidfd_before_after": true,
+      "child_read_acknowledged_byte": 42,
+      "actual_eof_exit": 37,
+      "terminal_and_cleanup": true
+    },
+    "new_attempt_uuid_distinct": true,
+    "unchanged_positive_test_inputs": true
+  },
+  "second_run": {
+    "schema_version": 1,
+    "runtime_commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "role": "public-original-command-across-peer-delete-v1",
+    "attempt": 2,
+    "result": "failed",
+    "driver_exit": 1,
+    "native_exit": 1,
+    "independent_host_close_exit": 0,
+    "reported_error": "resource temporarily unavailable",
+    "observed_before": {
+      "command_state": "running",
+      "input_closed": false,
+      "wait_satisfied": false
+    },
+    "observed_after": {
+      "command_state": "unknown",
+      "input_closed": true,
+      "wait_satisfied": true,
+      "output_complete": false,
+      "exit_status_supplied": false,
+      "write_submitted": false
+    },
+    "host_readback": {
+      "original_vm_and_helpers_exited_zero": true,
+      "helpers": 10,
+      "resource_limits_verified": true,
+      "original_lock_reacquired": true,
+      "active_acceptance_runners": 0
+    },
+    "sha256": {
+      "host_audit": "15c9c409ffeef140454ccab978b13f70c61d16a58bbe6846c148ca1fbbb1a020",
+      "guest_archive": "179712e319708df1940ba7828ec6db5188621f9d20dd6245aa1b7c9e97242497",
+      "original_driver": "8106115e37963e4b611dcceb6eecb442bdd6dbf1d8392c8ba5f24c3675a3cf8e",
+      "before": "4bfdfb12d2c49c8194f47e099cbbea58dd9d5d421888e0a3c69a675547de86b5",
+      "after": "08d8863bac9c5062f967b6056a2794bc4a4790639f6fd38a5f0d8958a5b8f4a6",
+      "test_inputs": "d364ead3ceb71d8a591cbb87a3d4efbb4c867f590cda966935de8b15d5e513bd"
+    }
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+  "vm_uuid": "cc866138-b8b3-432d-8f02-60c667343ab1",
+  "ordinary_freeze_source_count": 1648,
+  "manifest_sha256": "abb3ebcea75b0eea5bc3269fa21670ea4fcd796ddc9934930dc8a610c3a3e013",
+  "host_audit_sha256": "c4f0149e87d5271ac6d78d40fbf36919b0eaa8825c01e8958c2a235df05ef840",
+  "guest_archive_sha256": "43572cd0b92d272ca9d8b84863a7e85e04926572c38e1d74939e75192b4e0201",
+  "evidence_sha256": {
+    "policy": "f2ff91be8d20503b829957531f8b6db5e73bf52378a1eb20eb9a1c0e57055759",
+    "processes": "9dd676f297f6890b73c6c371e8d65359baf68e71d7bf8df6185508087529786d",
+    "stdio": "1926248edb2957410dc731590e9a13ff4aed1cf8c76ffddfd3c68a5674191b0d"
+  },
+  "checked_tools_sha256": {
+    "executor_policy_binding.py": "423e5b023b71fe721419e0e0928b4ebd0f20979b20edbe09f6e995bc5910073e",
+    "executor_stdio.py": "6bb22f4e02708825f0c19bf7065ed7433acdcd0c2f41a4483cbb10114afcdcf9",
+    "testdata/resolve_policy/main.go": "63e2c689d6b4abb0a2ada10f57164ef09fb382fc933ed8d43fc889215c6557a8",
+    "guest_frozen_security_verifier": "ada70b8385545f2ad70bc084a7397e6c2c8546d5e95ccf3b63ef35529f481ccc",
+    "resolver_binary": "dc84627bad2609957fc2fa20b182e15e4fd6a3e3471afff44acdb3f1946234b8",
+    "resolver_build_record": "bf564817e8bb7c935077b4c3ed665506b4e6b0d51f2e4e8a8bb1a781f58e40d8",
+    "audit_script": "bdcab412d7c0f14794b9d8daab705a1355e44ebed23fd44db815b734efe4e249"
+  },
+  "original_policy_resolver_calls": [
+    {
+      "selector_sha256": "712b01358d730a0ffd503149bd4312d5a9d66b6505f35d542344481a66b770d4",
+      "result_sha256": "f31a3b7000c87ec894354ab9d080b7ba94e073ef9d239bba81c4ff20969f70a9"
+    }
+  ],
+  "receipt_sha256": "59ae6260c875de52447c1da9c50e39373b699be7f9a7ccde7e3cd2c469622788",
+  "kernel_observation_member_sha256": "15626f2fb0e106c454db4f91631977fe3f93443ed2f0314b3062983318ec5cf2",
+  "command_observation_member_sha256": "bee89b0f9b52cd76592c00b3ecb4ff30233ffb185c7eef00881a27e39c5fba0b",
+  "create_policy": {
+    "scope": "f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea",
+    "namespace": "mydocker-72a1bfff8e8bb1d8813f9bf9ef7ddb40fa0a418192a26c7823a5c8e6a8586610",
+    "source_sha256": "cef9275634d15edf528d4f3c0deea68a45f92fff41a9fe42cf118e3c9733c20b",
+    "policy_feature_abi": "apparmor-4.0",
+    "policy_feature_sha256": "e510bb8f6788b45e48de2f859a6f94a7b8416cbac5a1051814cfce925fa911bd",
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+      "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+    ],
+    "protected_control": {
+      "directory": "/run/mydocker-executor/control",
+      "retained_oldroot_target": "/run/mydocker-executor/control/oldroot",
+      "pivot_target_source": "internal/slim/storage_actor_pivot_mounts_linux_amd64.go",
+      "profiles": {
+        "executor": {
+          "profile": "mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea",
+          "profile_source_sha256": "99f6446ab2b37250a2985de26bd7d8e711a0b0b5e4768d884d302d29e16575a6",
+          "profile_source_bytes": 1534,
+          "deny_rule_raw": "  deny /run/mydocker-executor/control{,/**} rwklmx,"
+        },
+        "command": {
+          "profile": "mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea-command",
+          "profile_source_sha256": "38d878d1a1d9a94e5bead857054c69a55144da33dc63bd3ebe624c0e14f9efe5",
+          "profile_source_bytes": 1617,
+          "deny_rule_raw": "  deny /run/mydocker-executor/control{,/**} rwklmx,"
+        }
+      }
+    },
+    "command_unix_rules": [
+      "unix (create,bind,listen,shutdown,getattr,setattr,getopt,setopt),"
+    ],
+    "command_explicit_denials_checked": [
+      "deny /proc/[0-9]*/** rwklmx,",
+      "deny /run/mydocker-executor/control{,/**} rwklmx,",
+      "deny /run/mydocker-executor{,/**} rwklmx,",
+      "deny ptrace (read,trace),",
+      "deny signal (send) peer=\"mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea\","
+    ],
+    "originals_with_two_enforcing_readbacks": [
+      "executor",
+      "command"
+    ]
+  },
+  "devices": {
+    "plan_sha256": "238a72b2fc844efbecec76b108a05bb199d40f18514ba29cf64537e9000e6cbc",
+    "mount_namespace_inode": 4026532334,
+    "dev_mount_id": 337,
+    "devpts_mount": {
+      "mount_id": 338,
+      "parent_mount_id": 337,
+      "device_major": 0,
+      "device_minor": 52,
+      "root": "/",
+      "target": "/dev/pts",
+      "filesystem": "devpts",
+      "source": "devpts",
+      "mount_options": [
+        "noexec",
+        "nosuid",
+        "relatime",
+        "rw"
+      ],
+      "super_options": [
+        "max=32",
+        "mode=600",
+        "ptmxmode=666",
+        "rw"
+      ]
+    },
+    "ptmx_link_target": "pts/ptmx"
+  },
+  "executor_observed": {
+    "kernel_label": ":mydocker-72a1bfff8e8bb1d8813f9bf9ef7ddb40fa0a418192a26c7823a5c8e6a8586610:mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea (enforce)",
+    "uid": 26000,
+    "gid": 26000,
+    "no_new_privs": 1,
+    "seccomp_mode": 2,
+    "seccomp_filter_count": 2,
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44"
+    ],
+    "observations": [
+      {
+        "status_sha256": "9464bf3cb9f5f9c3e50a9c995eb7145a5e4e04416e89f814ffd07882c7e34365",
+        "descriptor_count": 7,
+        "descriptor_kinds": {
+          "anonymous-inode": 1,
+          "pipe": 5,
+          "socket": 1
+        }
+      },
+      {
+        "status_sha256": "9464bf3cb9f5f9c3e50a9c995eb7145a5e4e04416e89f814ffd07882c7e34365",
+        "descriptor_count": 7,
+        "descriptor_kinds": {
+          "anonymous-inode": 1,
+          "pipe": 5,
+          "socket": 1
+        }
+      }
+    ],
+    "empty_supplementary_groups": true,
+    "zero_capability_sets": [
+      "CapInh",
+      "CapPrm",
+      "CapEff",
+      "CapBnd",
+      "CapAmb"
+    ]
+  },
+  "command_observed": {
+    "kernel_label": ":mydocker-72a1bfff8e8bb1d8813f9bf9ef7ddb40fa0a418192a26c7823a5c8e6a8586610:mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea//&mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea-command (enforce)",
+    "uid": 26000,
+    "gid": 26000,
+    "no_new_privs": 1,
+    "seccomp_mode": 2,
+    "seccomp_filter_count": 3,
+    "intended_seccomp_stack": [
+      "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+      "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+      "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+    ],
+    "observations": [
+      {
+        "status_sha256": "06a0bbadb935cff82478f2801a2da9cb0439c25ca74aef96eb157bab7929ecb2",
+        "descriptor_count": 3,
+        "descriptor_kinds": {
+          "pipe": 3
+        },
+        "pid": 3092,
+        "parent": 3081,
+        "private_device_count": 3,
+        "limits": {
+          "Max open files": [
+            "1024",
+            "1024"
+          ],
+          "Max file size": [
+            "1073741824",
+            "1073741824"
+          ],
+          "Max core file size": [
+            "0",
+            "0"
+          ]
+        },
+        "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-321ad0e02d36c495f7d8908d23c7ab1e5e25b0436706db7c63ff3adc1a5d1fc7"
+      },
+      {
+        "status_sha256": "06a0bbadb935cff82478f2801a2da9cb0439c25ca74aef96eb157bab7929ecb2",
+        "descriptor_count": 3,
+        "descriptor_kinds": {
+          "pipe": 3
+        },
+        "pid": 3092,
+        "parent": 3081,
+        "private_device_count": 3,
+        "limits": {
+          "Max open files": [
+            "1024",
+            "1024"
+          ],
+          "Max file size": [
+            "1073741824",
+            "1073741824"
+          ],
+          "Max core file size": [
+            "0",
+            "0"
+          ]
+        },
+        "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-321ad0e02d36c495f7d8908d23c7ab1e5e25b0436706db7c63ff3adc1a5d1fc7"
+      }
+    ],
+    "zero_capability_sets": [
+      "CapInh",
+      "CapPrm",
+      "CapEff",
+      "CapBnd",
+      "CapAmb"
+    ],
+    "empty_supplementary_groups": true
+  },
+  "process_file_descriptors": {
+    "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "vm_uuid": "cc866138-b8b3-432d-8f02-60c667343ab1",
+    "boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+    "role": "stream-soak",
+    "archive_sha256": "43572cd0b92d272ca9d8b84863a7e85e04926572c38e1d74939e75192b4e0201",
+    "executor_stdio_dev_inode": [
+      [
+        14,
+        12165
+      ],
+      [
+        14,
+        12166
+      ],
+      [
+        14,
+        12167
+      ]
+    ],
+    "first_command_stdio_dev_inode": [
+      [
+        14,
+        12507
+      ],
+      [
+        14,
+        12509
+      ],
+      [
+        14,
+        12510
+      ]
+    ],
+    "executor_wrapper_samples": 89,
+    "original_pipe_objects_present_in_all_named_inventory_samples": true,
+    "complete_process_inventories": {
+      "wrapper": 86,
+      "executor": 89
+    },
+    "partial_process_inventories": [
+      {
+        "member": "soak-01-04",
+        "process": "wrapper",
+        "guest_pid": 3053,
+        "enumerated_fds": 76,
+        "identified_fds": 75,
+        "original_pipe_positive_counts": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "member": "soak-05-02",
+        "process": "wrapper",
+        "guest_pid": 3053,
+        "enumerated_fds": 73,
+        "identified_fds": 72,
+        "original_pipe_positive_counts": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "member": "soak-08-08",
+        "process": "wrapper",
+        "guest_pid": 3053,
+        "enumerated_fds": 73,
+        "identified_fds": 72,
+        "original_pipe_positive_counts": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "first_command_active_samples": 10,
+    "first_command_pipes_excluded_in_complete_executor": 10,
+    "first_command_outputs_present_in_wrapper": 10,
+    "first_command_outputs_exactly_once_in_complete_wrapper": 9,
+    "first_command_after_cleanup_no_pipe_in_either_complete_process": true,
+    "cleanup_checkpoints": 8,
+    "scope_zh": "每次只核对指定进程已识别的管道。未识别 FD 的内容、该次其他持有者或额外副本无从确认。",
+    "strict_original_verifier_status": {
+      "exit": 1,
+      "error": "ValueError: incomplete descriptor inventory",
+      "stderr_sha256": "9a415bf09ed1f8be5040ea1c208a481fc2faff069ed61caf380eb83cc323a07d"
+    },
+    "scoped_reader_sha256": "5a9302106a3933299d04009cb0b71605a3101007796ea52c26d8d4fe99203039"
+  },
+  "qualification_zh": "同一 Create 与原进程两次读回核对。stdio 只覆盖列明的进程、已命名管道和首个命令；其他进程与内核引用不在这次观测范围。"
+}

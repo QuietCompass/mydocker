@@ -1,0 +1,1570 @@
+{
+  "scope": "16 bounded KVM acceptance scenarios",
+  "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+  "prior_16_role_registration_sha256": "5569477777b2989a0a689977c64b0b47e5043faa2413efa96bc34a450d6ecec3",
+  "current_16_role_registration_sha256": "46a7032b7a0306c5bc296dd271d411a138729bf3ccff5d3fe769441af974897b",
+  "workspace_crossboot_retry_registration_sha256": "357970583a39776957c7d2debf3a7a5da4e7425945f8495eda734b2590c9c467",
+  "supervisor_loss_retry_registration_sha256": "4c070a1be20095dd38baaaf738ea5ccb85c2508c6ba436faa9908dda37d31c2b",
+  "gates": [
+    {
+      "role": "filestore-retry",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "74a67e86-ecfe-42ce-9fc4-77fcde890ec3",
+      "invocation_boot_id": "6674f9d2-ab6f-4d36-9059-6586475add8d",
+      "closure_boot_id": "6674f9d2-ab6f-4d36-9059-6586475add8d",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorFileStoreRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "22296ce34a9334a000757f515060f5f08008663b1597ed347d2a1f0387c83ce0",
+      "current_input_manifest_sha256": "ebd4b69b9767534d054e2562ee40195625000779b8f56c2fa32664324e758dc9",
+      "source_harness_freeze_sha256": "8c7576abd2149bebafadeda60bbe8f654d50b511fb03e52831ce6d2e45d9a8b5",
+      "source_bundle_sha256": "908061b55bb551543abf65959bf1e7c2748e2c3e1a8379d288b4dfbd8ec76201",
+      "native_invocation_sha256": "5ee846a6ca5c1c2c6d84a58a46701dd51bd8feb1dbb5927f7fc188b029f109de",
+      "raw_archive_sha256": "b99888ef50c7ef5b349d3478babe119e27b5c5adf3e859887a1794353c61bac3",
+      "host_audit_sha256": "f1224c1762cbdb7f72cbf6343beae28d3ebd9ce8a07c4e5ed4c64f1b9e452c21",
+      "audited_observations": {
+        "gate": "public-executor-filestore-retry-v1",
+        "boot_id": "6674f9d2-ab6f-4d36-9059-6586475add8d",
+        "prepublication_errno": "EROFS",
+        "unpublished_state_sha256": "ae1384320ed65cf645f423eeeebd9447ec28166a76b154924a7c256638995226",
+        "published_operation": "op-smoke-stop",
+        "withheld_body_sha256": "83e67c1bd5126bfe50f194970a7dc704059f8dad95738ac56e277763235f7054",
+        "delivered_stop_events": 1,
+        "replay_event_sequence": [
+          37,
+          38,
+          39,
+          40
+        ],
+        "daemon_crash_signal": 9,
+        "original_resources_before": 11,
+        "original_resources_after_fault": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "role": "oom",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "b0d53d09-24e5-48c1-9cd3-cef20794dc6b",
+      "invocation_boot_id": "cbc2f8f9-a073-4400-adbc-c0ec7ca6d546",
+      "closure_boot_id": "cbc2f8f9-a073-4400-adbc-c0ec7ca6d546",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorOOM$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "f8c912f80d3fbd5457b0e88c579b132d7ac5b155d277031487ce5a73753d8734",
+      "current_input_manifest_sha256": "94764c4d2c7c3600d39b8bc45f971ec8f915b1f46094309ae8f0acb6dee0d99c",
+      "source_harness_freeze_sha256": "f3d2e6a7d26065ff6c78ab3bd9cb9991c5863d534ee226f9aac4ef9f86dbd5bb",
+      "source_bundle_sha256": "7bded7cf5db7599d8687172f360925a78059b5863ed17a1fa03e14f8f9094a78",
+      "native_invocation_sha256": "8eab4e679ac184c3991d043f3c8566c597569ea11453fb394161ee14e12db6a3",
+      "raw_archive_sha256": "3c1500b808d8e5e89ffc3d1ce5e7d4862a860b4621f3497a742f035155292dd6",
+      "host_audit_sha256": "d9c8a61775edbbdb0eb8453484bf34e2f3eef6a141275bcbb533e5ff2c714b48",
+      "audited_observations": {
+        "recovered_terminal": {
+          "original_boot": "cbc2f8f9-a073-4400-adbc-c0ec7ca6d546",
+          "uds_absent_in_gap": true,
+          "fully_verified_receipts": 11,
+          "original_owner_terminal_checksum": "b3fed1eeb1fb54176c98cc3c9811e8b6a75e7061d05bebd84760ce5d905988f8",
+          "original_public_wait": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T11:26:12.8587547Z",
+            "finished_at": "2026-12-05T11:26:12.964042137Z",
+            "running_duration_ns": 105287519
+          },
+          "after_reopen_public_wait": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T11:26:12.8587547Z",
+            "finished_at": "2026-12-05T11:26:12.964042137Z",
+            "running_duration_ns": 105287519
+          },
+          "same_cgroup": [
+            28,
+            4995
+          ],
+          "counters": {
+            "OOM": 1,
+            "OOMKill": 1,
+            "OOMGroupKill": 0
+          },
+          "test_overlay_sha256": "1239e839582e3469b6e6689ba6cc1ff184adec6fac8328301ef2d38662d84b78",
+          "test_sha256": "ada0b6d0a4fec60dd4f17d298a2d3c2a86d0dbf2ca748460a8daa1ff64e38240"
+        },
+        "start_observation": {
+          "phase": "stopped",
+          "public_running_observed": false,
+          "operation_id": "op-smoke-start",
+          "fingerprint": {
+            "version": 1,
+            "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+          },
+          "completion_sequence": 36,
+          "process_observation_sha256": "e9b27312a2780acb460d56b051b7d55bf58acb5fd9be4491edb2a5b5fc11cec9",
+          "ready_bytes": 163,
+          "ready_sha256": "c4986dcae89fc6e6cf1c4c2f344bf30467dfceb424bf2afdb926cc816a0d986e",
+          "public_quota_page_sha256": "fc0e9aefacad33eda39696f521f9be627f200720d47ba603861004fc3059c30a"
+        },
+        "original_executor_wait": {
+          "original_files": {
+            "oom-original-terminal.json": "6697940d1185fc6a1f44a6d39f6ce04d5758cf047425e2c1e44b5dd911f78074",
+            "oom-at-wait.json": "29f006000ed89565e67d05cead24b5f39438adc1fe2afc79436b709fd0659c9d",
+            "oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028"
+          },
+          "terminal_checksum": "b3fed1eeb1fb54176c98cc3c9811e8b6a75e7061d05bebd84760ce5d905988f8",
+          "observer_checksum": "4de36666e41f70c83ec0132142f24855f1f0871ae05a7548d392fea814eebe70",
+          "original_birth_sha256": "166efe0ef9922ea955654a951d9d658862a084e8e83a3ddb8e5642ae0ec0c000",
+          "original_wait": {
+            "pid": 10,
+            "uid": 26000,
+            "code": 2,
+            "status": 9
+          },
+          "group": {
+            "boot_id": "cbc2f8f9-a073-4400-adbc-c0ec7ca6d546",
+            "device": 28,
+            "inode": 4995,
+            "mount_id": 33,
+            "unique_mount_id": 4294967333
+          },
+          "local_before": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "local_after": {
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "output_state": "unsealed",
+          "raw_private_oom": "unknown",
+          "public_oom": "true"
+        },
+        "attempt_oom": {
+          "group_device": 28,
+          "group_inode": 4995,
+          "raw_before": {
+            "memory.current": "6770688\n",
+            "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+            "memory.max": "134217728\n",
+            "memory.swap.current": "0\n",
+            "memory.swap.max": "max\n",
+            "pids.max": "64\n"
+          },
+          "raw_after": {
+            "memory.current": "7348224\n",
+            "memory.events.local": "low 0\nhigh 0\nmax 20\noom 1\noom_kill 1\noom_group_kill 0\n",
+            "memory.max": "134217728\n",
+            "memory.swap.current": "0\n",
+            "memory.swap.max": "max\n",
+            "pids.max": "64\n"
+          },
+          "delta": {
+            "OOM": 1,
+            "OOMKill": 1,
+            "OOMGroupKill": 0
+          },
+          "outcome": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T11:26:12.8587547Z",
+            "finished_at": "2026-12-05T11:26:12.964042137Z",
+            "running_duration_ns": 105287519
+          }
+        },
+        "sandbox_retirement": [
+          "op-smoke-stop-sandbox",
+          "op-smoke-delete-sandbox"
+        ],
+        "original_resources_present": 11,
+        "original_resources_absent": 11,
+        "public_explicit_signal": false
+      }
+    },
+    {
+      "role": "setup-retained",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "5b2cc896-6d25-4386-94ae-70306270cbc9",
+      "invocation_boot_id": "41ceb6bf-6ef0-4a6c-8210-05bfe017639d",
+      "closure_boot_id": "41ceb6bf-6ef0-4a6c-8210-05bfe017639d",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorSetupRetained$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "18d515708c1e5247661621b908247a8ce4351c185b05b257a7d02d5fc3e8af42",
+      "current_input_manifest_sha256": "eb71bfea75b490b0d949245ec7727d90bd52a57cf6e0bb7fd5e31e3deca1b976",
+      "source_harness_freeze_sha256": "f9ea71f824e1f995f60c9cbde8f87a580f261230e356dcf557ec8869b45f91df",
+      "source_bundle_sha256": "d50400299107422ad2dcba0bc3c39ec30d3db1eca7304e0f9ded476cddfbfa08",
+      "native_invocation_sha256": "bf0152ddaabc14b23b5686d04a0648a8aa5335cebb67b401611e603eaf67dc82",
+      "raw_archive_sha256": "685edf08a4cc7b91a020f3f6296768e6973e4b3f9845c0e3fe3a21c520ffecf5",
+      "host_audit_sha256": "bcda19b26ad7d0e45395647271adda2e68c13efbb30cb02fddf3fb4c511d92c8",
+      "audited_observations": {
+        "pending_receipts": 10,
+        "armed_inverses": 8,
+        "create_requests": 2,
+        "original_cgroup": {
+          "device": 28,
+          "inode": 4988,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "original_upper": {
+          "device": 64786,
+          "inode": 23,
+          "mount_id": 93,
+          "unique_mount_id": 4294968301,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "journal_records": 31,
+        "public_uds_reopen_refused": true
+      }
+    },
+    {
+      "role": "delete-retry",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "4fd0ff5e-cd31-401a-a529-eb6df00ca611",
+      "invocation_boot_id": "f1109523-34db-4667-bf13-5a9f85a1d0f9",
+      "closure_boot_id": "f1109523-34db-4667-bf13-5a9f85a1d0f9",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorDeleteRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "c5974c1fafdeccba0792b9b828fc33033d0ee0a8bf491ce757faaca1583ab5eb",
+      "current_input_manifest_sha256": "88da79c4a65a320c00ae1481006005fe3af7d8ab79b848a3cdd29151d8a653b1",
+      "source_harness_freeze_sha256": "552636e3f56ee021a21c8dc8ab4f1d67930ef08fe02d1706823778ae09c06bc1",
+      "source_bundle_sha256": "35214ca53c1f995d32f4fdfffb3071897e94b0369fcb13ce72037cc6c2bda1d0",
+      "native_invocation_sha256": "1daf7e148b0fe97e920eb18cd6ba7590f28eb33ec17ba4aa257e58aa788e63fc",
+      "raw_archive_sha256": "119b8dcf8dec3478a6a1d7ee184e642da9ef3a260bdb25127295889600cac0de",
+      "host_audit_sha256": "cf0af92fafbdbba36cc6431e874e2287b5beb018fc7c02df9d0ce4f4454546c3",
+      "audited_observations": {
+        "first_releases": 10,
+        "original_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+        "retried_releases": 11,
+        "original_actor": "a84087783232b1820e60f731dd736160947aa211819af4c4729d5bd09db3d584",
+        "operation_fingerprint": {
+          "version": 1,
+          "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+        },
+        "cgroup_forwarded": 1,
+        "calls": 12,
+        "replayed_operation_unchanged": true,
+        "final_originals_absent": 11,
+        "sandbox_deleted": true
+      }
+    },
+    {
+      "role": "oscrash",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "0f22f7bc-24ee-4633-9641-9af39970744e",
+      "invocation_boot_id": "a54f1406-0693-4e53-90cc-ec2b901dde50",
+      "closure_boot_id": "a54f1406-0693-4e53-90cc-ec2b901dde50",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorOSCrash$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "d5ba8914dc8a96c2b576ba8c1088197da338611a0aeee6f40d4913506af0498f",
+      "current_input_manifest_sha256": "564fcb396ab7ec8b50adad6aac90d52487f5eab25e97698255bc0cd622cf077d",
+      "source_harness_freeze_sha256": "500f1106a4414785f464d8652e47ac2a3f9c84985d82b024eaf742b3d1a96085",
+      "source_bundle_sha256": "9ab21515c8825757d27839e7dca0c7995fa01a82d48f319a78748b2c7427d07f",
+      "native_invocation_sha256": "bcfb0cf8997e8097958e963d2d78daddbff0774f9cb7c54cfc5d9eca7a2867e7",
+      "raw_archive_sha256": "e75ec9cc6930f1544baa263994db173e1900a750db258217ea4c7a09213acbcf",
+      "host_audit_sha256": "bde1521f6cc27592ea7f25ef2febef4a1ed078af3d24f5d8e829214624723131",
+      "audited_observations": {
+        "gate": "public-executor-oscrash-v1",
+        "incarnation": "344901e5a09ef9faf0d36f212c20182f68bf452757def14a",
+        "boot_id": "a54f1406-0693-4e53-90cc-ec2b901dde50",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "role": "supervisorloss",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "c1509268-57fb-40d8-9c01-5da4ebab3989",
+      "invocation_boot_id": "49f019f1-bd00-4197-a1e8-e1d58513eed4",
+      "closure_boot_id": "49f019f1-bd00-4197-a1e8-e1d58513eed4",
+      "command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=45s",
+        "22m",
+        "go",
+        "test",
+        "-json",
+        "-v",
+        "-count=1",
+        "-timeout=20m",
+        "-tags=mydocker_rootful",
+        "mydocker/cmd/mydockerd",
+        "-run",
+        "^TestRootfulM5SupervisorLossAcceptance$"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 5,
+      "prior_role_input_manifest_sha256": "bf440da290cecfb827f0f62ec4aaaeb25f03b1e5442e2b597e6a7d9e9126f2e1",
+      "current_input_manifest_sha256": "ce9e97a5d51377a29f0cc49702c468df2d12fb175fd5ebcc0ab20231d39cc44d",
+      "source_harness_freeze_sha256": "9c98a272cee0e42b9802411fa0006a09533e42bd3e1821d3662b28435adb01f6",
+      "source_bundle_sha256": "6619d7e2e878d671c61d713c2c8f95a8a9d80a1a83f49f5630b5ed77aaef114b",
+      "native_invocation_sha256": "7cdfb86392687a4c5389130426828c4ba911114ad51daa050b3696fde49df0f1",
+      "raw_archive_sha256": "27395c7788e848b0185db78ce05fbe4738d740c52f6ce0ed6b469d12bd7056cf",
+      "host_audit_sha256": "a8eec28030f9f56b64b33aa2edf567e4f55c074c930944356626854fcc83fc6c",
+      "audited_observations": {
+        "scope": "m5-running-prepared-supervisor-loss-v1",
+        "measurements": {
+          "process_samples": [
+            {
+              "phase": "before-fault",
+              "role": "sandbox-keeper",
+              "pid": 6336,
+              "rss_kib": 6980,
+              "threads": 6,
+              "fds": 7
+            },
+            {
+              "phase": "before-fault",
+              "role": "attempt-pid1",
+              "pid": 6347,
+              "rss_kib": 12120,
+              "threads": 7,
+              "fds": 13
+            },
+            {
+              "phase": "retained",
+              "role": "sandbox-keeper",
+              "pid": 6336,
+              "rss_kib": 7000,
+              "threads": 6,
+              "fds": 7
+            }
+          ],
+          "observer_pid": 6328,
+          "clock": "go-monotonic-since-signal-request",
+          "adjacent_observer_intervals_ns": {
+            "signal-returned": 34693,
+            "supervisor-exit-observed": 1566823,
+            "child-gone-keeper-verified": 88806,
+            "serving-wait-validated": 73850533,
+            "daemon-stop-request": 2004,
+            "daemon-stop-returned": 438472,
+            "daemon-start-request": 141,
+            "public-list-ready": 126202824,
+            "recovered-wait-validated": 2814570,
+            "retention-verified": 67754137
+          },
+          "fault_to_validated_public_wait_ns": 204998866
+        },
+        "keeper_live": 1,
+        "original_supervisor_gone": true,
+        "original_child_gone": true,
+        "terminal_absent": true,
+        "attempt_receipts": 7,
+        "sandbox_receipts": 6,
+        "delete_code": "failed_precondition"
+      }
+    },
+    {
+      "role": "port-workspace-cycles",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "019d3ca9-fd57-4019-81b1-d7d42ca60bb1",
+      "invocation_boot_id": "0029dfa2-3a60-4b8f-9680-2cdf8e3b3ac7",
+      "closure_boot_id": "0029dfa2-3a60-4b8f-9680-2cdf8e3b3ac7",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicPortWorkspaceCycles$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "a32c81e99631b3200a77c3080fb037cc9d5b8d3dbeb4a27a66bebfdb93258e86",
+      "current_input_manifest_sha256": "0e104960fc3b79f416803aa5d6ad569685554ed08274da682522b7b2e5e22de4",
+      "source_harness_freeze_sha256": "d9ff9d0c749619de58566d70073cbceba0073a80c56dd2191ca47cf6275948ff",
+      "source_bundle_sha256": "b179f7cc9b74e899a6cd0a3ba3448868849c5dbd31c99a7ecfa8e4397c15aabd",
+      "native_invocation_sha256": "c26bb3546aa6659b23816f920a9ccf3e7852f8af8f4f3d990c1d71609da0fdb6",
+      "raw_archive_sha256": "845be5a72542092952463e2569a2b7e9eacf739da2f88b58076b13ce4cc8310d",
+      "host_audit_sha256": "5675c5cf006c1e4a645cf3bf592f72604404b9f34b9ff1b036fec3a9eb9af6b2",
+      "audited_observations": {
+        "port": [
+          "198.18.64.1",
+          28080
+        ],
+        "rounds": 4,
+        "distinct_projects": [
+          50010,
+          50011,
+          50012,
+          50013
+        ],
+        "retired_projects": 4,
+        "active_projects": 0,
+        "samples": [
+          {
+            "stage": "cycles-before",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 0,
+            "operations": 0,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 23836
+          },
+          {
+            "stage": "cycle-1-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 0,
+            "operations": 2,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 25616
+          },
+          {
+            "stage": "cycle-1-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 1,
+            "operations": 5,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 26360
+          },
+          {
+            "stage": "cycle-2-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 1,
+            "operations": 7,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 26568
+          },
+          {
+            "stage": "cycle-2-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 2,
+            "operations": 10,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 27136
+          },
+          {
+            "stage": "cycle-3-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 2,
+            "operations": 12,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 26892
+          },
+          {
+            "stage": "cycle-3-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 3,
+            "operations": 15,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 28608
+          },
+          {
+            "stage": "cycle-4-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 3,
+            "operations": 17,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 27400
+          },
+          {
+            "stage": "cycle-4-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 4,
+            "operations": 20,
+            "process_pid": 2981,
+            "fds": 26,
+            "rss_kib": 27172
+          }
+        ],
+        "attempts": 0
+      }
+    },
+    {
+      "role": "workspace-io",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "4ecaeda4-63d4-4249-8bab-955fe3499880",
+      "invocation_boot_id": "f9339781-52aa-4932-9bca-c79a0f0a9498",
+      "closure_boot_id": "f9339781-52aa-4932-9bca-c79a0f0a9498",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceIO$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 15,
+      "prior_role_input_manifest_sha256": "0e6502a4a617186c5e4922f97392fedf0aa04d4c212d5c59c8cae2782e9937a9",
+      "current_input_manifest_sha256": "c0ae81022c2a578cde4810c99111dcfeab37c8280d2b99e9fb5d292e23c0d92e",
+      "source_harness_freeze_sha256": "4f1291ba8ae6eaa1cf6148d0debca8e0027742e61151fd523d0cc1934294c0b6",
+      "source_bundle_sha256": "0023128c973cfcbda786b627fcd64ee94ff7ef0dc347a7a659910ee14c4f9017",
+      "native_invocation_sha256": "3bf654f991656114b3cd6c63f98ff8c2a0d798d53ebbd070c80a2f6189ed81d6",
+      "raw_archive_sha256": "fcbff959e8a3dce820cd9b0937cc7eff18cb330fd512117bc13643f000b4a083",
+      "host_audit_sha256": "df98aa7a1821d88c42afd9c208249aef2463a170a1feacf436fafc48357ff680",
+      "audited_observations": {
+        "workspace": "smoke-workspace",
+        "project_id": 50010,
+        "workspace_source": "088142cb064035dac172c2c4fb068a01f9469c5edc856c9ed46aa2676370e277",
+        "e_file_sha256": "9713f96d9f4502e4b0df1da473292df81e75ac998723497516e07d9ea3c0dba7",
+        "devices": [
+          "253:16",
+          "253:32"
+        ],
+        "roles": [
+          "executor",
+          "lower",
+          "runtime",
+          "spool",
+          "upper",
+          "work",
+          "workspace"
+        ],
+        "mounted_readbacks": [
+          "created",
+          "running",
+          "running-reopened"
+        ],
+        "original_cgroup": {
+          "device": 28,
+          "inode": 5040,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "released_lease": {
+          "operation_id": "op-smoke-delete",
+          "binding_sha256": "32a5962b5af560627b5083586d3931fa7be0935dcb72c07463834f7202551a1e",
+          "mount_absent_sha256": "ea9b3ac80447bdacab97e4a6e1620b0bbcdaef61740745f28d24b93e47d0b6e0",
+          "pin_absent_sha256": "d9b59afe59764f8f362e88d0075c8e2e348d5ad6fe2475295e210f907da50607"
+        },
+        "only_named_test_passed": true
+      }
+    },
+    {
+      "role": "workspace-retry",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "20326282-0634-4ea3-9d86-87258ba82a27",
+      "invocation_boot_id": "2d88506e-1bd2-4eb7-9470-11669a2b0d0b",
+      "closure_boot_id": "2d88506e-1bd2-4eb7-9470-11669a2b0d0b",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=8m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 15,
+      "prior_role_input_manifest_sha256": "169a6533372487f54e4e4ecd1eb355dfb3a48e006a5cd019857436db5ee200b4",
+      "current_input_manifest_sha256": "b9dab98e30818644bf3a9e3c1de77a2c3e01304158c0e6204f4ac86b47df467d",
+      "source_harness_freeze_sha256": "4d5e336f9be7011a7e197d660874227bd20cfa291fe205875dd42e0036de1b14",
+      "source_bundle_sha256": "6631f0f546e558bb1ec3f184ebe893e3966612ad74c7d73a6db770451d934074",
+      "native_invocation_sha256": "4007d5c4073fabab78f02c6b132a0ee46b1c24aa4514c2e1e0db58d73662448d",
+      "raw_archive_sha256": "8e8018f5480fbd1aedcfecc97519d3529b66b85810fed50a7752be376871e2fa",
+      "host_audit_sha256": "c445cdda2cd4a6fc956542ddf83d8c555646b9651d930bef4b7e2af2477c82b8",
+      "audited_observations": {
+        "verified": true,
+        "project_id": 50010,
+        "source": {
+          "schema_version": 2,
+          "workspace_id": "smoke-workspace",
+          "owner": {
+            "operation_id": "op-retry-workspace",
+            "target": {
+              "kind": "workspace",
+              "id": "smoke-workspace"
+            },
+            "generation": 1,
+            "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+          },
+          "uid": 26000,
+          "gid": 26000,
+          "storage_root": {
+            "inode": 32514,
+            "generation": 1217270637
+          },
+          "parent": {
+            "inode": 20,
+            "generation": 3643985680
+          },
+          "data": {
+            "inode": 23,
+            "generation": 193865947
+          },
+          "filesystem_uuid": "83f35bea9302459898fc00e1b6f40cc1",
+          "filesystem_type": "ext4",
+          "quota_sha256": "682626ebfb263365e7fbb7f180ead285f60f1b723e5f0635ae1bedbf82c5b7f6"
+        },
+        "attempts": [
+          {
+            "role": "writer",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "06f9987cc8f0d5da8f7ff71c3669940cddcd68c351ce2df7",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:c0d8020235fe1f9482eb8f86",
+              "evidence": "sha256:ed8eeac279b639f71642d95ab367f33cf07faacf76a993656f3d747cfe43c62a"
+            },
+            "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+            "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-9d68fa74ce9198de410d11ec96552025",
+            "pin_key": "workspace-pin-652717cbf40fc74e00b07437df1d3d92357043c1a9d30b3de71d5f1fd9ea3529",
+            "source_sha256": "682626ebfb263365e7fbb7f180ead285f60f1b723e5f0635ae1bedbf82c5b7f6",
+            "payload_sha256": "15adf421a8be3607a15a3cf26334d83963389f2e82c877b61f7e359c3dfa5f46",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AAb5mHzI8NXaj3/3HDZplAzdzWjDUc4t9w=="
+            },
+            "replaced": {
+              "device": 64801,
+              "inode": 43,
+              "links": 0,
+              "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAAb5mHzI8NXaj3/3HDZplAzdzWjDUc4t9w=="
+            },
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-writer-delete",
+              "binding_sha256": "652717cbf40fc74e00b07437df1d3d92357043c1a9d30b3de71d5f1fd9ea3529",
+              "mount_absent_sha256": "40e1d9fa0057587b6ed1bb666a796c2f3d1fbf78c4dc2fd2047780936aaea3ab",
+              "pin_absent_sha256": "aebdaba8cea100b3f4801634849e05abe756640bfb76ad07c3b2fdeb10c68ef3"
+            }
+          },
+          {
+            "role": "reader",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "d3ee56f707ae61912615fdca279a02c14787c031aadeeb4c",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:1575e12b998f83cb55485c80",
+              "evidence": "sha256:36952dad4a292363e442c974f1ab9ae5232be2a7c4679cb7857821e8d33bb519"
+            },
+            "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+            "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-26baf82cd1f2e7c9351942018f3b62b8",
+            "pin_key": "workspace-pin-c5903dd82c5d0a40e4cc1d34a8d8c93cb6000c12fb2fcdb7e1e2f4f63d6040c9",
+            "source_sha256": "682626ebfb263365e7fbb7f180ead285f60f1b723e5f0635ae1bedbf82c5b7f6",
+            "payload_sha256": "15adf421a8be3607a15a3cf26334d83963389f2e82c877b61f7e359c3dfa5f46",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AAb5mHzI8NXaj3/3HDZplAzdzWjDUc4t9w=="
+            },
+            "replaced": null,
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-reader-delete",
+              "binding_sha256": "c5903dd82c5d0a40e4cc1d34a8d8c93cb6000c12fb2fcdb7e1e2f4f63d6040c9",
+              "mount_absent_sha256": "02d4091d5d6d33a255ed2557d1e984313a7a97b376ccd1b4c4c75a1d5e0ff78f",
+              "pin_absent_sha256": "f015ff6d6f3418b5c8015ccf503b6788d3570cb568402676a2f94ec575c3c938"
+            }
+          }
+        ],
+        "disposition": "released",
+        "retirement_sha256": "a666353ff5bf115319858741321de37d109a3367523dc9a1b845f27d762403ea"
+      }
+    },
+    {
+      "role": "workspace-crossboot",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "7352f8cf-7411-49c2-9392-80b5ae1f524b",
+      "invocation_boot_id": "91c40b4e-5d12-43a0-b214-df61cfed88d6",
+      "closure_boot_id": "71084f9a-43a7-4340-9dd9-f93c7c103980",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceCrossBootBefore$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "24734248f230904a3e2ee890330cc66d4cfaa492667c291e7ae4db6cf8b7e16e",
+      "current_input_manifest_sha256": "e9296834eebaade4fcfea2072ce0bdcffc0291a28d0d367cac987b352c2ab204",
+      "source_harness_freeze_sha256": "76c241a20bb37b50173ff96437b827d71227418d8647f40a7ea5dfa73d0b2a04",
+      "source_bundle_sha256": "fb243248b87c37803250140ad8c440805550ca6b599df90972c541e4ba9fed53",
+      "native_invocation_sha256": "541e8887b6b74df3e371c55152109c7b305296a21389a545d93606a444b10445",
+      "raw_archive_sha256": "e2e9411317e26a032f9a83c1f891dda07f2033f39310ea6e0146caa45ec8e545",
+      "host_audit_sha256": "b9ae0b79336852cf4327615f0c0ebc1de8e1ea9c9029a097ae51c9f4bbe52d88",
+      "audited_observations": {
+        "schema": 1,
+        "gate": "public-executor-workspace-crossboot-retained-v1",
+        "passed": true,
+        "last_stage": "complete",
+        "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+        "vm_uuid": "7352f8cf-7411-49c2-9392-80b5ae1f524b",
+        "boot_before": "91c40b4e-5d12-43a0-b214-df61cfed88d6",
+        "boot_id": "71084f9a-43a7-4340-9dd9-f93c7c103980",
+        "proof_sha256": "f8e8f67e4c2d01b2030b33c6586fc7177a4a419fc6a9dba43dcef6e818471f08",
+        "cause": "actor original birth binding differs"
+      },
+      "post_reboot_commands": {
+        "recovery": {
+          "boot_id": "71084f9a-43a7-4340-9dd9-f93c7c103980",
+          "argv": [
+            "/opt/m5-public-executor/bin/mydockerd",
+            "--state",
+            "/m5e/state/state.json",
+            "--socket",
+            "/m5e/socket/api.sock",
+            "--runtime-root",
+            "/m5e/run",
+            "--image-root",
+            "/m5e/image",
+            "--shim",
+            "/mrt/bin/mydocker-shim",
+            "--cgroup-root",
+            "/sys/fs/cgroup/mydocker-rootful-test-m5",
+            "--oci-layout",
+            "smoke=/m5e/layout",
+            "--executor-config",
+            "/m5e/catalog.json",
+            "--shutdown-timeout",
+            "10s",
+            "--executor-actor-config",
+            "/m5e/actor.json",
+            "--executor-actor-config-sha256",
+            "7fe375473c3fd74767fb21af67cd99a7ae26fa2cb497a032f777530ffd676d14",
+            "--workspace-root",
+            "/m5e/legacy-workspaces",
+            "--workspace-pin-root",
+            "/m5e/legacy-workspace-pins"
+          ],
+          "invocation_sha256": "385a215ce6866c0643de089e192a33cc43a0f1db76efd687cedfb19d8e34aa76"
+        },
+        "handles": {
+          "boot_id": "71084f9a-43a7-4340-9dd9-f93c7c103980",
+          "argv": [
+            "/opt/m5-public-executor/bin/mydockerd.test",
+            "-test.run",
+            "^TestNativePublicExecutorWorkspaceCrossBootHandles$",
+            "-test.v",
+            "-test.count=1",
+            "-test.parallel=1",
+            "-test.timeout=30s"
+          ],
+          "invocation_sha256": "a3cb197a417d8ecae7129597584dd3a91c19c7007f74c6ff2045814becf229e2"
+        }
+      }
+    },
+    {
+      "role": "stress100",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "56ecd7c0-be7b-46bd-97d6-c4b83c241475",
+      "invocation_boot_id": "856294be-0196-4886-8b0d-7d0debe24f9b",
+      "closure_boot_id": "856294be-0196-4886-8b0d-7d0debe24f9b",
+      "command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=45s",
+        "67m",
+        "go",
+        "test",
+        "-overlay=/opt/m5-acceptance/release-observer/overlay.json",
+        "-json",
+        "-v",
+        "-count=1",
+        "-timeout=65m",
+        "-tags=mydocker_rootful",
+        "mydocker/cmd/mydockerd",
+        "-run",
+        "^TestRootfulM5LifecycleStress100Acceptance$"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 5,
+      "prior_role_input_manifest_sha256": "358bdec5f0a0f5403a3eaa07716b07b96c98de5573a4bfc2d0b3c6de35d4a21f",
+      "current_input_manifest_sha256": "7e84b8f21eb63c617e72560f025b3c6fecae76a212a66ff44ee08ec4fa053447",
+      "source_harness_freeze_sha256": "fa6699a58c6ce25d0e00396c8601d7ace134f789c34121ec4609efd56edebcea",
+      "source_bundle_sha256": "1c4d22f8a6f4835572ffe8d981c4f5e9eac752920d714d0c1b045c9eac5aceb9",
+      "native_invocation_sha256": "784e939745b284fd72edd87c18611b16a31d400f95667b28a19382edf1601437",
+      "raw_archive_sha256": "4630a44f59d6e08bdcc1e6c090e5dab708d3f00741d3c9be7458cd9977b9f2ae",
+      "host_audit_sha256": "d61cc6b46b475508a71ee9a5ebe7060d91e0b8a14e9345f8791d52e70bcacf9e",
+      "audited_observations": {
+        "attempt_evidence_count": 100,
+        "per_attempt_exact_replay_and_cleanup": 100,
+        "final_terminal_operations": 303,
+        "checkpoints": [
+          {
+            "completed_attempts": 4,
+            "retained_owners": 5,
+            "retained_owner_bytes": 86539,
+            "retained_owner_files": 18,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 8,
+            "retained_owners": 9,
+            "retained_owner_bytes": 171715,
+            "retained_owner_files": 34,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 16,
+            "retained_owners": 17,
+            "retained_owner_bytes": 342074,
+            "retained_owner_files": 66,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 24,
+            "retained_owners": 25,
+            "retained_owner_bytes": 512439,
+            "retained_owner_files": 98,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 32,
+            "retained_owners": 33,
+            "retained_owner_bytes": 682807,
+            "retained_owner_files": 130,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 40,
+            "retained_owners": 41,
+            "retained_owner_bytes": 853167,
+            "retained_owner_files": 162,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 48,
+            "retained_owners": 49,
+            "retained_owner_bytes": 1023533,
+            "retained_owner_files": 194,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 56,
+            "retained_owners": 57,
+            "retained_owner_bytes": 1193900,
+            "retained_owner_files": 226,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 64,
+            "retained_owners": 65,
+            "retained_owner_bytes": 1364257,
+            "retained_owner_files": 258,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 72,
+            "retained_owners": 73,
+            "retained_owner_bytes": 1534623,
+            "retained_owner_files": 290,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 80,
+            "retained_owners": 81,
+            "retained_owner_bytes": 1704991,
+            "retained_owner_files": 322,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 88,
+            "retained_owners": 89,
+            "retained_owner_bytes": 1875360,
+            "retained_owner_files": 354,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 96,
+            "retained_owners": 97,
+            "retained_owner_bytes": 2045734,
+            "retained_owner_files": 386,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 100,
+            "retained_owners": 101,
+            "retained_owner_bytes": 2130922,
+            "retained_owner_files": 402,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          }
+        ],
+        "final_active_owned_resources_absent": true,
+        "no_owned_processes_at_final_scan": true
+      }
+    },
+    {
+      "role": "stream-soak",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "cc866138-b8b3-432d-8f02-60c667343ab1",
+      "invocation_boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+      "closure_boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativeFinalExecutorStreamSoak$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=85m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "a54e3b34b1b028b1899fc4a117f794854bd3baf7ad6269534137a4d987d7ffae",
+      "current_input_manifest_sha256": "abb3ebcea75b0eea5bc3269fa21670ea4fcd796ddc9934930dc8a610c3a3e013",
+      "source_harness_freeze_sha256": "7763baf9b91a7d3bdc8177e4b8703d294438cdba6820cb0b1d56bc0893fbafcb",
+      "source_bundle_sha256": "b2608ee9bed9230a84ff225bc22dee73e12845d891afad337b438fda4304837c",
+      "native_invocation_sha256": "df4349fee4b896e370784101e1930d19b0cec1c6b96db808a9135a03a531e60c",
+      "raw_archive_sha256": "43572cd0b92d272ca9d8b84863a7e85e04926572c38e1d74939e75192b4e0201",
+      "host_audit_sha256": "c4f0149e87d5271ac6d78d40fbf36919b0eaa8825c01e8958c2a235df05ef840",
+      "audited_observations": {
+        "duration": {
+          "wait_polls": 3600,
+          "pressure_windows": 72,
+          "command_hold_nanoseconds": [
+            451267730773,
+            451311594400,
+            451341328447,
+            451242357387,
+            451264195309,
+            451335458682,
+            451264244202,
+            451359094100
+          ],
+          "total_hold_nanoseconds": 3610386003300
+        },
+        "security": {
+          "command_readback": {
+            "command_security_readback_sha256": "bee89b0f9b52cd76592c00b3ecb4ff30233ffb185c7eef00881a27e39c5fba0b",
+            "command_id": "paused-reader-01",
+            "kernel_label": ":mydocker-72a1bfff8e8bb1d8813f9bf9ef7ddb40fa0a418192a26c7823a5c8e6a8586610:mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea//&mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea-command (enforce)",
+            "uid": 26000,
+            "gid": 26000,
+            "no_new_privs": 1,
+            "seccomp_mode": 2,
+            "seccomp_filter_count": 3,
+            "intended_seccomp_stack": [
+              "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+              "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+              "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+            ],
+            "command_group_occupants_observed": 1,
+            "selected_command_pid": 3092,
+            "private_devices": {
+              "dev": {
+                "mount_id": 337,
+                "device_major": 0,
+                "device_minor": 51,
+                "inode": 1,
+                "mode": 16877,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 0,
+                "rdevice_minor": 0,
+                "filesystem_magic": 16914836
+              },
+              "dev/pts": {
+                "mount_id": 338,
+                "device_major": 0,
+                "device_minor": 52,
+                "inode": 1,
+                "mode": 16877,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 0,
+                "rdevice_minor": 0,
+                "filesystem_magic": 7377
+              },
+              "dev/pts/ptmx": {
+                "mount_id": 338,
+                "device_major": 0,
+                "device_minor": 52,
+                "inode": 2,
+                "mode": 8630,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 5,
+                "rdevice_minor": 2,
+                "filesystem_magic": 7377
+              }
+            },
+            "observations": [
+              {
+                "status_sha256": "06a0bbadb935cff82478f2801a2da9cb0439c25ca74aef96eb157bab7929ecb2",
+                "descriptor_count": 3,
+                "descriptor_kinds": {
+                  "pipe": 3
+                },
+                "pid": 3092,
+                "parent": 3081,
+                "private_device_count": 3,
+                "limits": {
+                  "Max open files": [
+                    "1024",
+                    "1024"
+                  ],
+                  "Max file size": [
+                    "1073741824",
+                    "1073741824"
+                  ],
+                  "Max core file size": [
+                    "0",
+                    "0"
+                  ]
+                },
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-321ad0e02d36c495f7d8908d23c7ab1e5e25b0436706db7c63ff3adc1a5d1fc7"
+              },
+              {
+                "status_sha256": "06a0bbadb935cff82478f2801a2da9cb0439c25ca74aef96eb157bab7929ecb2",
+                "descriptor_count": 3,
+                "descriptor_kinds": {
+                  "pipe": 3
+                },
+                "pid": 3092,
+                "parent": 3081,
+                "private_device_count": 3,
+                "limits": {
+                  "Max open files": [
+                    "1024",
+                    "1024"
+                  ],
+                  "Max file size": [
+                    "1073741824",
+                    "1073741824"
+                  ],
+                  "Max core file size": [
+                    "0",
+                    "0"
+                  ]
+                },
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-321ad0e02d36c495f7d8908d23c7ab1e5e25b0436706db7c63ff3adc1a5d1fc7"
+              }
+            ],
+            "filter_instructions_dumped_by_this_observer": false
+          },
+          "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+          "boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+          "vm_uuid": "cc866138-b8b3-432d-8f02-60c667343ab1",
+          "security_readback_sha256": "15626f2fb0e106c454db4f91631977fe3f93443ed2f0314b3062983318ec5cf2",
+          "atomic_state_payload_sha256": "012115ff4914dd75b704725aa4d1b4d01eaf1541d82171e3548be75211a63fcc",
+          "application_birth_sha256": "e72f299853426c9bd0a530bfebfb1f736e6812c28d2c47236bd7d26791663ea0",
+          "kernel_label": ":mydocker-72a1bfff8e8bb1d8813f9bf9ef7ddb40fa0a418192a26c7823a5c8e6a8586610:mydocker-external-executor-v1-f2019abbc8739ec3ed3af3f78554b6782f846cbffe214035a1fff2161037c5ea (enforce)",
+          "expected_policy_source_sha256": "cef9275634d15edf528d4f3c0deea68a45f92fff41a9fe42cf118e3c9733c20b",
+          "uid": 26000,
+          "gid": 26000,
+          "empty_supplementary_groups": true,
+          "zero_capability_sets": [
+            "CapInh",
+            "CapPrm",
+            "CapEff",
+            "CapBnd",
+            "CapAmb"
+          ],
+          "no_new_privs": 1,
+          "seccomp_mode": 2,
+          "seccomp_filter_count": 2,
+          "intended_seccomp_stack": [
+            "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+            "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44"
+          ],
+          "namespace_identities": {
+            "cgroup": {
+              "dev": 4,
+              "inode": 4026531835
+            },
+            "ipc": {
+              "dev": 4,
+              "inode": 4026532272
+            },
+            "mnt": {
+              "dev": 4,
+              "inode": 4026532334
+            },
+            "net": {
+              "dev": 4,
+              "inode": 4026532273
+            },
+            "pid": {
+              "dev": 4,
+              "inode": 4026532335
+            },
+            "user": {
+              "dev": 4,
+              "inode": 4026531837
+            },
+            "uts": {
+              "dev": 4,
+              "inode": 4026532271
+            }
+          },
+          "observations": [
+            {
+              "status_sha256": "9464bf3cb9f5f9c3e50a9c995eb7145a5e4e04416e89f814ffd07882c7e34365",
+              "descriptor_count": 7,
+              "descriptor_kinds": {
+                "anonymous-inode": 1,
+                "pipe": 5,
+                "socket": 1
+              }
+            },
+            {
+              "status_sha256": "9464bf3cb9f5f9c3e50a9c995eb7145a5e4e04416e89f814ffd07882c7e34365",
+              "descriptor_count": 7,
+              "descriptor_kinds": {
+                "anonymous-inode": 1,
+                "pipe": 5,
+                "socket": 1
+              }
+            }
+          ],
+          "stdio_identity_stable": true,
+          "closed_reference_domain": false,
+          "hostile_workload_ready": false
+        },
+        "gate": "public-executor-stream-soak-v1",
+        "incarnation": "1f138660e21add4874fe545f8c472acadc726a351a4c800f",
+        "boot_id": "0ac2b1a9-04d6-43a1-9749-993ba3fa644a",
+        "rounds": [
+          {
+            "round": 1,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 2,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 3,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 4,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 5,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 6,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 7,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 8,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          }
+        ],
+        "checkpoints": 17,
+        "cleaned_tombstones": 8,
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "role": "interactive",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "48cae8b4-2d80-414b-9f0f-337550a3613b",
+      "invocation_boot_id": "c07dfa4a-bdfa-4994-861c-e9a65d11a8f9",
+      "closure_boot_id": "c07dfa4a-bdfa-4994-861c-e9a65d11a8f9",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorInteractive$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "88052c0faabf63be26e5ec96eb193935d276fa611612c4c7626df41ab9213ffd",
+      "current_input_manifest_sha256": "91fe1dcba0b9e2099b222ecdcb62fb6b42128fe3c982778c0b9a8fceafc6772c",
+      "source_harness_freeze_sha256": "47d5115e70341764460e4556f02d719658f070f618676f2cbf690aa4a10f74fc",
+      "source_bundle_sha256": "446ce8c4f512843e789db2704f7865c99049997ff4a37c64df3dc7280dcb90b4",
+      "native_invocation_sha256": "88d52376953f19abcc9c2736066a9670eb2d1d18f9ffc85599acbb096b67c9d8",
+      "raw_archive_sha256": "858c15b44ce8e07cd89127eb6e2284aa04559a7ccd714286a55b5be08884e534",
+      "host_audit_sha256": "26a7ee945e0408b2cde073bd22ad9d12b310d693aadbc0933b16cad5e7935bda",
+      "audited_observations": {
+        "commands": {
+          "background_running_before_public_stop": true,
+          "foreground_exit_code": 23,
+          "original_pty_readback": [
+            41,
+            93
+          ]
+        },
+        "gate": "public-executor-interactive-v1",
+        "incarnation": "c48e7ace74d9981fb37a892da3094d8a3c16c7de07134ae6",
+        "boot_id": "c07dfa4a-bdfa-4994-861c-e9a65d11a8f9",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "application_exit": 0
+      }
+    },
+    {
+      "role": "command-deadline",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "18c6d7c1-5bd2-4eaf-ab81-7dabe229f274",
+      "invocation_boot_id": "15fb81fc-6969-497d-914d-08947738e5bb",
+      "closure_boot_id": "15fb81fc-6969-497d-914d-08947738e5bb",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorCommandDeadline$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "bc87a3c59d51256f188cd38e78220790d553d465ef30287110a73ebbed345abe",
+      "current_input_manifest_sha256": "c302b94bc1f4d1e766503e352973cca9aa461242f53526f11c61751591dcc949",
+      "source_harness_freeze_sha256": "088bb7722159288a4cdb2f5fef5492271eff4c0c8e3ee65f6d06683851aeb454",
+      "source_bundle_sha256": "2c7c74a3634b246b92cf9e00fd2de1520ff091936f0522ac2665899d80c765b2",
+      "native_invocation_sha256": "b8c52822de60408020d135b43ce1b404409f7128291bba08fa9de736011ceaef",
+      "raw_archive_sha256": "393d1397acf3b097a893e4dae32e0c0a40f319bf55a1883015b84550fec50635",
+      "host_audit_sha256": "1877fc9aa60a9ace4283e5700b3905e244bdbcd402e565ebc5bd35375156eb9d",
+      "audited_observations": {
+        "commands": {
+          "deadline_ms": 5000,
+          "acknowledgement": "expired_delivered",
+          "command_signal": 9,
+          "natural_deadline_ms": 60000,
+          "natural_terminal": "terminal_observed",
+          "natural_exit_code": 37,
+          "explicit_cancel_sequence": null,
+          "original_attempt_running_after_both": true
+        },
+        "gate": "public-executor-command-deadline-v1",
+        "incarnation": "92ab3745d1d57a6350db3d5ac3dd6b31afd63124967c567c",
+        "boot_id": "15fb81fc-6969-497d-914d-08947738e5bb",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "application_exit": 0
+      }
+    },
+    {
+      "role": "attempt-deadline",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "f3d91a10-f9e2-428c-a42d-e9e5f6624c28",
+      "invocation_boot_id": "afca2038-59f5-432d-8cef-7f21e5105625",
+      "closure_boot_id": "afca2038-59f5-432d-8cef-7f21e5105625",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorDeadline$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "044c1f66d3db748ce5c66cdde808bd3ea875989dbcfd2035bfa6cc2c43bce747",
+      "current_input_manifest_sha256": "782a9883cfb943e39e5bb077c5c6908bded48d4975743fe13f8c94e624dce03c",
+      "source_harness_freeze_sha256": "b1afab76e8319d2d740574570e2b0306de2befeb52d65093bd67db5c1976d8d0",
+      "source_bundle_sha256": "018f832dd80426a403e13f8fdac6c3ac93d9b7013712dbfe7a320c03c1d6b931",
+      "native_invocation_sha256": "d3f81938877ffc197953bf346bf28f38b7ab12d22c7117f5a232789a922ee969",
+      "raw_archive_sha256": "d6f32273c21b2f42aaf2574670dc5371852790cefff6514cb7b5337ba28f0ae9",
+      "host_audit_sha256": "dae5dd5e1027fec066d78c8dd0971067f702a08dcbb6dbc58cb8f998f06bacc1",
+      "audited_observations": {
+        "attempt_deadline": {
+          "signal": "SIGKILL",
+          "process_handle": "external-executor-a27cad17cb333b83ece7a52cad05cc69baa9b3d7f3c6292c25a01ed5b4e4b4ad",
+          "child_evidence_sha256": "3a63e4c39220450a27820651f1a34d8a4d22e9dcbac01042d8c3dfa7b812b337",
+          "terminal_sha256": "038da6eafb45c7f760c797806088afa064834ef3f1ac30df90e2bedd30ceb66a",
+          "anchor_sha256": "fc43bb9ec750f9559387940536b8080b727b4891d8f817ea564baa2b326a9c5d",
+          "start_boottime_ns": 230748528935,
+          "deadline_boottime_ns": 260748528935,
+          "end_boottime_ns": 260752099177,
+          "children_reaped": true,
+          "output_state": "unsealed"
+        },
+        "original_resources_present": 11,
+        "original_resources_absent": 11,
+        "public_explicit_signal": false
+      }
+    },
+    {
+      "role": "bridge-control",
+      "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+      "tree": "3b7ae5d518c8d14358b33ab1430774f43104f45f",
+      "source_files": 1648,
+      "vm_uuid": "a291f744-ec70-4a36-b30a-0ae2e91d14bb",
+      "invocation_boot_id": "e1ffdc4b-d3c0-4708-8895-747365603acf",
+      "closure_boot_id": "e1ffdc4b-d3c0-4708-8895-747365603acf",
+      "command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorBridgeControl$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "native_exit": 0,
+      "host_driver_exit": 0,
+      "host_audit_exit": 0,
+      "active_acceptance_runners_after": 0,
+      "original_lock_reacquired": true,
+      "helper_count": 10,
+      "prior_role_input_manifest_sha256": "f9b382c3a89614f59bc8df354458afe92ecda5b64551ccfdf1c6c8b3771568ee",
+      "current_input_manifest_sha256": "568018b1374542e7ee40f7518983741ca50b2b82e7d5528df9d994947988c229",
+      "source_harness_freeze_sha256": "666cddca3b6986c9ced8773d97c3f58a493261e02b172bdd2df7042af09e70fe",
+      "source_bundle_sha256": "49b0b978f6923aad8e9cb76d1756dd36253f95d6ffd927bad3a51425e4d1a820",
+      "native_invocation_sha256": "3f2f1bcacd9bcbe6a22451d29cd371fd6b779eebd0178a544e83fb2812ddfe45",
+      "raw_archive_sha256": "40b9e82969689c599929cdcefc8a06335ff118ca76a067b9e1b4be196ab774ea",
+      "host_audit_sha256": "dc660178458d870507eed2a8864f06051d473a594e73e9fdab86c1c33a197313",
+      "audited_observations": {
+        "control": {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        },
+        "allocation": "198.18.64.2",
+        "sandbox_originals": 11,
+        "attempt_originals": 11,
+        "network_originals": 5,
+        "source_bridge_ifindex": 3,
+        "private_discovery_owner": {
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "smoke-attempt",
+          "incarnation": "6c02a57e152472417cb69a29e170748b25751dcb7ec5dcce"
+        },
+        "empty_egress": true,
+        "preview_bindings": 0,
+        "owned_links_after_delete": 0,
+        "owned_tables_after_delete": 0,
+        "final_allocation_released": true
+      }
+    }
+  ]
+}

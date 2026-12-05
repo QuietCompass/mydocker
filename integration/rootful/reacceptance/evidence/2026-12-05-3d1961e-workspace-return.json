@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "runtime_commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "gate": {
+    "boot_id": "2d88506e-1bd2-4eb7-9470-11669a2b0d0b",
+    "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "gate": "public-executor-workspace-retry-v1",
+    "last_stage": "complete",
+    "passed": true,
+    "schema": 1,
+    "vm_uuid": "20326282-0634-4ea3-9d86-87258ba82a27"
+  },
+  "native_exit": 0,
+  "driver_exit": 0,
+  "audit_exit": 0,
+  "helpers_closed": 15,
+  "all_exited_zero": true,
+  "active_runners_after": 0,
+  "lock_released": true,
+  "project_id": 50010,
+  "attempts": [
+    {
+      "role": "writer",
+      "attempt_id": "retry-write-attempt",
+      "source_sha256": "682626ebfb263365e7fbb7f180ead285f60f1b723e5f0635ae1bedbf82c5b7f6",
+      "payload_sha256": "15adf421a8be3607a15a3cf26334d83963389f2e82c877b61f7e359c3dfa5f46",
+      "exit_code": 0,
+      "lease_release": {
+        "operation_id": "op-retry-writer-delete",
+        "binding_sha256": "652717cbf40fc74e00b07437df1d3d92357043c1a9d30b3de71d5f1fd9ea3529",
+        "mount_absent_sha256": "40e1d9fa0057587b6ed1bb666a796c2f3d1fbf78c4dc2fd2047780936aaea3ab",
+        "pin_absent_sha256": "aebdaba8cea100b3f4801634849e05abe756640bfb76ad07c3b2fdeb10c68ef3"
+      }
+    },
+    {
+      "role": "reader",
+      "attempt_id": "retry-read-attempt",
+      "source_sha256": "682626ebfb263365e7fbb7f180ead285f60f1b723e5f0635ae1bedbf82c5b7f6",
+      "payload_sha256": "15adf421a8be3607a15a3cf26334d83963389f2e82c877b61f7e359c3dfa5f46",
+      "exit_code": 0,
+      "lease_release": {
+        "operation_id": "op-retry-reader-delete",
+        "binding_sha256": "c5903dd82c5d0a40e4cc1d34a8d8c93cb6000c12fb2fcdb7e1e2f4f63d6040c9",
+        "mount_absent_sha256": "02d4091d5d6d33a255ed2557d1e984313a7a97b376ccd1b4c4c75a1d5e0ff78f",
+        "pin_absent_sha256": "f015ff6d6f3418b5c8015ccf503b6788d3570cb568402676a2f94ec575c3c938"
+      }
+    }
+  ],
+  "source_disposition": "released",
+  "retirement_sha256": "a666353ff5bf115319858741321de37d109a3367523dc9a1b845f27d762403ea",
+  "source_manifest_sha256": "4d5e336f9be7011a7e197d660874227bd20cfa291fe205875dd42e0036de1b14",
+  "host_audit_sha256": "c445cdda2cd4a6fc956542ddf83d8c555646b9651d930bef4b7e2af2477c82b8",
+  "guest_archive_sha256": "8e8018f5480fbd1aedcfecc97519d3529b66b85810fed50a7752be376871e2fa",
+  "limit_profile": {
+    "name": "low-impact-v1",
+    "vm": {
+      "cpu.max": "100000 100000",
+      "memory.max": "1610612736",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+    },
+    "image_helper": {
+      "cpu.max": "50000 100000",
+      "memory.max": "268435456",
+      "memory.swap.max": "0",
+      "pids.max": "32",
+      "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256"
+    }
+  }
+}

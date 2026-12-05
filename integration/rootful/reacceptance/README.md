@@ -196,3 +196,20 @@ python3 -BI integration/rootful/reacceptance/executor_policy_binding.py \
 ```
 
 核对项包括 actor 身份派生的 AppArmor namespace、按原 wrapper 生成的策略与内核 enforcing 标签、三个预期 seccomp 程序摘要与实际过滤器层数，以及两个进程共用的原 mount namespace。核验器分别记录 executor 与 command 两段原文的 SHA-256 和各自拒绝控制目录及其后代的原始规则，并交叉核对 actor 的旧根目标 `/run/mydocker-executor/control/oldroot`。保存的分段摘要来自按冻结源码生成的文本。固定命令的两份设备观测须逐字段匹配 Running 的私有 devpts 收据。结果保留内核策略二进制和进程外引用的取证范围。[冻结版复核原件](evidence/2026-12-04-b652ce0-policy-device-binding.json)
+
+## 固定 Stream 场景中的描述符关闭
+
+专用节点保存的 `borrow-scope.json` 和 `borrow-events.json` 可以在普通用户环境中重放。
+在仓库根目录运行下列命令，`raw` 指向该次运行的 `node-audit` 目录。
+
+```sh
+python3 -BI integration/rootful/reacceptance/borrow_closure.py \
+  "$raw/borrow-scope.json" "$raw/borrow-events.json" \
+  --check integration/rootful/reacceptance/evidence/2026-12-05-3d1961e-stream-borrow-closure.json
+python3 -BI integration/rootful/reacceptance/test_borrow_closure.py
+```
+
+核验器按每次成功获取分别检查原进程内的槽位、系统调用先后、覆盖、复用和关闭返回值。
+跨线程归属要求两个线程在全来宾文件表核查前都已出现，从核查直至关闭没有表归属不明的变化。
+丢事件、关闭与获取重叠或已知槽位被其他操作占用会保留为 `unknown`。
+归档的七项结果针对该命名进程的原始槽位，外部持有者和对象最后一个引用属于另外的验收范围。

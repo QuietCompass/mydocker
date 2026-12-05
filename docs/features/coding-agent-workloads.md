@@ -347,6 +347,8 @@ socket；否则 Executor 不能作为 secret 或 policy 边界。E2B 的公开�
 microVM，而 mydocker 2.0 当前是 rootful namespace/container 边界，两者不能宣称同等
 hostile multi-tenant 隔离强度。
 
+M5 按专用节点验收。管理员控制内核、运行时程序和 Executor catalog，在节点上独占保留执行身份池；仓库内容及其启动的命令和后代按不受信代码处理。在此部署条件下仍须实测进程权限、Workspace 与配额、控制通道、资源退役及故障恢复。[本轮验收](../m5-final-3d1961e.md) · [身份池与准入](executor-security.md#executor-admission-identity-and-filestore-v17-development)
+
 ## 7. 当前实现差距
 
 公开 OCI 验收已在 `77508f12` 上通过固定可信 Executor 的创建、启动、就绪日志、

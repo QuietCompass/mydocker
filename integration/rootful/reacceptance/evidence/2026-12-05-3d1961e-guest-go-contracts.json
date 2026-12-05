@@ -1,0 +1,216 @@
+{
+  "guest": {
+    "boot_id": "6a36135b-9957-43c3-a750-e2869b03c4cb",
+    "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "gid": 0,
+    "kernel_release": "6.8.0-138-generic",
+    "phase": "guest",
+    "uid": 0,
+    "vm_uuid": "206cedcf-20c4-4ea2-94d3-b97564f5fcb9"
+  },
+  "commands": [
+    {
+      "program": "/bin/server",
+      "uid": 23000,
+      "groups": [
+        23001
+      ],
+      "argv": [
+        "/bin/server",
+        "-test.v",
+        "-test.count=1",
+        "-test.timeout=30s",
+        "-test.run=^(TestListenUnixPreservesSetgidParentGroup|TestListenUnixUsesPrivateStageUnderWideUmask)$"
+      ],
+      "exit": 0,
+      "passed": [
+        "TestListenUnixPreservesSetgidParentGroup",
+        "TestListenUnixUsesPrivateStageUnderWideUmask"
+      ],
+      "transcript_sha256": "8395d7386e5c1a42792352f94e847773cb321f96fe553f3a8c967c457b1227d0"
+    },
+    {
+      "program": "/bin/server",
+      "uid": 23000,
+      "groups": [
+        23001
+      ],
+      "argv": [
+        "/bin/server",
+        "-test.v",
+        "-test.count=1",
+        "-test.timeout=30s",
+        "-test.run=^TestListenUnixWideUmaskHelper$"
+      ],
+      "exit": 0,
+      "passed": [
+        "TestListenUnixWideUmaskHelper"
+      ],
+      "transcript_sha256": "60e8afaf6e79ff5ed740df55b234e7d72ecfe8b94504ad38a550abd0deedad2e"
+    },
+    {
+      "program": "/bin/shim",
+      "uid": 23000,
+      "groups": [
+        23001
+      ],
+      "argv": [
+        "/bin/shim",
+        "-test.v",
+        "-test.count=1",
+        "-test.timeout=30s",
+        "-test.run=^(TestAnchorSealedTransportPreservesSharedWorkloadContract|TestWorkloadBootstrapMemfdSealsAreEffective|TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes)$"
+      ],
+      "exit": 0,
+      "passed": [
+        "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+        "TestWorkloadBootstrapMemfdSealsAreEffective",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_32",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+        "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8"
+      ],
+      "transcript_sha256": "d029b3b26c062e3323aecb22d0b01fd1e9dc98d03d11c6557dc94626bf03f3ea"
+    },
+    {
+      "program": "/bin/snapshot",
+      "uid": 0,
+      "groups": null,
+      "argv": [
+        "/bin/snapshot",
+        "-test.v",
+        "-test.count=1",
+        "-test.timeout=30s",
+        "-test.run=^(TestQuotaActorRootfsStoresActualHostUpper|TestQuotaActorRootfsUnknownCannotRetry|TestQuotaActorRootfsDurabilityUnknown)$"
+      ],
+      "exit": 0,
+      "passed": [
+        "TestQuotaActorRootfsDurabilityUnknown",
+        "TestQuotaActorRootfsDurabilityUnknown/intent-sync",
+        "TestQuotaActorRootfsDurabilityUnknown/ready-sync",
+        "TestQuotaActorRootfsStoresActualHostUpper",
+        "TestQuotaActorRootfsUnknownCannotRetry",
+        "TestQuotaActorRootfsUnknownCannotRetry/action",
+        "TestQuotaActorRootfsUnknownCannotRetry/cancel-after-effect",
+        "TestQuotaActorRootfsUnknownCannotRetry/close-parent",
+        "TestQuotaActorRootfsUnknownCannotRetry/close-upper",
+        "TestQuotaActorRootfsUnknownCannotRetry/close-work",
+        "TestQuotaActorRootfsUnknownCannotRetry/forged-host",
+        "TestQuotaActorRootfsUnknownCannotRetry/host-id",
+        "TestQuotaActorRootfsUnknownCannotRetry/no-effect",
+        "TestQuotaActorRootfsUnknownCannotRetry/project",
+        "TestQuotaActorRootfsUnknownCannotRetry/read-original"
+      ],
+      "transcript_sha256": "99ea62dc302ebf9ef7ad62fc12927e0877cb1945fa43d40aeb1c573654b15136"
+    },
+    {
+      "program": "/bin/executor",
+      "uid": 23000,
+      "groups": [
+        23001
+      ],
+      "argv": [
+        "/bin/executor",
+        "-test.v",
+        "-test.count=1",
+        "-test.timeout=30s",
+        "-test.run=^TestCommandAnchorReference$"
+      ],
+      "exit": 0,
+      "passed": [
+        "TestCommandAnchorReference"
+      ],
+      "transcript_sha256": "bd91fab80154dc571cbe4eb5fa50e15171c9418d1a666f259e9f681c656d3538"
+    }
+  ],
+  "covered_original_skips": [
+    "TestAnchorSealedTransportPreservesSharedWorkloadContract",
+    "TestCommandAnchorReference",
+    "TestListenUnixPreservesSetgidParentGroup",
+    "TestListenUnixWideUmaskHelper",
+    "TestQuotaActorRootfsDurabilityUnknown",
+    "TestQuotaActorRootfsStoresActualHostUpper",
+    "TestQuotaActorRootfsUnknownCannotRetry",
+    "TestWorkloadBootstrapMemfdSealsAreEffective",
+    "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+    "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+    "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+    "TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8"
+  ],
+  "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "registered_sha256": "13551d4c4d29ee2e651b55c593ecf0a875fc1d0faabac9076ec15aa96cd5e291",
+  "source_files": 1648,
+  "remote_build_sha256": "7ce1aefd8fb9946bfa305a05860388e18f6c8b9ae9989c84d9720c3701178d99",
+  "kernel_sha256": "d74be574189057a036866309fd5546724a92390a4f6ba086e93ddab2f6e0e01d",
+  "console_sha256": "3dc843217e7ca260a2056f04b0fa281c085da67e367cb984f30e570098fb4a1f",
+  "closed_vm": true,
+  "remaining_acceptance_runners": 0,
+  "lock_inode": 1337054,
+  "actual_host_limits": {
+    "cpu.max": "100000 100000\n",
+    "memory.max": "1610612736\n",
+    "memory.swap.max": "0\n",
+    "pids.max": "128\n",
+    "io.max": "259:4 rbps=10485760 wbps=10485760 riops=256 wiops=256\n"
+  },
+  "host_observations_sha256": {
+    "start": "005cadced51f734a1a5993e756cb9502c075f85cb73a712286d21f2a2731ad48",
+    "before": "9d94df9642095981d44e82b3012fcf65f35780aa8396901f3e83ae5dab058729",
+    "after": "4204d705fb68bdd36ff8d16f163e1a52b3cdb86ef0bb0d9de1d43d43856c949f",
+    "closure": "fabe1b100df92f57fe06ee1c9a26e99dbd8c72370711ff56f17afc782c7fdee8"
+  },
+  "scope": "Kernel, actual UID/group, and explicit opt-in unit tests from the original ordinary skips. Includes a wide-umask subprocess helper. No runtime stress or benchmark.",
+  "independent_audit": {
+    "commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "frozen_test_mode": "ordinary",
+    "native_race_repetitions": 0,
+    "kernel": "6.8.0-138-generic",
+    "boot_id": "6a36135b-9957-43c3-a750-e2869b03c4cb",
+    "vm_uuid": "206cedcf-20c4-4ea2-94d3-b97564f5fcb9",
+    "commands_exit": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "covered_full_test_names": [
+      "mydocker/integration/testdata/trusted-executor/TestCommandAnchorReference",
+      "mydocker/internal/server/TestListenUnixPreservesSetgidParentGroup",
+      "mydocker/internal/server/TestListenUnixWideUmaskHelper",
+      "mydocker/internal/shim/TestAnchorSealedTransportPreservesSharedWorkloadContract",
+      "mydocker/internal/shim/TestWorkloadBootstrapMemfdSealsAreEffective",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_1",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_2",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_4",
+      "mydocker/internal/shim/TestWorkloadBootstrapRejectsIncompleteSealsAndFileShapes/missing_seal_8",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsDurabilityUnknown",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsStoresActualHostUpper",
+      "mydocker/internal/snapshot/TestQuotaActorRootfsUnknownCannotRetry"
+    ],
+    "observed_passes_including_subtests": 27,
+    "runner_exit": 0,
+    "host_samples": 3,
+    "host_peak_memory_bytes": 233738240,
+    "host_peak_tasks": 6,
+    "input_sha256": "076be707418986a16eb6a2b3bd5750a97fd47b7c1fb95b2e8576233870a45ef7",
+    "origins_sha256": {
+      "guest-go-contracts/registered.json": "13551d4c4d29ee2e651b55c593ecf0a875fc1d0faabac9076ec15aa96cd5e291",
+      "guest-go-contracts/run/console.log": "3dc843217e7ca260a2056f04b0fa281c085da67e367cb984f30e570098fb4a1f",
+      "guest-go-contracts/run/closure.json": "fabe1b100df92f57fe06ee1c9a26e99dbd8c72370711ff56f17afc782c7fdee8",
+      "guest-go-contracts.json": "e8c411927c5d1a8042861981f0e880a76be5a4bb4c90b35c0a3bbaa9289faba1",
+      "guest-go-contracts/audit-result.py": "89adcd5d954ae3835d1e7e6f700459428cb3f5e6861d079e72ec22e9eccd67cd"
+    }
+  },
+  "host_closure": {
+    "commit": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+    "runner_exit": 0,
+    "active_image_runners": 0,
+    "active_acceptance_runners": 0,
+    "lock_inode": 1337054,
+    "original_exclusive_lock_reacquired_and_released": true,
+    "audit_sha256": "dcf77d1058be3b72df3b6748e41b90c7099db7dc6a8950783ae6981a96c972ed"
+  }
+}

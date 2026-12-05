@@ -1,0 +1,370 @@
+{
+  "runtime": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "execution": "one disposable KVM at a time",
+  "host_lock_inode": 1337054,
+  "host_cgroup_oom_events_at_readbacks": 0,
+  "serialized": true,
+  "guest_vcpu": 1,
+  "guest_ram_mib": 1024,
+  "maximum_vm_cpu": "100000/100000",
+  "maximum_helper_cpu": "50000/100000",
+  "maximum_vm_memory_bytes": 1610612736,
+  "maximum_helper_memory_bytes": 268435456,
+  "maximum_vm_tasks": 128,
+  "maximum_helper_tasks": 32,
+  "swap_bytes": 0,
+  "whole_disk": "259:4",
+  "each_direction_bytes_per_second": 10485760,
+  "each_direction_iops": 256,
+  "helpers": 160,
+  "totals": {
+    "vm": {
+      "readings": 124,
+      "peak_bytes": 1135955968,
+      "peak_tasks": 44
+    },
+    "helper": {
+      "readings": 320,
+      "peak_bytes": 19243008,
+      "peak_tasks": 12
+    }
+  },
+  "roles": [
+    {
+      "role": "workspace-retry",
+      "uuid": "20326282-0634-4ea3-9d86-87258ba82a27",
+      "host_audit_sha256": "c445cdda2cd4a6fc956542ddf83d8c555646b9651d930bef4b7e2af2477c82b8",
+      "readings_sha256": "a20bc0a80105703e5a39006b0f8d12c7e8eeb61297ec5951849f8122cfd64341",
+      "helpers": 15,
+      "first_event": "2026-12-05T09:10:09.993611+00:00",
+      "last_event": "2026-12-05T09:25:40.538838+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1135955968,
+          "peak_tasks": 42
+        },
+        "helper": {
+          "readings": 30,
+          "peak_bytes": 19243008,
+          "peak_tasks": 12
+        }
+      }
+    },
+    {
+      "role": "workspace-io",
+      "uuid": "4ecaeda4-63d4-4249-8bab-955fe3499880",
+      "host_audit_sha256": "df98aa7a1821d88c42afd9c208249aef2463a170a1feacf436fafc48357ff680",
+      "readings_sha256": "670b44153d00a152a0eff2fa37a6982d1f0c7620165782fb7574e73a979bbf8a",
+      "helpers": 15,
+      "first_event": "2026-12-05T09:32:47.817139+00:00",
+      "last_event": "2026-12-05T09:47:53.835408+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1109016576,
+          "peak_tasks": 38
+        },
+        "helper": {
+          "readings": 30,
+          "peak_bytes": 14213120,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "workspace-crossboot",
+      "uuid": "7352f8cf-7411-49c2-9392-80b5ae1f524b",
+      "host_audit_sha256": "b9ae0b79336852cf4327615f0c0ebc1de8e1ea9c9029a097ae51c9f4bbe52d88",
+      "readings_sha256": "37e455439733621d99f98045a2f059edd7b1903856e31d33c1be12a1b70a8dba",
+      "helpers": 10,
+      "first_event": "2026-12-05T10:02:47.307901+00:00",
+      "last_event": "2026-12-05T10:18:48.785520+00:00",
+      "groups": {
+        "vm": {
+          "readings": 9,
+          "peak_bytes": 1120206848,
+          "peak_tasks": 37
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11345920,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "port-workspace-cycles",
+      "uuid": "019d3ca9-fd57-4019-81b1-d7d42ca60bb1",
+      "host_audit_sha256": "5675c5cf006c1e4a645cf3bf592f72604404b9f34b9ff1b036fec3a9eb9af6b2",
+      "readings_sha256": "72506fd353180a3bf388625a94ddd03b1b2a0f6dbe37362466e9d3fe764407bc",
+      "helpers": 10,
+      "first_event": "2026-12-05T10:18:49.946092+00:00",
+      "last_event": "2026-12-05T10:33:03.460435+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1112731648,
+          "peak_tasks": 38
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 10244096,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "setup-retained",
+      "uuid": "5b2cc896-6d25-4386-94ae-70306270cbc9",
+      "host_audit_sha256": "bcda19b26ad7d0e45395647271adda2e68c13efbb30cb02fddf3fb4c511d92c8",
+      "readings_sha256": "797d3fadc3ae2f6da8a1f356cc3ad00afbcff4ae6fa225ad33c36728b1fbf661",
+      "helpers": 10,
+      "first_event": "2026-12-05T10:33:04.968089+00:00",
+      "last_event": "2026-12-05T10:47:19.383114+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1110310912,
+          "peak_tasks": 38
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 10973184,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "delete-retry",
+      "uuid": "4fd0ff5e-cd31-401a-a529-eb6df00ca611",
+      "host_audit_sha256": "cf0af92fafbdbba36cc6431e874e2287b5beb018fc7c02df9d0ce4f4454546c3",
+      "readings_sha256": "f50b787a137608fa56b83c5204e4f702bcc82aace0d5dc50634c2df9b7365fc6",
+      "helpers": 10,
+      "first_event": "2026-12-05T10:47:20.391321+00:00",
+      "last_event": "2026-12-05T11:01:39.959024+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1112068096,
+          "peak_tasks": 37
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11042816,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "filestore-retry",
+      "uuid": "74a67e86-ecfe-42ce-9fc4-77fcde890ec3",
+      "host_audit_sha256": "f1224c1762cbdb7f72cbf6343beae28d3ebd9ce8a07c4e5ed4c64f1b9e452c21",
+      "readings_sha256": "990c79f1909380ff3a7b314c021b4c6e39dc66e7a89d2697cd93a98b2155c8a6",
+      "helpers": 10,
+      "first_event": "2026-12-05T11:01:41.704438+00:00",
+      "last_event": "2026-12-05T11:16:40.186944+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1109037056,
+          "peak_tasks": 42
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11706368,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "oom",
+      "uuid": "b0d53d09-24e5-48c1-9cd3-cef20794dc6b",
+      "host_audit_sha256": "d9c8a61775edbbdb0eb8453484bf34e2f3eef6a141275bcbb533e5ff2c714b48",
+      "readings_sha256": "1a4c99cabe0f297b072e0f2a944265d5ca6ce1dc0c8ffa48b07d1b4995f6c5b7",
+      "helpers": 10,
+      "first_event": "2026-12-05T11:16:41.368246+00:00",
+      "last_event": "2026-12-05T11:31:09.131115+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1111683072,
+          "peak_tasks": 33
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11104256,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "oscrash",
+      "uuid": "0f22f7bc-24ee-4633-9641-9af39970744e",
+      "host_audit_sha256": "bde1521f6cc27592ea7f25ef2febef4a1ed078af3d24f5d8e829214624723131",
+      "readings_sha256": "d7115d4be62e02994c8e957d0563438d35c161ec990202dd97c2af3b6ef05e45",
+      "helpers": 10,
+      "first_event": "2026-12-05T11:31:10.823609+00:00",
+      "last_event": "2026-12-05T11:46:09.752740+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1109078016,
+          "peak_tasks": 41
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11149312,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "supervisorloss",
+      "uuid": "c1509268-57fb-40d8-9c01-5da4ebab3989",
+      "host_audit_sha256": "a8eec28030f9f56b64b33aa2edf567e4f55c074c930944356626854fcc83fc6c",
+      "readings_sha256": "9697ff7fcc453ba75748b2b10157729edfc98e093181be900c800c29fd42b1a4",
+      "helpers": 5,
+      "first_event": "2026-12-05T12:00:10.815226+00:00",
+      "last_event": "2026-12-05T12:20:53.112380+00:00",
+      "groups": {
+        "vm": {
+          "readings": 6,
+          "peak_bytes": 1114247168,
+          "peak_tasks": 39
+        },
+        "helper": {
+          "readings": 10,
+          "peak_bytes": 10850304,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "interactive",
+      "uuid": "48cae8b4-2d80-414b-9f0f-337550a3613b",
+      "host_audit_sha256": "26a7ee945e0408b2cde073bd22ad9d12b310d693aadbc0933b16cad5e7935bda",
+      "readings_sha256": "5bd11ac49002a8bb633b1048bb8367fc3dffa74a41951bae41f7442782a5494b",
+      "helpers": 10,
+      "first_event": "2026-12-05T12:20:58.038549+00:00",
+      "last_event": "2026-12-05T12:35:22.510428+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1114284032,
+          "peak_tasks": 36
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11427840,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "command-deadline",
+      "uuid": "18c6d7c1-5bd2-4eaf-ab81-7dabe229f274",
+      "host_audit_sha256": "1877fc9aa60a9ace4283e5700b3905e244bdbcd402e565ebc5bd35375156eb9d",
+      "readings_sha256": "6ba97a72bfc30582adc9dd9ff4efdb11b38d0825be08896ba3411b3d1c96f0df",
+      "helpers": 10,
+      "first_event": "2026-12-05T12:35:23.473883+00:00",
+      "last_event": "2026-12-05T12:49:57.347754+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1109336064,
+          "peak_tasks": 44
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11038720,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "attempt-deadline",
+      "uuid": "f3d91a10-f9e2-428c-a42d-e9e5f6624c28",
+      "host_audit_sha256": "dae5dd5e1027fec066d78c8dd0971067f702a08dcbb6dbc58cb8f998f06bacc1",
+      "readings_sha256": "96d9aa607bc967faa4413256117c7279eb5c4ef9f5663fcc3a0621d9d7eadbc5",
+      "helpers": 10,
+      "first_event": "2026-12-05T12:49:58.781975+00:00",
+      "last_event": "2026-12-05T13:04:58.393200+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1112571904,
+          "peak_tasks": 39
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 10932224,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "bridge-control",
+      "uuid": "a291f744-ec70-4a36-b30a-0ae2e91d14bb",
+      "host_audit_sha256": "dc660178458d870507eed2a8864f06051d473a594e73e9fdab86c1c33a197313",
+      "readings_sha256": "c4b84c43467238c2d7414e0d86e7c90aed9752bdb2ac686362b515d13bf5f022",
+      "helpers": 10,
+      "first_event": "2026-12-05T13:04:59.375656+00:00",
+      "last_event": "2026-12-05T13:19:19.664245+00:00",
+      "groups": {
+        "vm": {
+          "readings": 7,
+          "peak_bytes": 1116311552,
+          "peak_tasks": 39
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 12029952,
+          "peak_tasks": 9
+        }
+      }
+    },
+    {
+      "role": "stress100",
+      "uuid": "56ecd7c0-be7b-46bd-97d6-c4b83c241475",
+      "host_audit_sha256": "d61cc6b46b475508a71ee9a5ebe7060d91e0b8a14e9345f8791d52e70bcacf9e",
+      "readings_sha256": "800c42d76b01ac78988b4a6fb5c075de248b832fba9ea00bd2cd0979e410e6ac",
+      "helpers": 5,
+      "first_event": "2026-12-05T13:19:20.713379+00:00",
+      "last_event": "2026-12-05T13:59:02.882341+00:00",
+      "groups": {
+        "vm": {
+          "readings": 6,
+          "peak_bytes": 1119064064,
+          "peak_tasks": 43
+        },
+        "helper": {
+          "readings": 10,
+          "peak_bytes": 11313152,
+          "peak_tasks": 8
+        }
+      }
+    },
+    {
+      "role": "stream-soak",
+      "uuid": "cc866138-b8b3-432d-8f02-60c667343ab1",
+      "host_audit_sha256": "c4f0149e87d5271ac6d78d40fbf36919b0eaa8825c01e8958c2a235df05ef840",
+      "readings_sha256": "b2e6666e1293e83ef64a3e4c677cbb02158f0e7399a29f0091ededc5d7277ecc",
+      "helpers": 10,
+      "first_event": "2026-12-05T13:59:06.402538+00:00",
+      "last_event": "2026-12-05T15:14:12.064915+00:00",
+      "groups": {
+        "vm": {
+          "readings": 19,
+          "peak_bytes": 1116819456,
+          "peak_tasks": 41
+        },
+        "helper": {
+          "readings": 20,
+          "peak_bytes": 11423744,
+          "peak_tasks": 9
+        }
+      }
+    }
+  ]
+}

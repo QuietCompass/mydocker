@@ -518,10 +518,10 @@ func (command *ExecutorSessionCommand) admit(original *executorSessionOriginal, 
 }
 
 // exchange reads bounded failure evidence even when a subsequent live check
-// fails, but never upgrades such a frame into a successful action.
+// fails. Guard verification errors record whether the frame had been sent.
 func (command *ExecutorSessionCommand) exchange(frame executorSessionFrame) (executorSessionFrame, error) {
 	if err := command.guard.verify(false, false, false); err != nil {
-		return executorSessionFrame{}, err
+		return executorSessionFrame{}, fmt.Errorf("verify command guard before %s: %w", frame.Action, err)
 	}
 	if err := command.session.setDeadlines(command.controls[0], command.controls[1]); err != nil {
 		return executorSessionFrame{}, err
@@ -536,9 +536,11 @@ func (command *ExecutorSessionCommand) exchange(frame executorSessionFrame) (exe
 	if readErr == nil && reply.Key == command.key && reply.Action == "unknown" {
 		command.evidence.FailureFrame, _ = json.Marshal(reply)
 	}
-	postErr := command.guard.verify(false, false, false)
-	if readErr != nil || postErr != nil {
-		return reply, errors.Join(readErr, postErr)
+	if err := command.guard.verify(false, false, false); err != nil {
+		return reply, errors.Join(readErr, fmt.Errorf("verify command guard after %s: %w", frame.Action, err))
+	}
+	if readErr != nil {
+		return reply, readErr
 	}
 	if reply.Key != command.key || reply.Action == "unknown" {
 		return reply, errors.New("guard reply unknown or belongs elsewhere")

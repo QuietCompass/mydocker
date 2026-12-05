@@ -119,7 +119,8 @@ func ConnectParent(input, output *os.File) (*Parent, error) {
 
 // Exchange serializes one application request with root's nested original
 // parent operations. Replies cannot silently acknowledge another command or
-// sequence. A failure retains the validated nested request binding for root.
+// sequence. A PID1 failure names the rejected action and closes the exchange
+// to further requests. Nested failures retain their validated binding for root.
 // Output remains an acknowledged delta; applications own the spool.
 func (parent *Parent) Exchange(command uint64, action string, intent *Command, data []byte, rows, columns uint16) (Frame, error) {
 	parent.mu.Lock()
@@ -159,10 +160,7 @@ func (parent *Parent) Exchange(command uint64, action string, intent *Command, d
 			return Frame{}, parent.fail(errors.New("external Executor reply envelope differs"))
 		}
 		if reply.Action == "unknown" {
-			err := errors.New(reply.Error)
-			if action == "start" {
-				err = fmt.Errorf("PID1 command start: %w", err)
-			}
+			err := fmt.Errorf("PID1 command %s: %s", action, reply.Error)
 			return Frame{}, parent.fail(err)
 		}
 		if parentAction(reply.Action) {

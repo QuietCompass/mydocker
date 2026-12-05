@@ -5,11 +5,71 @@ package security
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
+	"os"
 	"strings"
 	"testing"
 
 	"golang.org/x/sys/unix"
 )
+
+// TestExecutorAAOpenAtRetriesOnlyReadLookup checks the syscall arguments,
+// attempt bound and nonretryable modes without opening a live policy interface.
+func TestExecutorAAOpenAtRetriesOnlyReadLookup(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		flags    int
+		failures []error
+		wantErr  error
+	}{
+		{"first open", unix.O_RDONLY, nil, nil},
+		{"raw profile", unix.O_RDONLY, []error{unix.EAGAIN}, nil},
+		{"profile directory", unix.O_DIRECTORY, []error{unix.EAGAIN}, nil},
+		{"revision open", unix.O_NOFOLLOW | unix.O_NONBLOCK, []error{unix.EAGAIN}, nil},
+		{"read budget", unix.O_RDONLY, []error{unix.EAGAIN, unix.EAGAIN, unix.EAGAIN, unix.EAGAIN}, unix.EAGAIN},
+		{"different failure after retry", unix.O_RDONLY, []error{unix.EAGAIN, unix.EXDEV}, unix.EXDEV},
+		{"access denied", unix.O_RDONLY, []error{unix.EACCES}, unix.EACCES},
+		{"write only load", unix.O_WRONLY, []error{unix.EAGAIN}, unix.EAGAIN},
+		{"read write", unix.O_RDWR, []error{unix.EAGAIN}, unix.EAGAIN},
+		{"create", unix.O_CREAT, []error{unix.EAGAIN}, unix.EAGAIN},
+		{"truncate", unix.O_TRUNC, []error{unix.EAGAIN}, unix.EAGAIN},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const original = 17
+			const path = "profiles/executor/raw_data"
+			wantHow := unix.OpenHow{Flags: uint64(tc.flags | unix.O_CLOEXEC), Resolve: unix.RESOLVE_BENEATH | unix.RESOLVE_NO_MAGICLINKS}
+			calls := 0
+			fd, err := executorAAOpenAt(original, path, tc.flags, func(parent int, name string, how *unix.OpenHow) (int, error) {
+				if parent != original || name != path || *how != wantHow {
+					t.Fatalf("changed lookup: parent=%d path=%q how=%+v", parent, name, how)
+				}
+				calls++
+				if calls <= len(tc.failures) {
+					return -1, tc.failures[calls-1]
+				}
+				return 23, nil
+			})
+			wantCalls, wantFD := len(tc.failures), -1
+			if tc.wantErr == nil {
+				wantCalls++
+				wantFD = 23
+			}
+			if calls != wantCalls || fd != wantFD || err != tc.wantErr {
+				t.Fatalf("calls=%d fd=%d err=%v, want %d %d %v", calls, fd, err, wantCalls, wantFD, tc.wantErr)
+			}
+		})
+	}
+}
+
+// TestExecutorAALoadedRevisionReadError retains both the nonblocking errno and
+// its read phase when a loaded policy cannot provide its first revision.
+func TestExecutorAALoadedRevisionReadError(t *testing.T) {
+	raw, err := executorAAFirstRevision(nil, -1, unix.EAGAIN, false)
+	var pathErr *os.PathError
+	if raw != nil || !errors.Is(err, unix.EAGAIN) || !errors.As(err, &pathErr) || pathErr.Op != "read AppArmor" || pathErr.Path != "revision" {
+		t.Fatalf("unexpected loaded revision response: %q, %v", raw, err)
+	}
+}
 
 // TestExecutorAANamespaceQualifiedLabels separates root-view labels from
 // onexec intent while retaining every byte of the original scoped policy.

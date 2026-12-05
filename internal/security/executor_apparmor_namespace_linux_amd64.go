@@ -403,7 +403,7 @@ func executorAAFirstRevision(buffer []byte, n int, readErr error, empty bool) ([
 		return []byte(executorAAFSMissingFirstEvent), nil
 	}
 	if readErr != nil {
-		return nil, readErr
+		return nil, &os.PathError{Op: "read AppArmor", Path: "revision", Err: readErr}
 	}
 	if n <= 0 || n >= len(buffer) || buffer[n-1] != '\n' {
 		return nil, errors.New("child AppArmor revision is incomplete")
@@ -577,17 +577,36 @@ func executorAAOpen(parent *os.File, path string, flags int, kind uint32) (_ *os
 	fd := -1
 	err := executorAAControl(parent, func(parentFD int) error {
 		var e error
-		fd, e = unix.Openat2(parentFD, path, &unix.OpenHow{Flags: uint64(flags | unix.O_CLOEXEC), Resolve: unix.RESOLVE_BENEATH | unix.RESOLVE_NO_MAGICLINKS})
+		fd, e = executorAAOpenAt(parentFD, path, flags, unix.Openat2)
 		return e
 	})
 	if err != nil {
-		return nil, err
+		return nil, &os.PathError{Op: "AppArmor openat2", Path: path, Err: err}
 	}
 	file := os.NewFile(uintptr(fd), "executor-AA-original")
 	if _, err := executorAAObject(file, kind); err != nil {
 		return nil, errors.Join(err, file.Close())
 	}
 	return file, nil
+}
+
+// executorAAOpenAt retries a transient scoped lookup only for the read-only
+// modes used by AAFS observers. The caller holds parentFD throughout, and every
+// attempt uses the same resolution rules. Policy writes get a single attempt.
+func executorAAOpenAt(parentFD int, path string, flags int, openat2 func(int, string, *unix.OpenHow) (int, error)) (int, error) {
+	const readOptions = unix.O_CLOEXEC | unix.O_DIRECTORY | unix.O_NOFOLLOW | unix.O_NONBLOCK
+	attempts := 1
+	if flags&^readOptions == unix.O_RDONLY {
+		attempts = 4
+	}
+	how := unix.OpenHow{Flags: uint64(flags | unix.O_CLOEXEC), Resolve: unix.RESOLVE_BENEATH | unix.RESOLVE_NO_MAGICLINKS}
+	for {
+		fd, err := openat2(parentFD, path, &how)
+		attempts--
+		if err != unix.EAGAIN || attempts == 0 {
+			return fd, err
+		}
+	}
 }
 
 // executorAARead consumes only bounded regular AAFS data and retains every

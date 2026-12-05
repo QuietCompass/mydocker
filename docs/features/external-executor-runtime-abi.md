@@ -38,6 +38,15 @@ and an E-parent failure have separate diagnostics. Neither authorizes replay
 or cleanup. The stream R2 archive predates these diagnostics and records
 `operation not permitted` without a failing syscall.
 
+An authenticated PID1 failure identifies the application action, including
+`poll` and `output-ack`. A guard identity check also records whether it failed
+before sending the frame or after the write. Subsequent calls retain the first
+failure. A read-only AppArmor path lookup that receives a transient
+`EAGAIN` can make up to four attempts on the same held directory with identical
+resolution flags. Every successful open still requires the original object
+checks. A policy load has a single open attempt, and a missing revision from
+a loaded policy remains an error.
+
 The reference application's `-runtime-abi` branch calls this adapter for actual
 structured argv/environment/cwd, pipe/PTY, input, resize, output acknowledgments,
 cancel, freeze and finish. HTTP, authentication, command identity, reconnect and

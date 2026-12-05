@@ -254,6 +254,36 @@ func TestParentApplicationReplyFailureIsSticky(t *testing.T) {
 	}
 }
 
+// TestParentStreamFailureNamesOriginalAction checks that poll and output ACK
+// failures retain the original diagnostic and that neither frame is resent.
+func TestParentStreamFailureNamesOriginalAction(t *testing.T) {
+	for _, action := range []string{"poll", "output-ack"} {
+		t.Run(action, func(t *testing.T) {
+			parent, _, _ := parentFixture()
+			var input, output bytes.Buffer
+			reply := NewFrame(parent.binding, parent.sequence, 1, "unknown")
+			reply.Error = "resource temporarily unavailable"
+			sender, _ := NewConn(bytes.NewReader(nil), &input)
+			if err := sender.Send(reply); err != nil {
+				t.Fatal(err)
+			}
+			parent.conn, _ = NewConn(&input, &output)
+			_, err := parent.Exchange(1, action, nil, nil, 0, 0)
+			if err == nil || err.Error() != "PID1 command "+action+": "+reply.Error {
+				t.Fatalf("unexpected error for %s: %v", action, err)
+			}
+			receiver, _ := NewConn(&output, io.Discard)
+			request, readErr := receiver.Receive()
+			if readErr != nil || request.Action != action {
+				t.Fatalf("expected one %s frame, got %+v, %v", action, request, readErr)
+			}
+			if _, again := parent.Exchange(1, "poll", nil, nil, 0, 0); again != err || output.Len() != 0 {
+				t.Fatalf("failed exchange was not retained: %v", again)
+			}
+		})
+	}
+}
+
 // TestParentApplicationCannotInvokeKernelOwnership rejects attempts to turn
 // ordinary application calls into birth payloads or consuming parent waits.
 func TestParentApplicationCannotInvokeKernelOwnership(t *testing.T) {

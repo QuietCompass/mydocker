@@ -1,0 +1,10 @@
+{
+  "tested_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "github_commit": "682e08e166513d7b4c5d101c3c10452e986f9e57",
+  "github_parent": "74f12375fabf9339279c35cfb3f4cb35ce1ef0fd",
+  "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+  "tracked_files": 1664,
+  "fresh_fetch_matches_autodl_source": true,
+  "source_tar_sha256": "734787e1c28a7a8f207dc7f1086b1706198eed40733c43bed5562ddc618075bf",
+  "freeze_sha256": "99f6605873545ab4c38e8fbb7ec2e7f1f56c9e26aca8aeb44b1093ba3a70e2ad"
+}

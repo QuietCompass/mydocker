@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "candidate": "3d1961e049c95dbf0d63d8624c041192ecf02ffe",
+  "role": "public-owned-roots-v1",
+  "attempt": 1,
+  "result": "failed",
+  "driver_exit": 1,
+  "native_exit": 1,
+  "independent_host_close_exit": 0,
+  "public_results": {
+    "amber": {
+      "first_read_state": "running",
+      "public_marker": "public-image-amber",
+      "unprivileged_uid": 26000,
+      "first_page_cursor": 1,
+      "verified_present_receipts": 11,
+      "terminal_state": "unknown",
+      "same_error_before_input_release": true,
+      "reported_terminal_error": "resource temporarily unavailable",
+      "input_closed": true,
+      "output_complete": false,
+      "exit_code_supplied": false
+    },
+    "violet": {
+      "first_read_state": "running",
+      "public_marker": "public-image-violet",
+      "unprivileged_uid": 26001,
+      "first_page_cursor": 1,
+      "verified_present_receipts": 11,
+      "terminal_state": "exited",
+      "exit_code": 0,
+      "output_complete": true,
+      "command_retirement_state": "cleaned"
+    }
+  },
+  "provider_cleanup_error": "workload process tree is not verified quiescent",
+  "same_public_error_text_as_peer_r2": true,
+  "error_origin": "The snapshots contain the public error text. They do not identify its originating syscall or establish that the two failures share a cause.",
+  "host_closure": {
+    "original_vm_and_helpers_exited_zero": true,
+    "helpers": 10,
+    "resource_limits_verified": true,
+    "original_lock_reacquired": true,
+    "active_acceptance_runners": 0
+  },
+  "sha256": {
+    "host_audit": "372a320e540561ec1fbdf867a58e020e3a99eda9e824bf448c36c27ce119241f",
+    "driver_terminal": "93db469b0bc358d00f07636977d619079ddec9c19254c2810947bff5161ab412",
+    "guest_archive": "915fdd7c00fde745233812a8f7119394836e1378044528eb02baaf2a380303e2",
+    "peer_public_receipt": "1a68d84afd4a68aed5b08fe94beec00d9fed4fb88948b6ab808ce7f2599f2b15",
+    "original_members": {
+      "amber-present": "20d6dd44b50bc670e561064ec0599324b1d759f6c64217a06079d713600d5957",
+      "amber-page": "6db2cb7d03304b87351a22c875bd0b09df9a5ef30954bd5bfd94bf25a8c6e2fd",
+      "amber-terminal": "b0b7e75bb7af66185076f897a26a71a92a54322a4df1042f3c564f3b33e3c459",
+      "amber-before-release": "b0b7e75bb7af66185076f897a26a71a92a54322a4df1042f3c564f3b33e3c459",
+      "violet-present": "69afc6827f042ccf6e3e31c4de6ddfc677e5bb66c40fea375e4a18e0f8fb34a1",
+      "violet-page": "534565fc84ede4064f79241f2b8e2cf9a7b68d5122f7bfc6d65ca72818851a31",
+      "violet-terminal": "6369e9b541ffc71da300c8e7a48fc7840607dff168f93fb05947a2b8a6831c50",
+      "violet-before-release": "2ed98b89b42f770ff76714f904f2f686b68ef7325bf9f1e9a2a17b720611a23f",
+      "violet-clean": "efc639d278f4e24aff41a9b8a5f2756277472e14a30a9b31d99ccbc62fbde575",
+      "guest-test-output": "56af24b1ab938ea86e55c8e873684d84ec51c365b21b391f907bd6bc0493ac6d"
+    }
+  }
+}

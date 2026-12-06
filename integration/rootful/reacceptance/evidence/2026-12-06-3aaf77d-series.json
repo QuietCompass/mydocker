@@ -1,0 +1,277 @@
+{
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "source_tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+  "roles_verified": 29,
+  "registered_roles": 29,
+  "series": [
+    {
+      "role": "peer-r2",
+      "group": "supplement",
+      "attempt": 1,
+      "started_utc": "2026-12-05T17:43:33.393822+00:00",
+      "verified_utc": "2026-12-05T17:59:10.745739+00:00",
+      "receipt_sha256": "74c12a43c9982ca119ecb0d1aa55045737f18760fb7bfb074f8a2f59474abc12"
+    },
+    {
+      "role": "peer-r3",
+      "group": "supplement",
+      "attempt": 1,
+      "started_utc": "2026-12-05T17:59:10.780833+00:00",
+      "verified_utc": "2026-12-05T18:14:52.844222+00:00",
+      "receipt_sha256": "2128bd3c24ddd00af5a53802fafa33ed02706ab61005df178f7a5e80f016cf36"
+    },
+    {
+      "role": "workspace-retry",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T18:14:52.877400+00:00",
+      "verified_utc": "2026-12-05T18:30:24.283217+00:00",
+      "receipt_sha256": "9982c725b8ce52603011cbbf65bc3de0f58010cd51631a3876c1bb58f32fdf44"
+    },
+    {
+      "role": "owned-roots",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T18:30:24.315572+00:00",
+      "verified_utc": "2026-12-05T18:45:58.262189+00:00",
+      "receipt_sha256": "cfecbc917ee714e864917010eababd7e1b69e94db69f8d0348c3e9446bbfe7d2"
+    },
+    {
+      "role": "benign-tree",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T18:45:58.296392+00:00",
+      "verified_utc": "2026-12-05T19:00:53.421934+00:00",
+      "receipt_sha256": "4984b9f3cc96dae92d6fa1b3edeef901b854beda246ac0edabe53cc5bb6da9d6"
+    },
+    {
+      "role": "unbound-unix",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T19:00:53.460390+00:00",
+      "verified_utc": "2026-12-05T19:15:25.322176+00:00",
+      "receipt_sha256": "ae7b8476636f9ff1b23d621fb8e99ff8eaaba243d1a7fd4bd6017753dafd26aa"
+    },
+    {
+      "role": "project-quota",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T19:17:23.666703+00:00",
+      "verified_utc": "2026-12-05T19:33:21.276729+00:00",
+      "receipt_sha256": "2a207a21125ee85d8c30400d0e4333202743eef38df3d67dffe28bb6666851be"
+    },
+    {
+      "role": "workspace-export",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T19:33:21.312458+00:00",
+      "verified_utc": "2026-12-05T19:48:54.618652+00:00",
+      "receipt_sha256": "c2c9f0012bc474f5c182e7eef98e458b95433ac98552eaf5a5e215b79641f1b4"
+    },
+    {
+      "role": "synthetic-egress",
+      "group": "positive",
+      "attempt": 1,
+      "started_utc": "2026-12-05T19:48:54.658789+00:00",
+      "verified_utc": "2026-12-05T20:04:23.256271+00:00",
+      "receipt_sha256": "abded2b82ceb7e60ff3f6b7828e53cb84ab7c028410f052acebd8e51dced75e1"
+    },
+    {
+      "role": "guest-go",
+      "group": "supplement",
+      "attempt": 1,
+      "started_utc": "2026-12-05T20:04:23.296870+00:00",
+      "verified_utc": "2026-12-05T20:04:27.388532+00:00",
+      "receipt_sha256": "096fad98ba6e9508fa478ba3fb0810d8149e4cfe10ee1e98be78b6e00f414f49"
+    },
+    {
+      "role": "setup-retained",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T20:06:07.697355+00:00",
+      "verified_utc": "2026-12-05T20:20:28.426658+00:00",
+      "receipt_sha256": "aeb1f35346c0910420c5c6fdaf70a2c8d0315fae07e671ed4126491e12cffc17"
+    },
+    {
+      "role": "delete-retry",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T20:20:29.593408+00:00",
+      "verified_utc": "2026-12-05T20:35:00.574583+00:00",
+      "receipt_sha256": "01ef641645cbb5c01209b30d8c27a3143e4eb7f4f1c7e5e4b8f5184c8c17fe8d"
+    },
+    {
+      "role": "filestore-retry",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T20:35:00.613302+00:00",
+      "verified_utc": "2026-12-05T20:50:15.100214+00:00",
+      "receipt_sha256": "0baad458dbc30c966f96682bc925d670106be1bec49d5b2f3d3171255ab085bd"
+    },
+    {
+      "role": "fd-limit",
+      "group": "supplement",
+      "attempt": 3,
+      "started_utc": "2026-12-05T20:59:31.580210+00:00",
+      "verified_utc": "2026-12-05T21:02:37.649186+00:00",
+      "receipt_sha256": "501ef34522296ba839bebf6539c1c6409b091d42b5c1403b5ace69d499223425"
+    },
+    {
+      "role": "pids-limit",
+      "group": "supplement",
+      "attempt": 1,
+      "started_utc": "2026-12-05T21:02:37.685606+00:00",
+      "verified_utc": "2026-12-05T21:03:45.773258+00:00",
+      "receipt_sha256": "cdd64b46308a59f234c37a4ff20800744d494224502262f757e1e8b20ce83cc9"
+    },
+    {
+      "role": "oom",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T21:03:45.808385+00:00",
+      "verified_utc": "2026-12-05T21:18:21.135005+00:00",
+      "receipt_sha256": "00658f20d2e6a24430290bcd18886220128c028221ab1b7aa1b9f399a1e5d608"
+    },
+    {
+      "role": "oscrash",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T21:18:21.174530+00:00",
+      "verified_utc": "2026-12-05T21:33:39.751924+00:00",
+      "receipt_sha256": "c5f629aa51f068737837e53c05a8de6c3e336a085b93e3247282afb010114c90"
+    },
+    {
+      "role": "supervisorloss",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T21:33:39.794279+00:00",
+      "verified_utc": "2026-12-05T21:54:24.886293+00:00",
+      "receipt_sha256": "8b4f7da0d7df90c4e4401beec41844b26e4880d1061910b6ee0bb8e284e2f902"
+    },
+    {
+      "role": "stream-borrows",
+      "group": "supplement",
+      "attempt": 3,
+      "started_utc": "2026-12-05T21:54:24.994671+00:00",
+      "verified_utc": "2026-12-05T21:55:42.284363+00:00",
+      "receipt_sha256": "4f3c2f2bc1fb8681a14e4aff161d5367ea52285b36414ada14ae921a48f2c150"
+    },
+    {
+      "role": "workspace-io",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T21:55:42.326302+00:00",
+      "verified_utc": "2026-12-05T22:11:34.200389+00:00",
+      "receipt_sha256": "48e3209b092c6e1b060b4f38d1efc8bda5c9b48d6c2ba309cbf090d993d0392b"
+    },
+    {
+      "role": "workspace-crossboot",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T22:11:34.862268+00:00",
+      "verified_utc": "2026-12-05T22:28:03.027249+00:00",
+      "receipt_sha256": "e6e6b3b8db5d22fd12554b0a58c0df37492664604ca5c941bb204d89992cd68a"
+    },
+    {
+      "role": "port-workspace-cycles",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T22:28:03.065073+00:00",
+      "verified_utc": "2026-12-05T22:42:40.654161+00:00",
+      "receipt_sha256": "fa69c6e6c605534be0eae281927c1fd8aea969080ffdbf969e5f0453cc7ac972"
+    },
+    {
+      "role": "interactive",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T22:42:40.689997+00:00",
+      "verified_utc": "2026-12-05T22:57:40.744710+00:00",
+      "receipt_sha256": "b8ef7a39e0ad25e132be5bfecae2a22a8234d75f9175bbab4b5f100d0e2e5e7b"
+    },
+    {
+      "role": "command-deadline",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T22:57:41.883484+00:00",
+      "verified_utc": "2026-12-05T23:12:58.376904+00:00",
+      "receipt_sha256": "d31e051aedef67a6dc6573766218360d5fdccf04ec3ce9711ab58b2236471590"
+    },
+    {
+      "role": "attempt-deadline",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T23:12:58.412987+00:00",
+      "verified_utc": "2026-12-05T23:28:13.340974+00:00",
+      "receipt_sha256": "e23c2d825875dbf5c64b9a0279be642a123b6d120c93e17a977ddc18a352d6d8"
+    },
+    {
+      "role": "bridge-control",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T23:28:13.381410+00:00",
+      "verified_utc": "2026-12-05T23:43:04.671392+00:00",
+      "receipt_sha256": "55059d5186d71f7ef33cf3d6a517bc750503e78bbfac05744900be09f7a94735"
+    },
+    {
+      "role": "stress100",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-05T23:43:04.770901+00:00",
+      "verified_utc": "2026-12-06T00:22:49.085015+00:00",
+      "receipt_sha256": "30c27c62daf2ca46bfebef37b3144e078e3bc45ff62272f850045fc6e9dfee39"
+    },
+    {
+      "role": "stream-soak",
+      "group": "formal",
+      "attempt": 1,
+      "started_utc": "2026-12-06T00:22:49.121459+00:00",
+      "verified_utc": "2026-12-06T01:38:29.444693+00:00",
+      "receipt_sha256": "1b187d73d0f1b84ef7cd8fed4af4bfe615b03f0e747f0e1a2adcd3f7b772bdf3"
+    },
+    {
+      "role": "heap",
+      "group": "supplement",
+      "attempt": 1,
+      "started_utc": "2026-12-06T01:38:29.484904+00:00",
+      "verified_utc": "2026-12-06T02:18:18.317988+00:00",
+      "receipt_sha256": "c0135e8642c68cff856faad9cd989056c2f3870339a8893975d15108f6a86ee8"
+    }
+  ],
+  "unsuccessful_attempts": [
+    {
+      "role": "peer-r1",
+      "attempt": 1,
+      "started_utc": "2026-12-05T17:31:23.967097+00:00",
+      "exited_utc": "2026-12-05T17:37:29.964216+00:00",
+      "controller_status": 1
+    },
+    {
+      "role": "fd-limit",
+      "attempt": 1,
+      "started_utc": "2026-12-05T19:15:25.355591+00:00",
+      "exited_utc": "2026-12-05T19:16:14.940619+00:00",
+      "controller_status": 1
+    },
+    {
+      "role": "stream-borrows",
+      "attempt": 1,
+      "started_utc": "2026-12-05T20:04:27.422637+00:00",
+      "exited_utc": "2026-12-05T20:04:51.203888+00:00",
+      "controller_status": 1
+    },
+    {
+      "role": "fd-limit",
+      "attempt": 2,
+      "started_utc": "2026-12-05T20:50:15.220690+00:00",
+      "exited_utc": "2026-12-05T20:54:05.648827+00:00",
+      "controller_status": 1
+    },
+    {
+      "role": "stream-borrows",
+      "attempt": 2,
+      "started_utc": "2026-12-05T20:55:33.556954+00:00",
+      "exited_utc": "2026-12-05T20:58:45.139575+00:00",
+      "controller_status": 1
+    }
+  ]
+}

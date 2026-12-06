@@ -19,7 +19,7 @@
 | M4A 镜像与内容 | Verified | 指定 revision 已通过 OCI 导入/content/unpack 的一次性 KVM 正确性验收；非 Measured |
 | M4B 文件系统与 Snapshot | Verified | 指定 revision 已通过真实 OverlayFS/image-to-process 的一次性 KVM 正确性验收；非 Measured |
 | M4C Sandbox 网络 | Verified | 指定 revision 已通过六个真实网络场景及独立 cold/warm 调试证据门；非 Measured |
-| M5 监督与可靠性 | In progress | `327915b9` 的单节点可靠性已达 Verified，16 项正式场景全部通过。未知仓库及模型代码的完整准入仍开放。 [验收范围](m5-final-327915b.md) |
+| M5 监督与可靠性 | Verified | `3aaf77d7` 已通过专用节点下的工作负载隔离、故障恢复及长期压力验收。全部 29 项具有同版证据。[验收范围](m5-final-3aaf77d.md) |
 | M6 性能与发布基线 | Not started | 实测基线与证据驱动的优化 |
 | C0 派生 mycluster | Not started | 仅在运行时通过门槛后创建 `mydocker-cluster` 分支 |
 | C1 控制面基础 | Not started | API/存储/控制器/代理基础 |
@@ -533,7 +533,7 @@ cold/warm raw-v8 均为非 baseline 调试证据。完整 hash 见
 
 ## M5：监督与可靠性
 
-**冻结版本 `327915b9` 的节点监督、故障恢复和资源泄漏压力门为 Verified。** 有界隔离、Workspace 与数据流逐项留有原件。两次独立百轮和一次实际超过一小时的慢读均通过。完整工作负载准入的剩余条件列在报告末尾。 [同版裁定与原件](m5-final-327915b.md)
+**状态为 Verified。** 冻结运行时 `3aaf77d7` 在专用节点信任边界内完成了 16 项正式场景、6 项登记补验、7 项独立验证。两次百轮生命周期与一小时慢读均有独立来宾、资源上限和原始记录。M6 尚未开始。[最终报告与适用范围](m5-final-3aaf77d.md)
 
 ### 历次验收记录
 
@@ -576,7 +576,7 @@ R4 在 `85ae337c` 通过无 Workspace 的公开 Executor 双盘 I/O 验收。删
 2026-10-23 源码恢复和重新验收以[当前记录](m5-reacceptance-20261023.md)为准；
 下方指定 revision 的结论不自动适用于恢复候选。
 
-**状态：** In progress。首个固定 `restricted-v1` 增量的 API/domain、FileStore v9、
+在下列早期增量完成时，M5 的状态为 In progress。首个固定 `restricted-v1` 增量的 API/domain、FileStore v9、
 bundle v2/config 绑定、固定策略与实际 bootstrap/exec 已在
 `17a09bbadb523578553baae2789bf1c0a96562f7` 通过非特权门及完整固定安全 VM 套件，
 见 [正式记录](../integration/rootful/README.md#m5-restricted-v1-2026-09-07-正式验收记录)。
@@ -606,7 +606,7 @@ Workspace ext4 持久源在 `4f7f4cf` 的独立 KVM 完成三个真实场景及�
 见[正式记录](../integration/rootful/README.md#m5-attempt-wall-time-2026-09-08-正式验收记录)。
 该 prepared-rootfs 时限增量为 Verified。公开 OCI 的 30 秒 Attempt 时限也已在
 `873ede72` 通过。Workspace、OS crash/reboot 与时限的组合及长期压力仍待覆盖。
-M5 总体仍为 In progress，M6 仍须等待完整 M5 正确性与可靠性门闭合。
+在该轮验收结束时，M5 总体仍为 In progress，M6 等待后续同版复验。
 其余安全、流/PTY、Workspace quota/fault/reboot、长期监督与恢复、压力及 Agent 组合门仍待
 完成；首个增量完成不等于本 milestone 或完整 Agent 执行能力目标完成。
 
@@ -904,6 +904,4 @@ samples 及 trace/profiling 状态。
 
 ## 下一里程碑
 
-M2/M3、指定 revision 的 M4A/M4B 与 M4C 均已闭合各自正确性门；均未达到 M6 的
-`Measured` 基线。下一阶段是 M5 的安全执行、流与交互、独立 Workspace、长期监督和
-故障/压力验收；按独立增量实现并在最终候选上重新验证。集群工作仍须等待 C0 门。
+下一里程碑是 **M6 性能与发布基线**。M5 已在专用节点上达到 Verified。M6 将在固定机器、构建、工作负载和缓存条件下，建立可复现的性能基线。集群工作仍须等待 C0 门。[M5 最终验收](m5-final-3aaf77d.md)

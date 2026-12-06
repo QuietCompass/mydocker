@@ -1,0 +1,13 @@
+{
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "verified_receipt_sha256": "1b187d73d0f1b84ef7cd8fed4af4bfe615b03f0e747f0e1a2adcd3f7b772bdf3",
+  "first_offline_exit": 1,
+  "first_reader_sha256": "d8ee25775fb1ed9fa1b6963646fa3884047c2246dd2bb7af89cfc532d1016687",
+  "first_stderr_sha256": "a46b3434885c0bf3a13ef80885abffce62e2da14a39e86ef86b5e65414d2fc59",
+  "first_stop": "The policy replay adapter compared the fixture source symlink pathname with the canonical path of the registered tree. The identity was checked before the helper ran.",
+  "final_offline_exit": 0,
+  "final_check": "The canonical registered checkout, directory identity, Git commit and tree and prebuilt Go resolver checksum matched. The same sealed guest archive was then consumed.",
+  "final_reader_sha256": "70eafeeeb47d39ce3717b7e6542d806368d9c760f1154646cc5d31078cab2baa",
+  "final_receiver_receipt_sha256": "fb8442a3436cc955600b7e2fdf2a07d625cb663f98418b338524f74e9b66017f",
+  "observations_sha256": "8671fa98506b34c3a5a2553debefbcd27cc89edcd31b624452175568d1c45e89"
+}

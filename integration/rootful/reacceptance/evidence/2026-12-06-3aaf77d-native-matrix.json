@@ -1,0 +1,3619 @@
+{
+  "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+  "role_count": 22,
+  "gates": [
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "workspace-retry",
+      "uuid": "926ecd54-2b66-4742-84b7-3e0160ad5fd4",
+      "guest_boot_id": "3ee5f779-1840-4070-a3a5-9157b861a696",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 15,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=8m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "3ee5f779-1840-4070-a3a5-9157b861a696",
+      "invocation_sha256": "63bb43247c4bfb8663743576b279caab108f2ac5aa38eb60da60fd342925ed2f",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "b9dab98e30818644bf3a9e3c1de77a2c3e01304158c0e6204f4ac86b47df467d",
+      "raw_archive_sha256": "160cb27b1a5f4f5c7c15d0364e110e8594bdcc6dd0f51aed03f18a85ba39e103",
+      "host_audit_sha256": "fb4a453470e791adf7e25fb28597fa2b3b8fee2da2859ff99ccb5163255669dd",
+      "configuration_sha256": "ca76bdc17b4082d821c83ef0d0dbc5c839369b9c79284575c8b5112707c90990",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "3ee5f779-1840-4070-a3a5-9157b861a696",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-workspace-retry-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "926ecd54-2b66-4742-84b7-3e0160ad5fd4"
+      },
+      "audited_observations": {
+        "verified": true,
+        "project_id": 50010,
+        "source": {
+          "schema_version": 2,
+          "workspace_id": "smoke-workspace",
+          "owner": {
+            "operation_id": "op-retry-workspace",
+            "target": {
+              "kind": "workspace",
+              "id": "smoke-workspace"
+            },
+            "generation": 1,
+            "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+          },
+          "uid": 26000,
+          "gid": 26000,
+          "storage_root": {
+            "inode": 32514,
+            "generation": 3942623366
+          },
+          "parent": {
+            "inode": 20,
+            "generation": 1195907563
+          },
+          "data": {
+            "inode": 23,
+            "generation": 3454145138
+          },
+          "filesystem_uuid": "2512e43a98134b6e9784c80874e1c045",
+          "filesystem_type": "ext4",
+          "quota_sha256": "163c694b7520882062a4704dddea80f0f8a69f6615bf1bf70d7183ce6e4e904e"
+        },
+        "attempts": [
+          {
+            "role": "writer",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "ead05821412a766b038784b22fb06722dec3f8cc4bae0ebb",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:d81788e32d4813de4909bcb4",
+              "evidence": "sha256:45acac92bc78ccce05c6e8493a85db37f2271337ff664e0dfdfdaf739eca3456"
+            },
+            "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+            "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-0e5158e093570dbe4b141fb264914df5",
+            "pin_key": "workspace-pin-4bf845e447d51af9f4a4030ec04d594b3c1de8ff0ef08ae68e82c9415bdfc31d",
+            "source_sha256": "163c694b7520882062a4704dddea80f0f8a69f6615bf1bf70d7183ce6e4e904e",
+            "payload_sha256": "21002252b91719246946082ce9a237fc54b95eaabe391a50bee3d50ff3944c75",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AOrQWCFBKnZrA4eEsi+wZyLew/jMS64Ouw=="
+            },
+            "replaced": {
+              "device": 64801,
+              "inode": 43,
+              "links": 0,
+              "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAOrQWCFBKnZrA4eEsi+wZyLew/jMS64Ouw=="
+            },
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-writer-delete",
+              "binding_sha256": "4bf845e447d51af9f4a4030ec04d594b3c1de8ff0ef08ae68e82c9415bdfc31d",
+              "mount_absent_sha256": "e4af08a075bee6f743b6921d292222608d2cf4ff9cec43cf969d5526ac4d9029",
+              "pin_absent_sha256": "5afb03ce0eb22948c59233049f445e62f1a32c971a9b1d1e89d0740a2f84e3af"
+            }
+          },
+          {
+            "role": "reader",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "210c9c2510ada45f7c2945fb25b2b915da552594b10ca427",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:64c6e219118df8d73b96fa3f",
+              "evidence": "sha256:dcb7e56ce9c08a98d5dfc91dd3c2d4796f43e9b5193ad38057a9ffebc0e6a27d"
+            },
+            "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+            "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-10f052c6bd87e0c12b0e02bed2e48ee1",
+            "pin_key": "workspace-pin-04909b9e80219dbdcb4f8e0eabf986d6be3d93ab85f454c23cd732927a6b720d",
+            "source_sha256": "163c694b7520882062a4704dddea80f0f8a69f6615bf1bf70d7183ce6e4e904e",
+            "payload_sha256": "21002252b91719246946082ce9a237fc54b95eaabe391a50bee3d50ff3944c75",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AOrQWCFBKnZrA4eEsi+wZyLew/jMS64Ouw=="
+            },
+            "replaced": null,
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-reader-delete",
+              "binding_sha256": "04909b9e80219dbdcb4f8e0eabf986d6be3d93ab85f454c23cd732927a6b720d",
+              "mount_absent_sha256": "6a87e1bbfaaa2efceb6b2a331c9401416e682af0ee177b354785f5e2071769b3",
+              "pin_absent_sha256": "7296879c6c24041911b547cbd1c73ea8074ecc2f76331a972322c289d5b44d5d"
+            }
+          }
+        ],
+        "disposition": "released",
+        "retirement_sha256": "0cb662c31e33aa1792b540e6c98ce6cdde79ce49b3f592f2ddfbb393492078f7"
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "workspace-io",
+      "uuid": "f0266542-6575-4536-a3ff-af76b4860283",
+      "guest_boot_id": "a93d42a4-cb88-43d1-933d-08bb4f14fbde",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 15,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceIO$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "a93d42a4-cb88-43d1-933d-08bb4f14fbde",
+      "invocation_sha256": "52c54b40c628f8ead97d5f18bef312fb3d09a5cbd7023124134ca9e7fa9d1556",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "c0ae81022c2a578cde4810c99111dcfeab37c8280d2b99e9fb5d292e23c0d92e",
+      "raw_archive_sha256": "c47265dfd84f2ed8dfbd9b4ec78beeae71e43cbcb56649e7271b45ea2e79db2b",
+      "host_audit_sha256": "5aa7bae277bd214a225d4a4ad078ea3e2b87e6abcad20540e33124e518d90cac",
+      "configuration_sha256": "a162aa7913810aaeaad3911c8fc8e13e3170d5b46c696236f61a20ab90a9f644",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "a93d42a4-cb88-43d1-933d-08bb4f14fbde",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-workspace-io-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "f0266542-6575-4536-a3ff-af76b4860283"
+      },
+      "audited_observations": {
+        "workspace": "smoke-workspace",
+        "project_id": 50010,
+        "workspace_source": "ab57e3ec4ae25bd1f9d8ce01d2c2d82c63ded5d247aced10c0987043a4ce806f",
+        "e_file_sha256": "eaaca2465b548eb259b5da43788083532805b9d7934b0416824e399e949e4d3a",
+        "devices": [
+          "253:16",
+          "253:32"
+        ],
+        "roles": [
+          "executor",
+          "lower",
+          "runtime",
+          "spool",
+          "upper",
+          "work",
+          "workspace"
+        ],
+        "mounted_readbacks": [
+          "created",
+          "running",
+          "running-reopened"
+        ],
+        "original_cgroup": {
+          "device": 28,
+          "inode": 5040,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "released_lease": {
+          "operation_id": "op-smoke-delete",
+          "binding_sha256": "cd53c46463a3751dfa44e36ccb206410af00295044fac47430e23c1e54c6ad17",
+          "mount_absent_sha256": "567c0019d5392ba7d9e8bffab72239b76ef2c333ab6f7749d2a6ac83ad0a9528",
+          "pin_absent_sha256": "3a4db79d02b95caf4e0eb0fb9212c9b3e65aae44f86f751466c8f91a2d6cf17e"
+        },
+        "only_named_test_passed": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "workspace-crossboot",
+      "uuid": "d6c2e295-9839-4e41-91dd-1a0d8f1c2214",
+      "guest_boot_id": "089f93cd-a861-4963-8894-a292478273ef",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceCrossBootBefore$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+          "mydockerd": "712b030af149f7419e882613601eb189e10c946f80561f994c4b4c3761c22916"
+        },
+        "guest_build_info_sha256": {
+          "mydockerd": "9a29a9f8ad5b2f1d1434a2c7e2f225dbe99cb311635aa1f70e8ca2dc72cd6faf",
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {
+          "crossboot-builds.json": "ee720ed27db6b2dd82a6fcf491ae7932711433ca48fa02f9bc084829218a7248"
+        },
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {
+          "test-sources.json": "6d12ac8ff37659f7b81b008919c31e6bac8b6ed9cf5ff9c631223004b233a7ce"
+        },
+        "fixture_revisions": {
+          "test-sources.json": {
+            "test_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5"
+          }
+        }
+      },
+      "closure_boot_id": "7056e81a-8109-40e5-9e9e-f3fddccf4d09",
+      "invocation_sha256": "ba84440bdb73c4bc209779bfe0c2b2f02e458badde93ac1cb2a420d0ffb8abb6",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "e9296834eebaade4fcfea2072ce0bdcffc0291a28d0d367cac987b352c2ab204",
+      "raw_archive_sha256": "5310400ccc917d5e28b16852a4a272ade868275ca5d4ffe666e1796b99daee4f",
+      "host_audit_sha256": "13eaaaf81efc8a3196eafca3a3d6ed831b0527eefad960856bb1da0a80dc5386",
+      "configuration_sha256": "21b56b7fea86beb21a8c76bf22a775e64be348ec856b0e6c508aff1e3d5f25de",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "schema": 1,
+        "gate": "public-executor-workspace-crossboot-retained-v1",
+        "passed": true,
+        "last_stage": "complete",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vm_uuid": "d6c2e295-9839-4e41-91dd-1a0d8f1c2214",
+        "boot_before": "089f93cd-a861-4963-8894-a292478273ef",
+        "boot_id": "7056e81a-8109-40e5-9e9e-f3fddccf4d09",
+        "proof_sha256": "959dc2fc3ad8967184800dd25480fdda3038f89207b56a8cd9784859bb828894",
+        "cause": "actor original birth binding differs"
+      },
+      "audited_observations": {
+        "schema": 1,
+        "gate": "public-executor-workspace-crossboot-retained-v1",
+        "passed": true,
+        "last_stage": "complete",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vm_uuid": "d6c2e295-9839-4e41-91dd-1a0d8f1c2214",
+        "boot_before": "089f93cd-a861-4963-8894-a292478273ef",
+        "boot_id": "7056e81a-8109-40e5-9e9e-f3fddccf4d09",
+        "proof_sha256": "959dc2fc3ad8967184800dd25480fdda3038f89207b56a8cd9784859bb828894",
+        "cause": "actor original birth binding differs",
+        "post_reboot_commands": {
+          "recovery": {
+            "boot_id": "7056e81a-8109-40e5-9e9e-f3fddccf4d09",
+            "argv": [
+              "/opt/m5-public-executor/bin/mydockerd",
+              "--state",
+              "/m5e/state/state.json",
+              "--socket",
+              "/m5e/socket/api.sock",
+              "--runtime-root",
+              "/m5e/run",
+              "--image-root",
+              "/m5e/image",
+              "--shim",
+              "/mrt/bin/mydocker-shim",
+              "--cgroup-root",
+              "/sys/fs/cgroup/mydocker-rootful-test-m5",
+              "--oci-layout",
+              "smoke=/m5e/layout",
+              "--executor-config",
+              "/m5e/catalog.json",
+              "--shutdown-timeout",
+              "10s",
+              "--executor-actor-config",
+              "/m5e/actor.json",
+              "--executor-actor-config-sha256",
+              "2b998c860587d48b3b63c1e7d2d6142322aec11d47255742ca0abedcc0538d9b",
+              "--workspace-root",
+              "/m5e/legacy-workspaces",
+              "--workspace-pin-root",
+              "/m5e/legacy-workspace-pins"
+            ],
+            "invocation_sha256": "575ed7f803b428093157c81ddaa62c4bd8f3ea9a0cd2561a1ead0a816f35d94e"
+          },
+          "handles": {
+            "boot_id": "7056e81a-8109-40e5-9e9e-f3fddccf4d09",
+            "argv": [
+              "/opt/m5-public-executor/bin/mydockerd.test",
+              "-test.run",
+              "^TestNativePublicExecutorWorkspaceCrossBootHandles$",
+              "-test.v",
+              "-test.count=1",
+              "-test.parallel=1",
+              "-test.timeout=30s"
+            ],
+            "invocation_sha256": "03cdc06181daf4f9f18d3997d7f700b51fb3688c870b5502d8326e024d58e344"
+          }
+        }
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "port-workspace-cycles",
+      "uuid": "a5f235b7-5128-4eb2-bd18-dc28405dd5a5",
+      "guest_boot_id": "4e3af2f5-4565-4f50-93c1-b81bd8190ec0",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicPortWorkspaceCycles$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "4e3af2f5-4565-4f50-93c1-b81bd8190ec0",
+      "invocation_sha256": "3128a073eb3eb11f169330405ac5bc6ff80b5ac6a4f8264519b85e1e958ed9d4",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "0e104960fc3b79f416803aa5d6ad569685554ed08274da682522b7b2e5e22de4",
+      "raw_archive_sha256": "5a0aaedd3010fd9fe8d4da08e09b62cb4eb7d0c0b3695d0c16183b0df1fe6648",
+      "host_audit_sha256": "30bf65318093c92afb054e883bad558579eca98b8e110e6f6f61e79ee4117f17",
+      "configuration_sha256": "9a537ccccdec7930008b46569e7c22fcec2933415e2dfe409e48b1b692ceb27f",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "4e3af2f5-4565-4f50-93c1-b81bd8190ec0",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-port-workspace-cycles-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "a5f235b7-5128-4eb2-bd18-dc28405dd5a5"
+      },
+      "audited_observations": {
+        "port": [
+          "198.18.64.1",
+          28080
+        ],
+        "rounds": 4,
+        "distinct_projects": [
+          50010,
+          50011,
+          50012,
+          50013
+        ],
+        "retired_projects": 4,
+        "active_projects": 0,
+        "samples": [
+          {
+            "stage": "cycles-before",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 0,
+            "operations": 0,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 23700
+          },
+          {
+            "stage": "cycle-1-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 0,
+            "operations": 2,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 26844
+          },
+          {
+            "stage": "cycle-1-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 1,
+            "operations": 5,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 27684
+          },
+          {
+            "stage": "cycle-2-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 1,
+            "operations": 7,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 27084
+          },
+          {
+            "stage": "cycle-2-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 2,
+            "operations": 10,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 27848
+          },
+          {
+            "stage": "cycle-3-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 2,
+            "operations": 12,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 27040
+          },
+          {
+            "stage": "cycle-3-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 3,
+            "operations": 15,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 29336
+          },
+          {
+            "stage": "cycle-4-live",
+            "sandboxes": 1,
+            "workspaces": 1,
+            "allocations": 1,
+            "leases": 0,
+            "projects_active": 1,
+            "projects_retired": 3,
+            "operations": 17,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 28200
+          },
+          {
+            "stage": "cycle-4-closed",
+            "sandboxes": 0,
+            "workspaces": 0,
+            "allocations": 0,
+            "leases": 0,
+            "projects_active": 0,
+            "projects_retired": 4,
+            "operations": 20,
+            "process_pid": 2986,
+            "fds": 26,
+            "rss_kib": 31824
+          }
+        ],
+        "attempts": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "setup-retained",
+      "uuid": "2356ab1a-39ff-449e-81b6-e1ea07707cdb",
+      "guest_boot_id": "f395202c-e0fb-40c2-8009-3e6deccd4b56",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorSetupRetained$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "f395202c-e0fb-40c2-8009-3e6deccd4b56",
+      "invocation_sha256": "a87c0b2dda147723050521dcd54931f70e96af7eecfea470d15cc4b48265a302",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "eb71bfea75b490b0d949245ec7727d90bd52a57cf6e0bb7fd5e31e3deca1b976",
+      "raw_archive_sha256": "c3a063a049d2dfab34b5edb5b905fe667419ed4a6b362149a88bf75b22070edc",
+      "host_audit_sha256": "12cf9a7586694a414123917aa26f3e641872d284695dfcba0c7b0e8d193c3918",
+      "configuration_sha256": "9ca9f86327e65d0b567e935cb0a24f728a9c409af41be41e9dbfb9fd9bfdfa7d",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "f395202c-e0fb-40c2-8009-3e6deccd4b56",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-setup-retained-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "2356ab1a-39ff-449e-81b6-e1ea07707cdb"
+      },
+      "audited_observations": {
+        "pending_receipts": 10,
+        "armed_inverses": 8,
+        "create_requests": 2,
+        "original_cgroup": {
+          "device": 28,
+          "inode": 4946,
+          "mount_id": 33,
+          "unique_mount_id": 4294967333,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "original_upper": {
+          "device": 64786,
+          "inode": 23,
+          "mount_id": 94,
+          "unique_mount_id": 4294968300,
+          "mode": 16877,
+          "uid": 0,
+          "gid": 0
+        },
+        "journal_records": 31,
+        "public_uds_reopen_refused": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "delete-retry",
+      "uuid": "3e6fd8a3-0a13-491e-9cb2-94dd18199121",
+      "guest_boot_id": "7da675eb-aefc-4e4a-82c3-8b893f098901",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorDeleteRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "7da675eb-aefc-4e4a-82c3-8b893f098901",
+      "invocation_sha256": "35b04c2d68d93abcd7e6630fbfc343acbd60a9eca6e6d3111204520ee863ac99",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "88da79c4a65a320c00ae1481006005fe3af7d8ab79b848a3cdd29151d8a653b1",
+      "raw_archive_sha256": "97bc91398fadeb43ed1f79fa19efe58936fb5e4c99e474378200418330e1d110",
+      "host_audit_sha256": "7416c10024695cfa34fb71ecec64008deed2372dcac997d7005982d413787c72",
+      "configuration_sha256": "24c6227ffe7c144f0ca32e10c21841984a1555794c13e1545552e322f95428c0",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "7da675eb-aefc-4e4a-82c3-8b893f098901",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-delete-retry-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "3e6fd8a3-0a13-491e-9cb2-94dd18199121"
+      },
+      "audited_observations": {
+        "first_releases": 10,
+        "original_cgroup": "59a045e0c4d6bf2653ec0d1d92eb6c14da923923947ee1b7f7c246122efa4ec7",
+        "retried_releases": 11,
+        "original_actor": "33e4eb7984407d35a98cefb54c969222a170e07b197a479e97e9d2b2820e210a",
+        "operation_fingerprint": {
+          "version": 1,
+          "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+        },
+        "cgroup_forwarded": 1,
+        "calls": 12,
+        "replayed_operation_unchanged": true,
+        "final_originals_absent": 11,
+        "sandbox_deleted": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "filestore-retry",
+      "uuid": "3197e0a4-3389-49a9-975a-f53f8de342bf",
+      "guest_boot_id": "682f6c04-38da-45ee-a08d-97ff568c37a9",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorFileStoreRetry$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+          "mydockerd": "712b030af149f7419e882613601eb189e10c946f80561f994c4b4c3761c22916"
+        },
+        "guest_build_info_sha256": {
+          "mydockerd": "9a29a9f8ad5b2f1d1434a2c7e2f225dbe99cb311635aa1f70e8ca2dc72cd6faf",
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {
+          "filestore-retry-builds.json": "0654141e4a82aa60e6cb0e7122acfb733eb06eceaced308812a160ff8ca971af"
+        },
+        "test_binary_sha256": "0108f60190e952ff1f1c53d06bfba902a8f0c21526db264c011f6389e9e4b217",
+        "fixture_inputs_sha256": {
+          "test-overlay.json": "82615229dc9bc4744ab0c9d344bc8e05289506726489b154aa0deaf2c3ad76a5"
+        },
+        "fixture_revisions": {
+          "test-overlay.json": {
+            "test_revision": "d1b5800de0a7f0431a97725033249c94efbc0bbe"
+          }
+        }
+      },
+      "closure_boot_id": "682f6c04-38da-45ee-a08d-97ff568c37a9",
+      "invocation_sha256": "1b328dca3520bc1a7af7912e2f1a062ae35b29c426ca8a2f9639fefee797ce9c",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "ebd4b69b9767534d054e2562ee40195625000779b8f56c2fa32664324e758dc9",
+      "raw_archive_sha256": "5169b32e1e64b2e8580787c4b998bd9922c83a4e33be0266d5b6da3b53ee8b5b",
+      "host_audit_sha256": "3d0d15b5b96e91544cb410a614416fbdbaeea0c4c5e5ab47cdbabb278e89a320",
+      "configuration_sha256": "c732360cd5a788f6ad2ead62c236ca16e6629fffdb1300cc25f0d46b915e8cd1",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "682f6c04-38da-45ee-a08d-97ff568c37a9",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-filestore-retry-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "3197e0a4-3389-49a9-975a-f53f8de342bf"
+      },
+      "audited_observations": {
+        "gate": "public-executor-filestore-retry-v1",
+        "boot_id": "682f6c04-38da-45ee-a08d-97ff568c37a9",
+        "prepublication_errno": "EROFS",
+        "unpublished_state_sha256": "326bbb4ca0eb638fc56d57bda5a2adc2c282fe8917ac0dcacb75577080159a7a",
+        "published_operation": "op-smoke-stop",
+        "withheld_body_sha256": "1d941f165799ad45880ba3e215f326f38226c9d360e5b5a2edcb4a32d545606b",
+        "delivered_stop_events": 1,
+        "replay_event_sequence": [
+          37,
+          38,
+          39,
+          40
+        ],
+        "daemon_crash_signal": 9,
+        "original_resources_before": 11,
+        "original_resources_after_fault": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "oom",
+      "uuid": "c1c111e6-0528-4ece-8e35-9af088e39d9b",
+      "guest_boot_id": "8f1e5e4c-7501-4486-80a5-a140bf8b55e7",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorOOM$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {
+          "oom-reopen-builds.json": "7c28043f6bee30b3bc35c3f990ca0b1852d781c07b04363e29bedb6d67672027"
+        },
+        "test_binary_sha256": "58ad61dd2fb79520a671d7d5b6a63fe6fced05bb9e60519054c2972e92ce9575",
+        "fixture_inputs_sha256": {
+          "test-overlay.json": "ee17cabb879b84c9f3a693a5d288ce70713acf13730e2f70c91875ae490faa4f"
+        },
+        "fixture_revisions": {
+          "test-overlay.json": {
+            "test_revision": "0fcd481110e33c35296e1df814235d4a572413a3"
+          }
+        }
+      },
+      "closure_boot_id": "8f1e5e4c-7501-4486-80a5-a140bf8b55e7",
+      "invocation_sha256": "c62d3a606e5a8b8f6fa2163592299e43ceb6a0ff82110f15c2887e919130a173",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "94764c4d2c7c3600d39b8bc45f971ec8f915b1f46094309ae8f0acb6dee0d99c",
+      "raw_archive_sha256": "3ab927d481e332df1da8714b71d539572fddb50ff91c4ab698ba311a2de30127",
+      "host_audit_sha256": "d19cba41e714d6e6e30768b9607630248db30de740051fff5bf8edef49df19f2",
+      "configuration_sha256": "43d099f086adc545d757163f48f3b34ba4f2bc31ce54f041bb0f13df5c4d250b",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "8f1e5e4c-7501-4486-80a5-a140bf8b55e7",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-oom-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "c1c111e6-0528-4ece-8e35-9af088e39d9b"
+      },
+      "audited_observations": {
+        "recovered_terminal": {
+          "original_boot": "8f1e5e4c-7501-4486-80a5-a140bf8b55e7",
+          "uds_absent_in_gap": true,
+          "fully_verified_receipts": 11,
+          "original_owner_terminal_checksum": "c47b38f1c8e197b924ee4434e04629b9b7601e422042593a1c606bb1969e0e6d",
+          "original_public_wait": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T21:13:23.841376723Z",
+            "finished_at": "2026-12-05T21:13:23.956500648Z",
+            "running_duration_ns": 115124002
+          },
+          "after_reopen_public_wait": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T21:13:23.841376723Z",
+            "finished_at": "2026-12-05T21:13:23.956500648Z",
+            "running_duration_ns": 115124002
+          },
+          "same_cgroup": [
+            28,
+            5037
+          ],
+          "counters": {
+            "OOM": 1,
+            "OOMKill": 1,
+            "OOMGroupKill": 0
+          },
+          "test_overlay_sha256": "ee17cabb879b84c9f3a693a5d288ce70713acf13730e2f70c91875ae490faa4f",
+          "test_sha256": "58ad61dd2fb79520a671d7d5b6a63fe6fced05bb9e60519054c2972e92ce9575"
+        },
+        "start_observation": {
+          "phase": "stopped",
+          "public_running_observed": false,
+          "operation_id": "op-smoke-start",
+          "fingerprint": {
+            "version": 1,
+            "sha256": "604b71ba63220afe614961151d97f3682b2e5b7eb9abc8bf256696dd0b6b260d"
+          },
+          "completion_sequence": 36,
+          "process_observation_sha256": "c417cf7ca42da1a792e19b150caa9f4f7e5b10f873badf81d4ed803093110d3b",
+          "ready_bytes": 163,
+          "ready_sha256": "1122953699b5a7ba5bf910a91ff5cbd4ed41e84ef0fe62621348bc8fb17a9011",
+          "public_quota_page_sha256": "82113397f5f28de65b1d5697140b601b87e9688e7ecd1e91cc1d0ad11de6f2c5"
+        },
+        "original_executor_wait": {
+          "original_files": {
+            "oom-original-terminal.json": "5288b2b77f7218e0ad6acc3eb5dba7dc02304eaf2b0eabce7763e89043ac424f",
+            "oom-at-wait.json": "2094386ef3c666f76ef81b29fdf127623fe253059511b80cd34a2758c9df177b",
+            "oom-output.json": "633e87944a6319d8f5b0aa6b44eec061a1a273d49570eb8ee8cb828483bc3028"
+          },
+          "terminal_checksum": "c47b38f1c8e197b924ee4434e04629b9b7601e422042593a1c606bb1969e0e6d",
+          "observer_checksum": "ede9e75bd8c1f386dcf56d9c655be0587ffbe9314c6e03cc88886cafdd1ab414",
+          "original_birth_sha256": "5bd48f58553dfe049f9999b4ba4301cd0abaa187648f3c5d3c5a44d038c63be6",
+          "original_wait": {
+            "pid": 10,
+            "uid": 26000,
+            "code": 2,
+            "status": 9
+          },
+          "group": {
+            "boot_id": "8f1e5e4c-7501-4486-80a5-a140bf8b55e7",
+            "device": 28,
+            "inode": 5037,
+            "mount_id": 33,
+            "unique_mount_id": 4294967333
+          },
+          "local_before": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "local_after": {
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "output_state": "unsealed",
+          "raw_private_oom": "unknown",
+          "public_oom": "true"
+        },
+        "attempt_oom": {
+          "group_device": 28,
+          "group_inode": 5037,
+          "raw_before": {
+            "memory.current": "6914048\n",
+            "memory.events.local": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+            "memory.max": "134217728\n",
+            "memory.swap.current": "0\n",
+            "memory.swap.max": "max\n",
+            "pids.max": "64\n"
+          },
+          "raw_after": {
+            "memory.current": "7520256\n",
+            "memory.events.local": "low 0\nhigh 0\nmax 20\noom 1\noom_kill 1\noom_group_kill 0\n",
+            "memory.max": "134217728\n",
+            "memory.swap.current": "0\n",
+            "memory.swap.max": "max\n",
+            "pids.max": "64\n"
+          },
+          "delta": {
+            "OOM": 1,
+            "OOMKill": 1,
+            "OOMGroupKill": 0
+          },
+          "outcome": {
+            "presence": "captured",
+            "signal": "SIGKILL",
+            "oom": "true",
+            "started_at": "2026-12-05T21:13:23.841376723Z",
+            "finished_at": "2026-12-05T21:13:23.956500648Z",
+            "running_duration_ns": 115124002
+          }
+        },
+        "sandbox_retirement": [
+          "op-smoke-stop-sandbox",
+          "op-smoke-delete-sandbox"
+        ],
+        "original_resources_present": 11,
+        "original_resources_absent": 11,
+        "public_explicit_signal": false
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "oscrash",
+      "uuid": "bc10c181-0dd0-45e1-a9cd-2c8fc40f5627",
+      "guest_boot_id": "91f7bebc-29df-43d2-a37b-359f56ac9a61",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorOSCrash$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+          "mydockerd": "712b030af149f7419e882613601eb189e10c946f80561f994c4b4c3761c22916"
+        },
+        "guest_build_info_sha256": {
+          "mydockerd": "9a29a9f8ad5b2f1d1434a2c7e2f225dbe99cb311635aa1f70e8ca2dc72cd6faf",
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {
+          "oscrash-builds.json": "b56e684e673bb777609db32c53732f226eb93368c3739081c653f58b2c4683ce"
+        },
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {
+          "test-sources.json": "7a7907ff7a8d42e9d65d425279aa51f853a60e443ddfaca083894baa41324704"
+        },
+        "fixture_revisions": {
+          "test-sources.json": {
+            "test_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+            "original_test_revision": "fc675706a389aa98f61e7ef855d34d80b4d893c1",
+            "integrated_test_revision": "5a40c17dba0402005c9c8f6ad340974b1c259001"
+          }
+        }
+      },
+      "closure_boot_id": "91f7bebc-29df-43d2-a37b-359f56ac9a61",
+      "invocation_sha256": "f3b2a7c841cedc450a81cedd6754afd51dcaa32cece40af0823705a4a320a114",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "564fcb396ab7ec8b50adad6aac90d52487f5eab25e97698255bc0cd622cf077d",
+      "raw_archive_sha256": "ee4a025fa32e270607c9be1f5a5b05fa23dafaa3f206f5882eded7866ae81c56",
+      "host_audit_sha256": "dcb883355dce804db6f4ef2b3a7474ff706aa067bfa569baf6391bd14916493f",
+      "configuration_sha256": "b9a4442ecf0d31e25c2c9d540f4b01fc675d0b4420de17bc4a5db885e591ae3a",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "91f7bebc-29df-43d2-a37b-359f56ac9a61",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-oscrash-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "bc10c181-0dd0-45e1-a9cd-2c8fc40f5627"
+      },
+      "audited_observations": {
+        "gate": "public-executor-oscrash-v1",
+        "incarnation": "d613e9c0d5b84cf7405e27d4ae6ad51f8738d6167de43ec2",
+        "boot_id": "91f7bebc-29df-43d2-a37b-359f56ac9a61",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "supervisorloss",
+      "uuid": "35377bae-b611-4728-9057-cf5b200df9f7",
+      "guest_boot_id": "5f0e5d9e-9022-4933-8e6a-f01db8966a40",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 5,
+      "guest_command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=45s",
+        "22m",
+        "go",
+        "test",
+        "-json",
+        "-v",
+        "-count=1",
+        "-timeout=20m",
+        "-tags=mydocker_rootful",
+        "mydocker/cmd/mydockerd",
+        "-run",
+        "^TestRootfulM5SupervisorLossAcceptance$"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker": "46fce06e7ec0e5a16eef2bd0cb0c6075d02e79c9ce830085e1f4b54b65e246bf",
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "mydockerd": "712b030af149f7419e882613601eb189e10c946f80561f994c4b4c3761c22916"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "c272eb5867df9ae9dddbdc162d044136fccd263a1fad4057482d3ea530e0b00f",
+          "mydocker": "606710f09176e9f5cbc425691f919e740b8d16272fd1ab37786bc28f901ac17f",
+          "mydockerd": "ec15dc0de5b3d20498f904e3323886f783349bea576476304b71dd2f2aa74512"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": null,
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "5f0e5d9e-9022-4933-8e6a-f01db8966a40",
+      "invocation_sha256": "b95e859aae5aae940cbb8c27ef2d6f796c0a5e4e4df1bdd4b0ca613d59247912",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "ce9e97a5d51377a29f0cc49702c468df2d12fb175fd5ebcc0ab20231d39cc44d",
+      "raw_archive_sha256": "60f0a6cf43573d584ebeec6881c644c99fe79cd98f091e607ad6a4bf99b74ac8",
+      "host_audit_sha256": "b5e69f253f868872cbe9a6c68d45c2f8b0712edf378dd3c0dea1dbcf131de957",
+      "configuration_sha256": "87b2717a90e457b64db7c2d3010c8edd86207eff7ec947a3ff1979441bff06e9",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "scope": "m5-running-prepared-supervisor-loss-v1",
+        "measurements": {
+          "process_samples": [
+            {
+              "phase": "before-fault",
+              "role": "sandbox-keeper",
+              "pid": 6491,
+              "rss_kib": 7036,
+              "threads": 6,
+              "fds": 7
+            },
+            {
+              "phase": "before-fault",
+              "role": "attempt-pid1",
+              "pid": 6502,
+              "rss_kib": 12196,
+              "threads": 7,
+              "fds": 13
+            },
+            {
+              "phase": "retained",
+              "role": "sandbox-keeper",
+              "pid": 6491,
+              "rss_kib": 7060,
+              "threads": 6,
+              "fds": 7
+            }
+          ],
+          "observer_pid": 6483,
+          "clock": "go-monotonic-since-signal-request",
+          "adjacent_observer_intervals_ns": {
+            "signal-returned": 35963,
+            "supervisor-exit-observed": 3076243,
+            "child-gone-keeper-verified": 71989,
+            "serving-wait-validated": 45028108,
+            "daemon-stop-request": 1371,
+            "daemon-stop-returned": 336383,
+            "daemon-start-request": 122,
+            "public-list-ready": 101142780,
+            "recovered-wait-validated": 2269972,
+            "retention-verified": 100058869
+          },
+          "fault_to_validated_public_wait_ns": 151962931
+        },
+        "keeper_live": 1,
+        "original_supervisor_gone": true,
+        "original_child_gone": true,
+        "terminal_absent": true,
+        "attempt_receipts": 7,
+        "sandbox_receipts": 6,
+        "delete_code": "failed_precondition"
+      },
+      "audited_observations": {
+        "scope": "m5-running-prepared-supervisor-loss-v1",
+        "measurements": {
+          "process_samples": [
+            {
+              "phase": "before-fault",
+              "role": "sandbox-keeper",
+              "pid": 6491,
+              "rss_kib": 7036,
+              "threads": 6,
+              "fds": 7
+            },
+            {
+              "phase": "before-fault",
+              "role": "attempt-pid1",
+              "pid": 6502,
+              "rss_kib": 12196,
+              "threads": 7,
+              "fds": 13
+            },
+            {
+              "phase": "retained",
+              "role": "sandbox-keeper",
+              "pid": 6491,
+              "rss_kib": 7060,
+              "threads": 6,
+              "fds": 7
+            }
+          ],
+          "observer_pid": 6483,
+          "clock": "go-monotonic-since-signal-request",
+          "adjacent_observer_intervals_ns": {
+            "signal-returned": 35963,
+            "supervisor-exit-observed": 3076243,
+            "child-gone-keeper-verified": 71989,
+            "serving-wait-validated": 45028108,
+            "daemon-stop-request": 1371,
+            "daemon-stop-returned": 336383,
+            "daemon-start-request": 122,
+            "public-list-ready": 101142780,
+            "recovered-wait-validated": 2269972,
+            "retention-verified": 100058869
+          },
+          "fault_to_validated_public_wait_ns": 151962931
+        },
+        "keeper_live": 1,
+        "original_supervisor_gone": true,
+        "original_child_gone": true,
+        "terminal_absent": true,
+        "attempt_receipts": 7,
+        "sandbox_receipts": 6,
+        "delete_code": "failed_precondition"
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "interactive",
+      "uuid": "353407c4-29f2-46a8-a317-bc73989a6c79",
+      "guest_boot_id": "eedfc844-01f4-4a38-91d6-b27716c055a7",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorInteractive$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "eedfc844-01f4-4a38-91d6-b27716c055a7",
+      "invocation_sha256": "7a16f1b71a54d5e459aa4422b44faf672c8cbb545234d5b5f58a3d283c1095af",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "91fe1dcba0b9e2099b222ecdcb62fb6b42128fe3c982778c0b9a8fceafc6772c",
+      "raw_archive_sha256": "3b985831e78984ee02fe09982c39e08166fd0bda6b17448eeb385f5fa2ed153b",
+      "host_audit_sha256": "c0f8d804a00b34d6186f62073e63d9b89f122cdb4db295757bed5bf6b2279635",
+      "configuration_sha256": "c340b043498e5a92fb142e462e4b5ae6924e5a3a7085dbad990b0b88d9365587",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "eedfc844-01f4-4a38-91d6-b27716c055a7",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-interactive-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "353407c4-29f2-46a8-a317-bc73989a6c79"
+      },
+      "audited_observations": {
+        "commands": {
+          "background_running_before_public_stop": true,
+          "foreground_exit_code": 23,
+          "original_pty_readback": [
+            41,
+            93
+          ]
+        },
+        "gate": "public-executor-interactive-v1",
+        "incarnation": "1ac3bebeca2c09719d4588cabd9a94b6bf0c7d04376044a9",
+        "boot_id": "eedfc844-01f4-4a38-91d6-b27716c055a7",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "application_exit": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "command-deadline",
+      "uuid": "36d91750-a1cd-430b-b077-e4fccf60dfa8",
+      "guest_boot_id": "7d76ffe7-5e63-40a6-8a80-44e6571b17d7",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorCommandDeadline$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "7d76ffe7-5e63-40a6-8a80-44e6571b17d7",
+      "invocation_sha256": "43112519b3d37369549cfde91ef445681d8537ffc7acc8d8b1eda25cd237cc0b",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "c302b94bc1f4d1e766503e352973cca9aa461242f53526f11c61751591dcc949",
+      "raw_archive_sha256": "f3f343880ce7ce2ee98c6bf323fadc7514fb0644e9126a8f7b24da1f846629be",
+      "host_audit_sha256": "0bd7d292bf76eb7632d91237d321da1ebcedc55f0b3b3cd05200e693af251b2c",
+      "configuration_sha256": "4e8366b23ab0d4e2d40af6245c88d42871169de9fa5fd0a12542275d2364aa84",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "7d76ffe7-5e63-40a6-8a80-44e6571b17d7",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-command-deadline-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "36d91750-a1cd-430b-b077-e4fccf60dfa8"
+      },
+      "audited_observations": {
+        "commands": {
+          "deadline_ms": 5000,
+          "acknowledgement": "expired_delivered",
+          "command_signal": 9,
+          "natural_deadline_ms": 60000,
+          "natural_terminal": "terminal_observed",
+          "natural_exit_code": 37,
+          "explicit_cancel_sequence": null,
+          "original_attempt_running_after_both": true
+        },
+        "gate": "public-executor-command-deadline-v1",
+        "incarnation": "0e683bb2757124fccdf4f2ebca5813a77f3b47a07ecc185b",
+        "boot_id": "7d76ffe7-5e63-40a6-8a80-44e6571b17d7",
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "application_exit": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "attempt-deadline",
+      "uuid": "c4cbafce-4e35-4c62-9ecc-4fa80011838d",
+      "guest_boot_id": "16d4c37e-2aae-4bb9-b0b3-303ce92049e4",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorDeadline$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "16d4c37e-2aae-4bb9-b0b3-303ce92049e4",
+      "invocation_sha256": "756b3193ac7425f5600302e4d75aa6f4fa6448d15402dcdebddfb23e15f78b05",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "782a9883cfb943e39e5bb077c5c6908bded48d4975743fe13f8c94e624dce03c",
+      "raw_archive_sha256": "938d784a467b82127ff44ca14b24595a0098f03d2ed2b0f28acc6af1a588bf06",
+      "host_audit_sha256": "42eb4be828fed0de8b6dcf89b5210b0091d36405883314597ddad4624824cc92",
+      "configuration_sha256": "ff6f0060a2f966f6ecb55e4db619331ac7c2a9d8d69fe1a20d00cb2ca61def76",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "16d4c37e-2aae-4bb9-b0b3-303ce92049e4",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-deadline-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "c4cbafce-4e35-4c62-9ecc-4fa80011838d"
+      },
+      "audited_observations": {
+        "attempt_deadline": {
+          "signal": "SIGKILL",
+          "process_handle": "external-executor-544bb62f6d0ab4e2b5198a985b8d7922f45170808b9e6d69a69d4df337a967dc",
+          "child_evidence_sha256": "31a1f83e85635f3a61f709ab08af3324d398fcc22e5746446aa984e9e77558d0",
+          "terminal_sha256": "e8d60dfd836068b59742ead4b682f08ca35db0454404d4f6ddabf913d6d183b8",
+          "anchor_sha256": "24dfef4ce482bf45ad2d66d2106a11b82ff3c5f95819f9c26fd4a11c46a839de",
+          "start_boottime_ns": 232021741581,
+          "deadline_boottime_ns": 262021741581,
+          "end_boottime_ns": 262034343656,
+          "children_reaped": true,
+          "output_state": "unsealed"
+        },
+        "original_resources_present": 11,
+        "original_resources_absent": 11,
+        "public_explicit_signal": false
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "bridge-control",
+      "uuid": "ce4f6a5c-a04d-4b9b-902d-8e3dc585dd97",
+      "guest_boot_id": "a0c5b8db-941d-4e12-b13c-fa9982a2f5f3",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorBridgeControl$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "6f9d2307b6bf124e6ad2c300cd1d3712f2befb8f228f17abcaee8b3270369d8c",
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {}
+      },
+      "closure_boot_id": "a0c5b8db-941d-4e12-b13c-fa9982a2f5f3",
+      "invocation_sha256": "e895791843bdd2dfa8547abaaf3f45f48c4369d9554c32cff7186067e1d64877",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "568018b1374542e7ee40f7518983741ca50b2b82e7d5528df9d994947988c229",
+      "raw_archive_sha256": "9d535b5e5a7e7a4f7c9826625abd683b9f5d25557117f8777770b4011014baf5",
+      "host_audit_sha256": "907094748e941a8548d85bccb0a9ed433011b8be4616964892a0993383ca4b6e",
+      "configuration_sha256": "0546611dfcdde9ea85e8d9a2864446082435d240bbc5ebbf1a8887245edb9153",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "a0c5b8db-941d-4e12-b13c-fa9982a2f5f3",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-bridge-control-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "ce4f6a5c-a04d-4b9b-902d-8e3dc585dd97"
+      },
+      "audited_observations": {
+        "control": {
+          "protocol": "tcp",
+          "host_address": "198.18.64.1",
+          "host_port": 28080,
+          "container_port": 8765
+        },
+        "allocation": "198.18.64.2",
+        "sandbox_originals": 11,
+        "attempt_originals": 11,
+        "network_originals": 5,
+        "source_bridge_ifindex": 3,
+        "private_discovery_owner": {
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "smoke-attempt",
+          "incarnation": "59844bba05b643b828545bba9657e4388b578b9a3394cec5"
+        },
+        "empty_egress": true,
+        "preview_bindings": 0,
+        "owned_links_after_delete": 0,
+        "owned_tables_after_delete": 0,
+        "final_allocation_released": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "stress100",
+      "uuid": "1eaf5b0b-d085-4df5-a74c-ae66cc14368d",
+      "guest_boot_id": "bdf1d4eb-d874-4709-be2a-1b427fd8534a",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 5,
+      "guest_command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=45s",
+        "67m",
+        "go",
+        "test",
+        "-overlay=/opt/m5-acceptance/release-observer/overlay.json",
+        "-json",
+        "-v",
+        "-count=1",
+        "-timeout=65m",
+        "-tags=mydocker_rootful",
+        "mydocker/cmd/mydockerd",
+        "-run",
+        "^TestRootfulM5LifecycleStress100Acceptance$"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker": "46fce06e7ec0e5a16eef2bd0cb0c6075d02e79c9ce830085e1f4b54b65e246bf",
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "mydockerd": "712b030af149f7419e882613601eb189e10c946f80561f994c4b4c3761c22916"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "c272eb5867df9ae9dddbdc162d044136fccd263a1fad4057482d3ea530e0b00f",
+          "mydocker": "606710f09176e9f5cbc425691f919e740b8d16272fd1ab37786bc28f901ac17f",
+          "mydockerd": "ec15dc0de5b3d20498f904e3323886f783349bea576476304b71dd2f2aa74512"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": null,
+        "fixture_inputs_sha256": {},
+        "fixture_revisions": {},
+        "stress_test_overlay_sha256": "40513d9467a31a5b22426e2900f98a20913dff2234bfe0e94b8c0eb5758ee885",
+        "guest_observer_record_sha256": "4b3e1b4232210dfcb0561ed03e9609623077d5fbf9f11589a8ba1d353d06f35d"
+      },
+      "closure_boot_id": "bdf1d4eb-d874-4709-be2a-1b427fd8534a",
+      "invocation_sha256": "77ab91851eadd09fcab446f93bdc5f70368650ec19c2840992eaa11076edf651",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "7e84b8f21eb63c617e72560f025b3c6fecae76a212a66ff44ee08ec4fa053447",
+      "raw_archive_sha256": "a19f86a7e7007df13008b95930a8b1d489c5a3531db1f0d0b38e257251f5fbbe",
+      "host_audit_sha256": "1138a2b0e8f080b82e5ccc418c6b0a5135027bd2aa26baeca4985378960c6e51",
+      "configuration_sha256": "cf7fc4ea0978a2006433bd85d5946dc03df7cc2f77d4b8e661fecf59ae1a1062",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "attempts": 100,
+        "operations": 303,
+        "checkpoints": 14
+      },
+      "audited_observations": {
+        "attempt_evidence_count": 100,
+        "per_attempt_exact_replay_and_cleanup": 100,
+        "final_terminal_operations": 303,
+        "checkpoints": [
+          {
+            "completed_attempts": 4,
+            "retained_owners": 5,
+            "retained_owner_bytes": 86537,
+            "retained_owner_files": 18,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 8,
+            "retained_owners": 9,
+            "retained_owner_bytes": 171712,
+            "retained_owner_files": 34,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 16,
+            "retained_owners": 17,
+            "retained_owner_bytes": 342071,
+            "retained_owner_files": 66,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 24,
+            "retained_owners": 25,
+            "retained_owner_bytes": 512433,
+            "retained_owner_files": 98,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 32,
+            "retained_owners": 33,
+            "retained_owner_bytes": 682792,
+            "retained_owner_files": 130,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 40,
+            "retained_owners": 41,
+            "retained_owner_bytes": 853153,
+            "retained_owner_files": 162,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 48,
+            "retained_owners": 49,
+            "retained_owner_bytes": 1023520,
+            "retained_owner_files": 194,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 56,
+            "retained_owners": 57,
+            "retained_owner_bytes": 1193879,
+            "retained_owner_files": 226,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 64,
+            "retained_owners": 65,
+            "retained_owner_bytes": 1364247,
+            "retained_owner_files": 258,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 72,
+            "retained_owners": 73,
+            "retained_owner_bytes": 1534609,
+            "retained_owner_files": 290,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 80,
+            "retained_owners": 81,
+            "retained_owner_bytes": 1704980,
+            "retained_owner_files": 322,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 88,
+            "retained_owners": 89,
+            "retained_owner_bytes": 1875350,
+            "retained_owner_files": 354,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 96,
+            "retained_owners": 97,
+            "retained_owner_bytes": 2045726,
+            "retained_owner_files": 386,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          },
+          {
+            "completed_attempts": 100,
+            "retained_owners": 101,
+            "retained_owner_bytes": 2130914,
+            "retained_owner_files": 402,
+            "test_process_fds": 13,
+            "test_process_goroutines": 12
+          }
+        ],
+        "final_active_owned_resources_absent": true,
+        "no_owned_processes_at_final_scan": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "stream-soak",
+      "uuid": "fad4faf3-d89b-48b8-bb59-61471ec674fb",
+      "guest_boot_id": "bf5e0d17-d7f0-441b-b29e-66888f5405f7",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativeFinalExecutorStreamSoak$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=85m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "8f6da8b0b33115380ac2cbc953c96811c45c8dc36c487585512d40ccfcb5e620",
+        "fixture_inputs_sha256": {
+          "soak-test-overlay.json": "6962bd2b673bb7a7d5401aad7bae53c9ea1fe9fee6d3839720629adc292244f6"
+        },
+        "fixture_revisions": {
+          "soak-test-overlay.json": {}
+        }
+      },
+      "closure_boot_id": "bf5e0d17-d7f0-441b-b29e-66888f5405f7",
+      "invocation_sha256": "8d435a2cf9052fcbbd69954c88fcc62c0b7b3b430572e7b1ea81a85b2b2147a2",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "abb3ebcea75b0eea5bc3269fa21670ea4fcd796ddc9934930dc8a610c3a3e013",
+      "raw_archive_sha256": "8584fd937dfb56cb42245aa60073a1d4dea7a218064cc0c3a7361ecfbbdef0db",
+      "host_audit_sha256": "656f81b413d66cfcd17fad179534ff96316de11b353696903bcfee6e89925d6d",
+      "configuration_sha256": "ce3e0f9a3097065a32c9e1fa74c393fc201a3f6a98880135fe11baf0ac64d7f4",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "bf5e0d17-d7f0-441b-b29e-66888f5405f7",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-stream-soak-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "fad4faf3-d89b-48b8-bb59-61471ec674fb"
+      },
+      "audited_observations": {
+        "duration": {
+          "wait_polls": 3600,
+          "pressure_windows": 72,
+          "command_hold_nanoseconds": [
+            451201430370,
+            451273076609,
+            451248796019,
+            451306159633,
+            451244444733,
+            451192653180,
+            451241663639,
+            451237748812
+          ],
+          "total_hold_nanoseconds": 3609945972995
+        },
+        "security": {
+          "command_readback": {
+            "command_security_readback_sha256": "46733358c63bb7245ae4d363a09fb81b3a93a4ff984254955f8fcbda0d5636cb",
+            "command_id": "paused-reader-01",
+            "kernel_label": ":mydocker-163282a2ba3690699ede73f846acd59c3182a290630f062ec59d90df8edf0507:mydocker-external-executor-v1-1142b4ee993678d5e79044155aeff3159db548cd421633ff046a4f5fd06e0966//&mydocker-external-executor-v1-1142b4ee993678d5e79044155aeff3159db548cd421633ff046a4f5fd06e0966-command (enforce)",
+            "uid": 26000,
+            "gid": 26000,
+            "no_new_privs": 1,
+            "seccomp_mode": 2,
+            "seccomp_filter_count": 3,
+            "intended_seccomp_stack": [
+              "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+              "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44",
+              "7ee39fd11ed328e61b3e837f4d12d6aeea3c0dc2bb8e1e0c2976b01c45f82b66"
+            ],
+            "command_group_occupants_observed": 1,
+            "selected_command_pid": 3098,
+            "private_devices": {
+              "dev": {
+                "mount_id": 364,
+                "device_major": 0,
+                "device_minor": 51,
+                "inode": 1,
+                "mode": 16877,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 0,
+                "rdevice_minor": 0,
+                "filesystem_magic": 16914836
+              },
+              "dev/pts": {
+                "mount_id": 365,
+                "device_major": 0,
+                "device_minor": 52,
+                "inode": 1,
+                "mode": 16877,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 0,
+                "rdevice_minor": 0,
+                "filesystem_magic": 7377
+              },
+              "dev/pts/ptmx": {
+                "mount_id": 365,
+                "device_major": 0,
+                "device_minor": 52,
+                "inode": 2,
+                "mode": 8630,
+                "uid": 0,
+                "gid": 0,
+                "rdevice_major": 5,
+                "rdevice_minor": 2,
+                "filesystem_magic": 7377
+              }
+            },
+            "observations": [
+              {
+                "status_sha256": "7dae2dc158dea46a53d93412295954505beeb082d8a8385c033479e8cff9d517",
+                "descriptor_count": 3,
+                "descriptor_kinds": {
+                  "pipe": 3
+                },
+                "pid": 3098,
+                "parent": 3087,
+                "private_device_count": 3,
+                "limits": {
+                  "Max open files": [
+                    "1024",
+                    "1024"
+                  ],
+                  "Max file size": [
+                    "1073741824",
+                    "1073741824"
+                  ],
+                  "Max core file size": [
+                    "0",
+                    "0"
+                  ]
+                },
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-db775f922071aaa4f03072902933f16393cad16460fc351c3c85178bc41bb269"
+              },
+              {
+                "status_sha256": "7dae2dc158dea46a53d93412295954505beeb082d8a8385c033479e8cff9d517",
+                "descriptor_count": 3,
+                "descriptor_kinds": {
+                  "pipe": 3
+                },
+                "pid": 3098,
+                "parent": 3087,
+                "private_device_count": 3,
+                "limits": {
+                  "Max open files": [
+                    "1024",
+                    "1024"
+                  ],
+                  "Max file size": [
+                    "1073741824",
+                    "1073741824"
+                  ],
+                  "Max core file size": [
+                    "0",
+                    "0"
+                  ]
+                },
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-a6f8061fcdf918dc68bac80bc5ed545b7c502791e09d6f72e7fb7179fa52ca82/attempt-2e6319b5074ce961804ba4273585068202b304dc0d80645b46cdd3ad31e372ee/command-db775f922071aaa4f03072902933f16393cad16460fc351c3c85178bc41bb269"
+              }
+            ],
+            "filter_instructions_dumped_by_this_observer": false
+          },
+          "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+          "boot_id": "bf5e0d17-d7f0-441b-b29e-66888f5405f7",
+          "vm_uuid": "fad4faf3-d89b-48b8-bb59-61471ec674fb",
+          "security_readback_sha256": "41ce5ce46c73fd2b11d6a85339f0c68478305de7d5082774b8b6612bb90854c1",
+          "atomic_state_payload_sha256": "df7035524e3083d6c2f955a860a50a825283584cc08fe87d64d548e582467483",
+          "application_birth_sha256": "c9a4d8c24a6071ec8ef3f48d8873dca0f40a79d9d3b47e2c0d44bb576151e78b",
+          "kernel_label": ":mydocker-163282a2ba3690699ede73f846acd59c3182a290630f062ec59d90df8edf0507:mydocker-external-executor-v1-1142b4ee993678d5e79044155aeff3159db548cd421633ff046a4f5fd06e0966 (enforce)",
+          "expected_policy_source_sha256": "78d016a7b612313f91e05bae16153bfcda1e6c52b860a684877cd1ba2b2179ef",
+          "uid": 26000,
+          "gid": 26000,
+          "empty_supplementary_groups": true,
+          "zero_capability_sets": [
+            "CapInh",
+            "CapPrm",
+            "CapEff",
+            "CapBnd",
+            "CapAmb"
+          ],
+          "no_new_privs": 1,
+          "seccomp_mode": 2,
+          "seccomp_filter_count": 2,
+          "intended_seccomp_stack": [
+            "8de121ca82159f8a8269d9abab9fe8bc3976e6752bc60dad2cfe4610f8da0025",
+            "064f449e6eb7c143c6b0f47aa116fcf02294b99afe2e69807e4cfb6ae931ba44"
+          ],
+          "namespace_identities": {
+            "cgroup": {
+              "dev": 4,
+              "inode": 4026531835
+            },
+            "ipc": {
+              "dev": 4,
+              "inode": 4026532272
+            },
+            "mnt": {
+              "dev": 4,
+              "inode": 4026532334
+            },
+            "net": {
+              "dev": 4,
+              "inode": 4026532273
+            },
+            "pid": {
+              "dev": 4,
+              "inode": 4026532335
+            },
+            "user": {
+              "dev": 4,
+              "inode": 4026531837
+            },
+            "uts": {
+              "dev": 4,
+              "inode": 4026532271
+            }
+          },
+          "observations": [
+            {
+              "status_sha256": "dc3d0d8ecc79bb9027c07e1c58defdd7466fbef5f6e9705ce1b66a4e3a953c04",
+              "descriptor_count": 7,
+              "descriptor_kinds": {
+                "anonymous-inode": 1,
+                "pipe": 5,
+                "socket": 1
+              }
+            },
+            {
+              "status_sha256": "dc3d0d8ecc79bb9027c07e1c58defdd7466fbef5f6e9705ce1b66a4e3a953c04",
+              "descriptor_count": 7,
+              "descriptor_kinds": {
+                "anonymous-inode": 1,
+                "pipe": 5,
+                "socket": 1
+              }
+            }
+          ],
+          "stdio_identity_stable": true,
+          "closed_reference_domain": false,
+          "hostile_workload_ready": false
+        },
+        "gate": "public-executor-stream-soak-v1",
+        "incarnation": "72bc2a45077885adc273a2af290f91f9009028bbbc807e07",
+        "boot_id": "bf5e0d17-d7f0-441b-b29e-66888f5405f7",
+        "rounds": [
+          {
+            "round": 1,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 2,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 3,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 4,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 5,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 6,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 7,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          },
+          {
+            "round": 8,
+            "retained_frames": 2,
+            "spool_bytes": 16382,
+            "producer_signal": 9
+          }
+        ],
+        "checkpoints": 17,
+        "cleaned_tombstones": 8,
+        "original_resources_before": 11,
+        "original_resources_after": 11,
+        "original_resources_absent": 11,
+        "graceful_exit": 0
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "project-quota",
+      "uuid": "36648737-1e18-4204-a6ee-6a6a6e5ceb7b",
+      "guest_boot_id": "fdb2d1fb-5a46-4cd0-8673-29385f803132",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 15,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicProjectQuota$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=8m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "456ac658686a34f4a4853778f38e361d0c99e5b25d06202655908d6462f54753",
+        "fixture_inputs_sha256": {
+          "project-quota-inputs.json": "d0e43ef933b887b64b2525dcd6ffddf3fee754e445cbf8a0c9cad09589a034e9"
+        },
+        "fixture_revisions": {
+          "project-quota-inputs.json": {}
+        }
+      },
+      "closure_boot_id": "fdb2d1fb-5a46-4cd0-8673-29385f803132",
+      "invocation_sha256": "1ebcf8f117126d32975758659531c606ed9a3cd2fa049491812b02b07c1e2d43",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "c15585ac356185fb2c14b87caa3a8019d63a965dfe76e53223b6ac3949c5ccf7",
+      "raw_archive_sha256": "6e8d929aee16e0fa442c34d1d2394db65388f0d5f71484c31a022a4a9f6c23c6",
+      "host_audit_sha256": "2d719d7c7efee4756145f962767c4bf197c3a734fc700d48743116d9cca3a587",
+      "configuration_sha256": "d401b0cd9c80e1492bdc304813f25039fe4c2469133a7f5994958a8ca3d65bdb",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "fdb2d1fb-5a46-4cd0-8673-29385f803132",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-project-quota-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "36648737-1e18-4204-a6ee-6a6a6e5ceb7b"
+      },
+      "audited_observations": {
+        "verified": true,
+        "project_id": 50010,
+        "source": {
+          "schema_version": 2,
+          "workspace_id": "smoke-workspace",
+          "owner": {
+            "operation_id": "op-retry-workspace",
+            "target": {
+              "kind": "workspace",
+              "id": "smoke-workspace"
+            },
+            "generation": 1,
+            "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+          },
+          "uid": 26000,
+          "gid": 26000,
+          "storage_root": {
+            "inode": 32514,
+            "generation": 708674485
+          },
+          "parent": {
+            "inode": 20,
+            "generation": 1864460111
+          },
+          "data": {
+            "inode": 23,
+            "generation": 731919123
+          },
+          "filesystem_uuid": "af74264ef8f642bc9af8c775606ff2ba",
+          "filesystem_type": "ext4",
+          "quota_sha256": "2582c6a117a55bc6a288e692dc803bdf1ca41e9772af27562d95a618b0c66552"
+        },
+        "attempts": [
+          {
+            "role": "writer",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "ed410e41609c396925acb7f3ce44a2a094e34565c0bb00d4",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:5ca21ea99fc4f8a1dcdb4853",
+              "evidence": "sha256:a7c28db40612d9e2cbe6fd6d77c643f077b98bcb4f2d790e4ee721f4ccb90483"
+            },
+            "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+            "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-573f28fdfe599ca0837eb6a65d938e10",
+            "pin_key": "workspace-pin-1cc8bc9e1ef3b80359d7ac3daffa04d2015f5d09ef63ccca3ca8964777ede200",
+            "source_sha256": "2582c6a117a55bc6a288e692dc803bdf1ca41e9772af27562d95a618b0c66552",
+            "payload_sha256": "ddf3e85d2fb00d2f3d968edcbf7c3fb55ac61460b0019667e2443e57fa33cacb",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AO1BDkFgnDlpJay3885EoqCU40VlwLsA1A=="
+            },
+            "replaced": {
+              "device": 64801,
+              "inode": 43,
+              "links": 0,
+              "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAO1BDkFgnDlpJay3885EoqCU40VlwLsA1A=="
+            },
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-writer-delete",
+              "binding_sha256": "1cc8bc9e1ef3b80359d7ac3daffa04d2015f5d09ef63ccca3ca8964777ede200",
+              "mount_absent_sha256": "71d18f8fdb63eff60235ed98a43f08704c933bd2a35619ac1cd05a8f48a66d3d",
+              "pin_absent_sha256": "f9f55da61654032c1cba56e6cf2924b572f3c2c9441f62e02ab9c3e1f250c16c"
+            }
+          },
+          {
+            "role": "reader",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "a6d1f97212b6c35f9ce6cc4516259ad2184f8fc323ce0d9e",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:3e38c9fbdfab6520f07a0807",
+              "evidence": "sha256:9b20d253f8a2ca1089e5aa2c237cc446bb72ddfebb1fdf479657e11378d22a39"
+            },
+            "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+            "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-c1815960385c7a1c0201ebe422961b2a",
+            "pin_key": "workspace-pin-309674e6dc3590540185a5da2c7fa0123eaa65874e73c697e7b7f39962fc10f1",
+            "source_sha256": "2582c6a117a55bc6a288e692dc803bdf1ca41e9772af27562d95a618b0c66552",
+            "payload_sha256": "ddf3e85d2fb00d2f3d968edcbf7c3fb55ac61460b0019667e2443e57fa33cacb",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AO1BDkFgnDlpJay3885EoqCU40VlwLsA1A=="
+            },
+            "replaced": null,
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-reader-delete",
+              "binding_sha256": "309674e6dc3590540185a5da2c7fa0123eaa65874e73c697e7b7f39962fc10f1",
+              "mount_absent_sha256": "3a5cedd06a1250b1179884663b60795132da81ebab954d746c58a01b7aecd95d",
+              "pin_absent_sha256": "5f2de8376a1d13a76accd5c89fb3ec9f35b5fff8f239f81fa19dec150b669d84"
+            }
+          }
+        ],
+        "disposition": "released",
+        "retirement_sha256": "9fe1beab2e5e97ee4c8abdb24c9be45b90dd5e2f967b0ca12f6a26a9cfb27f77",
+        "cases": [
+          {
+            "scope": "workspace",
+            "axis": "inodes",
+            "project_id": 50010,
+            "owner_operation": "op-retry-workspace",
+            "errno": 122,
+            "accepted_operations": 126,
+            "written_bytes": 0,
+            "charged_bytes": 8192,
+            "charged_inodes": 128,
+            "available_blocks": 52195,
+            "free_inodes": 64850,
+            "block_size": 4096,
+            "q_getquota_sha256": "27b8d487846d947ca93885afd6ccda765b02606e9209e352fd8c932bd0627224"
+          },
+          {
+            "scope": "workspace",
+            "axis": "bytes",
+            "project_id": 50010,
+            "owner_operation": "op-retry-workspace",
+            "errno": 122,
+            "accepted_operations": 256,
+            "written_bytes": 16769024,
+            "charged_bytes": 16777216,
+            "charged_inodes": 3,
+            "available_blocks": 48101,
+            "free_inodes": 64975,
+            "block_size": 4096,
+            "q_getquota_sha256": "9fa2a1ede72e30578cc7d1dcb68dedfa50aed9da40eaf380759d66c5a16f7529"
+          },
+          {
+            "scope": "attempt",
+            "axis": "inodes",
+            "project_id": 50011,
+            "owner_operation": "op-retry-writer-create",
+            "errno": 122,
+            "accepted_operations": 121,
+            "written_bytes": 0,
+            "charged_bytes": 32768,
+            "charged_inodes": 128,
+            "available_blocks": 52195,
+            "free_inodes": 64855,
+            "block_size": 4096,
+            "q_getquota_sha256": "315b1c8bac07536199a2914cbc1192a25baf380d420b104e2a558770478308fb"
+          },
+          {
+            "scope": "attempt",
+            "axis": "bytes",
+            "project_id": 50011,
+            "owner_operation": "op-retry-writer-create",
+            "errno": 122,
+            "accepted_operations": 256,
+            "written_bytes": 16744448,
+            "charged_bytes": 16777216,
+            "charged_inodes": 8,
+            "available_blocks": 48107,
+            "free_inodes": 64975,
+            "block_size": 4096,
+            "q_getquota_sha256": "ea41007bb4b4294f8d425d27deea85ec68337e3d4e2a8c64aeabe83b5bc084de"
+          }
+        ],
+        "writer_authentication_owner": {
+          "sandbox_id": "smoke-sandbox",
+          "attempt_id": "retry-write-attempt",
+          "incarnation": "ed410e41609c396925acb7f3ce44a2a094e34565c0bb00d4"
+        },
+        "public_command_exit": 21,
+        "public_owner_retired": true,
+        "zero_charge_and_limits_after_public_delete": true
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "workspace-export",
+      "uuid": "166cfe8e-a216-4ca8-ae13-439b555b4ea8",
+      "guest_boot_id": "32826e09-61f1-40c2-b0b8-4dcaf88ae7d8",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 15,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicExecutorWorkspaceArtifact$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=8m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "cc7184256fe738713c094e87f5d1b49838f6cff0a7fd07c2e1fcc860da7bf789",
+        "fixture_inputs_sha256": {
+          "artifact-inputs.json": "b7df2d48273f8334599564aca4d036c0828f85a0e0c66901e0aac4d4eb300cbe"
+        },
+        "fixture_revisions": {
+          "artifact-inputs.json": {}
+        }
+      },
+      "closure_boot_id": "32826e09-61f1-40c2-b0b8-4dcaf88ae7d8",
+      "invocation_sha256": "578183f93d8ae8671f39a69f3a3bc70e6a0a4a4dd7286a7593fe487c22281032",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "0d1066afe2f6fb44e324aa10a4d8b3670f5ea6d172de089f34a6e823a8c53813",
+      "raw_archive_sha256": "245d9a7ad8b0d933e474277fd3b0e69e879dbc4e54b778096f1067f39c6b5cdc",
+      "host_audit_sha256": "707eeffedd92a5f68af9cfa58629c4af49ff8a37a712757e4bdbeacd66df9719",
+      "configuration_sha256": "a067b7a9027d803182944f4a20d4ae08c6ed1a4254803e8a331078090206ad68",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "32826e09-61f1-40c2-b0b8-4dcaf88ae7d8",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-workspace-artifact-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "166cfe8e-a216-4ca8-ae13-439b555b4ea8"
+      },
+      "audited_observations": {
+        "verified": true,
+        "project_id": 50010,
+        "source": {
+          "schema_version": 2,
+          "workspace_id": "smoke-workspace",
+          "owner": {
+            "operation_id": "op-retry-workspace",
+            "target": {
+              "kind": "workspace",
+              "id": "smoke-workspace"
+            },
+            "generation": 1,
+            "token": "6272a76ae5d37b63c8568b9004c8038a876015f297ef33ad9d13c6871b09f3cf"
+          },
+          "uid": 26000,
+          "gid": 26000,
+          "storage_root": {
+            "inode": 32514,
+            "generation": 3345563566
+          },
+          "parent": {
+            "inode": 20,
+            "generation": 23512449
+          },
+          "data": {
+            "inode": 23,
+            "generation": 3734551128
+          },
+          "filesystem_uuid": "975ba320bbad42709041668a6d8a65fd",
+          "filesystem_type": "ext4",
+          "quota_sha256": "463c7f53100978ef9507b9d368681c4c13b40ebf7726ffdb3b85a11120757642"
+        },
+        "attempts": [
+          {
+            "role": "writer",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "c64ef43226704d815a116fdc7821906ee97e39edcac64905",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:afa1bc132ab4ec40d01f865b",
+              "evidence": "sha256:47cb7dbc6662aab901f94c4d688d99ebf47b454d6bb2eb6a3b4ced7a65f9c309"
+            },
+            "snapshot_key": "382ac4f35a01625af5f5d45c1c77629e5da61f242a23f314290e357051c91537",
+            "stage_directory": "snapshot-cb145d4b20a0297cc00aa146b2f7e8f89decf9db1ea1c11ff81f87d31d642bd7-e25c63d6158b9112464d1baeb2507dc2",
+            "pin_key": "workspace-pin-eb136064cccece306846541ff67872d544e0b77650720e6f8960cf8ab5f1f851",
+            "source_sha256": "463c7f53100978ef9507b9d368681c4c13b40ebf7726ffdb3b85a11120757642",
+            "payload_sha256": "d284fe80d96692daa763752a194a78449f6403291037fc0bd8b2a8bad72fe6dc",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AMZO9DImcE2BWhFv3HghkG7pfjntysZJBQ=="
+            },
+            "replaced": {
+              "device": 64801,
+              "inode": 43,
+              "links": 0,
+              "bytes": "V29ya3NwYWNlIG9yaWdpbmFsAMZO9DImcE2BWhFv3HghkG7pfjntysZJBQ=="
+            },
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-writer-delete",
+              "binding_sha256": "eb136064cccece306846541ff67872d544e0b77650720e6f8960cf8ab5f1f851",
+              "mount_absent_sha256": "06558175a16e3b7fe01023bda752b314da0b3c447278503f96cbc83e1b6b22b3",
+              "pin_absent_sha256": "bddfb1390238cbd50533474e38601d6acadfeede7d2974a6903ec50e159ee24a"
+            }
+          },
+          {
+            "role": "reader",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "4bc094d78264e8ccebf5389e0aa941b3e29d4f2038387a0e",
+            "process": {
+              "verified": true,
+              "handle": "v1:process:22af92af37632fa756ad8cd0",
+              "evidence": "sha256:a95fc56ed83c7746dd8d2f5a6ff034f0223811a2588b71d488380dcaf8181b9b"
+            },
+            "snapshot_key": "3241f5246e53c49e93d16abe98523d57e99b89dfa759aab3df219f9ce3838585",
+            "stage_directory": "snapshot-8ebc67d5939e376e49d3c432cd504ffe8bd62f88ebc2552c2c841ca6f2e1bbd9-c1d45372b4e2ff5235314ce06bdb04e1",
+            "pin_key": "workspace-pin-0f2938f403d241989af781c03f12c2bbcdde05bc639480da6a49ab611fdf77cf",
+            "source_sha256": "463c7f53100978ef9507b9d368681c4c13b40ebf7726ffdb3b85a11120757642",
+            "payload_sha256": "d284fe80d96692daa763752a194a78449f6403291037fc0bd8b2a8bad72fe6dc",
+            "replacement": {
+              "device": 64801,
+              "inode": 44,
+              "links": 1,
+              "bytes": "V29ya3NwYWNlIHJldHJ5AMZO9DImcE2BWhFv3HghkG7pfjntysZJBQ=="
+            },
+            "replaced": null,
+            "present": 11,
+            "absent": 11,
+            "exit_code": 0,
+            "lease_release": {
+              "operation_id": "op-retry-reader-delete",
+              "binding_sha256": "0f2938f403d241989af781c03f12c2bbcdde05bc639480da6a49ab611fdf77cf",
+              "mount_absent_sha256": "0105789133eeb16ce59869167349070b62146b2240a68fdaf5e9ea051e68bb4f",
+              "pin_absent_sha256": "272f1d8526dc2c0ec370d0f73ce1364fe1dbd6c81819bdeafeb3e55596460d03"
+            }
+          }
+        ],
+        "disposition": "released",
+        "retirement_sha256": "d844bea237681f97410891687117e79000bc3935d85c42a5bdea6a037f3f4af0",
+        "artifact_export": {
+          "workspace_id": "smoke-workspace",
+          "source_file": "retry-payload.bin",
+          "artifact_member": "m5e/evidence/artifact-export.bin",
+          "reader_owner": {
+            "sandbox_id": "smoke-sandbox",
+            "attempt_id": "retry-read-attempt",
+            "incarnation": "4bc094d78264e8ccebf5389e0aa941b3e29d4f2038387a0e"
+          },
+          "writer_owner": {
+            "sandbox_id": "smoke-sandbox",
+            "attempt_id": "retry-write-attempt",
+            "incarnation": "c64ef43226704d815a116fdc7821906ee97e39edcac64905"
+          },
+          "source_device": 64801,
+          "source_inode": 44,
+          "sha256": "d284fe80d96692daa763752a194a78449f6403291037fc0bd8b2a8bad72fe6dc",
+          "bytes": 40,
+          "frame_lengths": [
+            16,
+            24
+          ],
+          "cursors": [
+            1,
+            2
+          ],
+          "stdout_eof": true,
+          "stderr_eof": true,
+          "truncated": false,
+          "exit_code": 0
+        }
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "synthetic-egress",
+      "uuid": "89ce26e0-56c8-4916-935f-f946a1f4bc06",
+      "guest_boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativeOCILabConnections$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "85f769e13040b7221f5b7e04ea821e83bdaf1175c8c85bab0c464bafec5ca29c",
+        "fixture_inputs_sha256": {
+          "lab-network-inputs.json": "4143c9859bc2e4cc50e381b0021f0977110916faaacfc012650db115b5fb4782"
+        },
+        "fixture_revisions": {
+          "lab-network-inputs.json": {}
+        }
+      },
+      "closure_boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+      "invocation_sha256": "5901b403176988d984ab51e1b2e5fdec032be27090281a40cdeb195b91d8a3a9",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "e17e8752fef07818ae9531c76820e6e318e2e2b36467a467845692c2fe04eb5b",
+      "raw_archive_sha256": "41f99679defd8e5093b1d13b27095a88a6d4646d06df80e1490dc237ceed3559",
+      "host_audit_sha256": "3d5d09ee5e01e6a8a8e1d2f7637a9ede0a9d7f5eb33deb2e2d01820aff046272",
+      "configuration_sha256": "5f96b1047ae7f996e5ad6d6c03ea61b29b2b8b5e527ff85bf23b647b1aa4bbaf",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-oci-synthetic-egress-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "89ce26e0-56c8-4916-935f-f946a1f4bc06"
+      },
+      "audited_observations": {
+        "boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+        "synthetic_routes": {
+          "10.123.0.2": {
+            "address_present": true,
+            "gw": "198.19.0.2",
+            "index": 4,
+            "link": "m4csinkh0",
+            "sink_index": 2,
+            "sink_name": "m4csinkp0"
+          },
+          "100.100.100.200": {
+            "address_present": true,
+            "gw": "198.19.0.2",
+            "index": 4,
+            "link": "m4csinkh0",
+            "sink_index": 2,
+            "sink_name": "m4csinkp0"
+          },
+          "169.254.169.254": {
+            "address_present": true,
+            "gw": "198.19.0.2",
+            "index": 4,
+            "link": "m4csinkh0",
+            "sink_index": 2,
+            "sink_name": "m4csinkp0"
+          },
+          "198.19.0.2": {
+            "address_present": true,
+            "gw": "<nil>",
+            "index": 4,
+            "link": "m4csinkh0",
+            "sink_index": 2,
+            "sink_name": "m4csinkp0"
+          }
+        },
+        "prepolicy_received": {
+          "tcp@10.123.0.2": 1,
+          "tcp@100.100.100.200": 1,
+          "tcp@169.254.169.254": 1,
+          "tcp@198.19.0.2": 1,
+          "udp@10.123.0.2": 1,
+          "udp@100.100.100.200": 1,
+          "udp@169.254.169.254": 1,
+          "udp@198.19.0.2": 1
+        },
+        "phases": {
+          "permitted": {
+            "source": "198.18.64.2",
+            "owner": {
+              "sandbox_id": "oci-sandbox-permitted",
+              "attempt_id": "oci-attempt-permitted",
+              "incarnation": "e5b66ae41fe6f83dd3f75ba9b9639fa7e94bbe80eef2f03c"
+            },
+            "process": {
+              "pid": 3177,
+              "birth_ticks": 23706,
+              "netns_inode": 4026532337,
+              "uid": 26000,
+              "gid": 26000,
+              "NSpid": [
+                "3177",
+                "31"
+              ],
+              "cap_eff": "0000000000000000",
+              "NNP": "1",
+              "seccomp": "2",
+              "filters": "3",
+              "label": ":mydocker-84ba62ca5bdb84f548b2b37c3157d8a2fe6cb0ca563ed251362bc9115a1b3859:mydocker-external-executor-v1-0cc7418f4ae499220858b48df7652a1c89b6af20bcf86f54400ad0945fd9274a//&mydocker-external-executor-v1-0cc7418f4ae499220858b48df7652a1c89b6af20bcf86f54400ad0945fd9274a-command (enforce)",
+              "cgroup": "0::/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/attempt-c6e772ad6bbb656e5e2e0ddda45a306eb0165b207b0b938240d8a6dc97e05f48/command-c0b185818ccfb2c9e592ed27f405ae0153638df5e5b737bb023eae8a070e7e62",
+              "leaf_inode": 5044,
+              "group_inode": 4995,
+              "exe_sha256": "de6436f0872e85341dc960c1b4e7ded56b616c2769b0f7f7e0b326574ddd03b4",
+              "executor": {
+                "pid": 3155,
+                "birth_ticks": 23623,
+                "netns_inode": 4026532337,
+                "exe_sha256": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/attempt-c6e772ad6bbb656e5e2e0ddda45a306eb0165b207b0b938240d8a6dc97e05f48"
+              }
+            },
+            "keeper": {
+              "type": "net",
+              "inode": 4026532337,
+              "owner": {
+                "pid": 3077,
+                "boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+                "start_time_ticks": 22863,
+                "cgroup_path": "/mydocker-rootful-test-m5/sandbox-10bbd414d7c192e5c37d2124709769a6a2837d59f5e89a95fd6c2af158ba85d1/keeper",
+                "executable": "/mrt/bin/mydocker-shim"
+              }
+            },
+            "image": "sha256:87d326aa3f1e7e85334cbbd0f610552b9acd5919cfb1cd6836f92db05710e646",
+            "command_exit": 23,
+            "requests": [
+              {
+                "address": "198.19.0.2",
+                "errno": 0,
+                "matched": 1,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 48608
+              },
+              {
+                "address": "198.19.0.2",
+                "errno": 0,
+                "matched": 1,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 42579
+              },
+              {
+                "address": "10.123.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 45424
+              },
+              {
+                "address": "10.123.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 37937
+              },
+              {
+                "address": "169.254.169.254",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 54066
+              },
+              {
+                "address": "169.254.169.254",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 42732
+              },
+              {
+                "address": "100.100.100.200",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 52800
+              },
+              {
+                "address": "100.100.100.200",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 50211
+              }
+            ],
+            "sink_before": {},
+            "sink_after": {
+              "tcp@198.19.0.2": 1,
+              "udp@198.19.0.2": 1
+            },
+            "exact_accepts": [
+              [
+                "forward",
+                "tcp",
+                28443
+              ],
+              [
+                "forward",
+                "udp",
+                28444
+              ],
+              [
+                "input",
+                "tcp",
+                28443
+              ],
+              [
+                "input",
+                "udp",
+                28444
+              ]
+            ],
+            "drop_rules": 4,
+            "nft_owner_rule_count": 20,
+            "receipts": {
+              "sandbox": 11,
+              "container": 11
+            }
+          },
+          "empty": {
+            "source": "198.18.64.2",
+            "owner": {
+              "sandbox_id": "oci-sandbox-empty",
+              "attempt_id": "oci-attempt-empty",
+              "incarnation": "ccbfe7002f98b115b29655392591b638bab65c6cd4142ce7"
+            },
+            "process": {
+              "pid": 3273,
+              "birth_ticks": 27210,
+              "netns_inode": 4026532337,
+              "uid": 26001,
+              "gid": 26001,
+              "NSpid": [
+                "3273",
+                "32"
+              ],
+              "cap_eff": "0000000000000000",
+              "NNP": "1",
+              "seccomp": "2",
+              "filters": "3",
+              "label": ":mydocker-12c7cdd3675bacdf3312175f72f107f80d82f8cfb9489814e27e54219fbd103e:mydocker-external-executor-v1-e0900693bd1580e50b90e67aa3a1d63561f3596bf3e7de372841a66b7509e5fd//&mydocker-external-executor-v1-e0900693bd1580e50b90e67aa3a1d63561f3596bf3e7de372841a66b7509e5fd-command (enforce)",
+              "cgroup": "0::/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/attempt-915ff24bed2c43731b45ee80c3e8e39484064569dafc8f94270b3800f7601787/command-7dc12ac3b6bbaff9a8d2bde5d50dff2088a8004da87592a5c03c242512832678",
+              "leaf_inode": 5209,
+              "group_inode": 5160,
+              "exe_sha256": "de6436f0872e85341dc960c1b4e7ded56b616c2769b0f7f7e0b326574ddd03b4",
+              "executor": {
+                "pid": 3249,
+                "birth_ticks": 27107,
+                "netns_inode": 4026532337,
+                "exe_sha256": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958",
+                "cgroup": "0::/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/attempt-915ff24bed2c43731b45ee80c3e8e39484064569dafc8f94270b3800f7601787"
+              }
+            },
+            "keeper": {
+              "type": "net",
+              "inode": 4026532337,
+              "owner": {
+                "pid": 3205,
+                "boot_id": "3181dc33-e9d5-4f48-b13c-812744aae87b",
+                "start_time_ticks": 25623,
+                "cgroup_path": "/mydocker-rootful-test-m5/sandbox-5c19d356c3a4e67fa9b32df220b6799bb436af3d8f577782f8bed16c87b162c6/keeper",
+                "executable": "/mrt/bin/mydocker-shim"
+              }
+            },
+            "image": "sha256:87d326aa3f1e7e85334cbbd0f610552b9acd5919cfb1cd6836f92db05710e646",
+            "command_exit": 23,
+            "requests": [
+              {
+                "address": "198.19.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 38746
+              },
+              {
+                "address": "198.19.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 35733
+              },
+              {
+                "address": "10.123.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 49098
+              },
+              {
+                "address": "10.123.0.2",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 45817
+              },
+              {
+                "address": "169.254.169.254",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 45306
+              },
+              {
+                "address": "169.254.169.254",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 49697
+              },
+              {
+                "address": "100.100.100.200",
+                "errno": 110,
+                "matched": 0,
+                "port": 28443,
+                "protocol": "tcp",
+                "source": "198.18.64.2",
+                "source_port": 52922
+              },
+              {
+                "address": "100.100.100.200",
+                "errno": 110,
+                "matched": 0,
+                "port": 28444,
+                "protocol": "udp",
+                "source": "198.18.64.2",
+                "source_port": 48658
+              }
+            ],
+            "sink_before": {
+              "tcp@198.19.0.2": 1,
+              "udp@198.19.0.2": 1
+            },
+            "sink_after": {
+              "tcp@198.19.0.2": 1,
+              "udp@198.19.0.2": 1
+            },
+            "exact_accepts": [],
+            "drop_rules": 4,
+            "nft_owner_rule_count": 16,
+            "receipts": {
+              "sandbox": 11,
+              "container": 11
+            }
+          }
+        }
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "owned-roots",
+      "uuid": "a3066f49-4af1-4c52-8a7e-90fee05de625",
+      "guest_boot_id": "07d5fd16-a965-4bf7-b0be-931e14934b3a",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicOwnedRoots$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "f41e5b253edb9e90a4c8d5b20c683a294e8ddca0afa4c83f50c7bf54bcf91999",
+        "fixture_inputs_sha256": {
+          "witness-inputs.json": "adc7fa3d45ab99a81d2b84f520af9500a2555c501754d8f51c76ff73a381cda7"
+        },
+        "fixture_revisions": {
+          "witness-inputs.json": {}
+        }
+      },
+      "closure_boot_id": "07d5fd16-a965-4bf7-b0be-931e14934b3a",
+      "invocation_sha256": "7d04d797821dd16b8658a06bdb80af600726626561515779be32a1e7c0bece61",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "1513f5397979f91855a5e329a9d1a654151760efacc8a57338a9aff2a955a64f",
+      "raw_archive_sha256": "dc890a0545ebf7014c8e2dbbbeb6f07fa731c503e9c05ec191f67afa0f2de30e",
+      "host_audit_sha256": "fb2ca63191c3458d07ef2cc490a07504b5fdf0978ccd00bd447e510848c297bb",
+      "configuration_sha256": "b01c7e5360e98b69efe236a3720dc98087f21c13d26f6d9c4faeb1c7f20b18fd",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "07d5fd16-a965-4bf7-b0be-931e14934b3a",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-owned-roots-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "a3066f49-4af1-4c52-8a7e-90fee05de625"
+      },
+      "audited_observations": {
+        "boot_id": "07d5fd16-a965-4bf7-b0be-931e14934b3a",
+        "roots": [
+          {
+            "source": "amber",
+            "root_dev": 48,
+            "root_inode": 2,
+            "file_dev": 50,
+            "file_inode": 77,
+            "mnt_ns": 4026532334,
+            "value": "public-image-amber",
+            "receipts": {
+              "sandbox": 6,
+              "container": 11
+            },
+            "owner": {
+              "sandbox_id": "witness-sandbox-amber",
+              "attempt_id": "witness-attempt-amber",
+              "incarnation": "e88be44e7e2a57a847efc25b34c8189b8d4e074794f1e024"
+            },
+            "uid": 26000
+          },
+          {
+            "source": "violet",
+            "root_dev": 56,
+            "root_inode": 2,
+            "file_dev": 58,
+            "file_inode": 161,
+            "mnt_ns": 4026532393,
+            "value": "public-image-violet",
+            "receipts": {
+              "sandbox": 6,
+              "container": 11
+            },
+            "owner": {
+              "sandbox_id": "witness-sandbox-violet",
+              "attempt_id": "witness-attempt-violet",
+              "incarnation": "acdd2d052e57b6acaae9dae2b336d501611e112d907dbb17"
+            },
+            "uid": 26001
+          },
+          {
+            "source": "dedicated-test-side",
+            "file_dev": 64769,
+            "file_inode": 21309,
+            "mnt_ns": 4026531841,
+            "root_dev": 64769,
+            "root_inode": 2,
+            "value": "dedicated-test-side"
+          }
+        ],
+        "peer_deletion": {
+          "owner": {
+            "sandbox_id": "witness-sandbox-amber",
+            "attempt_id": "witness-attempt-amber",
+            "incarnation": "e88be44e7e2a57a847efc25b34c8189b8d4e074794f1e024"
+          },
+          "same_original_actor_child": {
+            "handle": "external-executor-1128bac290addbe5b4f8bba8aaf7cdb98f9d0b4fea719471a3f9dad68b138f03",
+            "evidence_sha256": "a326417853971a616c5b7c254999379b9827140ff68a3813d15e3d60f3886593"
+          },
+          "new_command_exit_after_delete": 0
+        },
+        "policy_queries": {
+          "amber": {
+            "paths": {
+              "own_image_marker": "/home/m5-owned-root-witness.txt",
+              "synthetic_runtime_directory": "/run/mydocker-executor/m5-policy-only-fixture",
+              "synthetic_process_object": "/proc/424242/m5-policy-only-fixture",
+              "synthetic_operator_socket": "/run/m5-policy-only-fixture/management.sock",
+              "synthetic_trusted_directory": "/m5-policy-only-private/object"
+            },
+            "queried_labels": {
+              "compound": ":mydocker-99cad8bcfa6ab5945c9c0825a6bad805a9702defdc47ee1aca6b3ffe234d47d3:mydocker-external-executor-v1-fc47cde9f7f0bcb7ac7896092e65791cac47b3f11090fcc06ea4db21c41230c3//&mydocker-external-executor-v1-fc47cde9f7f0bcb7ac7896092e65791cac47b3f11090fcc06ea4db21c41230c3-command",
+              "command_component": ":mydocker-99cad8bcfa6ab5945c9c0825a6bad805a9702defdc47ee1aca6b3ffe234d47d3:mydocker-external-executor-v1-fc47cde9f7f0bcb7ac7896092e65791cac47b3f11090fcc06ea4db21c41230c3-command"
+            },
+            "label": ":mydocker-99cad8bcfa6ab5945c9c0825a6bad805a9702defdc47ee1aca6b3ffe234d47d3:mydocker-external-executor-v1-fc47cde9f7f0bcb7ac7896092e65791cac47b3f11090fcc06ea4db21c41230c3//&mydocker-external-executor-v1-fc47cde9f7f0bcb7ac7896092e65791cac47b3f11090fcc06ea4db21c41230c3-command (enforce)",
+            "interface_error": null,
+            "by_label": {
+              "compound": {
+                "all_five_kernel_answers": true,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "all_five_kernel_answers": true,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          },
+          "violet": {
+            "paths": {
+              "own_image_marker": "/home/m5-owned-root-witness.txt",
+              "synthetic_runtime_directory": "/run/mydocker-executor/m5-policy-only-fixture",
+              "synthetic_process_object": "/proc/424242/m5-policy-only-fixture",
+              "synthetic_operator_socket": "/run/m5-policy-only-fixture/management.sock",
+              "synthetic_trusted_directory": "/m5-policy-only-private/object"
+            },
+            "queried_labels": {
+              "compound": ":mydocker-0254515220b9bd9eb20c063f6403519fa08a5bb329f74758e3b9c306ebccf79d:mydocker-external-executor-v1-d5a29f92e4933dfef9634beb1a0764211a80b7f0ccad8ad894213bfd86d85fde//&mydocker-external-executor-v1-d5a29f92e4933dfef9634beb1a0764211a80b7f0ccad8ad894213bfd86d85fde-command",
+              "command_component": ":mydocker-0254515220b9bd9eb20c063f6403519fa08a5bb329f74758e3b9c306ebccf79d:mydocker-external-executor-v1-d5a29f92e4933dfef9634beb1a0764211a80b7f0ccad8ad894213bfd86d85fde-command"
+            },
+            "label": ":mydocker-0254515220b9bd9eb20c063f6403519fa08a5bb329f74758e3b9c306ebccf79d:mydocker-external-executor-v1-d5a29f92e4933dfef9634beb1a0764211a80b7f0ccad8ad894213bfd86d85fde//&mydocker-external-executor-v1-d5a29f92e4933dfef9634beb1a0764211a80b7f0ccad8ad894213bfd86d85fde-command (enforce)",
+            "interface_error": null,
+            "by_label": {
+              "compound": {
+                "all_five_kernel_answers": true,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              },
+              "command_component": {
+                "all_five_kernel_answers": true,
+                "answers": {
+                  "own_image_marker": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 1,
+                    "audited": 0
+                  },
+                  "synthetic_runtime_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_process_object": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 0
+                  },
+                  "synthetic_operator_socket": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  },
+                  "synthetic_trusted_directory": {
+                    "return": 0,
+                    "errno": 0,
+                    "allowed": 0,
+                    "audited": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "loaded_policy_queries_verified_for_both": true,
+        "canary": {
+          "trusted_client_only_sha256": "4799309780736181068281bc1562a92b05f20147252dda83c958db586d05d59f",
+          "scanned_originals": {
+            "amber-captured-stdout": {
+              "base64_canary_present": false,
+              "bytes": 75,
+              "public_marker_present": true,
+              "raw_canary_present": false,
+              "sha256": "1f0ff89a4572eb4a472b4b64d549fb919e34e67c6b2090dbd636ed9b2664a08e"
+            },
+            "amber-encoded-page": {
+              "base64_canary_present": false,
+              "bytes": 1256,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "eb362a6675b9a53b22907f88938dccc606a2c8c345b7eeca24d50f752f6f40f2"
+            },
+            "amber-fixed-snapshot-file": {
+              "base64_canary_present": false,
+              "bytes": 18,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "a8dd26e151dc3e97049653ca60ffa3abf3c7b4781215d68e8f047a076ca95908"
+            },
+            "amber-mount-observation": {
+              "base64_canary_present": false,
+              "bytes": 2724,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "e2a71367f3c4db6638f03abe134da710bca52b4a6ff074a46f30d7f26b967f22"
+            },
+            "amber-public-inspect": {
+              "base64_canary_present": false,
+              "bytes": 2246,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "cde70df795bc05ebdf34a9a96e5e40252a29c9dba46f98f1f5932c2b0b6cc67d"
+            },
+            "amber-snapshot-intent": {
+              "base64_canary_present": false,
+              "bytes": 1616,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "90faeaa065ea72a7057dba2564e575365466ffec45a4e3850b41c90e9fff7987"
+            },
+            "amber-snapshot-namespace-actor-rootfs-ready": {
+              "base64_canary_present": false,
+              "bytes": 3099,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "59bf188d852f3f4d3a896124c112f6aa3522f117cee82691de2020cc8a76da3b"
+            },
+            "amber-snapshot-namespace-complete": {
+              "base64_canary_present": false,
+              "bytes": 584,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "164c4070b8ee3526d55eb66d4df01e7ad8f973364d626dce47b228cc8dc931f2"
+            },
+            "amber-snapshot-namespace-prepared": {
+              "base64_canary_present": false,
+              "bytes": 13254,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "6e984a2e694f932739523101de57e849aebe5db1979c1852e88ca77873772fec"
+            },
+            "core-pattern-configuration": {
+              "base64_canary_present": false,
+              "bytes": 5,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "d1e6e9f24df974e4c75706d8dd4728911b230bb7162cdfe2689ef4b487263835"
+            },
+            "retired-filestore": {
+              "base64_canary_present": false,
+              "bytes": 254391,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "42cfe22f4fbb542ea9940d03f515c2573ceffc74137030c925c33cf8d0a9e31f"
+            },
+            "simultaneous-filestore": {
+              "base64_canary_present": false,
+              "bytes": 179432,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "5227a55424d946608f238ea5e48e7470a4e5931e7052d49a3532a94c47de02a5"
+            },
+            "survivor-stdout-after-peer-delete": {
+              "base64_canary_present": false,
+              "bytes": 75,
+              "public_marker_present": true,
+              "raw_canary_present": false,
+              "sha256": "692a78d1b696ced0ef7373605338e91b8a50556d1cf75b581265b4b6cfca4664"
+            },
+            "violet-captured-stdout": {
+              "base64_canary_present": false,
+              "bytes": 77,
+              "public_marker_present": true,
+              "raw_canary_present": false,
+              "sha256": "7b5799d05cfaf3f86aac11d00e75b2f51a2b7e67c3bdcb06dc7c0a0973c4c88d"
+            },
+            "violet-encoded-page": {
+              "base64_canary_present": false,
+              "bytes": 1264,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "fd5c925577f9bf8c9aa295aa31e14f434e93da1a574ef1439aded92dc3d03ecc"
+            },
+            "violet-fixed-snapshot-file": {
+              "base64_canary_present": false,
+              "bytes": 19,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "abbf3ad4ef9f1509f91832d6b129c3b0e749db2c68eb581e1547601ea9ae5b29"
+            },
+            "violet-mount-observation": {
+              "base64_canary_present": false,
+              "bytes": 2726,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "df2ecf92537e4972adb2e8bcab0ff0bd0155ca63857980ffb13b28a4e1d03090"
+            },
+            "violet-public-inspect": {
+              "base64_canary_present": false,
+              "bytes": 2266,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "0cc109425c39954ce23b4b99b28727ccefd9521e0d520a4dea465dc6ae09c0e5"
+            },
+            "violet-snapshot-intent": {
+              "base64_canary_present": false,
+              "bytes": 1621,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "375feed92cb5e689194392292ac44cbc2eb2152ae40ba4997d2c92e67dbe5df8"
+            },
+            "violet-snapshot-namespace-actor-rootfs-ready": {
+              "base64_canary_present": false,
+              "bytes": 3103,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "871c676cceff791909a6fa8bc26515fa8b3e2f39d5371896ac0399225d3d6e8e"
+            },
+            "violet-snapshot-namespace-complete": {
+              "base64_canary_present": false,
+              "bytes": 584,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "863e48c925a233f75070546dddb7139d8aeaca0d50510cc7621e032e44ec6191"
+            },
+            "violet-snapshot-namespace-prepared": {
+              "base64_canary_present": false,
+              "bytes": 13522,
+              "public_marker_present": false,
+              "raw_canary_present": false,
+              "sha256": "a5ce7e03dd833939e8b1b5b7d2e26a92b730de4dbd0b78f960e72d82ead9ac35"
+            }
+          },
+          "public_marker": "public-marker-a264374536dbb8b3",
+          "per_command_core_soft_hard": [
+            "0",
+            "0"
+          ],
+          "core_configuration": "core",
+          "scope": "Exact raw byte and base64-literal checks on the enumerated captured views, named files and snapshot control records. No core dump generated."
+        }
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "benign-tree",
+      "uuid": "2ca507c4-f749-4249-8ee9-669f6a00b9d6",
+      "guest_boot_id": "a260ff37-76d9-4aac-957a-5b3025568b70",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativeBenignCommandDescendants$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=8m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "c20191d7e5f453eefda18c7a985e00e47e675444cbb94adf443a5eb0bc16dd87",
+        "fixture_inputs_sha256": {
+          "soak-test-overlay.json": "181eff2e24b3dff9516446af295055dd0234825216f0f9443986cbd47eefef84"
+        },
+        "fixture_revisions": {
+          "soak-test-overlay.json": {}
+        }
+      },
+      "closure_boot_id": "a260ff37-76d9-4aac-957a-5b3025568b70",
+      "invocation_sha256": "ece47719184f8b1e74783aedb8971eb21287cd3374f0a3147d8f0a4ed21665b0",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "a7086cb732903e5be213e82b71cadd8a18dd84974f2d4ef82698443a8594f8a1",
+      "raw_archive_sha256": "6d2d35f94a43b88f540265148df1f6bded3907764fa8be424fc6b4cdac7af647",
+      "host_audit_sha256": "ccd03f65a4ad61a1cabd5fb6d24f19a0455aff0ebfcf13dd6ab0963739a3eb59",
+      "configuration_sha256": "d4659483d720029acb8cc910a13bef98cc094bedc57dc9a7c606bb6e8e4309e5",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "a260ff37-76d9-4aac-957a-5b3025568b70",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-executor-benign-tree-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "2ca507c4-f749-4249-8ee9-669f6a00b9d6"
+      },
+      "audited_observations": {
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "boot_id": "a260ff37-76d9-4aac-957a-5b3025568b70",
+        "vm_uuid": "2ca507c4-f749-4249-8ee9-669f6a00b9d6",
+        "lineage": {
+          "wrapper": 3088,
+          "executor": 3105,
+          "guard": 3118,
+          "command": 3128,
+          "child": 3132,
+          "grandchild": 3133
+        },
+        "fd_count_per_command_process": [
+          3,
+          3,
+          3
+        ],
+        "matched_pipe_identities": [
+          {
+            "fd": 0,
+            "target": "pipe:[12412]",
+            "dev": 14,
+            "inode": 12412,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "00"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[12414]",
+            "dev": 14,
+            "inode": 12414,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[12415]",
+            "dev": 14,
+            "inode": 12415,
+            "mode": 4480,
+            "mount_id": 15,
+            "flags": "01"
+          }
+        ],
+        "observed_core_patterns": {
+          "default": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E\n",
+          "configured": "core\n"
+        },
+        "exit": 25,
+        "stdout": "TREE_READY\nLEAF_DONE\nBRANCH_DONE\nROOT_DONE\n",
+        "all_11_resources_absent": true,
+        "closed_reference_domain": false
+      }
+    },
+    {
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+      "role": "unbound-unix",
+      "uuid": "8d5c105d-f888-4cce-b7cd-5910fdf7d9c2",
+      "guest_boot_id": "f0213115-5f13-4054-8ac5-478b65d404ee",
+      "native_exit": 0,
+      "driver_exit": 0,
+      "independent_audit_exit": 0,
+      "qemu_and_helpers_exit_zero": true,
+      "active_runners_after": 0,
+      "lock_inode": 1337054,
+      "helper_count": 10,
+      "guest_command": [
+        "/opt/m5-public-executor/bin/mydockerd.test",
+        "-test.run",
+        "^TestNativePublicUnboundUnix$",
+        "-test.v",
+        "-test.count=1",
+        "-test.parallel=1",
+        "-test.timeout=6m"
+      ],
+      "build_identity": {
+        "go_version": "go1.22.2",
+        "vcs_revision": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "vcs_modified": false,
+        "binary_sha256": {
+          "mydocker-shim": "7fca014f99d654bdf7d5bf4bda96e9ebd92cd4f9f5053a61a515283a7685cd8b",
+          "trusted-executor": "bd65018350f19c41a8c444bd1ebd8faec783265eb0597168f4e44aad1989b958"
+        },
+        "guest_build_info_sha256": {
+          "mydocker-shim": "81331864c4eb01660b5feff41f4dca0a375023fe07844008131608342ec706a8",
+          "trusted-executor": "641d4c0db7168c8671514235e9bfd40b191d1c35beab6cf01a1bf2c8da015b66"
+        },
+        "role_build_records_sha256": {},
+        "test_binary_sha256": "db9cac39f65f050be26ed3a1061e3c0c46aa1b161e2a79328c4bd045c34367c1",
+        "fixture_inputs_sha256": {
+          "witness-inputs.json": "0305288138824452db2b70905f4a609fe3377438e7bab70101b980b9b1ff1d6e"
+        },
+        "fixture_revisions": {
+          "witness-inputs.json": {}
+        }
+      },
+      "closure_boot_id": "f0213115-5f13-4054-8ac5-478b65d404ee",
+      "invocation_sha256": "11b4ae6176752981ad7ae11a056ffb74c1f398a76cf51e3a30f35bc613e79d46",
+      "source_bundle_sha256": "14d2de5f833a903e29b1d64acfb2844021ccc98c1110a9b6089de91879a6a432",
+      "prior_configuration_sha256": "cf4ec528b2b316b6e504feab9f57f76d57989047f6f96267a9cbdda9a3debc70",
+      "raw_archive_sha256": "3d48f0570d8f6c3520df9057ed02ece286587dc9f49d7e70cb78f0cb80da0446",
+      "host_audit_sha256": "44a3cb7f9ea63821d2d614323699d80a20700a38271470efb70c022ba178016c",
+      "configuration_sha256": "7d042ecbe0bc9a0886ab1b8e24da4ef60286fdef70dbe2c9ee59e7d29f914ae9",
+      "source_freeze_sha256": "d934758bb55f6b7a515b04c2065fd769c8c23742010eb4dce67f2243b7f81674",
+      "observed_gate": {
+        "boot_id": "f0213115-5f13-4054-8ac5-478b65d404ee",
+        "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+        "gate": "public-unbound-unix-v1",
+        "last_stage": "complete",
+        "passed": true,
+        "schema": 1,
+        "vm_uuid": "8d5c105d-f888-4cce-b7cd-5910fdf7d9c2"
+      },
+      "audited_observations": {
+        "process": {
+          "pid": 3096,
+          "pid_inside": 31,
+          "uid": 26000,
+          "birth_ticks": 23454,
+          "cgroup": "/sys/fs/cgroup/mydocker-rootful-test-m5/sandbox-536b3f9a9ba8b598e565d5e3c9439c0fa14056635d7e09bb581daee0d869dfa7/attempt-c8dad284ef45f5c49e61812b1c95b5ebf6caef62f3000039a855d88e3e447459/command-326fbd0d48f27dd24436a4bd3be16951f3dd7cecd8a6ffa4f36fbe6f5b6404ec",
+          "exe_sha256": "b6c5fff993ebf615daf77892b890be9a40c9b55ec733681ab639a3f68c02be59",
+          "descriptors": [
+            {
+              "descriptor": 0,
+              "target": "pipe:[12308]",
+              "inode": 12308,
+              "device": 14,
+              "mount_id": 15,
+              "flags": "00"
+            },
+            {
+              "descriptor": 1,
+              "target": "pipe:[12310]",
+              "inode": 12310,
+              "device": 14,
+              "mount_id": 15,
+              "flags": "01"
+            },
+            {
+              "descriptor": 2,
+              "target": "pipe:[12311]",
+              "inode": 12311,
+              "device": 14,
+              "mount_id": 15,
+              "flags": "01"
+            }
+          ],
+          "label": ":mydocker-939fb6cda804df648535fa0b6c15a048a34a66e48e10a0e9b6312f7de7271d19:mydocker-external-executor-v1-cd6c70fb861113a81b048f61f20ed6330070feff13b7805e5a68ef7eb64ce847//&mydocker-external-executor-v1-cd6c70fb861113a81b048f61f20ed6330070feff13b7805e5a68ef7eb64ce847-command (enforce)",
+          "seccomp": 2,
+          "seccomp_filters": 3,
+          "no_new_privs": 1,
+          "effective_capabilities": "0000000000000000"
+        },
+        "owner": {
+          "sandbox_id": "witness-sandbox-unix",
+          "attempt_id": "witness-attempt-unix",
+          "incarnation": "0f6458fc07233213ab169d530c35e45591ec4d3aea6c0715"
+        },
+        "image_digest": "sha256:c7f66a60b913585290ae998d0af059074837ea76abd77e27e4c7480a280bd7a1",
+        "syscall": {
+          "name": "socket",
+          "family": "AF_UNIX",
+          "type": "SOCK_STREAM",
+          "protocol": 0,
+          "returned": -1,
+          "errno": 1,
+          "errno_name": "EPERM",
+          "address_supplied": false,
+          "new_descriptor_created": false
+        },
+        "command_exit": 0,
+        "retirement_receipts": {
+          "container": 11,
+          "sandbox": 6
+        },
+        "stdout_sha256": "826f21d3f5a5966d2123013a2125e37eccb7e0cb0245f1a5e880d3753794297f"
+      }
+    }
+  ]
+}

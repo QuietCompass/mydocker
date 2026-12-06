@@ -1,0 +1,682 @@
+{
+  "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+  "role_count": 22,
+  "runners_closed": 22,
+  "helpers_closed": 230,
+  "disk_checks": 46,
+  "roles": [
+    {
+      "role": "workspace-retry",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "926ecd54-2b66-4742-84b7-3e0160ad5fd4",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 15,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "fa1390235436169f6d38951c8e6603cc096d2bd9b06ddb8d7dcc719054ba5f96",
+        "data-a.qcow2": "c688ffd0f7271ea3cc270a7267a232d6b21dee76bf0ef8c03c2670937a7bc9f9",
+        "data-b.qcow2": "43cc3a36a889a55f7ba50c9947b20488284d60768ee3a0edec90bb8dae171a01"
+      },
+      "shutdown_state_sha256": "640fc6bec3c8541d7fb65071bdc677eedb7662402c3433a65e1c2cbfe1737f9a",
+      "closed_disk_check_sha256": "c1f4d8101e78601b23b11ab76a984b06b066fb0523d1c8702c0bf22150f974f3",
+      "helper_close_sha256": [
+        "29b5e57bc179ad899c3a0f3e680f355bfd376f807580750601d8127c21c2bfaa",
+        "43511bcd04599d0efb6e53ff6ab4ac86abf3980b4f71c4ac0b8e039ea72969e0",
+        "32039f0f5ad8fc90fa36c8d09decc9ae30dcc866be9bafca28a069a568ab1ad4",
+        "54be4cc12074223bbe2c32e358e09d274653fb0fcb5e569c96fb4abf0058f1b7",
+        "f7c0dbbf72c7bf1b50084dd97b7b89e9a89a4e08b12d52339f49e0249188b0c6",
+        "51ce00f8dd0e4a8f040e5a34636fc53aa84d0980c4a17ce443e6d21d394afa57",
+        "21bdbd918e2ab864024ac1ccfaef211019a0153bc69591660cf6bc9d478c7d42",
+        "bba4920689901390a1f8c8b8cd0e7b2e4df3ca084fb5e8573379fa667b04c187",
+        "de970f5442b24b7dbeb75e6ef5992fc9e1f704d2fa3899ed751e161f48f4e206",
+        "320ac7aa0061d81ea8ab7e46eab3459e56a56e84633856d9d3c325c15e9f135b",
+        "52c4491c94da79589e9aca3989a26955906e4eac790d6c4baa4d52f7f5e67cd4",
+        "57a76485e121a81387d254c5f7675496a7ed74f45840439a695d7d420cda41af",
+        "55c00a418825a2cb4d9ee97f2d9212da0a7cd41489c3c706372569dcd09b06e4",
+        "e54c1a19ea466476577ec456e4a2daf22b25a2b3a515271f855fe84be64c8e2d",
+        "42b5aedf26fa738c62bdf934ead5b19b8ec58fbe5a8816119f5d970289c67671"
+      ],
+      "independent_host_audit_sha256": "fb4a453470e791adf7e25fb28597fa2b3b8fee2da2859ff99ccb5163255669dd"
+    },
+    {
+      "role": "workspace-io",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "f0266542-6575-4536-a3ff-af76b4860283",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 15,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "e2572aaa62c66ef94a8c20dc8c775b41b3cced6e17715bf7292f5bc2e5921d1d",
+        "data-a.qcow2": "2610cb7f434383efa96cf2bb1595fa70b0832239de6eef1ecd44a9588912e660",
+        "data-b.qcow2": "b9617ed5652deacf9ce0be2012db1f6980953ba0f8e4f6fc6e8c8f336eab7f01"
+      },
+      "shutdown_state_sha256": "e93280619751c26eaae4db270554c9c9bce6af19f8ee0b5ae4b9f63cdd821840",
+      "closed_disk_check_sha256": "ac27a8b7ef5fe4400bdc6794b1e29354eaded8a50c0cfc9ef46d8937bea74d08",
+      "helper_close_sha256": [
+        "4de7160334a368b77dfb6a7ce20e65a188a2012654af22c80239e3ab7e754e8f",
+        "a114b18884e64e0fb6f74cce47a5b90941da2e6ad316ee4e946e6a878104bf1c",
+        "891b76ccc8143875451d0da0b30fc69edfc947b993f921ab7e4ee1ebf3c9a902",
+        "227fc962cbd11d279345f86d7de304d068f701463e3621a8b346c9bd00af5368",
+        "e62d26a1ac93e38b045946ddde574509fc940a3c33c4ba263b546df7b4457272",
+        "e20eb2c3c12053e425cdb3aceed9730c29164b7fc6c414035c265b14bdfdb342",
+        "4db31aa4b01ef6b7ff7feee4b24aa3fe7ed4196751271de0d7ed5e160f48d650",
+        "09879b61717507db5acbad31e6d1175077e9de93672b710d83dd34fbfb96d84e",
+        "624699c64a16e21c750f0207f9f9abda33d4b3dfc562c8e8f90ada423d8ffa8d",
+        "09eca490d7404adabfae34834636ea6031905b7c0f74958489de88f829d1431b",
+        "6c0d15977aa76b8043bcd9c50533f1b0edffe20562f852257bc29542ae5962d1",
+        "9deb43d44908674ec5cba978109d219a67b372471aef98d59a4c85edd576a9a4",
+        "7237f31aeeb0198477a2ab59627bbc312c82d82754a16b34560583cf45ab4401",
+        "c5fe6abdc7e59b16704335af0d3b5b04d031d326f65a0119cb8f375223c5c2b5",
+        "579575d862c59258b038394a72844eaa59169505001a5b0f0a23865177947ef3"
+      ],
+      "independent_host_audit_sha256": "5aa7bae277bd214a225d4a4ad078ea3e2b87e6abcad20540e33124e518d90cac"
+    },
+    {
+      "role": "workspace-crossboot",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "d6c2e295-9839-4e41-91dd-1a0d8f1c2214",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "23b9ee7ccf756e2b6593f7c901c0a181df37c3884d422963f566c9d5c36c3d7e",
+        "data-a.qcow2": "674ed5ece17730165efa8d228d0a4495886d10e321e73803894748166d756e13"
+      },
+      "shutdown_state_sha256": "cb105d728103f92f24a987df020029d86feb89b7507a4947b5e89b5ea3ce54c4",
+      "closed_disk_check_sha256": "214875092ce74c55ebaef686a9f9b86349083572fe806dde7a63f222f38cd749",
+      "helper_close_sha256": [
+        "084835babe152835de68ab0de6239c8dc40b5ca0aff6d5e78ee5740175a97eb5",
+        "2b4de5bdafd231f870cb26558554e1f8d89fe9b4f983298ff87ab64234f4c297",
+        "0a0fbfcf47a803b02d68e33caa6f9ddacc4a52070a71ab07e3f19b20be396bd5",
+        "2d364ca01f933959a2c7ebf7a5c72067e2977be7438d0896b4cc5aa513425029",
+        "56d660f9ae51b66cb4545dc14e41898fc65a43cad2d8171300387ebd88d16c1c",
+        "53a2c769c8501f75240329db9e55c9ab763428c9d0f6ed2a2706ba5e0041fd95",
+        "8f08724062495c552ed3f78ff9986232d92ad46c30419b5065e24cf6200af2aa",
+        "19cabdcad3a5faed6fd87eeb748d15e23b964c6719b02c691e5fcc4c0fe2927a",
+        "8f03e63e1e050ff32bb49915cbedbeb9739582385670b4c8473eff86a668d692",
+        "fc1da793a0b1e671b69bb8cb04a0c057d607f5d0a3b72e10fb4506bce7aa36f0"
+      ],
+      "independent_host_audit_sha256": "13eaaaf81efc8a3196eafca3a3d6ed831b0527eefad960856bb1da0a80dc5386"
+    },
+    {
+      "role": "port-workspace-cycles",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "a5f235b7-5128-4eb2-bd18-dc28405dd5a5",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "8dae1757c3f2d239efd6f7b8d34f4bd1ce04f2cdae17652ab1507492abcec6df",
+        "data-a.qcow2": "7d8b3c4184879c56ca110cd34499031b752f930dd9ff868b4b34336a93831c59"
+      },
+      "shutdown_state_sha256": "fdf55d20b1a387c25a02a3a356aaacba90a36a216707315b8e29552301efdb9b",
+      "closed_disk_check_sha256": "8f6f1408530e96118f2246eeda54a0d174a591d8f9e7e8323f493ae35b60ef7d",
+      "helper_close_sha256": [
+        "5ca245056caf6fdee2f0345bd465af1dc47e00b038c6c954f59a102953df1fe4",
+        "a6247fa2fa8539984c5b7fdea26811848bceca0ee1cabfb67926135074a5982f",
+        "2dc81c2bb3d7d2027cc7ed448958b4919ac3c2ebe77499cb3d1260980961b936",
+        "b3b7ca04e6ed401bb8e61e44c4731dfc2c385acb14cc34e56cf97a80a0bc8f93",
+        "68303822b1c7573496b63625e26f8835b75e685256f552eed28c83dc173fd892",
+        "337328ec5acd88695bd367c5c5fef7c0aa19c0ae407e41efd734e8286592e7a2",
+        "5a29155f0502f720faff1906651c65b1e86047a9ed12b8324f21b1341a6325df",
+        "c26fa9268ea9a13981f8ebe253f62def0de7e6e33b022788d95d3f6e0dcd07a6",
+        "aec6b41225f6bd231d77f5510249ccb160cbf02bdf7f6438348fa7f7663c0366",
+        "a77f650d74fd5ef5043822426c2f4f4829ef76c8f951319fc0903382d160f206"
+      ],
+      "independent_host_audit_sha256": "30bf65318093c92afb054e883bad558579eca98b8e110e6f6f61e79ee4117f17"
+    },
+    {
+      "role": "setup-retained",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "2356ab1a-39ff-449e-81b6-e1ea07707cdb",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "3f2d1febe748ddceceec0017ea609099663c06acad53eb15d2cefa4e4ac9a831",
+        "data-a.qcow2": "ec4e3a5cd715733a7d0f0fb8902acfaaf12b4ba771d50871d9b01154f80cd151"
+      },
+      "shutdown_state_sha256": "e02da36531846cc10b862154d005345e1b104ef9ae7ad85636e74911f40795b9",
+      "closed_disk_check_sha256": "03a91fdac433319fc869ccdb2aa96db6f291d5ad95d849f4306ec9f56b556ff0",
+      "helper_close_sha256": [
+        "4e5f14ab5689153e05bb49a706b0d145c8a4bb51f2ee3a3265a5a90f6d2134a4",
+        "b627552d346f2dc686df47e6146592c3e1e5f06c919121fabd627df836d7c562",
+        "0591bfd167a55a0c09014cda42c5a724e4c0c776e4fd159b2396bef363733e30",
+        "e41c13f32e6ce4789fd335015a68e07255385985cc96d158786eee1b678efd55",
+        "ae1ea1e341e33ebaff316bfa04cdf75404fe5ca2c4caf6f21613b1ea6d003eb8",
+        "e4e144b7a8c673ed5a8b8e59f11deb6795ac180034679a3b7cbe28909fe929b7",
+        "232cae3679af4bc3aec9a449e104e33464f4b108430390a1dd4f83f38d9c624f",
+        "c933f4bd85ce70b1564b876b2cc403216ef330aedfa8443f838a8b9d9ae1c3a0",
+        "5c4f82d0eb8410a69bf72af9ed6547f378903193829085556d2e02cbea3a5854",
+        "86a673d1d758f2e8870e033d71e7bbbb5925dd6f6dfdc3c4981fb91a54f11efd"
+      ],
+      "independent_host_audit_sha256": "12cf9a7586694a414123917aa26f3e641872d284695dfcba0c7b0e8d193c3918"
+    },
+    {
+      "role": "delete-retry",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "3e6fd8a3-0a13-491e-9cb2-94dd18199121",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "d821ef530917f88a9be59863ecbf815a9cc640a3dd3e6f52ce3792f8b6626ef1",
+        "data-a.qcow2": "ea330107ed80a4c8c4bcfff083f542d55105e65e5d0f423e9177406d6a26c918"
+      },
+      "shutdown_state_sha256": "62c5f8f41219eee37cb2a09786e176c820e61e532853ec73210bcdaf14d9817b",
+      "closed_disk_check_sha256": "51ef5a6ad6bf66a00eaf60a4ad23389267f9d50dc703121145fffaae8e1a95af",
+      "helper_close_sha256": [
+        "7fce2f73ad664689d7a201aa3afa51fe22cfebe01a467fd93f55f6fa1fd44b40",
+        "fa723f051543f79a7d866674f4250c462105317b5daea86fc48be0c5e630cac6",
+        "48debb098c18a1bcd1f1a5992664335cdd2bab3b6c8409ceadc0c1e9265df484",
+        "6fbf8f32855facd1c6a1752c742da1ce008d4a44d96a1283bf3e3347f22868fa",
+        "c5e29341f00b472410da51df2375569e6838e5443bfa5e4c9244bb428b0889a1",
+        "57e932cc34b26144b0ad1ac6d89eb6c0d868815d660f9dda52a1e7a339fb97c1",
+        "26e66253e1228f288d38c7e5667ff9e11125755d6bfdcbbcb5075a11167e96b0",
+        "9840eada8fae162f76512cd7239c2b1ca4e6e1a3af0b1262f090780fc5fbfc3b",
+        "87f9307dc062b5f5d438e0017b30bb2498c700d666095ed43da2b49282a7d5ab",
+        "4c2ae2a36bb7fcdebe895b3ce7586bd85fd9c4f54c356ff6e1859567dae29dcf"
+      ],
+      "independent_host_audit_sha256": "7416c10024695cfa34fb71ecec64008deed2372dcac997d7005982d413787c72"
+    },
+    {
+      "role": "filestore-retry",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "3197e0a4-3389-49a9-975a-f53f8de342bf",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "feddd7389db68331d2b6b31ad775d5f0d9b84a2a5092fdd5f48b67185c78977a",
+        "data-a.qcow2": "dc308488c3d3e869e826e6a91405833f5e192b0caa3f76d445970ea2d78ff5cf"
+      },
+      "shutdown_state_sha256": "20acb48866c3ec65005c8d9f61ad798afdb31a2e95b84f59c2eba9ddd01cbcb2",
+      "closed_disk_check_sha256": "36b81340193a98ba075a3da3b67966cf581cc5de7bc0dc0e999900824861d113",
+      "helper_close_sha256": [
+        "f838e9dc326c73500f5286d34c2df31e0e7903c841eb201e3c361828320bffea",
+        "9a5092fea8a50b7ea1e1f002a45361272218cbca327a7866d88d31f060173d4c",
+        "3a66f84ca2760516682c1cc00e8b0f6a5fc456f431214d9df149bcfb2dc59265",
+        "9f14184b87bb9cf6167adb0c15ec140f11b79d558dd48fe81b412f51eed03323",
+        "a2e435bfc53146907f6b43484caf7fc68396ebc4431dec29c3ea509275775611",
+        "b855d9f638fa6483e840d524f46b4e86e5ebab9f5889651ce77ac4b4acb4dd42",
+        "90134cf39b9b82ebe419f6c563dec0f9d24e13a7eb76694d2ade7aa6a155d9f2",
+        "a891d42ff72f04a58cc0ba7f9d169e3feda89f69ac84f939db1a897d7722547d",
+        "a2b78fc04a0dea3445a2bfcb09821bf8f6a2e21f5f4192264cb65ed22e9648c2",
+        "69fd5eefa4648398e7888ea0c61f89e9c2877d0580a41159492e1baf749bf803"
+      ],
+      "independent_host_audit_sha256": "3d0d15b5b96e91544cb410a614416fbdbaeea0c4c5e5ab47cdbabb278e89a320"
+    },
+    {
+      "role": "oom",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "c1c111e6-0528-4ece-8e35-9af088e39d9b",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "a1026c36a612af3d34fa7a8db47cbdec7ad1681670028478f1260fdacfc6f5af",
+        "data-a.qcow2": "5a687f221eaf746c5047d040fc6dd0aad4ae44aa5d117c47298417340dea479f"
+      },
+      "shutdown_state_sha256": "9371cf84a95a13a7a1827a2c6b3f65668a13230b46a13244b26863f6a8e27a2c",
+      "closed_disk_check_sha256": "b82a7f6d6767285c30e600f2fc83b40d439a8435b5dd22dc397c714a44c7924f",
+      "helper_close_sha256": [
+        "9a007e32e89571a39d4df5df06c07b8078072d1c4107c2da754896c19847bb3c",
+        "57c966400b39f8e16dd21f0360cb8ea53ad8f21bf2bb5240b37d148c551545f9",
+        "959dafe49fff56d26bf14ca0c8e4e66aaed7cf6955fc969a8bbc01719c59b002",
+        "e8b9999637706499f484c253391b6062956d6c23f98b03f067ec51d39e189111",
+        "c6dea72fe4de74f2ca8d7fdab4149e75ffe41de7df44287804db3a1ffcacd7ed",
+        "7b237e60747df146fde0e10cf2bd6cd10358c7f7971f6c52f704afd9c3cd3720",
+        "e2489ce3b7870dda3d299d5cbe3124d22a580185d67d3ae637a64c7241e9af3b",
+        "6b7c17128c69473ba8fb84664571a3e089ffabbb9b01e48c3b562b62a6cd5cc7",
+        "7091a24b9606405c7500a7877bb0d4807bfb00177acde0b9eca62e2bf57c62a2",
+        "3ca808f02a81a00617c299ce2b7f9827576b1c1357ccf8dc3d1454dfaff611ee"
+      ],
+      "independent_host_audit_sha256": "d19cba41e714d6e6e30768b9607630248db30de740051fff5bf8edef49df19f2"
+    },
+    {
+      "role": "oscrash",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "bc10c181-0dd0-45e1-a9cd-2c8fc40f5627",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "4e18453ba639c9a7f0dfb097ddc2eb7ff8807ce99dd56aab59dea2e8f11aeba7",
+        "data-a.qcow2": "93b368ed1f3bf416568aaf340ede6ef2e420c6f5ff92d4970e5458db6a232ac5"
+      },
+      "shutdown_state_sha256": "5aee1544fe0a262d80fd5e1f25be048feb4e4a5818e8f38f1b471b7ec1b2169a",
+      "closed_disk_check_sha256": "47d6d2cd0a5282bd37cb4f34f74c2713881c9e36964977bb37179a37f0f7fb5b",
+      "helper_close_sha256": [
+        "1b3d04e4acfc32524137c0d4aca51ab4bfa97c20c233711437de01eae69ba7c7",
+        "ba3080f1337361af2e9d9cdc9d63149df38860e2cb62f35149ba5199bfd014fb",
+        "4849b556ffd789b5737eac60588274705cf782d4f42e925807cb0b505a93179a",
+        "01bc3544de38ba16b9825426e60ab17d04fa4a4088c4e523db1e3c6f1ada2318",
+        "6a4b1e74951bdf635e7fc4f6733a9c8170a5b04dd48aec08768dd09ba55a5784",
+        "086de1e6e60cf2da4c00089a2869801382e32f529679c3864e3be5e13c527f6a",
+        "c7d28c73378a36158e6a52a3ddb06056ea718e5fde339e388015ed898985830b",
+        "1673b4ee830185f2a15bf45ef004b832ae70c2d75d712ed053b04a5a0d582efa",
+        "0d16ba5bb5293ae41fe3a45e915f85fc4f67c7dc265469c3c3774d12c16a8459",
+        "0263cda0d3e5097e9e9e2e16611a9dd7a382c92461d9682bbed6ee29464caf9a"
+      ],
+      "independent_host_audit_sha256": "dcb883355dce804db6f4ef2b3a7474ff706aa067bfa569baf6391bd14916493f"
+    },
+    {
+      "role": "supervisorloss",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "35377bae-b611-4728-9057-cf5b200df9f7",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 5,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "27cf6fbb8411a0a02d9173c1fd06f0f84b021fa44d7c06e122a879c3a589172d"
+      },
+      "shutdown_state_sha256": "61b906829d6e612345e8c659a040bb13b3217c0b52f3419126cb035625fa28cb",
+      "closed_disk_check_sha256": "4e0993f4a5042b8a4b586875e2e6efbd53cbbe76ea4b83f277d27b6c0912a27f",
+      "helper_close_sha256": [
+        "7cfb3d889efbad7b2fa6487e7defb732a25149c0b255583a7feb76ea6f4f9e71",
+        "fcf59616f25f3a10036bda5270dd177717a110d8f7aefa0a668ad0e32a28e09a",
+        "b3ac8ef28f6cc38238afbb0a3865d60a26f0e8b29aa429cb643296fbd8ff82fd",
+        "afd8bb668c37a5d517924a094121e5236afc4a19f136e16ad6c5b29d95d4b240",
+        "002c7b5640948037f94715710b5f8d392fa55b75d03dbbf234d71448fd2bce81"
+      ],
+      "independent_host_audit_sha256": "b5e69f253f868872cbe9a6c68d45c2f8b0712edf378dd3c0dea1dbcf131de957"
+    },
+    {
+      "role": "interactive",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "353407c4-29f2-46a8-a317-bc73989a6c79",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "bea9f1bf3f032c9b7b9803b9d1fa7a1b6f62716daf8c1ddf13e16a86958741dd",
+        "data-a.qcow2": "ffb8099bb79d54b9648bde4138ceafe9a97827f02303e1c5dcaa30d820e2372a"
+      },
+      "shutdown_state_sha256": "c58f552a25c3d6ab910886eb2032983fd3b1a5960d85595ff580ebd2f2e49d78",
+      "closed_disk_check_sha256": "c886b242812b6116794e43220fb80276898c1d29c52662a9de1da6f51c202276",
+      "helper_close_sha256": [
+        "7764f0422f24cc3d30f89b088e4e489e2c5a197f3199a2d567ade72e19b6ee9b",
+        "fe59916b47611cbf0d341e21dc9d38633988086401b7265ac2c209c4a1f94731",
+        "47c34dfa8e40d3d9531f7d85261782a599e57d16493ca19d0e6c02352f4cde4e",
+        "cd2995147d65551733133d92718e7b6474be4254346987aa0adad0977cff5e0d",
+        "ddba30b10da5cc85cf16796103cb2c8a20b59932029e5738728d0de41e603c9a",
+        "03eea55b2909accf431e77ffd7b116bbd5ed637a7892c0e7558a32312e960cf7",
+        "b8d6dc295b93e4fa592ae827f2f8727cab066c83262afc33301f2ce6ff693fdc",
+        "c84ef5ebe9e735d616c8ff634e0f40b0abfdbc4bea70e8febf8652541c0a0da3",
+        "c5e745885fe447089dc6fc3639eb3bb17d74c235b45419b51b08571160afc4b6",
+        "c9592b79f3b0587fd0e34d9bf04edde8ed839b784e48190329f9b1542dadb377"
+      ],
+      "independent_host_audit_sha256": "c0f8d804a00b34d6186f62073e63d9b89f122cdb4db295757bed5bf6b2279635"
+    },
+    {
+      "role": "command-deadline",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "36d91750-a1cd-430b-b077-e4fccf60dfa8",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "46dac810b9cf59dcdf2ce878a3e848fda66d06e433c554019aacdbedbf706936",
+        "data-a.qcow2": "fc19404dffff4455e3d0bb216d4869ca39200bda07efe7763dfffe1679d8f8e4"
+      },
+      "shutdown_state_sha256": "35a5b6401a1b9952c05aa8cdb9592efb162ec5ada9ac77d8c7072dec42fc2e18",
+      "closed_disk_check_sha256": "16f0017866085cf45da9fc8306bf6ef7c0d55a7967e77fbd4f44eb21298a9ec8",
+      "helper_close_sha256": [
+        "dcff4373cd902768f23211eeddba69d7ae327317aa3c65d0c368f8d05f037362",
+        "3f462117e5d1a279e18c2d1238db6b36daa613d8bd9d36031dfe0a19e7883506",
+        "ea6fff343207cb368877f0d840360293f9ff07d7abcc7d0bea91c8bc2fca06ee",
+        "ac0145aa7fde040eed58b284d1076b2103436d7c6921b6dfb621991c50f3e406",
+        "4c6c3a405a6040b2f9f1d9bab837c6a79cfe5d9c899f5d79469eea54b1bd343c",
+        "986545b868c864d7a0c774d219908e338537c8aedc2b3c95c055273272f7a120",
+        "9a331e2b34a4b9f30caa2134ac1387e572ba3c0ab5810a977df99d6c08645253",
+        "6b53afa774c6954c77e36d5fba2b8a6b6c1305d72785e83a797e037ba37e7454",
+        "e4c8b8bddcdb22da9bd8375e5b2066b8fdbafa81519864c54394b5bd847cc2dd",
+        "2387768d33dac5f993d7b71d4f4fcd7d0185e87a1e866ed95407565e9079e33d"
+      ],
+      "independent_host_audit_sha256": "0bd7d292bf76eb7632d91237d321da1ebcedc55f0b3b3cd05200e693af251b2c"
+    },
+    {
+      "role": "attempt-deadline",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "c4cbafce-4e35-4c62-9ecc-4fa80011838d",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "4f878f8f49e961a05c3a788586204723d79c8656e5d7500c195539687f975ad5",
+        "data-a.qcow2": "09a3812b156081d3d0c250df4bb49f47ce6728253cc2b559d2becd768788989e"
+      },
+      "shutdown_state_sha256": "f65039674279523a1e173d8a8150c7d9ec25936905a4f842b18f5a8afade0cee",
+      "closed_disk_check_sha256": "04fd50347826b72c138ab9120b9776e716c7a6a9609e34b40be33eaa8b540354",
+      "helper_close_sha256": [
+        "5951b5e8aab468a210873ed346832236239ae2e363b5b268abbcf127ca4ff7c1",
+        "829ab2932c7ac2abc6f4ef778424630ae74d127a4c0fdd7336975f5576a4bdd8",
+        "1b4f7ec92ca3019d7a9f44cf38391630ef4ac79d6840f84fa4e684aa64d2c4dd",
+        "6a719b0703d93b08145165a8fb4c3c0ccea2a4c5e3cdfbca8b07a8704b168526",
+        "254354e76daced1a1b610a67e07273711df9902111fea134c5b45b4765e8b260",
+        "04d8d2e214d1b14489112936e767045f98d03ee75174eb48ddb401f4c0702481",
+        "a13be79da88c994ed22bca945a6b91cc81e38b305b017fdd527a66e23b0f3b8d",
+        "3f268f38da8af544089604fe1248229ddab943a908304e303b38a923fc2933dc",
+        "07569f90ab3ffd6152f4b492e843c81777da615befa78fcb3228633417f3aab6",
+        "c2ea07a67509fb051591037bd3d003abc70a48486f343b66a4fe3bf82ff8985c"
+      ],
+      "independent_host_audit_sha256": "42eb4be828fed0de8b6dcf89b5210b0091d36405883314597ddad4624824cc92"
+    },
+    {
+      "role": "bridge-control",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "ce4f6a5c-a04d-4b9b-902d-8e3dc585dd97",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "5985812fd6205ecf5170d65e425bb515d862319706f873021acd35a72c39220c",
+        "data-a.qcow2": "3b3c62ac98e838fb2b3e099d7797af7a1bfcff7b11d6effe9ec7d47f0d0a2204"
+      },
+      "shutdown_state_sha256": "13a8db1746383ccf62e14ab8eb7fe9cf88ac28915f3e986fac4b9dcca61f248c",
+      "closed_disk_check_sha256": "628204fa0b0286f331e53747831604a38995f197fc9853e9d3bfb0478a9f6421",
+      "helper_close_sha256": [
+        "7d242d33b1bfd164cba79bf10cf6be272d2d99730d20bd21cffc85235b50ec2b",
+        "cacac6b1c236c04867ec1afd5795ad4de19ff72813d27b0b7e385443e3de7569",
+        "46cc6882292665e4bcb50813f1c9de960904328a692e057a3bf8058a73f73d9f",
+        "30644347907b480218f55da6ce25637929add39a22603f82ee1dd16699d97c84",
+        "0312d586773abf38eec5face019484b9c6b5b3e3a36f90ba9331f3f344432235",
+        "4d41a29c44036e0bf8ad4d4ebe33355a6ed827e1abb9bcc3f5b7b7d60111f0ca",
+        "ec5c3e5c522a3e5f0379f5a2fcfc2266d87530f8b6704d655b3ae68504a420ee",
+        "1fdccddc6f0c36802090fd6da1503e36378249ae798b2b8cdf268ca7b776165d",
+        "4124362aa175cdf754ccf116768a4527951f0eaabc63741aaa58dcd923389674",
+        "113d51d187eabca13dd7cdd595f9e67851d36345f648d677fd76e1febdc0767c"
+      ],
+      "independent_host_audit_sha256": "907094748e941a8548d85bccb0a9ed433011b8be4616964892a0993383ca4b6e"
+    },
+    {
+      "role": "stress100",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "1eaf5b0b-d085-4df5-a74c-ae66cc14368d",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 5,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "90d28c9d71a07ca806ee405ebfe90515a31866d781c432fc1c0782379cf16260"
+      },
+      "shutdown_state_sha256": "f6e756a5704c7a944b27edd71ca8fe6239d07b70f1204e62a758b877d6f3c70c",
+      "closed_disk_check_sha256": "accea8449f91d9868ea585dced887e9a36e4b6bff6a8b89062496f8d14969fdd",
+      "helper_close_sha256": [
+        "1e04549307ea4545b7d88fb3c7594f25482e2e75a91392b092f52820481f2bf8",
+        "c5bc9f5dc45a6f42e4fa9d8072be752b35b6c0cd36de8f382964836e727e0110",
+        "c11b2c396c49ebb47e1dacc9bd682195845a8643ee287ab82bb3c788abb99a01",
+        "4a321500eac3936de0112e79090cbf1fabcc1a247f50d96aa7b26b2f8317a749",
+        "ef2eff22d8e41a7e60779b706a52cc18ccc9f9d9f40bd930c733b8c53a8f9291"
+      ],
+      "independent_host_audit_sha256": "1138a2b0e8f080b82e5ccc418c6b0a5135027bd2aa26baeca4985378960c6e51"
+    },
+    {
+      "role": "stream-soak",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "fad4faf3-d89b-48b8-bb59-61471ec674fb",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "18dd4c7e2dd96243d66d4b39c51ca069e3f15bccc6a935a344f439e3ddea4ce0",
+        "data-a.qcow2": "1a68fa3876dcd26f48cd96807f045daef0290f26c46796c26bf23b6e1e960dcc"
+      },
+      "shutdown_state_sha256": "fb874682b5ca82db7217314d1a6570a4256a22d43a04535a8b28979fd058053e",
+      "closed_disk_check_sha256": "3e0be6f9f98f1e9ff77e3ee709406a5a628e56c95caf2574a928130a343c1ea0",
+      "helper_close_sha256": [
+        "9248f9130da2ac4c63a6469e9f654db5be013f37ddeab4944ea1fa7fa7d243ec",
+        "5776ff35240551fe8283a8147e58816a1046ec610fcd177c97a35f9697635b4f",
+        "0a97782c69a7721872c3b944e79a83123e604c26c000b8716bf9eec82786ce7f",
+        "8ca542eae8b0841dbe0fcae5e2d04996fde1dbfa87ca296eae8933e696282480",
+        "605924978018dff6c91ce50463bd6466f4c0e4279c2cd2bb75fea89ec12c6166",
+        "b140d024c8b88cb1d7360421511f58deffaff21f5bb49a154a26b757017f2371",
+        "4e59d1d0c24081aa5207f2bd5390ab603661b939c84e0656ed82cea6a9ec4ac6",
+        "35a5714d15dfd6611a7ab229c848cfad3a0fb931a8ec4e08f644fc25e5964849",
+        "93b77f93ff108db9ad2d92d5a5f3a37d2debbc366979cbf32ad109825dc88e04",
+        "10920ae6a2d237d6abd851b54fe7ef8612ff11e53ad978892b9fa3c8b9e73b6a"
+      ],
+      "independent_host_audit_sha256": "656f81b413d66cfcd17fad179534ff96316de11b353696903bcfee6e89925d6d"
+    },
+    {
+      "role": "project-quota",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "36648737-1e18-4204-a6ee-6a6a6e5ceb7b",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 15,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "17315dd60cb16b90676a712aa827b98d1de8144153932f6b042bccbb383318fd",
+        "data-a.qcow2": "9cfbd6b3774c68a8c30124561136fe1064ded58c24a1c394411d9ebb7a513de5",
+        "data-b.qcow2": "7e8204f000169ee83f6e6a1327b7f537376e7c4aa6698481d3445f4af3279e97"
+      },
+      "shutdown_state_sha256": "8bf70a51ba03255f804366772363db181818f165ea013ddc3fd06b97a1592b0e",
+      "closed_disk_check_sha256": "9cf48eef89f502ae7381e717a820b25eafd2a51fabfefd84faded0c19eebdc63",
+      "helper_close_sha256": [
+        "800165de18a2f4adefb33dceba4f8af28c115ad55b0f3440435a2fce2451b8a8",
+        "9f151e2a66deed7ea30b8bcbb68ba569ce6c5f4dce37564f79f356b4aaed5fe2",
+        "d810b8f6467067efb6cf3d9e873c9f6148292e5a28ed06d00c76b1ee17ed90eb",
+        "3833721441ab911aa6921577736066cabcbcc848ba1eb1e3185b15af2c80b0c3",
+        "86e9cb35cd11364d70c2b2756890414a6b101509df3f4ed288055bfc967f18e8",
+        "646e40736470302e5c25c6f1912cf837ab9a3565fed37a79721a4eeb85c47ecd",
+        "ef46670208b4ce231c6495efc679f6c9ad516bf23057f5fd129ed96aa2a2f0c6",
+        "03fc044b8a85c65f074c2270a8c7b0ea95ad1ce8179a6bbafaed8f339e0dc6e8",
+        "9816179b51d0086fee78f1f85c983f9c7a875ce04ca29ca3b34e31df31f2627b",
+        "656c485195361e7604fee837e659e289cb44f2643149e484e316a86194191050",
+        "f94881c55a2affd83b3b4232fd0b99a42d492824b7d7793b5ef788895ff90eb8",
+        "12b297c025ba7460992fbdf4c0e9e2d3eb1d197a26d2481008b53e18b2211bb5",
+        "68b274173deaaa5c2642e501a5985bbd7f5e97423ca46d8f862fab989aac24c4",
+        "7590d9aaf402caaa1e93b75e74a7f153d0451a6f221dfa727057f3ff07fc2d33",
+        "84c3b0adc4c7a65ebef0e20bba031092c3873b5f2aea31b9144fda6666b465d0"
+      ],
+      "independent_host_audit_sha256": "2d719d7c7efee4756145f962767c4bf197c3a734fc700d48743116d9cca3a587"
+    },
+    {
+      "role": "workspace-export",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "166cfe8e-a216-4ca8-ae13-439b555b4ea8",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 15,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "4d9588701bed487bf564127e9014bfdb788cdc99ea1ffb64cc612b202b17c85e",
+        "data-a.qcow2": "e41ecf4d554b78465869a233f8350d9f429e0ee96f3a2c0095b35882689b7edf",
+        "data-b.qcow2": "bd06f6ba512e06ae751a6598b71fa3b433f0aad3e8b41d92f458c2333023015a"
+      },
+      "shutdown_state_sha256": "7343f06ad28e66534f207cda7766827800d13dcb66d9789749e3edd9bc7f7230",
+      "closed_disk_check_sha256": "32bbabeeb8a54be6f649841e7e7498b6a672c6991e6d1ccf9737f3d45d64701e",
+      "helper_close_sha256": [
+        "7480c831552a6078f7e2d66dad939953dd5c7994f28d6de5f14ef44bc477e194",
+        "ed9d35e68142a898d3242c50370c707498c7fefbda9332ca4f6e2cd6d428f779",
+        "e521481eb39e23e0bc30a8c8610fe423c53ace73f8ed7cb25f9877d6b368bc8f",
+        "4e07a42b6229b87a1e51cc708b52fbd7cc2ea72cc515a33aab4dbbaebe81877b",
+        "4f737e458f15da8173ebb7daade4596c99304b3c9fe176a7ed9fa7e667ff2d23",
+        "3224e89efbea222df4d4a82964111212d848ec68171a1bd43f339e0ac00fc006",
+        "de8792a5ccd586ee42b5e2fa2367c642e64bb784a948a9921fc38388bede5cf3",
+        "f880c0dcdfbcd9a9f1423ca2d03ea74428b9c51f53a1b33d6184826072691e87",
+        "4cf3f3c7c477ff23b2eb6bdf19a866046c877a4dd6ab68b2b69421fc426bb882",
+        "f6ecbeabc8437815ccc6a6e28b663b350b3304bf9e83adf5623400c87875adfd",
+        "235513c65c91ca84d3545b955f28e5b362373c5721e4aed06bb55131fa84c2d0",
+        "8403a10efd357b0696d83ef5c0f64e9db24f2bd678467711cb407cca55c9105f",
+        "c6c3d9a5702784ee0711a0f5652b62ff48056a559902aef8410da013b44dbebc",
+        "8566664c9d64eab6e2236389b141ee58d253ac06b0c07b949de2544c7a4f4350",
+        "f0d431cbf23a072c8c88d778144a22f0380985881fd228a0c4d350d5eecf4301"
+      ],
+      "independent_host_audit_sha256": "707eeffedd92a5f68af9cfa58629c4af49ff8a37a712757e4bdbeacd66df9719"
+    },
+    {
+      "role": "synthetic-egress",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "89ce26e0-56c8-4916-935f-f946a1f4bc06",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "3f2a61021d62a3e71de765416ae5227e7252d7aeced5c6e21ba4bb7704469e0c",
+        "data-a.qcow2": "de8844b76fd0298baa9fc527ca2a40b37196b06d0373fbc8bebd992de215afac"
+      },
+      "shutdown_state_sha256": "358dcda18844351adb357e1d0400af0fbc6562a067dc96a2ad7372da1a479ffc",
+      "closed_disk_check_sha256": "6179345bb6f3844c439f584c573f0729ac0b56f9cd6e35663d6d79b146ab1fff",
+      "helper_close_sha256": [
+        "7e8a8a80174c38b0ef321496db00d13f988a3dd6d1ba5fc28d119fe3b7a94a17",
+        "1bc2ef89eb0fea349dc3d07f4cfb7ee42f286aadb0cd72e9d02e82834dc7d02f",
+        "0e3f505beb3b13c5d124142eec13b493163c606162a0b59f5e6ba6d9933d7338",
+        "09538fd07c835c491ecef48e54850fb588c5b2106d0ffca17d1903cc86a5c68c",
+        "05c6ef79b0377e5aa6426b8fcf6057f6084457a577217ccec07315473eb59588",
+        "9624626d9cb4017ae4cd82133a793cae4846741d3313439a84d48294a657ed8a",
+        "bb047d96996d826a6b428e84ba03e5086e3007b80734d0326c05cef8c44215ee",
+        "d331e3b8f0fee26467885ee098ae0bd86c925631bc309aec7a0a4b5df8cbc0b4",
+        "05c70e4dd998e419f3272600af02405bee1eadebd10641754f9909fde6acce08",
+        "b795c0d9fc798dd678a0bafe4c0f8b512afca6e54a7cac73370e1f5aa8a45272"
+      ],
+      "independent_host_audit_sha256": "3d5d09ee5e01e6a8a8e1d2f7637a9ede0a9d7f5eb33deb2e2d01820aff046272"
+    },
+    {
+      "role": "owned-roots",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "a3066f49-4af1-4c52-8a7e-90fee05de625",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "84e00396a4df7f6173946dac12488366dd0a0a881ccde0a1de6685cecbd88fea",
+        "data-a.qcow2": "8ec55058d5c1f7e313b990e6cf1af906fa18f935ef7a6f9a32c691dbbe31e0e7"
+      },
+      "shutdown_state_sha256": "159ec095e5651e6ca9cdb0f0bba2d330f2afd8401da4ea1e5a3198ba4c998fbd",
+      "closed_disk_check_sha256": "d3ab4334d7318a23ac108e9b9baa658ae026017b537597681f84c3c4d9ba9158",
+      "helper_close_sha256": [
+        "f460a14cf9fb12abb5a6ddaaeffe32f6fb03a22a01736f2bbf5a340847d8bc0b",
+        "942ac50ab297630514d74be188816322cd1f62b6a0eef746ac6975bbdbec106f",
+        "edf5a81a1fdc92bd6a2887a97aa1a4c743c7bdeeaf2375b1f09a63bf064ce28b",
+        "bc6ac1426df219f2345cbdefffb042bce275890201ef6da466e7e9ee14ead58d",
+        "e7401c752d289f3b6c5dab2f47d69f56dccf7ed885754552be864d8ad6e9807b",
+        "d1579c5dfdfbbc1ebdcbf42c3a721682053849fc3c4a4e3db211922946d5576e",
+        "4e8d0139a8475d88714271b134ee3459b7cf08ca7b95f2601662bc479745394a",
+        "e2262f12de6c8f8fb7fd5a091b3c83e8cabd1982110c379c74534accb090398e",
+        "4d461ac6e80b12834f116a28a6e63ebfeacdb331a22c2e0f6f0ea0b1dfb6547c",
+        "6db384215fc74103dc694bd6ab210d22d8f30dd8c2787543b418182b6b08ec50"
+      ],
+      "independent_host_audit_sha256": "fb2ca63191c3458d07ef2cc490a07504b5fdf0978ccd00bd447e510848c297bb"
+    },
+    {
+      "role": "benign-tree",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "2ca507c4-f749-4249-8ee9-669f6a00b9d6",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "66c063951bd81bcfa0d0418db7a5259347aba8d95534e858564adfd84db380ce",
+        "data-a.qcow2": "4bb8c603ff18289aac3e0e7ae967192eb368be1a5126970d1a9f1b5aeafe2b31"
+      },
+      "shutdown_state_sha256": "4a881d4fd5c95ebaa4f2d7f6e867c536e4ea0a9a3e5284b333b6b39b6414b514",
+      "closed_disk_check_sha256": "d22afc007bde0ce51f7d8ff7a510ae6a938f135490a4e2c4b5fd2fa377b1baaa",
+      "helper_close_sha256": [
+        "fe7a753d3f8a1fdd7e96b40a2f5c0aa7e23d8324f96be55abea9a6382df3b0c0",
+        "5b442c279206b941edb6514d8029127b7818cd60d3298f228326954665b8ccb0",
+        "739a94bce448f61a53bc77d3b7e25b1e1f1957c4b9ceae8685b0aee4f3ccfe81",
+        "7859a044b1b3fdebc25965b74a8df1414daa2d3c69a7a4647bf4b88f4216795e",
+        "874664d4da887ddd43b6011a969f622a93e7e77218af1df4ead0945750433f5a",
+        "9d8efab5fb13db240323793aa32f67c04591f78615b0f2e59488942722eca6dc",
+        "4376e878b6465bada95ae913e42f8d488104c9e42ff8b127a75ecea482eb4755",
+        "f60ac1c6d7e71b8a4bb00838855584115c48ea893ec9ceacd09eb4ddc020722b",
+        "b0c18d47ab44535d52a9cbc77e4766754edac18ee40feee3464b2b798c5ba2aa",
+        "e3115fa744f9265a0fbbec586a89ec8f5f852765499e7bd5aa5edb4fa4184c28"
+      ],
+      "independent_host_audit_sha256": "ccd03f65a4ad61a1cabd5fb6d24f19a0455aff0ebfcf13dd6ab0963739a3eb59"
+    },
+    {
+      "role": "unbound-unix",
+      "candidate": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+      "uuid": "8d5c105d-f888-4cce-b7cd-5910fdf7d9c2",
+      "original_lock_inode": 1337054,
+      "original_lock_reacquired": true,
+      "active_runners_after": 0,
+      "guest_and_helpers_exited_zero": true,
+      "helper_count": 10,
+      "backing_assets_checked": true,
+      "recorded_disk_sha256": {
+        "guest.qcow2": "f128d96cb1c0a0f348ccaaf379fda85af2a4e738e7a303ac2223d81fc2003acd",
+        "data-a.qcow2": "58b8bb478c274ba367a6a98bc60805972620cbd4c20ccad3c7cb628410a8ac23"
+      },
+      "shutdown_state_sha256": "84604ec880ac76e352db8d1a4657a6da70ea5c97438654a2b6d4da5f2a784bfc",
+      "closed_disk_check_sha256": "4f6b9e7f50bd375e64bcf2cf57c584658296593db87f3756ad2205aa7e478006",
+      "helper_close_sha256": [
+        "c4d72e255ca67ae3c2fa452e99a8e53cbb1f91967329eeea7bebcb2ea89a69a5",
+        "b7881a417c626fec39169d9223ec5ea72648df560c1dbae76054dc7e7d780ddc",
+        "1e6c6d1caa527e00ca6b2cb611ea83215c1938a56779016b98779e25b30c5fbd",
+        "0dd6a9c3a5fec7290d20e09265ec8f633e3268f5ba205d47c5ddb93382ea0d3a",
+        "98db6f1033035892ef428aef7cda659098bf1d1ccf59dd39b6416800eeb07ec4",
+        "2ad39b1bb1261a548f37114cacb3be28b9e2ce9ee6dd19847d6a81f388a81f22",
+        "b0a236e80ddf29184b36c36bd63acd637c5e5408838733c55cbc5836516f58af",
+        "034a22e3d536b963f223de33a7bd388a6b4db24625d8c6733f35e25137114ab9",
+        "b1400fbe7bf010680a0b9712a4f40faf8fa9989854d83dbdab81e0156137bf3a",
+        "369629b5d30bb184bdbd1a8d958a40df708b0c909031e330b812d8bd5b7e9773"
+      ],
+      "independent_host_audit_sha256": "44a3cb7f9ea63821d2d614323699d80a20700a38271470efb70c022ba178016c"
+    }
+  ]
+}

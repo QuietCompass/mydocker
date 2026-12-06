@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "runtime_commit": "3aaf77d7fd15a43763247c3b5b8fb53dc0f1e6f5",
+  "source_tree": "a99e6c9185fa2cd94b758af67882954edcd08ea8",
+  "review_scope": "六项专用节点正向隔离观察、六项受控故障和一次 Workspace 公开重试。每项对应的来宾、宿主驱动与宿主独立核验均成功结束。",
+  "trust_boundary": {
+    "trusted": "专用单节点的管理员、内核、运行时和目录中按摘要批准的 Executor 受信。节点为受管任务独占分配 UID/GID。",
+    "untrusted": "仓库内的代码、受管命令及其后代按不受信工作负载处理。",
+    "not_observed": [
+      "管理员在工作负载树外另持的挂载、FD 和其他全机内核引用不归此组结果证明。",
+      "节点之外的 Gateway 鉴权、域名和 HTTP 路由、上游凭据代换、预览授权和回收须由相应服务验证。",
+      "固定节点的有限故障与隔离样本不提供生产 SLO、跨租户或集群保证。长期压力有各自的验收回执。"
+    ]
+  },
+  "scope_sources": {
+    "source_review_sha256": "8cf71675de488b1c2bfd27ccf1c9c587f3c44062c5cb7a7d1887e1ad71f739e8",
+    "scope_documents_at_candidate": {
+      "docs/roadmap.md": "581cc41e3d5159e65627553b3f2294de92192beb062c509bbf41ea55021db13a",
+      "docs/features/coding-agent-workloads.md": "d0b0e7ef7bbb83089acdfb17d40b0e5cc3bd0edeb829cf0dee9e0991afc42363",
+      "docs/features/executor-command-tree.md": "9f3c8aae2b91a9db568be8e91b868e9a7f26d8212a15f7d0e766902af5ed45b3"
+    }
+  },
+  "isolation": [
+    {
+      "role": "peer-command",
+      "observed": "两台独立来宾中，相邻 Sandbox 的 Delete 返回前后，同一 pidfd 指向的原命令保持运行。之后子进程实际读取一个输入字节，公开游标推进，关闭 stdin 后得到真实 EOF、退出和清理。",
+      "quantities": {
+        "replicated_runs": 2,
+        "output_cursors": [
+          1,
+          2
+        ],
+        "acknowledged_byte": 42,
+        "exit_code": 37
+      },
+      "qualified_scope": "R2 普通运行。R3 的可选内核采样不可用，两场均有完整公开回包。",
+      "evidence": [
+        {
+          "round": "r2",
+          "portable_sha256": "74c12a43c9982ca119ecb0d1aa55045737f18760fb7bfb074f8a2f59474abc12",
+          "raw_guest_archive_sha256": "16af684bfd23fa1fe5f1e4038339c62027a2f5aee23dd42a9206a39661e742c7",
+          "independent_audit_sha256": "4f4a0f022a652e98f767b64ba0209db40cca18bea40dfb0b05e3748334a1bdd5",
+          "members_sha256": {
+            "witness-progress-result.json": "1c4225c3acea81be665b6a6cde5894dd58e3897d06d11e4d90d4d4730a92bf23",
+            "witness-progress-input-consumed.json": "738ee295d196a85a064ef3f763c168f1ff022a696afb30e4507e3cb2632e8b80",
+            "witness-progress-terminal.json": "dfbb1e6f9dbcd9a158022f748e61fc153f23e86a337facdb3bee6e5cb38682ac"
+          }
+        },
+        {
+          "round": "r3",
+          "portable_sha256": "2128bd3c24ddd00af5a53802fafa33ed02706ab61005df178f7a5e80f016cf36",
+          "raw_guest_archive_sha256": "4494c7db8de3f7dafa9a1ddc84f11b92414c46e95df422bf0b76afdb9ebc106e",
+          "independent_audit_sha256": "ad5803edd3604df9a910237743509061a091df88465be2f203f4d28fd0eb83ee",
+          "members_sha256": {
+            "witness-progress-result.json": "4143d5e011fe2ff9756e44c4d0a2a506943cd65454422c7a56c396e5d3b55670",
+            "witness-progress-input-consumed.json": "d538de8d525333d2c8a52cde23deaa47c435dfc2ffff610de04a086743b07ef3",
+            "witness-progress-terminal.json": "b6bb4fa296a5579e735474ad57fb9a82e9c8001faab86f96795a31f00a0028dc"
+          }
+        }
+      ]
+    },
+    {
+      "role": "owned-roots",
+      "observed": "两个同时运行的 Sandbox 各自从自己的镜像读出不同标记，原存活 Executor 在相邻 Sandbox 删除后成功运行新命令。两个命令的实际策略查询均符合预期。",
+      "quantities": {
+        "distinct_command_uids": 2,
+        "successful_kernel_query_answers": 20,
+        "synthetic_client_marker_checked_originals": 22,
+        "attempt_receipts_per_sandbox": 11,
+        "sandbox_receipts_each": 6,
+        "survivor_new_command_exit": 0
+      },
+      "qualified_scope": "查询覆盖两个标签和五个固定对象；这些查询不等同于逐一执行对外部对象的访问。",
+      "evidence": {
+        "portable_sha256": "cfecbc917ee714e864917010eababd7e1b69e94db69f8d0348c3e9446bbfe7d2",
+        "raw_guest_archive_sha256": "dc890a0545ebf7014c8e2dbbbeb6f07fa731c503e9c05ec191f67afa0f2de30e",
+        "independent_audit_sha256": "fb2ca63191c3458d07ef2cc490a07504b5fdf0978ccd00bd447e510848c297bb",
+        "members_sha256": {
+          "witness-results.json": "c7d24dc28082bd8d436280a3b3508fbd5550c840848350e15388cf53ccfc9f1f",
+          "witness-amber-live.json": "e2a71367f3c4db6638f03abe134da710bca52b4a6ff074a46f30d7f26b967f22",
+          "witness-violet-live.json": "df2ecf92537e4972adb2e8bcab0ff0bd0155ca63857980ffb13b28a4e1d03090",
+          "witness-survivor-command-terminal.json": "7a3e63c661cf446b8ab72c07fffee02caf9e5878621f7080bcc188675b4fc59d"
+        }
+      }
+    },
+    {
+      "role": "benign-tree",
+      "observed": "两次快照均确认原命令、子进程和孙进程的亲缘关系。三个进程仅有标准输入输出描述符，执行时 AppArmor、seccomp 和 NoNewPrivs 生效，有效 capabilities 为零，core 软硬限制为零。",
+      "quantities": {
+        "snapshots": 2,
+        "process_generations": 3,
+        "fd_slots_per_process": [
+          0,
+          1,
+          2
+        ],
+        "exit_code": 25,
+        "absent_attempt_receipts": 11
+      },
+      "qualified_scope": "两次观测覆盖该固定命令树；其他宿主进程及全机内核引用不在此清单内。",
+      "evidence": {
+        "portable_sha256": "4984b9f3cc96dae92d6fa1b3edeef901b854beda246ac0edabe53cc5bb6da9d6",
+        "raw_guest_archive_sha256": "6d2d35f94a43b88f540265148df1f6bded3907764fa8be424fc6b4cdac7af647",
+        "independent_audit_sha256": "ccd03f65a4ad61a1cabd5fb6d24f19a0455aff0ebfcf13dd6ab0963739a3eb59",
+        "members_sha256": {
+          "tree-first.json": "18572e848aa8e4cec67647c09d3831658c9b4ffb691ee5b6f4d9030a5958f34c",
+          "tree-second.json": "18572e848aa8e4cec67647c09d3831658c9b4ffb691ee5b6f4d9030a5958f34c",
+          "tree-lineage.json": "f83e5f530b8b4a0f3f80734b974b06d07991023736049b9077d6e93675154ad4",
+          "absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "unbound-unix",
+      "observed": "受管命令创建一个未指定地址的 AF_UNIX 流式套接字时，内核返回 EPERM，未产生新描述符。命令完成并按公开接口退役。",
+      "quantities": {
+        "kernel_return": -1,
+        "errno": "EPERM",
+        "command_exit": 0,
+        "absent_attempt_receipts": 11,
+        "absent_sandbox_receipts": 6
+      },
+      "qualified_scope": "此场仅覆盖无地址的 socket 创建，未测试外部服务。",
+      "evidence": {
+        "portable_sha256": "ae7b8476636f9ff1b23d621fb8e99ff8eaaba243d1a7fd4bd6017753dafd26aa",
+        "raw_guest_archive_sha256": "3d48f0570d8f6c3520df9057ed02ece286587dc9f49d7e70cb78f0cb80da0446",
+        "independent_audit_sha256": "44a3cb7f9ea63821d2d614323699d80a20700a38271470efb70c022ba178016c",
+        "members_sha256": {
+          "witness-unix-result.json": "0e31ad78d9f673319442dbb0aa0d9b0209ebbd6b006bae38112a92eb82af1fdf",
+          "witness-unix-terminal.json": "88b52e1445f5b6dc2dd6b4fa8fe5443585d7f58784e9e88e2b57dc4887c6bfe3",
+          "witness-unix-absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "fd-limit",
+      "observed": "受管命令复制自己的描述符直到 EMFILE，随后关闭所有副本；下一条命令成功退出。",
+      "quantities": {
+        "verified_receipt_pairs": 11,
+        "rlimit_nofile_soft": 1024,
+        "rlimit_nofile_hard": 1024,
+        "owned_descriptors_duplicated": 1021,
+        "closed": 1021,
+        "bounded_errno": "EMFILE",
+        "second_command_exit": 0
+      },
+      "qualified_scope": "该结果对应固定命令的 RLIMIT_NOFILE。",
+      "evidence": {
+        "portable_sha256": "501ef34522296ba839bebf6539c1c6409b091d42b5c1403b5ace69d499223425",
+        "original_guest_evidence_sha256": "65c8d548044dea163e16734ddebb3c4e99d7f03afb4b98dde1a93204fb4d46bf",
+        "independent_audit_sha256": "cb9b1c15f466dde9c90c759e899a5529a7cf50670624e28eba8991f5a3e84d83",
+        "members_sha256": {
+          "fd-bounded.json": "7de2c5074e7349a7ef30ee8df7053c301ad1445802a2337c5b606cc3d902b938",
+          "fd-after.json": "a66fd4c3aa7f64db0e933d4308caf75eb775d6e5353b21c0f47c86a3fe137e6c",
+          "absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "pids-limit",
+      "observed": "原 Attempt 达到 pids.max 后内核拒绝创建下一个子进程。已创建的子进程退出，原命令树排空，后续命令成功。Delete 后原 cgroup 消失。",
+      "quantities": {
+        "verified_receipt_pairs": 11,
+        "attempt_pids_max": 27,
+        "live_children": 7,
+        "bounded_errno": "EAGAIN",
+        "attempt_pids_current": [
+          12,
+          20,
+          27,
+          20,
+          13
+        ],
+        "attempt_pids_events": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "original_cgroup_retired": true,
+        "second_command_exit": 0
+      },
+      "qualified_scope": "列出的计数按 idle、before、full、drained、restored 顺序实读。",
+      "evidence": {
+        "portable_sha256": "cdd64b46308a59f234c37a4ff20800744d494224502262f757e1e8b20ce83cc9",
+        "original_guest_evidence_sha256": "2f395ed36bdebc2f103c8607ff7eeaa12090efadc831df7ab8ecf6ccbf30f599",
+        "independent_audit_sha256": "4608a9b2e13eea45bf08f97ee6a62d8397cf29d86ae9276711e2ed65eaaf84b1",
+        "members_sha256": {
+          "pids-bounded-protocol.json": "c5f6af63286f3a8cb0a1c879bb85dd2cecc9dc042acd82ffb74c2ed4d853be34",
+          "pids-full.json": "6c6c0bb3f5cc23cbb5374ca4a4a4494faa6f3b189eef158616b963f5ab891368",
+          "pids-restored.json": "fe62763fd8e0692b0dcdbdd3759e4d8e5ebc0805aaef04edbfbc437e977f2821",
+          "pids-deleted.json": "d20bbc2a4deaf5f847c670b354ae69324a8489aadc332259bf1409c621407bd6"
+        }
+      }
+    }
+  ],
+  "faults": [
+    {
+      "role": "setup-retained",
+      "observed": "缺少已登记的投影目标时，原 Create 与同操作重试均返回 internal。重开后原状态、cgroup、可写层和日志链保持一致，daemon 在公开套接字就绪前退出。",
+      "quantities": {
+        "create_http_statuses": [
+          500,
+          500
+        ],
+        "public_error": "internal",
+        "same_operation_and_fingerprint": true,
+        "operation_state": "running",
+        "operation_stage": "bundle_prepare",
+        "operation_result": "pending",
+        "attempt_phase": "creating",
+        "unadopted_receipts": 10,
+        "pending_rollback_entries": 8,
+        "recorded_releases": 0,
+        "unchanged_journal_digests": 31,
+        "retained_cgroup_and_upper_identity": true,
+        "reopen_served_public_api": false
+      },
+      "qualified_scope": "本例验证保留部分创建和拒绝不安全恢复。没有完成回滚、自动修复或恢复服务的证据。",
+      "evidence": {
+        "portable_sha256": "aeb1f35346c0910420c5c6fdaf70a2c8d0315fae07e671ed4126491e12cffc17",
+        "raw_guest_archive_sha256": "c3a063a049d2dfab34b5edb5b905fe667419ed4a6b362149a88bf75b22070edc",
+        "independent_audit_sha256": "12cf9a7586694a414123917aa26f3e641872d284695dfcba0c7b0e8d193c3918",
+        "members_sha256": {
+          "m5e/evidence/result.json": "b6bb06f083f09465ce989294b35ed2f8e0fd32a29eb5009b9b996c8871226c74",
+          "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "m5e/evidence/first-error.json": "4a6acc39a5a61639ffaa8d8a6d1f97b94d186cf23a2ca647ee00334993b242ec",
+          "m5e/evidence/replay-error.json": "7367b98044e56c9fdce0873b0a9ad0f83336029cc617d688a4b44f976ad0daaa",
+          "m5e/evidence/first-operation.json": "3fa46fc0b5165fb86a0d33254209874776114434cbb4fe8c42d74d3d60037c1c",
+          "m5e/evidence/replay-operation.json": "3fa46fc0b5165fb86a0d33254209874776114434cbb4fe8c42d74d3d60037c1c",
+          "m5e/evidence/first-state.json": "b898ee794bdd9d7c80091b00283a5189a39477127878f1d505c14435dc298ec9",
+          "m5e/evidence/replay-state.json": "b898ee794bdd9d7c80091b00283a5189a39477127878f1d505c14435dc298ec9",
+          "m5e/evidence/reopened-state.json": "b898ee794bdd9d7c80091b00283a5189a39477127878f1d505c14435dc298ec9",
+          "m5e/evidence/first-objects.json": "38b5d1ab41c00b1a69c80aab0855ed1609e69da3b91994872db6d6e71b288ef5",
+          "m5e/evidence/replay-objects.json": "38b5d1ab41c00b1a69c80aab0855ed1609e69da3b91994872db6d6e71b288ef5",
+          "m5e/evidence/reopened-objects.json": "38b5d1ab41c00b1a69c80aab0855ed1609e69da3b91994872db6d6e71b288ef5",
+          "m5e/evidence/reopen-error.json": "ca90996278e6378b880594a5efd040471d2dea1a1ab666e6587cdd14f5701f52"
+        }
+      }
+    },
+    {
+      "role": "delete-retry",
+      "observed": "首次 Delete 在 Attempt cgroup 的清理请求转交前返回 internal。当时其余十项已消失。再次提交同一操作清除了最后一项；完成后的重放得到同一操作和持久状态。",
+      "quantities": {
+        "first_http_status": 500,
+        "first_public_error": "internal",
+        "gap_absent_receipts": 10,
+        "gap_present_receipt": "attempt_cgroup",
+        "observed_remove_dispatches": 12,
+        "distinct_resources": 11,
+        "verified_forwarded_removals": 11,
+        "final_operation_state": "succeeded",
+        "identical_completed_delete_replay": true,
+        "verified_absent_after_delete": 11
+      },
+      "qualified_scope": "覆盖该条固定、可定位的退役中断及重复请求。",
+      "evidence": {
+        "portable_sha256": "01ef641645cbb5c01209b30d8c27a3143e4eb7f4f1c7e5e4b8f5184c8c17fe8d",
+        "raw_guest_archive_sha256": "97bc91398fadeb43ed1f79fa19efe58936fb5e4c99e474378200418330e1d110",
+        "independent_audit_sha256": "7416c10024695cfa34fb71ecec64008deed2372dcac997d7005982d413787c72",
+        "members_sha256": {
+          "m5e/evidence/result.json": "db2781ea5fb396b214fb6935cfc6b1f35fbe46c766dcb66217e4697d268c3ca4",
+          "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "m5e/evidence/public-wait.json": "263c91275bd843f5e78e0d74de52dfce891a894edd74dc71f868eb8feac24198",
+          "m5e/evidence/delete-first-error.json": "e3e7150d248f886baeae2a81c0fbd5879effefddf67b77df50243e1b623c279c",
+          "m5e/evidence/delete-gap-presence.json": "d655d9f472b48461ac570a0fd7a2278e93c236c6359365ed3162ac228b8cba34",
+          "m5e/evidence/delete-dispatch.json": "45798243592dd79cc7f9183927daf755eaf9937ae16acdc12a1a87020a17dfc9",
+          "m5e/evidence/delete-complete-state.json": "5c1bd71d51dcbb74026058badb6d8f81850a833aa6bf98bc28904d18f1e24380",
+          "m5e/evidence/delete-replay-state.json": "5c1bd71d51dcbb74026058badb6d8f81850a833aa6bf98bc28904d18f1e24380",
+          "m5e/evidence/deleted.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+          "m5e/evidence/delete-replay.json": "ae25809bf8e77a2e7b55ecf2ccd6ffda260a8c17dd804682718f70c5c38327af",
+          "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "filestore-retry",
+      "observed": "状态存储只读时，请求返回 internal，查询新操作返回 not_found，原持久状态和十一项在场收据未改变。解除只读后，成功的停止信号操作已提交，但客户端没有收到响应。替换 daemon 后，同操作重放得到原响应和已提交状态。",
+      "quantities": {
+        "read_only_store_first_http_status": 500,
+        "unpublished_operation_http_status": 404,
+        "unchanged_persistent_state_and_present_receipts": 11,
+        "original_committed_http_status": 200,
+        "responses_forwarded_to_original_client": 0,
+        "replayed_same_committed_operation_and_state": true,
+        "original_daemon_exit_signal": 9,
+        "wait_exit_code": 0,
+        "verified_absent_after_delete": 11
+      },
+      "qualified_scope": "覆盖写入被拒绝，以及提交后响应丢失时的重试。",
+      "evidence": {
+        "portable_sha256": "0baad458dbc30c966f96682bc925d670106be1bec49d5b2f3d3171255ab085bd",
+        "raw_guest_archive_sha256": "5169b32e1e64b2e8580787c4b998bd9922c83a4e33be0266d5b6da3b53ee8b5b",
+        "independent_audit_sha256": "3d0d15b5b96e91544cb410a614416fbdbaeea0c4c5e5ab47cdbabb278e89a320",
+        "members_sha256": {
+          "m5e/evidence/result.json": "00f18cc45c4e308c48625cd029627ece3b8e11ddd0e7e02a94864ddea82463a7",
+          "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "m5e/evidence/fault-wire-error.json": "0b16731418d92cd4d8aed33aafaa4d961b221307a3c0df71d15cdf3e89b14f95",
+          "m5e/evidence/fault-unpublished-operation.json": "2578a3e54c75c38103b7e8fa70cb851dff03a03fdb6b860782d08c793a44207a",
+          "m5e/evidence/fault-private-write-error.json": "edc3217c659c05090e3fead7e7d229be42344eaf4619a9e06be6fbc9bb2a06c7",
+          "m5e/evidence/fault-before-state.json": "326bbb4ca0eb638fc56d57bda5a2adc2c282fe8917ac0dcacb75577080159a7a",
+          "m5e/evidence/fault-unchanged-state.json": "326bbb4ca0eb638fc56d57bda5a2adc2c282fe8917ac0dcacb75577080159a7a",
+          "m5e/evidence/fault-unpublished-state.json": "326bbb4ca0eb638fc56d57bda5a2adc2c282fe8917ac0dcacb75577080159a7a",
+          "m5e/evidence/fault-before-present.json": "cad2fcecb4d0d2468fd50886e53a4d8cb99607fdc3d28bd0a3e26cb1534a9a51",
+          "m5e/evidence/fault-unchanged-present.json": "cad2fcecb4d0d2468fd50886e53a4d8cb99607fdc3d28bd0a3e26cb1534a9a51",
+          "m5e/evidence/fault-transport.json": "481cf0159f8ad43b2e651e2b80869ed37e0df2e19788356daf6eb68ac302bba1",
+          "m5e/evidence/fault-withheld-response.json": "1d941f165799ad45880ba3e215f326f38226c9d360e5b5a2edcb4a32d545606b",
+          "m5e/evidence/fault-withheld-stop.json": "d305cabc13ef234158da7a025aa0cfed1aa7fdc63f590da09dbb49bfc2ec15f1",
+          "m5e/evidence/fault-replayed-stop.json": "be8e1dd9e09ad95df1daaed31ef9b04e682cb301b5b6faa0cc17029b202cb82f",
+          "m5e/evidence/fault-committed-state.json": "cc569e7e87fe7890d105b666b6789f16bde4485fad8fd8600c9f5ef26d3dba5e",
+          "m5e/evidence/fault-replayed-state.json": "cc569e7e87fe7890d105b666b6789f16bde4485fad8fd8600c9f5ef26d3dba5e",
+          "m5e/evidence/daemon-1-wait.json": "1b024fabcc1cdea4ac5d2753cf7eca64a97bf29089543285d269d1a5c24a217d",
+          "m5e/evidence/daemon-2-wait.json": "7fa6621b3bad4215aac6db9908d68910b8e47b62c1d2e6416cd8cd46a62ebe75",
+          "m5e/evidence/public-wait.json": "9d213396ba3db095cbeff909d1779e7a92a83d8c024716be5938fbb883791261",
+          "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "oscrash",
+      "observed": "运行期间原 mydockerd 收到 SIGKILL。同一来宾启动新的 daemon 后，原 Start、持久状态、运行时/网络/应用观察和十一项在场收据一致。随后公开 Wait 返回退出码 0，Delete 后十一项收据均核实不存在。",
+      "quantities": {
+        "original_daemon_exit_signal": 9,
+        "successor_distinct_pid": true,
+        "same_guest_boot": true,
+        "original_workload_running_after_daemon_replacement": true,
+        "unchanged_start_operation_and_persisted_state": true,
+        "unchanged_runtime_network_application_observations": true,
+        "unchanged_verified_live_receipts": 11,
+        "wait_exit_code": 0,
+        "replacement_daemon_own_exit_code": 0,
+        "verified_absent_after_delete": 11
+      },
+      "qualified_scope": "验证 daemon 进程崩溃后在同一次系统启动内恢复；本次没有来宾断电、内核崩溃或重启。",
+      "evidence": {
+        "portable_sha256": "c5f629aa51f068737837e53c05a8de6c3e336a085b93e3247282afb010114c90",
+        "raw_guest_archive_sha256": "ee4a025fa32e270607c9be1f5a5b05fa23dafaa3f206f5882eded7866ae81c56",
+        "independent_audit_sha256": "dcb883355dce804db6f4ef2b3a7474ff706aa067bfa569baf6391bd14916493f",
+        "members_sha256": {
+          "m5e/evidence/result.json": "4c1ef66bce53a07a3985e8d5ba50f618448a1964bd9b1fb3c793a5d997f06f1c",
+          "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "m5e/evidence/daemon-1-wait.json": "63f56021b9530e702c93490b31c26059d2404593dc5e176cf63dfa80e0c6a4dd",
+          "m5e/evidence/daemon-2-wait.json": "d9d407667f04aa52718ead0cc4a562698adf25611fe3da527c1c42228a3ce02e",
+          "m5e/evidence/oscrash-before-summary.json": "0f0c6dba90fe806b061c5a6c32cd6dba8caea00054704614438c0cb9d932c961",
+          "m5e/evidence/oscrash-after-summary.json": "0f0c6dba90fe806b061c5a6c32cd6dba8caea00054704614438c0cb9d932c961",
+          "m5e/evidence/oscrash-before-state.json": "f791de1175e312f23f706f78498261d42192e9a9857ba3dbdd39570d6fab873b",
+          "m5e/evidence/oscrash-after-state.json": "f791de1175e312f23f706f78498261d42192e9a9857ba3dbdd39570d6fab873b",
+          "m5e/evidence/oscrash-before-operation.json": "77f418f0757ce1c31824973e05e92255b32c7a992998a7fa099045420faf0fae",
+          "m5e/evidence/oscrash-after-operation.json": "77f418f0757ce1c31824973e05e92255b32c7a992998a7fa099045420faf0fae",
+          "m5e/evidence/oscrash-before-actor.json": "c5bb0e1f9c1c104e7182830bb478d8f461e5645383a3bfc0fa6ec3b8c168f074",
+          "m5e/evidence/oscrash-after-actor.json": "c5bb0e1f9c1c104e7182830bb478d8f461e5645383a3bfc0fa6ec3b8c168f074",
+          "m5e/evidence/oscrash-before-present.json": "e56f3cf2fa388f44f29593cf0aae7b90318cc7a6b1171b8915ae9d2620059267",
+          "m5e/evidence/oscrash-after-present.json": "e56f3cf2fa388f44f29593cf0aae7b90318cc7a6b1171b8915ae9d2620059267",
+          "m5e/evidence/public-wait.json": "ed7ba79bcb0b34b468faecdbf1573a5fc32e09a1786b8816862b5cff7861b129",
+          "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "oom",
+      "observed": "原 Attempt cgroup 的 oom 和 oom_kill 各增加一次。原包装进程终态记录 SIGKILL、OOM 未知，节点公开 Wait 返回 SIGKILL 且 OOM 为真；重开后的 Get 和 Wait 保留同一终态，Delete 后十一项均确认消失。",
+      "quantities": {
+        "same_attempt_cgroup": true,
+        "oom_events_before_after": [
+          0,
+          1
+        ],
+        "oom_kills_before_after": [
+          0,
+          1
+        ],
+        "oom_group_kills_before_after": [
+          0,
+          0
+        ],
+        "wrapper_original_signal": "SIGKILL",
+        "wrapper_original_oom": "unknown",
+        "public_wait_signal": "SIGKILL",
+        "public_wait_oom": true,
+        "public_numeric_exit_code_present": false,
+        "public_wait_and_reopened_get_and_wait_agree": true,
+        "verified_absent_after_delete": 11
+      },
+      "qualified_scope": "覆盖该 Attempt 的内存事件和恢复后的归因，未测量节点内存耗尽。",
+      "evidence": {
+        "portable_sha256": "00658f20d2e6a24430290bcd18886220128c028221ab1b7aa1b9f399a1e5d608",
+        "raw_guest_archive_sha256": "3ab927d481e332df1da8714b71d539572fddb50ff91c4ab698ba311a2de30127",
+        "independent_audit_sha256": "d19cba41e714d6e6e30768b9607630248db30de740051fff5bf8edef49df19f2",
+        "members_sha256": {
+          "m5e/evidence/result.json": "debb05075d971ccb2732123368743767ae0da2ae5f45a049c908f4df58acb8be",
+          "opt/m5-public-executor/evidence/native.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "m5e/evidence/oom-before.json": "204ff2d58ba6fcc5a15483103f3d9fdf7294222534281b27dfb43db34a9fd43b",
+          "m5e/evidence/oom-after.json": "a5162699b469449270ffdc9ee9be126d72823b740da4af46ee0d320846838eea",
+          "m5e/evidence/oom-original-terminal.json": "5288b2b77f7218e0ad6acc3eb5dba7dc02304eaf2b0eabce7763e89043ac424f",
+          "m5e/evidence/public-wait.json": "5ade68c59e4b45072a437616581451a6f1e994ab44c07b67793e9e6324a07ab7",
+          "m5e/evidence/oom-reopened-wait.json": "5ade68c59e4b45072a437616581451a6f1e994ab44c07b67793e9e6324a07ab7",
+          "m5e/evidence/oom-reopened-get.json": "f15629aee613d282df194fd541faa46d37978d1068f70bfda6f6a3bdbdc96b74",
+          "m5e/evidence/oom-at-wait.json": "2094386ef3c666f76ef81b29fdf127623fe253059511b80cd34a2758c9df177b",
+          "m5e/evidence/oom-reopened-observation.json": "2094386ef3c666f76ef81b29fdf127623fe253059511b80cd34a2758c9df177b",
+          "m5e/evidence/oom-reopen-gap.json": "2e3766f814fdc73a4f2a8a76ebaf55908ab444c52e431346a9a9afd7a6c8bb5a",
+          "m5e/evidence/absent.json": "752af241ceaeac99e018c3e6cc59ccbc96aa7507a8468db9b10fef85e4df69a0"
+        }
+      }
+    },
+    {
+      "role": "supervisorloss",
+      "observed": "固定 Attempt 的 PID 1 退出后，原业务子进程消失、Sandbox keeper 仍存活。故障后的公开 Wait 和 daemon 重开后的 Wait 均未满足；原 Attempt 持久阶段仍为 running，终态待定。重开后报告进程身份证据缺失，Delete 被拒绝，原资源收据仍保留。",
+      "quantities": {
+        "original_supervisor_exit_signal_requested": "SIGKILL",
+        "original_supervisor_gone": true,
+        "original_child_gone": true,
+        "original_keeper_live": true,
+        "same_public_attempt_after_reopen": true,
+        "public_wait_satisfied_before_and_after_reopen": [
+          false,
+          false
+        ],
+        "recorded_phase": "running",
+        "recorded_outcome": "pending",
+        "recorded_oom": "unknown",
+        "recovered_condition": "ProcessIdentityUnknown",
+        "recovered_reason": "DaemonRecoveryEvidenceMissing",
+        "terminal_record_present": false,
+        "delete_code": "failed_precondition",
+        "unchanged_adopted_attempt_receipts": 7,
+        "unchanged_adopted_sandbox_receipts": 6,
+        "retained_original_cgroup_empty": true
+      },
+      "qualified_scope": "该场签收缺少终态依据时的保留和拒绝处理；没有观察到工作负载复活、真实退出码或该图的成功清理。",
+      "evidence": {
+        "portable_sha256": "8b4f7da0d7df90c4e4401beec41844b26e4880d1061910b6ee0bb8e284e2f902",
+        "raw_guest_archive_sha256": "60f0a6cf43573d584ebeec6881c644c99fe79cd98f091e607ad6a4bf99b74ac8",
+        "independent_audit_sha256": "b5e69f253f868872cbe9a6c68d45c2f8b0712edf378dd3c0dea1dbcf131de957",
+        "members_sha256": {
+          "mrt/m5super/result.json": "1600c66d7626a100374d3dbf8a2aadf1a122d3c613a8ddb8c84144a760ac6e3d",
+          "opt/m5-acceptance/evidence/test.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "opt/m5-acceptance/evidence/postflight.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "mrt/m5super/running-before.json": "90b62b331e0daaa25f34c57f45d58182998a32b7ea7473bef7ace1440d356308",
+          "mrt/m5super/fault-sent.json": "8db568173a32a2e991ba9d7da9938bf7447ca7cfe03c8bf006fd028387358a3f",
+          "mrt/m5super/observed-loss.json": "f2e262854f115982066a40f22e1cfea2c7f85db4a8615c369f72dccf316d2e46",
+          "mrt/m5super/serving-before-fault.json": "fbfdd35c2589016456276da11bc3067aa2f57f40d36642f59b6312fbb8ff4179",
+          "mrt/m5super/serving-after-fault.json": "fbfdd35c2589016456276da11bc3067aa2f57f40d36642f59b6312fbb8ff4179",
+          "mrt/m5super/recovered-wait.json": "5a8c0470acf1e3b0d0d6a5c2336fd6f91227f9ca566172e33b10cee9ace048cd",
+          "mrt/m5super/retained.json": "a0c72cd41c5a7e2a3e74bd5818acd68fef012979591ec90edc6d9e3a6bbebda9",
+          "mrt/m5super/before-reopen-terminal.json": "bbfcb24d02ea9cb73edf36fe41cd89c7c412113cf25117be505830cb5e4b2ec2",
+          "mrt/m5super/after-refused-delete-terminal.json": "bbfcb24d02ea9cb73edf36fe41cd89c7c412113cf25117be505830cb5e4b2ec2",
+          "mrt/m5super/before-fault-state.json": "85e610500dec2762daf000713cc99f7805f3bda06fa3aa1973fda116c035c7cf",
+          "mrt/m5super/after-refused-delete-state.json": "2e97141033f76070e57456354ffafe076482f286134be2817714ba7740a854ac",
+          "opt/m5-acceptance/evidence/postflight.json": "80cfe0ff8d8f5ca63dd5629ed5ded0865668c3d39503c765294c579c55094182"
+        }
+      }
+    }
+  ],
+  "workspace_retry": {
+    "role": "workspace-retry",
+    "observed": "同一 Workspace 中，读写 Attempt 替换文件，只读 Attempt 随后从独立快照读到同一替换对象及字节。两次 Attempt 的 Create、Start、Delete 重试均回放原操作；读者运行期间重发写者旧 Start 也回放旧结果。各自核实挂载和 pin 已撤销后，两个 holder 对应的租约释放，Workspace 删除与项目配额退役均留下证据。",
+    "quantities": {
+      "attempts": 2,
+      "rw_then_ro": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "present_to_absent_receipt_pairs_each": 11,
+      "replayed_operation_types": [
+        "create",
+        "start",
+        "delete"
+      ],
+      "release_records": 2,
+      "workspace_disposition": "released"
+    },
+    "qualified_scope": "证明这两份受管 holder 的退役；专用节点管理员在树外另持的引用不在此项验证范围。",
+    "evidence": {
+      "portable_sha256": "9982c725b8ce52603011cbbf65bc3de0f58010cd51631a3876c1bb58f32fdf44",
+      "raw_guest_archive_sha256": "160cb27b1a5f4f5c7c15d0364e110e8594bdcc6dd0f51aed03f18a85ba39e103",
+      "independent_audit_sha256": "fb4a453470e791adf7e25fb28597fa2b3b8fee2da2859ff99ccb5163255669dd",
+      "members_sha256": {
+        "writer-detached-payload-identity.json": "e0cb86b9d4f34bb55025d404f6812b220ed772c3dd9ab82743d2e859a7549b8f",
+        "reader-detached-payload-identity.json": "e0cb86b9d4f34bb55025d404f6812b220ed772c3dd9ab82743d2e859a7549b8f",
+        "writer-start-during-reader.json": "248ddbe58cb34f6301766c66162b7d874beda52e00802b4b55025fb3fff1fceb",
+        "source-holder-release.json": "6cf95be03f942ae85a433b25b1d25f49cc5fba75d9682f24e56be99fca476080",
+        "workspace-retired.json": "0cb662c31e33aa1792b540e6c98ce6cdde79ce49b3f592f2ddfbb393492078f7",
+        "final-state.json": "1744f53be439b073b91ccb2084093ae0279df4be6cb5161c4420003c5e0c73c3"
+      }
+    }
+  },
+  "reviewability": {
+    "portable": "可用保留的逐场回执复算 portable_sha256 和 independent_audit_sha256。对持有私有原件的复核者，raw_guest_archive_sha256 或 original_guest_evidence_sha256 绑定实际运行，members_sha256 逐个绑定原始回包。",
+    "member_names": "六项故障使用归档内完整成员名；隔离与 Workspace 的短名称位于归档 m5e/evidence，两个配额场使用来宾 node-audit 文件。",
+    "absence": "运行摘要和校验和可用于比较完整性；独立重看原始字节需要取得对应的原始归档。",
+    "optional_peer_diagnostic_sha256": "ec1e588814b477b7e9361fd8ebe36ac19e8c9fc3520c8b3a638efb781d4048d4"
+  }
+}

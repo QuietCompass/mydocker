@@ -15,9 +15,9 @@ Distributed Workload Control Plane（分布式工作负载控制面），负责�
 
 ## 当前状态
 
-当前送验版本为 `3aaf77d7`，对应重建仓库的 `682e08e`。上一版本 16 项正式场景和独立百轮堆诊断已通过，双 Sandbox 补验发现公开 Wait 曾将仍存活的原命令标成 `unknown`。本版调整了读取 AppArmor 原件时的瞬态错误处理，正在同版复验。 [当前验收报告](docs/m5-final-3aaf77d.md)
+**M5 已通过专用节点验收（Verified）。** 冻结运行时为 `3aaf77d7`，对应重建仓库的 `682e08e`。同一版本通过 29 项验证，包括隔离与故障恢复、两次各 100 个 Attempt 的独立生命周期压测，以及累计超过一小时的高输出慢读。验收沿用专用节点的信任边界，节点内核、管理员和获准的运行时受信，仓库或模型生成的命令按不受信工作负载运行。M6 性能与发布基线尚未开始。[M5 验收报告与逐项证据](docs/m5-final-3aaf77d.md)
 
-**冻结版本 `327915b9` 的单节点监督与可靠性已验收。** 16 项正式场景全部通过，包括故障恢复、Workspace、PTY 与时限、100 次生命周期和一小时慢读；另一次百轮压测核实了 Go 堆和持久历史的增长与释放。隔离结论适用于报告列出的专用节点和受管工作负载。未知仓库及模型代码的整套准入仍开放，M5 总体为 **In progress**。 [本版验收报告与原件](docs/m5-final-327915b.md)
+历史版本 `327915b9` 已完成 16 项固定监督与可靠性场景和独立百轮堆诊断。当时未知仓库及模型代码的专用节点准入仍待补验。[该版本验收报告](docs/m5-final-327915b.md)
 
 上一候选 `b652ce0e` 修复了 Stop 已落盘、客户端丢失响应后的 OOM 终态恢复。其 12 项独立通过记录保留在[上一版验收](docs/m5-final-b652ce0.md)。
 
@@ -132,8 +132,7 @@ resume-gap 错误，但默认 `65536` 个 operation identity 是
 fail-closed 的硬生命周期上限，尚无在线 rollover/归档流程；这不是“无限历史”的
 生产方案。M3 仍只映射管理员配置的共享 prepared-rootfs，不创建每 Attempt snapshot；
 M4A 的镜像/content/unpack 与 M4B snapshot/rootfs/bundle 已在后述指定 revision
-通过一次性 KVM 正确性验收。M4C 已在下述指定 revision 通过真实 rootful/evaluation 正式门。hostile-workload 安全 profile、长期 stress 和在线
-状态轮换仍属于 M5 后续范围。
+通过一次性 KVM 正确性验收。M4C 已在下述指定 revision 通过真实 rootful/evaluation 正式门。专用节点的执行隔离和长期压力随后在 M5 冻结版本通过。在线状态轮换尚未实现。[M5 结果](docs/m5-final-3aaf77d.md)
 
 **M4A 状态：Verified（仅限指定 revision 的正确性范围）。** 当前已有仅支持 Linux/sha256 的 OCI Image Layout 导入、
 严格 manifest/config/layer 校验、原子 content store、安全 tar/tar+gzip 解包、DiffID/
@@ -176,8 +175,7 @@ SHA-256 为 `d22581e0925df707d7c504fb33c163cd017b77d8dd524a9a1186cc16173369fb`�
 [M4C 正式验收记录](integration/rootful/README.md#m4c-2026-09-07-正式验收记录)。
 先前五轮失败及修复保存在[任务验收记录](docs/agent-execution-readiness-plan.md#当前记录)。
 
-**M5 单节点可靠性已验收，完整工作负载准入仍开放。** [当前冻结版本的验收报告](docs/m5-final-327915b.md) · [历次结果](docs/m5-reacceptance-20261023.md)
-[2026-10-02 记录](docs/m5-acceptance-20261002.md)保留作历史；完整 M5 验收通过后才推送。
+M5 的受管工作负载、监督和恢复已在冻结版本上通过同版复验。[最终验收报告](docs/m5-final-3aaf77d.md) · [历次结果](docs/m5-reacceptance-20261023.md) · [10 月 2 日历史记录](docs/m5-acceptance-20261002.md)
 首个固定 `restricted-v1` 增量的 API/domain、FileStore v9、
 bundle v2/config 绑定、固定策略和实际 workload bootstrap/exec 已进入开发工作树；
 该增量已在 `17a09bbadb523578553baae2789bf1c0a96562f7` 的一次性 KVM 中通过完整

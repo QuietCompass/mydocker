@@ -12,7 +12,7 @@ commit `1531ed4d130803e7fb08240ad3eb4e00da51f1ce` 的一次性 KVM 正确性范�
 `Verified`，不是 `Measured`；M4C 在 `3dabc37` 通过正式 rootful/evaluation
 验收。M5 的 restricted-v1 固定安全增量、private-devpts 与原始日志完成增量已分别
 在指定 revision 通过套件并封存，见 [正式验收记录](../../integration/rootful/README.md)。
-冻结版本 `327915b9` 已在专用节点验收固定受信 Executor、命令流、Workspace、隔离配置、故障恢复和长期压力。未知仓库或模型代码的完整准入仍开放。M6 尚未开始。 [当前能力与验收范围](../m5-final-327915b.md)
+冻结运行时 `3aaf77d7` 已通过专用节点 M5 验收，覆盖受信 Executor 执行不受信命令时的隔离、Workspace、命令流、故障恢复与长期压力。M6 尚未开始。[同版能力与验收范围](../m5-final-3aaf77d.md)
 
 ## 1. 目的与术语
 
@@ -347,7 +347,7 @@ socket；否则 Executor 不能作为 secret 或 policy 边界。E2B 的公开�
 microVM，而 mydocker 2.0 当前是 rootful namespace/container 边界，两者不能宣称同等
 hostile multi-tenant 隔离强度。
 
-M5 按专用节点验收。管理员控制内核、运行时程序和 Executor catalog，在节点上独占保留执行身份池；仓库内容及其启动的命令和后代按不受信代码处理。在此部署条件下仍须实测进程权限、Workspace 与配额、控制通道、资源退役及故障恢复。[本轮验收](../m5-final-3d1961e.md) · [身份池与准入](executor-security.md#executor-admission-identity-and-filestore-v17-development)
+M5 按专用节点验收。管理员控制内核、运行时程序和 Executor catalog，在节点上独占保留执行身份池；仓库内容及其启动的命令和后代按不受信代码处理。本版在该部署条件下实测了进程权限、Workspace 与配额、控制通道、资源退役及故障恢复。[本轮验收](../m5-final-3aaf77d.md) · [身份池与准入](executor-security.md#executor-admission-identity-and-filestore-v17-development)
 
 ## 7. 当前实现差距
 
@@ -411,7 +411,7 @@ Gateway 的“送给模型的字节/token 减少量”、摘要质量和 secret 
 
 ## 9. 验收门
 
-在将 mydocker 描述为适合执行模型生成代码之前，至少需要以下独立证据：
+节点侧 M5 已在专用节点契约下完成。下列目标还包括由 Gateway 交付的预览鉴权、凭据代换和域名策略，这些项目须由部署该服务的一方另行验证。[节点场景、原件及范围](../m5-final-3aaf77d.md)
 
 ### 正确性
 
